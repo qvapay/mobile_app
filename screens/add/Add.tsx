@@ -54,6 +54,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '../../types/navigation'
 import type { Coin } from '../../types/domain'
 import type { CardFeeMode } from '../../helpers/cardFeeMode'
+import { canonicalTick } from '../../helpers/displayTick'
 
 type AddProps = NativeStackScreenProps<RootStackParamList, 'Add'>
 
@@ -118,7 +119,7 @@ const Add = ({ navigation, route }: AddProps) => {
 	// intercambio cuando el destino es el saldo; `coin` es el mismo dato con el nombre
 	// del deep link `qvapay://add?coin=`). Una sola vez cada uno: después manda lo que
 	// el usuario elija.
-	const preselectedCoin = route.params?.preselectedCoin ?? route.params?.coin
+	const preselectedCoin = canonicalTick(route.params?.preselectedCoin ?? route.params?.coin)
 	const prefillAmount = route.params?.amount
 	const preselected = useRef(false)
 	useEffect(() => {

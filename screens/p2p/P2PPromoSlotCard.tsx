@@ -12,6 +12,7 @@ import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
 import type { P2PPromoSlot } from '../../types/domain'
 import type { PromoBlock } from './p2pPromo'
+import { displayTick } from '../../helpers/displayTick'
 
 type P2PPromoSlotCardProps = {
 	slot: P2PPromoSlot
@@ -72,7 +73,7 @@ const P2PPromoSlotCard = ({ slot, userUuid, focused, bidText, onChangeBid, block
 			]}
 		>
 			<SurfaceHost tone="surface">
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('p2p.promo.slot.title', { coin: slot.coin, side })}</Text>
+				<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('p2p.promo.slot.title', { coin: displayTick(slot.coin), side })}</Text>
 				<Text style={[textStyles.caption, styles.hint, { color: theme.colors.secondaryText }]}>{t(slot.offer_type === 'sell' ? 'p2p.promo.slot.hintSell' : 'p2p.promo.slot.hintBuy')}</Text>
 
 				<View style={styles.rows}>

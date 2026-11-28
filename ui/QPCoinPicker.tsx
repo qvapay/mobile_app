@@ -11,6 +11,7 @@ import { coinConverted, coinTerms, formatCoinAmount, meaningfulCoinPrice } from 
 
 // Tipos
 import type { Coin } from '../types/domain'
+import { displayTick } from '../helpers/displayTick'
 
 const MAX_QUICK_PILLS = 3
 
@@ -110,7 +111,7 @@ const QPCoinPicker = ({
 			valueCaption: showFees ? (meaningfulCoinPrice(coin.price) ?? undefined) : undefined,
 			// La búsqueda mira también el tick y la red: quien escribe "trc20" o "tron"
 			// espera encontrar el USDT correcto
-			keywords: `${coin.tick} ${coin.network ?? ''}`,
+			keywords: `${coin.tick} ${displayTick(coin.tick)} ${coin.network ?? ''}`,
 			badge: badges?.[coin.tick],
 			disabledReason: disabledReasonFor?.(coin) ?? null,
 		}

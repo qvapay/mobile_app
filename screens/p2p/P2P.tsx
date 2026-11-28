@@ -62,6 +62,7 @@ import type { MainTabParamList, RootStackParamList } from "../../types/navigatio
 import type { Coin, P2POffer as P2POfferModel } from "../../types/domain"
 import type { P2PFilterBadge } from "./useP2PFilters"
 import type { P2PMenuItem, P2PMenuKey } from "./P2PHeaderMenu"
+import { displayTick, canonicalTick } from '../../helpers/displayTick'
 
 /**
  * P2P vive en el bottom-tab de MainStack pero navega al stack raíz
@@ -171,7 +172,9 @@ const P2P = ({ navigation, route }: P2PScreenProps) => {
 	const p2pEnabled = missingRequirements.length === 0
 
 	// Filters + derived API filters/badges
-	const initialCoin = route?.params?.coin ? { tick: route.params.coin, name: route.params.coinName || route.params.coin, logo: route.params.coin } : null
+	// Un enlace puede traer el nombre comercial (`?coin=TROPICAL`): se busca por el tick
+	const linkCoin = route?.params?.coin ? canonicalTick(route.params.coin) : null
+	const initialCoin = linkCoin ? { tick: linkCoin, name: route.params?.coinName || displayTick(linkCoin), logo: linkCoin } : null
 	const { filters, setFilter, resetFilters, applyLink, apiFilters, activeFilterBadges } = useP2PFilters(initialCoin)
 	const { typeFilter, selectedCoin, sortIndex, showMine, opAmount, ratioMin, ratioMax, onlyVip } = filters
 	// Filtros que solo se ponen desde el modal: tiñen el ⋯ del header para que se sepa

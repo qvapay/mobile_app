@@ -43,6 +43,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { ApiFailure } from '../../../types/api'
 import type { Coin, CoinWorkingField } from '../../../types/domain'
 import type { SettingsStackParamList } from '../../../types/navigation'
+import { displayTick } from '../../../helpers/displayTick'
 
 /** Método de pago guardado (`GET /user/payment-methods`): `coin` es el objeto Coin, o null si la moneda se retiró. */
 type PaymentMethod = {
@@ -505,11 +506,11 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 								{activeCoin ? (
 									<View style={styles.coinRow}>
 										<QPCoin coin={activeCoin.logo} size={20} />
-										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{activeCoin.tick}</Text>
+										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{displayTick(activeCoin.tick)}</Text>
 									</View>
 								) : editing ? (
 									<View style={styles.coinRow}>
-										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{editing.coin?.name || editing.coin?.tick || t('settings.paymentMethods.fallbackName')}</Text>
+										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{editing.coin?.name || displayTick(editing.coin?.tick) || t('settings.paymentMethods.fallbackName')}</Text>
 										{editCoinStatus === 'loading' && <ActivityIndicator size="small" color={theme.colors.primary} testID="method-coin-loading" />}
 									</View>
 								) : (

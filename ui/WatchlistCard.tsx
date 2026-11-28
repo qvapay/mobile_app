@@ -13,6 +13,7 @@ import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Tipos
 import type { EnrichedCoin } from '../types/domain'
+import { displayTick } from '../helpers/displayTick'
 
 /**
  * Activo de la watchlist: el subset de EnrichedCoin que la card lee, con el
@@ -81,7 +82,7 @@ const WatchlistCard = memo(({ coin, onPress }: WatchlistCardProps) => {
 
 			<View style={styles.bottomRow}>
 				<View style={styles.tickerRow}>
-					<Text style={[styles.ticker, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{coin.tick}</Text>
+					<Text style={[styles.ticker, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{displayTick(coin.tick)}</Text>
 					<FontAwesome6 name={isPositive ? 'caret-up' : 'caret-down'} size={12} color={changeColor} iconStyle="solid" />
 					<Text style={[styles.change, { color: changeColor, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{formattedChange}</Text>
 				</View>

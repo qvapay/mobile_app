@@ -9,6 +9,7 @@ import { checkTakeAmount, takeBounds, formatCents, quoteReceive } from "./p2pFle
 import type { Theme } from "../../theme/ThemeContext"
 import type { TextStyles } from "../../theme/themeUtils"
 import type { P2POffer } from "../../types/domain"
+import { displayTick } from '../../helpers/displayTick'
 
 type P2PFlexibleTakeFormProps = {
 	/** Oferta por rango sobre la que se toma la parte. */
@@ -38,7 +39,7 @@ const P2PFlexibleTakeForm = ({ offer, amount, setAmount, balance, hint = false, 
 	// El motivo solo se enseña con algo tecleado (vacío = aún no ha empezado)
 	const reason = !check.ok && check.reason !== 'empty' ? check.reason : null
 	const quote = check.ok ? quoteReceive(check.amount, offer) : null
-	const coinName = offer.Coin?.name || offer.coin || ''
+	const coinName = offer.Coin?.name || displayTick(offer.coin)
 
 	return (
 		// El campo es el pozo del anfitrión: dentro de una card de pantalla va sobre `surface`

@@ -46,6 +46,7 @@ import type { MainTabParamList, RootStackParamList } from '../../types/navigatio
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
 import type { EnrichedCoin } from '../../types/domain'
+import { displayTick } from '../../helpers/displayTick'
 
 /** Crypto es un tab de MainStack y navega también a rutas del stack raíz. */
 type CryptoProps = CompositeScreenProps<
@@ -153,7 +154,7 @@ const ExploreRow = ({ item, theme, textStyles, isLast }: ExploreRowProps) => {
 			<QPCoin coin={item.tick} size={36} />
 			<View style={styles.itemInfo}>
 				<Text style={[textStyles.h4, styles.itemName]}>{item.name}</Text>
-				<Text style={[styles.itemSub, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{item.tick}</Text>
+				<Text style={[styles.itemSub, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{displayTick(item.tick)}</Text>
 			</View>
 			<View style={styles.sparklineContainer}>
 				{(item.priceHistory?.length as number) > 1 && (

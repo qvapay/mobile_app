@@ -12,6 +12,7 @@ import { canEditRating, canRateOrder, myRatingOf } from "./p2pRating"
 import type { Theme } from "../../theme/ThemeContext"
 import type { TextStyles, ContainerStyles } from "../../theme/themeUtils"
 import type { P2POffer, P2POrder, P2POrderStatus } from "../../types/domain"
+import { displayTick } from '../../helpers/displayTick'
 
 type P2PFlexibleOrdersProps = {
 	offer: P2POffer
@@ -52,7 +53,7 @@ const P2PFlexibleOrders = ({ offer, isOwner, currentUserUuid = null, onOpenOrder
 		return live !== 0 ? live : new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
 	})
 	const summary = offer.OrdersSummary
-	const coinName = offer.Coin?.name || offer.coin
+	const coinName = offer.Coin?.name || displayTick(offer.coin)
 
 	return (
 		<>

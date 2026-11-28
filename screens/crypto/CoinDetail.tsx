@@ -40,6 +40,7 @@ import type { TextStyles } from '../../theme/themeUtils'
 import type { EnrichedCoin } from '../../types/domain'
 import type { RawPricePoint } from '../../ui/charts/pricePoints'
 import type { ScrubPoint } from '../../ui/charts/PriceChartPro'
+import { displayTick } from '../../helpers/displayTick'
 
 type CoinDetailProps = NativeStackScreenProps<RootStackParamList, 'CoinDetail'>
 
@@ -170,7 +171,7 @@ const CoinHero = ({ tick, price, scrub, trendColor, isPositive, change, changeDo
 	return (
 		<View style={styles.headerSection}>
 			<QPCoin coin={tick} size={56} />
-			<Text style={[styles.symbolText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{tick}</Text>
+			<Text style={[styles.symbolText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{displayTick(tick)}</Text>
 			{/* Sin precio aún no hay símbolo que pintar: el guion va solo */}
 			{heroPrice === '—' ? (
 				<QPFitText style={[textStyles.amount]}>{heroPrice}</QPFitText>

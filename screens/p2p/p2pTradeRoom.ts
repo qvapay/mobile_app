@@ -9,6 +9,7 @@ import { viewerPays } from './p2pOfferCard'
 
 import type { TFunction } from 'i18next'
 import type { P2POffer, P2PStatus } from '../../types/domain'
+import { displayTick } from '../../helpers/displayTick'
 
 /** Estados con trato en marcha: fuera de ellos no hay trade room. */
 export type TradeRoomStatus = Extract<P2PStatus, 'processing' | 'paid' | 'completed'>
@@ -35,7 +36,7 @@ export const tradeHeaderModel = (offer: P2POffer, isOwner: boolean, overview: bo
 		side: viewerPays(offer.type, isOwner) ? 'buy' : 'sell',
 		amount: available > 0 ? String(Number(available.toFixed(8))) : String(offer.receive),
 		coinLogo: offer.Coin?.logo ?? offer.coin ?? null,
-		coinName: offer.Coin?.name ?? offer.coin ?? '',
+		coinName: offer.Coin?.name ?? displayTick(offer.coin),
 	}
 }
 
