@@ -59,7 +59,8 @@
 			"walletSettings": "My wallet",
 			"walletSettingsHint": "Addresses, secret phrase and delete",
 			"connectedApps": "Connected apps",
-			"lightningAddress": "Lightning Address"
+			"lightningAddress": "Lightning Address",
+			"sessions": "Active sessions"
 		},
 		"status": {
 			"active": "Active"
@@ -1209,5 +1210,22 @@
 			"emailSendFailed": "Couldn't send the code. Check the email or try again later.",
 			"unavailable": "Couldn't register the change. Your email stays the same: try again in a few minutes."
 		}
+	},
+	"sessions": {
+		"title": "Active sessions",
+		"subtitle": "Devices and browsers signed in to your account. If you don't recognize one, sign it out and change your password.",
+		"current": "This device",
+		"lastActive": "Active {{time}} ago",
+		"ip": "IP {{ip}}",
+		"unknownDevice": "Unknown device",
+		"close": "Sign out",
+		"closeA11y": "Sign out {{name}}",
+		"closed": "Session signed out",
+		"empty": "This is your only open session.",
+		"retry": "Couldn't load them. Tap to retry",
+		"closeOthers": "Sign out all other sessions",
+		"closeOthersTitle": "Sign out all other sessions?",
+		"closeOthersBody": "Your account will be signed out on every other device and browser. This one stays signed in. If you use API tokens, they will stop working too.",
+		"closedOthers": "Other sessions signed out"
 	}
 }

@@ -1429,3 +1429,21 @@ export type EmailChangeState =
 		hold_hours: number
 		pending: EmailChangePending | null
 	}
+
+/** Sesión abierta de la cuenta (`GET /auth/sessions`): un token de acceso completo, no uno de API acotado. */
+export type AuthSession = {
+	id: string | number
+	/** App: «<dispositivo> - QvaPay v<versión>»; web: «<SO> <navegador> - <IP>». */
+	name: string | null
+	ip_address: string | null
+	user_agent: string | null
+	last_used_at: string | null
+	created_at: string | null
+	expires_at: string | null
+}
+
+/** Respuesta de `GET /auth/sessions`: `currentSessionId` es la sesión con la que se pidió. */
+export type AuthSessionsPayload = {
+	sessions: AuthSession[]
+	currentSessionId: string | null
+}

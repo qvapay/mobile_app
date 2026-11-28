@@ -19,7 +19,10 @@
 		"passkeyRegisterVerifyFailed": "Couldn't verify the registration",
 		"passkeyLoginOptionsFailed": "Couldn't generate authentication options",
 		"passkeyLoginVerifyFailed": "Couldn't verify the authentication",
-		"resetPasswordFailed": "Couldn't request the password reset"
+		"resetPasswordFailed": "Couldn't request the password reset",
+		"sessionsLoadFailed": "Couldn't load your sessions",
+		"sessionDeleteFailed": "Couldn't sign out that session",
+		"sessionsLogoutOthersFailed": "Couldn't sign out the other sessions"
 	},
 	"user": {
 		"kycSessionFailed": "Couldn't get the verification session",

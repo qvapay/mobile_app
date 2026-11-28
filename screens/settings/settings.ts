@@ -174,6 +174,15 @@ const settings: Record<SettingsGroupKey, SettingsMenuGroup> = {
                 notifications: 0,
             },
             {
+                title: 'settings.menu.items.sessions',
+                screen: ROUTES.SESSIONS,
+                icon: 'laptop',
+                color: '#0EA5E9',
+                keywords: ['sesiones', 'dispositivos', 'cerrar sesión', 'navegador', 'ip', 'sessions', 'devices', 'sign out', 'sessões', 'dispositivos'],
+                enabled: true,
+                notifications: 0,
+            },
+            {
                 title: 'settings.menu.items.connectedApps',
                 screen: ROUTES.CONNECTED_MINIAPPS,
                 icon: 'puzzle-piece',
