@@ -77,6 +77,7 @@
 			"privateOffer": "Private offer",
 			"customMessage": "Custom message",
 			"max": "MAX",
+			"rate": "Rate: {{tick}} per QUSD",
 			"privateOfferHint": "Only people with the direct link will see it; it won't show in the public list.",
 			"customMessagePlaceholder": "Write a message for your offer…",
 			"goldOnly": "GOLD only",

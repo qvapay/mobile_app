@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native'
 
 // Theme
@@ -25,6 +25,8 @@ type Props = {
 	placeholder?: string
 	fiatLabel: string
 	balanceLabel: string
+	/** Sustituye al saldo de abajo a la derecha por un control (la tasa editable del P2P). */
+	balanceAccessory?: ReactNode
 	chips?: QPAmountChip[]
 	/** Calculando: el importe se atenúa. El giro lo pone el botón de en medio. */
 	loading?: boolean
@@ -43,7 +45,7 @@ type Props = {
  * Abajo a la derecha va SOLO el saldo, sin nombrar el activo: ya está en la píldora de al
  * lado, y la red en el badge de su icono.
  */
-const QPAmountCard = forwardRef<TextInputInstance, Props>(({ label, hint, token, amount, onChangeAmount, placeholder = '0', fiatLabel, balanceLabel, chips, loading, disabled, accessibilityLabel }, ref) => {
+const QPAmountCard = forwardRef<TextInputInstance, Props>(({ label, hint, token, amount, onChangeAmount, placeholder = '0', fiatLabel, balanceLabel, balanceAccessory, chips, loading, disabled, accessibilityLabel }, ref) => {
 
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
@@ -101,7 +103,7 @@ const QPAmountCard = forwardRef<TextInputInstance, Props>(({ label, hint, token,
 
 			<View style={styles.bottom}>
 				<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]}>{fiatLabel}</Text>
-				<Text style={[textStyles.h6, styles.balance, { color: theme.colors.secondaryText }]} numberOfLines={1}>{balanceLabel}</Text>
+				{balanceAccessory ?? <Text style={[textStyles.h6, styles.balance, { color: theme.colors.secondaryText }]} numberOfLines={1}>{balanceLabel}</Text>}
 			</View>
 		</View>
 		</SurfaceHost>
