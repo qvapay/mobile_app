@@ -5,6 +5,7 @@ import { coinConverted, coinTerms, formatCoinAmount } from '../../helpers/coinFo
 import { isViaP2PCoin } from './depositViaP2P'
 
 import type { Coin } from '../../types/domain'
+import { displayTick } from '../../helpers/displayTick'
 
 type Props = {
 	selectedCoin: Coin | null
@@ -45,7 +46,7 @@ const DepositReceiveCard = ({ selectedCoin, amount, loadingCoins, onPickCoin }: 
 			label={t('add.index.selectCoinLabel')}
 			hint={selectedCoin.network ?? undefined}
 			token={{
-				symbol: selectedCoin.tick,
+				symbol: displayTick(selectedCoin.tick),
 				icon: { kind: 'wallet', logoTick: selectedCoin.logo, networkTick: selectedCoin.network ?? null },
 				onPress: loadingCoins ? undefined : onPickCoin,
 			}}

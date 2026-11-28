@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 import i18n from '../i18n'
 import type { ApiClientError, ApiFailure, ApiResult, ApiSuccess } from '../types/api'
-import type { Me } from '../types/domain'
+import type { AuthSessionsPayload, Me } from '../types/domain'
 
 /** Credenciales de `authApi.login`. */
 export type LoginCredentials = {
@@ -278,6 +278,59 @@ export const authApi = {
 		} catch (err) {
 			const error = err as ApiClientError
 			return { success: false, error: error.response?.data?.error || i18n.t('api.auth.passkeyDeleteFailed') }
+		}
+	},
+
+	/**
+	 * Active sessions of the account (`GET /auth/sessions`, requires auth): the same list
+	 * as the web's Security tab. `currentSessionId` is the session that made the request.
+	 *
+	 * @returns `{ success, data?: { sessions, currentSessionId }, error?, status? }`
+	 */
+	getSessions: async (): Promise<ApiResult<AuthSessionsPayload>> => {
+		try {
+			const response = await apiClient.get('/auth/sessions', { silent: true })
+			const body = response.data ?? {}
+			const current = body.currentSessionId
+			return { success: true, data: { sessions: Array.isArray(body.sessions) ? body.sessions : [], currentSessionId: current == null ? null : String(current) } }
+		} catch (err) {
+			const error = err as ApiClientError
+			return { success: false, error: error.response?.data?.error || i18n.t('api.auth.sessionsLoadFailed'), status: error.response?.status }
+		}
+	},
+
+	/**
+	 * Closes one session of the account (`DELETE /auth/sessions/:id`, requires auth).
+	 * The server only deletes sessions owned by the caller (404 otherwise).
+	 *
+	 * @param id - Session id from `getSessions`.
+	 * @returns `{ success, error?, status? }`
+	 */
+	deleteSession: async (id: string | number): Promise<ApiResult<unknown>> => {
+		try {
+			await apiClient.delete(`/auth/sessions/${encodeURIComponent(String(id))}`, { silent: true })
+			return { success: true }
+		} catch (err) {
+			const error = err as ApiClientError
+			// 404 = ya no existía (expiró o se cerró desde otro lado): para la lista es lo mismo
+			if (error.response?.status === 404) return { success: true }
+			return { success: false, error: error.response?.data?.error || i18n.t('api.auth.sessionDeleteFailed'), status: error.response?.status }
+		}
+	},
+
+	/**
+	 * Closes every OTHER session of the account and keeps this one (`DELETE /auth/logout`,
+	 * requires a full-access token). Also revokes their push tokens server-side.
+	 *
+	 * @returns `{ success, error?, status? }`
+	 */
+	logoutOtherSessions: async (): Promise<ApiResult<unknown>> => {
+		try {
+			await apiClient.delete('/auth/logout', { silent: true })
+			return { success: true }
+		} catch (err) {
+			const error = err as ApiClientError
+			return { success: false, error: error.response?.data?.error || i18n.t('api.auth.sessionsLogoutOthersFailed'), status: error.response?.status }
 		}
 	},
 

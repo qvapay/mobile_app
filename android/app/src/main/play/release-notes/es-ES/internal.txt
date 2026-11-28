@@ -1,5 +1,7 @@
-Novedades de QvaPay 3.16.11:
-• Tienda: repetir una compra de gift card o una recarga tras un corte de conexión ya no la cobra dos veces.
-• Lo mismo en GOLD con saldo y en los depósitos y retiros de ahorros.
-• Verificación de SSN: al agotar los intentos, el enlace lleva al sitio de soporte.
+Novedades de QvaPay 3.16.12:
+• P2P: al crear una oferta escribe la tasa (1 QUSD = …) y el total se calcula solo.
+• Ajustes → Seguridad → Sesiones activas: mira dónde está abierta tu cuenta y cierra las que no reconozcas.
+• La tarjeta prepago BANDEC ahora aparece como TROPICAL.
+• Tienda, GOLD y ahorros: repetir una operación tras un corte de conexión ya no la cobra dos veces.
+• Android: elige imágenes desde el explorador de archivos si no hay galería.
 • Arreglos y estabilidad.

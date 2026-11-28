@@ -12,6 +12,7 @@ import { sanitizeAmountInput } from '../../helpers/amountInput'
 import type { Coin, Decimal } from '../../types/domain'
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
+import { displayTick } from '../../helpers/displayTick'
 
 const formatBalance = (val?: Decimal | null) => {
 	if (!val) { return '0.00' }
@@ -81,7 +82,7 @@ const WithdrawAmountCard = ({ amountQUSD, amountCoin, onChangeQUSD, onChangeAmou
 					label={t('withdraw.amountCard.receive')}
 					hint={selectedCoin?.network ?? undefined}
 					token={{
-						symbol: selectedCoin?.tick ?? t('withdraw.amountCard.coinPlaceholder'),
+						symbol: selectedCoin ? displayTick(selectedCoin.tick) : t('withdraw.amountCard.coinPlaceholder'),
 						icon: selectedCoin ? { kind: 'wallet', logoTick: selectedCoin.logo, networkTick: selectedCoin.network ?? null } : { kind: 'balance' },
 						onPress: onOpenCoinPicker,
 					}}

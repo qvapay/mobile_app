@@ -100,6 +100,7 @@ export const ROUTES = {
 	ENTERPRISE: "Enterprise",
 	ENTERPRISE_REGISTER: "EnterpriseRegister",
 	CONNECTED_MINIAPPS: "ConnectedMiniApps",
+	SESSIONS: "Sessions",
 
 	// Invest Screens
 	SAVINGS_SCREEN: "Savings",

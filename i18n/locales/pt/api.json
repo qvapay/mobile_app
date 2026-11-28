@@ -19,7 +19,10 @@
 		"passkeyRegisterVerifyFailed": "Erro ao verificar o registro",
 		"passkeyLoginOptionsFailed": "Erro ao gerar opções de autenticação",
 		"passkeyLoginVerifyFailed": "Erro ao verificar a autenticação",
-		"resetPasswordFailed": "Não foi possível solicitar a redefinição de senha"
+		"resetPasswordFailed": "Não foi possível solicitar a redefinição de senha",
+		"sessionsLoadFailed": "Não foi possível carregar as sessões",
+		"sessionDeleteFailed": "Não foi possível encerrar a sessão",
+		"sessionsLogoutOthersFailed": "Não foi possível encerrar as outras sessões"
 	},
 	"user": {
 		"kycSessionFailed": "Não foi possível obter a sessão de verificação",

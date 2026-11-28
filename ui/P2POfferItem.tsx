@@ -44,6 +44,7 @@ import {
 } from '../screens/p2p/p2pOfferCard'
 import type { CardAction, RateTrend } from '../screens/p2p/p2pOfferCard'
 import { activePause } from '../screens/p2p/p2pPause'
+import { displayTick } from '../helpers/displayTick'
 
 /** Ancho fijo del botón de operar: la columna derecha de la card. */
 const ACTION_WIDTH = 112
@@ -132,7 +133,7 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 	const isOwner = user!.uuid === offer.User?.uuid
 	const myOrder = offer.my_order || null
 	const flexible = isFlexibleOffer(offer)
-	const coinName = offer.Coin?.name || offer.coin
+	const coinName = offer.Coin?.name || displayTick(offer.coin)
 	const small = theme.typography.fontSize.xxs
 
 	// Tasa y desviación frente al promedio de su moneda

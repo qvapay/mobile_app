@@ -69,6 +69,8 @@ export type SettingsStackParamList = {
 	Enterprise: undefined
 	EnterpriseRegister: undefined
 	ConnectedMiniApps: undefined
+	/** Sesiones abiertas de la cuenta (app y web), como la pestaña Seguridad de la web. */
+	Sessions: undefined
 }
 
 export type RootStackParamList = {

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { View, Text, Pressable, Switch, StyleSheet } from 'react-native'
+import { View, Text, TextInput, Pressable, Switch, StyleSheet } from 'react-native'
 import { SurfaceHost } from '../../ui/SurfaceContext'
 import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +10,9 @@ import QPInput from '../../ui/particles/QPInput'
 import QPSwitch from '../../ui/particles/QPSwitch'
 import P2PApplicantRequirementsPicker from './P2PApplicantRequirementsPicker'
 import { activeRequirementsCount, P2P_MESSAGE_MAX } from './p2pApplicantRequirements'
+import { applyAmount, applyRate, applyReceive, receiveDecimals } from './p2pCreateRate'
+import type { RateFields } from './p2pCreateRate'
+import { scaleType } from '../../theme/themeUtils'
 
 import { isWalletFieldName } from '../../helpers/addressHighlight'
 import type { Theme } from '../../theme/ThemeContext'
@@ -40,6 +43,7 @@ type P2PCreateFormProps = {
 
 const keyFromFieldName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 import { percentAmount, sanitizeAmountInput } from '../../helpers/amountInput'
+import { displayTick } from '../../helpers/displayTick'
 
 // Create-offer form body: type switch, QUSD⇄coin amounts, live ratio, per-coin
 // account fields, advanced options and the optional GOLD custom message.
@@ -48,7 +52,7 @@ const PERCENT_CHIPS = [25, 50, 100] as const
 const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm, onChangeWorkingField, onOpenCoinPicker, onLaunchSavedMethods, canCreateFlexible, onRevealAdvanced, user, theme, textStyles, containerStyles }: P2PCreateFormProps) => {
 
 	const { t } = useTranslation()
-	const { type, amount, receive, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
+	const { type, amount, receive, rate, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
 	const isGold = !!user?.golden_check
 	const advancedCount = [onlyVIP, privateOffer, isGold && !!message.trim()].filter(Boolean).length + activeRequirementsCount(requirements)
 
@@ -59,6 +63,17 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 
 	const balance = Number(user?.balance) || 0
 
+	// Importe, recibido y tasa se mueven juntos (reglas en p2pCreateRate): solo se
+	// escribe lo que cambió
+	const decimals = receiveDecimals(selectedCoin)
+	const fields: RateFields = { amount, receive, rate }
+	const setRateFields = (next: RateFields) => {
+		if (next.amount !== amount) onField('amount', next.amount)
+		if (next.receive !== receive) onField('receive', next.receive)
+		if (next.rate !== rate) onField('rate', next.rate)
+	}
+	const onAmount = (v: string) => setRateFields(applyAmount(fields, v, decimals))
+
 	/**
 	 * Porcentajes del saldo, solo al VENDER: comprando se entrega moneda, no saldo, así que
 	 * un chip sobre el saldo QvaPay no significaría nada.
@@ -67,17 +82,36 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 		? PERCENT_CHIPS.map(percent => ({
 			key: String(percent),
 			label: percent === 100 ? t('p2p.create.form.max') : `${percent}%`,
-			onPress: () => onField('amount', percentAmount(balance, percent)),
+			onPress: () => onAmount(percentAmount(balance, percent)),
 		}))
 		: undefined
 
-	// La tasa vivía en una línea aparte bajo las tarjetas; ahora ocupa el sitio del saldo
-	// en la segunda, que es donde se mira mientras se teclea
-	const paid = parseFloat(amount)
-	const got = parseFloat(receive)
-	const rateLabel = selectedCoin && paid > 0 && got > 0
-		? `1 QUSD = ${(got / paid).toFixed(4)} ${selectedCoin.tick}`
-		: ''
+	// La tasa ocupa el sitio del saldo en la segunda tarjeta, que es donde se mira
+	// mientras se teclea, y se EDITA ahí (como en la web): quien publica varias ofertas
+	// pone su tasa una vez y cada importe calcula lo que recibe
+	const rateField = selectedCoin ? (
+		<View style={styles.rateRow}>
+			<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>1 QUSD =</Text>
+			<TextInput
+				value={rate}
+				onChangeText={(v) => setRateFields(applyRate(fields, sanitizeAmountInput(v, 8), decimals))}
+				placeholder="0"
+				placeholderTextColor={theme.colors.placeholder}
+				keyboardType="decimal-pad"
+				maxLength={16}
+				selectTextOnFocus
+				accessibilityLabel={t('p2p.create.form.rate', { tick: displayTick(selectedCoin.tick) })}
+				style={[styles.rateInput, {
+					height: scaleType(theme, 26),
+					backgroundColor: theme.colors.primary + '18',
+					color: theme.colors.primary,
+					fontFamily: theme.typography.fontFamily.semiBold,
+					fontSize: theme.typography.fontSize.sm,
+				}]}
+			/>
+			<Text style={[textStyles.h6, styles.rateTick, { color: theme.colors.secondaryText }]} numberOfLines={1}>{displayTick(selectedCoin.tick)}</Text>
+		</View>
+	) : undefined
 
 	return (
 		<>
@@ -103,7 +137,7 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 						icon: { kind: 'wallet', logoTick: 'qusd', networkTick: null },
 					}}
 					amount={amount}
-					onChangeAmount={(v: string) => onField('amount', sanitizeAmountInput(v))}
+					onChangeAmount={(v: string) => onAmount(sanitizeAmountInput(v))}
 					chips={chips}
 					fiatLabel=""
 					balanceLabel={`$${user?.balance || 0}`}
@@ -119,14 +153,15 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 					label={type === 'buy' ? t('p2p.create.form.send') : t('p2p.create.form.receive')}
 					hint={selectedCoin?.network ?? undefined}
 					token={{
-						symbol: selectedCoin?.tick ?? t('p2p.common.coin'),
+						symbol: selectedCoin ? displayTick(selectedCoin.tick) : t('p2p.common.coin'),
 						icon: selectedCoin ? { kind: 'wallet', logoTick: selectedCoin.logo, networkTick: selectedCoin.network ?? null } : { kind: 'balance' },
 						onPress: onOpenCoinPicker,
 					}}
 					amount={receive}
-					onChangeAmount={(v: string) => onField('receive', sanitizeAmountInput(v, 8))}
+					onChangeAmount={(v: string) => setRateFields(applyReceive(fields, sanitizeAmountInput(v, 8)))}
 					fiatLabel=""
-					balanceLabel={rateLabel}
+					balanceLabel=""
+					balanceAccessory={rateField}
 					accessibilityLabel={type === 'buy' ? t('p2p.create.form.send') : t('p2p.create.form.receive')}
 				/>
 			</View>
@@ -279,6 +314,10 @@ const styles = StyleSheet.create({
 	flipWrap: { alignItems: 'center', marginVertical: -(FLIP_BUTTON_SIZE / 2) + 3, zIndex: 2, elevation: 2 },
 	badge: { marginLeft: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
 	goldTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+	rateRow: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+	// Píldora teñida como los chips de porcentaje: se lee como tocable sin icono de lápiz
+	rateInput: { minWidth: 56, maxWidth: 140, paddingHorizontal: 8, paddingVertical: 0, borderRadius: 8, textAlign: 'center' },
+	rateTick: { flexShrink: 1 },
 	divider: { height: StyleSheet.hairlineWidth, marginVertical: 2 },
 	switchRow: {
 		paddingVertical: 4,

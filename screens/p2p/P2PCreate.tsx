@@ -49,6 +49,8 @@ export type P2PCreateFormState = {
 	type: "buy" | "sell"
 	amount: string
 	receive: string
+	/** Tasa «1 QUSD = X moneda» (solo de la UI: el servidor recibe `amount` y `receive`). */
+	rate: string
 	message: string
 	advancedOpen: boolean
 	onlyVIP: boolean
@@ -110,7 +112,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 
 	// Offer form
 	const scrollRef = useRef<ScrollViewInstance>(null)
-	const [form, dispatchForm] = useReducer(setFieldReducer<P2PCreateFormState>, { type: "buy", amount: "", receive: "", message: "", advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: "", orderMax: "", requirements: EMPTY_REQUIREMENTS } as P2PCreateFormState)
+	const [form, dispatchForm] = useReducer(setFieldReducer<P2PCreateFormState>, { type: "buy", amount: "", receive: "", rate: "", message: "", advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: "", orderMax: "", requirements: EMPTY_REQUIREMENTS } as P2PCreateFormState)
 	const { type, amount, receive, message, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
 	// Crear por rango exige KYC (403 FLEXIBLE_NOT_ENABLED si no; antes era solo VIP). En
 	// la práctica siempre se cumple: el gate del P2P ya pide KYC para llegar aquí
@@ -162,6 +164,11 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 
 	// Handle coin selection
 	const handleCoinSelect = (selected: Coin) => {
+		// La tasa y lo recibido van en la moneda de antes: con otra no significan nada
+		if (selectedCoin && selectedCoin.tick !== selected.tick) {
+			setFormField("rate", "")
+			setFormField("receive", "")
+		}
 		setSelectedCoin(selected)
 		setShowCoinPicker(false)
 		setWorkingForm({})

@@ -7,6 +7,8 @@
  * (las guarda QPCoinPicker bajo `RECENT_COINS_KEY`) y las populares de relleno.
  */
 
+import { displayTick } from '../../helpers/displayTick'
+
 export type QuickCoin = { tick: string, label: string }
 
 /** Clave de AsyncStorage con los ticks recientes del selector (la escribe QPCoinPicker). */
@@ -42,7 +44,7 @@ export function composeQuickCoins(
 		if (!tick || out.length >= max || out.some(c => c.tick === tick)) { return }
 		out.push({ tick, label })
 	}
-	const labelFor = (tick: string) => defaults.find(d => d.tick === tick)?.label ?? tick
+	const labelFor = (tick: string) => defaults.find(d => d.tick === tick)?.label ?? displayTick(tick)
 	if (selected?.tick) { push(selected.tick, labelFor(selected.tick)) }
 	for (const tick of recents) { push(tick, labelFor(tick)) }
 	for (const coin of defaults) { push(coin.tick, coin.label) }

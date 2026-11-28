@@ -13,6 +13,7 @@ import { sanitizeAmountInput } from "../../helpers/amountInput"
 import type { Theme } from "../../theme/ThemeContext"
 import type { TextStyles } from "../../theme/themeUtils"
 import type { P2PFiltersState } from "./useP2PFilters"
+import { displayTick } from '../../helpers/displayTick'
 
 type P2PFiltersModalProps = {
 	visible: boolean
@@ -63,7 +64,7 @@ const P2PFiltersModal = ({ visible, onClose, filters, setFilter, onOpenCoinPicke
 							<Text style={textStyles.h6}>{t('p2p.common.coin')}</Text>
 							<QPAssetPill
 								icon={selectedCoin ? { kind: 'wallet', logoTick: selectedCoin.logo ?? selectedCoin.tick, networkTick: selectedCoin.network ?? null } : null}
-								symbol={selectedCoin?.tick}
+								symbol={selectedCoin ? displayTick(selectedCoin.tick) : undefined}
 								placeholder={t('p2p.filters.select')}
 								onPress={onOpenCoinPicker}
 							/>

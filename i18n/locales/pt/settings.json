@@ -59,7 +59,8 @@
 			"walletSettings": "Minha carteira",
 			"walletSettingsHint": "Endereços, frase secreta e excluir",
 			"connectedApps": "Apps conectadas",
-			"lightningAddress": "Lightning Address"
+			"lightningAddress": "Lightning Address",
+			"sessions": "Sessões ativas"
 		},
 		"status": {
 			"active": "Ativo"
@@ -1209,5 +1210,22 @@
 			"emailSendFailed": "Não foi possível enviar o código. Verifique o e-mail ou tente mais tarde.",
 			"unavailable": "Não foi possível registrar a alteração. Seu e-mail continua o mesmo: tente de novo em alguns minutos."
 		}
+	},
+	"sessions": {
+		"title": "Sessões ativas",
+		"subtitle": "Dispositivos e navegadores com sua conta aberta. Se não reconhecer algum, encerre-o e troque sua senha.",
+		"current": "Este dispositivo",
+		"lastActive": "Ativa há {{time}}",
+		"ip": "IP {{ip}}",
+		"unknownDevice": "Dispositivo desconhecido",
+		"close": "Encerrar",
+		"closeA11y": "Encerrar a sessão de {{name}}",
+		"closed": "Sessão encerrada",
+		"empty": "Esta é a sua única sessão aberta.",
+		"retry": "Não foi possível carregar. Toque para tentar de novo",
+		"closeOthers": "Encerrar as outras sessões",
+		"closeOthersTitle": "Encerrar as outras sessões?",
+		"closeOthersBody": "Sua conta será encerrada em todos os outros dispositivos e navegadores. Esta continuará aberta. Se você usa tokens de API, eles também deixarão de funcionar.",
+		"closedOthers": "As outras sessões foram encerradas"
 	}
 }

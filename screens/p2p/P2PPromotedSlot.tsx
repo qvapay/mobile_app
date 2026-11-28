@@ -12,6 +12,7 @@ import { promoUsd } from './p2pPromo'
 
 import type { P2PMarketAverages, P2PPromoOfferType, P2PPromoSlot, P2PPromoted } from '../../types/domain'
 import type { RootStackParamList } from '../../types/navigation'
+import { displayTick } from '../../helpers/displayTick'
 
 type P2PPromotedSlotProps = {
 	/** Puesto ocupado y visible del par: su oferta va arriba con borde dorado. */
@@ -69,7 +70,7 @@ const P2PPromotedSlot = ({ promoted, freeSlot, navigation, marketAverages }: P2P
 		return (
 			<QPPressable onPress={() => open(freeSlot)} variant="opacity" style={styles.freeRow} testID="p2p-promo-free">
 				<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
-					{t('p2p.promo.market.free', { coin: freeSlot.coin, side: side(freeSlot.offer_type) })}{' '}
+					{t('p2p.promo.market.free', { coin: displayTick(freeSlot.coin), side: side(freeSlot.offer_type) })}{' '}
 					<Text style={[styles.link, { color: gold, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{t('p2p.promo.market.freeCta', { price: promoUsd(freeSlot.start_price) })}
 					</Text>
