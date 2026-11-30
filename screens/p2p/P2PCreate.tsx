@@ -43,6 +43,7 @@ import type { RootStackParamList } from "../../types/navigation"
 import type { Coin, CoinWorkingField, P2POffer } from "../../types/domain"
 import { detailsToForm, methodsForCoin, unwrapMethodsPayload } from "../withdraw/paymentMethodDetails"
 import type { SavedPaymentMethod } from "../withdraw/paymentMethodDetails"
+import type { RateSource } from "./p2pCreateRate"
 
 /** Estado del formulario de creación (montos como string: son inputs). */
 export type P2PCreateFormState = {
@@ -51,6 +52,8 @@ export type P2PCreateFormState = {
 	receive: string
 	/** Tasa «1 QUSD = X moneda» (solo de la UI: el servidor recibe `amount` y `receive`). */
 	rate: string
+	/** De dónde salió la tasa (ver `RateSource`): decide si un importe nuevo la respeta o la sigue. */
+	rateFrom: RateSource
 	message: string
 	advancedOpen: boolean
 	onlyVIP: boolean
@@ -112,7 +115,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 
 	// Offer form
 	const scrollRef = useRef<ScrollViewInstance>(null)
-	const [form, dispatchForm] = useReducer(setFieldReducer<P2PCreateFormState>, { type: "buy", amount: "", receive: "", rate: "", message: "", advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: "", orderMax: "", requirements: EMPTY_REQUIREMENTS } as P2PCreateFormState)
+	const [form, dispatchForm] = useReducer(setFieldReducer<P2PCreateFormState>, { type: "buy", amount: "", receive: "", rate: "", rateFrom: "", message: "", advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: "", orderMax: "", requirements: EMPTY_REQUIREMENTS } as P2PCreateFormState)
 	const { type, amount, receive, message, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
 	// Crear por rango exige KYC (403 FLEXIBLE_NOT_ENABLED si no; antes era solo VIP). En
 	// la práctica siempre se cumple: el gate del P2P ya pide KYC para llegar aquí
@@ -167,6 +170,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 		// La tasa y lo recibido van en la moneda de antes: con otra no significan nada
 		if (selectedCoin && selectedCoin.tick !== selected.tick) {
 			setFormField("rate", "")
+			setFormField("rateFrom", "")
 			setFormField("receive", "")
 		}
 		setSelectedCoin(selected)

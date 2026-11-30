@@ -8,8 +8,17 @@
 
 import type { Coin } from '../../types/domain'
 
-/** Los tres números del formulario, como los strings de sus inputs. */
-export type RateFields = { amount: string, receive: string, rate: string }
+/**
+ * De dónde salió la tasa. `typed` (la tecleó el usuario) y `total` (salió al editar lo
+ * recibido con un importe puesto) quedan fijas: cada importe nuevo recalcula lo recibido.
+ * `amount` salió de un importe que se está tecleando con lo recibido ya puesto, y es
+ * provisional: el «1» de «10» no es el importe, así que mientras se teclea, lo recibido se
+ * queda y la tasa lo sigue. Vacío: no hay tasa (una tasa sin origen cuenta como fija).
+ */
+export type RateSource = 'typed' | 'total' | 'amount' | ''
+
+/** Los tres números del formulario, como los strings de sus inputs, y de dónde salió la tasa. */
+export type RateFields = { amount: string, receive: string, rate: string, rateFrom?: RateSource }
 
 /** QUSD: centavos, igual que el resto de importes de saldo. */
 const AMOUNT_DECIMALS = 2
@@ -37,15 +46,18 @@ export const trimFixed = (value: number, decimals: number): string => {
 export const formatRate = (rate: number): string => trimFixed(rate, rate >= 1 ? 4 : 8)
 
 /**
- * Se teclea el importe en QUSD. Con tasa, lo recibido sale de ella (vaciar el importe
- * vacía lo recibido); sin tasa y con lo recibido puesto, la tasa sale de los dos.
+ * Se teclea el importe en QUSD. Con una tasa fija, lo recibido sale de ella (vaciar el
+ * importe vacía lo recibido). Sin ella y con lo recibido puesto, lo recibido se queda y la
+ * tasa sale de los dos en cada tecla: provisional hasta que se edite otra cosa.
  */
 export function applyAmount(fields: RateFields, amount: string, decimals: number): RateFields {
 	const paid = positive(amount)
 	const rate = positive(fields.rate)
-	if (rate) return { ...fields, amount, receive: paid ? trimFixed(paid * rate, decimals) : '' }
+	if (rate && fields.rateFrom !== 'amount') return { ...fields, amount, receive: paid ? trimFixed(paid * rate, decimals) : '' }
 	const got = positive(fields.receive)
-	if (paid && got) return { ...fields, amount, rate: formatRate(got / paid) }
+	if (paid && got) return { ...fields, amount, rate: formatRate(got / paid), rateFrom: 'amount' }
+	// Sin importe, o sin lo recibido, la tasa que salió de ellos ya no dice nada
+	if (fields.rateFrom === 'amount') return { ...fields, amount, rate: '', rateFrom: '' }
 	return { ...fields, amount }
 }
 
@@ -56,7 +68,7 @@ export function applyAmount(fields: RateFields, amount: string, decimals: number
 export function applyReceive(fields: RateFields, receive: string): RateFields {
 	const got = positive(receive)
 	const paid = positive(fields.amount)
-	if (paid) return { ...fields, receive, rate: got ? formatRate(got / paid) : fields.rate }
+	if (paid) return got ? { ...fields, receive, rate: formatRate(got / paid), rateFrom: 'total' } : { ...fields, receive }
 	const rate = positive(fields.rate)
 	if (rate && got) return { ...fields, receive, amount: trimFixed(got / rate, AMOUNT_DECIMALS) }
 	return { ...fields, receive }
@@ -67,11 +79,12 @@ export function applyReceive(fields: RateFields, receive: string): RateFields {
  * importe, lo recibido se queda y el importe sale de la tasa.
  */
 export function applyRate(fields: RateFields, rate: string, decimals: number): RateFields {
+	const typed = { ...fields, rate, rateFrom: 'typed' as const }
 	const r = positive(rate)
-	if (!r) return { ...fields, rate }
+	if (!r) return typed
 	const paid = positive(fields.amount)
-	if (paid) return { ...fields, rate, receive: trimFixed(paid * r, decimals) }
+	if (paid) return { ...typed, receive: trimFixed(paid * r, decimals) }
 	const got = positive(fields.receive)
-	if (got) return { ...fields, rate, amount: trimFixed(got / r, AMOUNT_DECIMALS) }
-	return { ...fields, rate }
+	if (got) return { ...typed, amount: trimFixed(got / r, AMOUNT_DECIMALS) }
+	return typed
 }

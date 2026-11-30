@@ -52,7 +52,7 @@ const PERCENT_CHIPS = [25, 50, 100] as const
 const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm, onChangeWorkingField, onOpenCoinPicker, onLaunchSavedMethods, canCreateFlexible, onRevealAdvanced, user, theme, textStyles, containerStyles }: P2PCreateFormProps) => {
 
 	const { t } = useTranslation()
-	const { type, amount, receive, rate, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
+	const { type, amount, receive, rate, rateFrom, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
 	const isGold = !!user?.golden_check
 	const advancedCount = [onlyVIP, privateOffer, isGold && !!message.trim()].filter(Boolean).length + activeRequirementsCount(requirements)
 
@@ -66,11 +66,12 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 	// Importe, recibido y tasa se mueven juntos (reglas en p2pCreateRate): solo se
 	// escribe lo que cambió
 	const decimals = receiveDecimals(selectedCoin)
-	const fields: RateFields = { amount, receive, rate }
+	const fields: RateFields = { amount, receive, rate, rateFrom }
 	const setRateFields = (next: RateFields) => {
 		if (next.amount !== amount) onField('amount', next.amount)
 		if (next.receive !== receive) onField('receive', next.receive)
 		if (next.rate !== rate) onField('rate', next.rate)
+		if ((next.rateFrom ?? '') !== rateFrom) onField('rateFrom', next.rateFrom ?? '')
 	}
 	const onAmount = (v: string) => setRateFields(applyAmount(fields, v, decimals))
 
