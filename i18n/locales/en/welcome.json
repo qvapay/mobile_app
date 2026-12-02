@@ -19,7 +19,8 @@
 		"createAccount": "Create account",
 		"walletOnly": "I just want a wallet",
 		"openWallet": "Open my wallet",
-		"terms": "By continuing, you accept our <0>Terms and Conditions</0>"
+		"terms": "By continuing, you accept our <0>Terms and Conditions</0>",
+		"confirmPendingEmail": "Confirm your account {{email}}"
 	},
 	"onboard": {
 		"steps": {

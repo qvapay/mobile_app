@@ -22,6 +22,8 @@ export type LoginResult =
 		status?: number
 		notified?: unknown
 		has_otp?: boolean
+		/** 202 de una cuenta con el correo sin confirmar: el código del correo la confirma. */
+		email_unverified?: boolean
 		accessToken?: string
 		tokenType?: string
 		me?: Me
@@ -98,7 +100,7 @@ export const authApi = {
 			})
 
 			// If Prelogin is successful, we return the status and success
-			if (response.status === 202) { return { status: response.status, success: true, notified: response.data.notified, has_otp: response.data.has_otp || false } }
+			if (response.status === 202) { return { status: response.status, success: true, notified: response.data.notified, has_otp: response.data.has_otp || false, email_unverified: response.data.email_unverified === true } }
 
 			// If Login is successful, we return the data, accessToken, tokenType and me
 			return {

@@ -36,6 +36,9 @@ import { toast } from 'sonner-native'
 // Routes
 import { ROUTES } from '../../routes'
 
+// Registro a medias (la app se cerró en el paso del código del correo)
+import { readPendingRegistration } from '../pendingRegistration'
+
 // The login screen is a small state machine (enter credentials → enter 2FA → done).
 // Grouping those fields in one reducer keeps the multi-field transitions atomic —
 // e.g. moving to the 2FA step flips showPin, hasOtp, method and clears the code together.
@@ -47,13 +50,15 @@ type LoginForm = {
 	hasOtp: boolean
 	method: 'pin' | 'otp'
 	code: string
+	/** El 202 es de una cuenta con el correo sin confirmar (registro a medias). */
+	emailUnverified: boolean
 }
 
 type LoginFormAction =
 	| { type: 'set', field: string, value: string }
 	| { type: 'setMethod', method: 'pin' | 'otp' }
-	| { type: 'enterTwoFactor', hasOtp: boolean }
-	| { type: 'enterTwoFactorWithCreds', email: string, password: string, hasOtp: boolean }
+	| { type: 'enterTwoFactor', hasOtp: boolean, emailUnverified?: boolean }
+	| { type: 'enterTwoFactorWithCreds', email: string, password: string, hasOtp: boolean, emailUnverified?: boolean }
 
 /**
  * Forma REAL de `security_warning` en la respuesta de login. `LoginResult` lo
@@ -62,7 +67,7 @@ type LoginFormAction =
  */
 type SecurityWarning = { message?: string, count: number }
 
-const initialForm: LoginForm = { email: '', password: '', showPin: false, hasOtp: false, method: 'pin', code: '' }
+const initialForm: LoginForm = { email: '', password: '', showPin: false, hasOtp: false, method: 'pin', code: '', emailUnverified: false }
 
 function formReducer(state: LoginForm, action: LoginFormAction): LoginForm {
 	switch (action.type) {
@@ -72,9 +77,9 @@ function formReducer(state: LoginForm, action: LoginFormAction): LoginForm {
 			// Switching method resets the entered code
 			return { ...state, method: action.method, code: '' }
 		case 'enterTwoFactor':
-			return { ...state, showPin: true, hasOtp: action.hasOtp, method: 'pin', code: '' }
+			return { ...state, showPin: true, hasOtp: action.hasOtp, method: 'pin', code: '', emailUnverified: !!action.emailUnverified }
 		case 'enterTwoFactorWithCreds':
-			return { ...state, email: action.email, password: action.password, showPin: true, hasOtp: action.hasOtp, method: 'pin', code: '' }
+			return { ...state, email: action.email, password: action.password, showPin: true, hasOtp: action.hasOtp, method: 'pin', code: '', emailUnverified: !!action.emailUnverified }
 		default:
 			return state
 	}
@@ -89,7 +94,7 @@ function formReducer(state: LoginForm, action: LoginFormAction): LoginForm {
  * Client-side throttle mirrors the backend: 60s lockout after 5 failed attempts.
  * HIBP leaked-password results (warning or forced reset) surface in LeakedPasswordModal.
  */
-const LoginScreen = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'Login'>) => {
+const LoginScreen = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Login'>) => {
 
 	// Idioma activo
 	const { t } = useTranslation()
@@ -104,8 +109,21 @@ const LoginScreen = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 	// Auth Context
 	const { login, loginWithPasskey, requestPin, clearError } = useAuth()
 
-	// Login flow state machine
-	const [form, dispatch] = useReducer(formReducer, initialForm)
+	// Login flow state machine (el correo puede llegar precargado: retomar un registro)
+	const [form, dispatch] = useReducer(formReducer, { ...initialForm, email: route?.params?.email ?? '' })
+
+	// Registro a medias: correo precargado y una línea que explica qué hacer
+	const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+	useEffect(() => {
+		let cancelled = false
+		readPendingRegistration().then(pending => {
+			if (cancelled || !pending) return
+			setPendingEmail(pending.email)
+			if (!route?.params?.email) dispatch({ type: 'set', field: 'email', value: pending.email })
+		})
+		return () => { cancelled = true }
+	}, [route?.params?.email])
+	const showPendingHint = !form.showPin && !!pendingEmail && pendingEmail.trim().toLowerCase() === form.email.trim().toLowerCase()
 	const expectedCodeLength = form.method === 'otp' ? 6 : 4
 
 	// Independent state slices
@@ -157,7 +175,7 @@ const LoginScreen = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 
 			if (result.status === 202) {
 				await updateSettings('appearance', { firstTime: false })
-				dispatch({ type: 'enterTwoFactorWithCreds', email: credentials.email, password: credentials.password, hasOtp: result.has_otp || false })
+				dispatch({ type: 'enterTwoFactorWithCreds', email: credentials.email, password: credentials.password, hasOtp: result.has_otp || false, emailUnverified: result.email_unverified === true })
 			}
 		} catch (err) {
 			toast.error(t('auth.login.toasts.biometricError'))
@@ -219,7 +237,7 @@ const LoginScreen = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 			// Si el prelogin es exitoso (HTTP 202), muestra el PIN Input
 			if (result.status === 202) {
 				await updateSettings('appearance', { firstTime: false })
-				dispatch({ type: 'enterTwoFactor', hasOtp: result.has_otp || false })
+				dispatch({ type: 'enterTwoFactor', hasOtp: result.has_otp || false, emailUnverified: result.email_unverified === true })
 			}
 			// Login directo exitoso (sin 2FA) — ofrecer biometría y verificar security_warning
 			if (result.success && result.status !== 202) {
@@ -334,7 +352,10 @@ const LoginScreen = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 			>
 
 				<Text style={textStyles.h1}>{t('auth.login.title')}</Text>
-				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{form.showPin ? (form.method === 'otp' ? t('auth.login.subtitleOtp') : t('auth.login.subtitlePin')) : t('auth.login.subtitleCredentials')}</Text>
+				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{form.showPin ? (form.emailUnverified ? t('auth.login.subtitleEmailUnverified') : form.method === 'otp' ? t('auth.login.subtitleOtp') : t('auth.login.subtitlePin')) : t('auth.login.subtitleCredentials')}</Text>
+				{showPendingHint && (
+					<Text style={[textStyles.h6, { color: theme.colors.primary, marginTop: 8 }]}>{t('auth.login.pendingRegistrationHint')}</Text>
+				)}
 
 				<View style={{ flex: 1, marginVertical: 20 }}>
 					{form.showPin ? (

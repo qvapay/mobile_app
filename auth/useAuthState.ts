@@ -1,6 +1,7 @@
 import { useState, useEffect, useReducer, useRef, useCallback } from 'react'
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { clearPendingRegistration } from './pendingRegistration'
 
 // API
 import { authApi } from '../api/authApi'
@@ -296,6 +297,9 @@ export default function useAuthState() {
 		// ya conoce kyc/vip/gold del usuario, no hace falta etiquetar el dispositivo)
 		syncPushToken(userData.uuid)
 
+		// Entrar con la cuenta de un registro a medias lo da por terminado
+		clearPendingRegistration(userData.email)
+
 		return userData
 	}
 
@@ -329,7 +333,7 @@ export default function useAuthState() {
 			}
 
 			// If Prelogin is successful, we return the status and success
-			if (apiResponse.status === 202) { return { success: true, status: apiResponse.status, notified: apiResponse.notified, has_otp: apiResponse.has_otp } }
+			if (apiResponse.status === 202) { return { success: true, status: apiResponse.status, notified: apiResponse.notified, has_otp: apiResponse.has_otp, email_unverified: apiResponse.email_unverified } }
 
 			// Extract data from API response and establish the session
 			// (el 200 completo siempre trae ambos; el tipo los deja opcionales

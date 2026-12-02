@@ -419,6 +419,8 @@ type StepActionsProps = {
 	onEmailNext: () => void
 	onRegister: () => void
 	onVerifyEmailPin: () => void
+	/** Pide otro código al correo (el del alta caduca a los 10 minutos). */
+	onResendEmailPin: () => void
 	/** `true` cuando el usuario pide reenviar (no avanza de paso). */
 	onSendPhoneCode: (isResend: boolean) => void
 	onVerifyPhoneCode: () => void
@@ -440,7 +442,7 @@ export const StepActions = ({
 	emailPin, phone, phoneCode,
 	resendDisabled, countdownLabel,
 	canGoBack, onBack,
-	onNameNext, onEmailNext, onRegister, onVerifyEmailPin,
+	onNameNext, onEmailNext, onRegister, onVerifyEmailPin, onResendEmailPin,
 	onSendPhoneCode, onVerifyPhoneCode, onSkipPhone,
 	kycOpened, onStartKyc, onKycContinue,
 	onEnablePush, onSkipPush,
@@ -489,6 +491,16 @@ export const StepActions = ({
 				<QPPressable variant="opacity" onPress={onSkipPhone} style={styles.skipLink}>
 					<Text style={skipLinkText}>{t('common.actions.notNow')}</Text>
 				</QPPressable>
+			)}
+
+			{stepKey === 'emailPin' && (
+				<QPButton
+					title={resendDisabled ? countdownLabel : t('auth.register.actions.resendCode')}
+					onPress={onResendEmailPin}
+					disabled={resendDisabled || isLoading}
+					style={{ backgroundColor: theme.colors.surface }}
+					textStyle={{ color: theme.colors.primaryText }}
+				/>
 			)}
 
 			{stepKey === 'phoneCode' && (

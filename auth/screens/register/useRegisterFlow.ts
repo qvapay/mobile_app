@@ -1,4 +1,4 @@
-import type { TextInputInstance } from 'react-native'
+import { Alert, type TextInputInstance } from 'react-native'
 /**
  * Máquina de estados del alta de cuenta: posición del wizard, formulario,
  * códigos de verificación, la sesión SILENCIOSA que se abre al verificar el
@@ -51,11 +51,21 @@ import type { InstallAttribution } from '../../../helpers/installReferrer'
 
 import type { StepKey } from './RegisterSteps'
 
+// Por dónde salió el código del teléfono (Telegram, WhatsApp o el de antes)
+import { phoneCodeChannel } from '../../../helpers/phoneCodeChannel'
+
 // Países (dial code para el paso del código de teléfono)
 import { countries } from '../../../labels/countries'
 
+// Registro a medias: si Android mata la app mientras el usuario está en el
+// correo, al volver se le ofrece confirmar la cuenta desde Login
+import { savePendingRegistration, clearPendingRegistration, readPendingRegistration, isPendingEmail } from '../../pendingRegistration'
+
 // Notifications
 import { toast } from 'sonner-native'
+
+// El backend no manda código para el correo repetido, solo esta prosa (es/en)
+const EMAIL_IN_USE_RE = /ya est[áa] en uso|already (in use|registered|taken)/i
 
 // Un dato por pantalla, estilo fintech: el orden es el del flow
 export const STEPS: readonly StepKey[] = ['name', 'email', 'password', 'emailPin', 'phone', 'phoneCode', 'kyc', 'push']
@@ -183,13 +193,20 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 
 	// El chevron nativo del header (y el swipe/hardware back) navega DENTRO del
 	// wizard: email/password retroceden un paso, phoneCode vuelve al teléfono y
-	// phone (ya autenticado) entra a la app. En name y emailPin se permite salir.
+	// phone (ya autenticado) entra a la app. En name se permite salir; en emailPin
+	// la cuenta ya existe, así que salir se confirma y explica cómo terminarla.
 	// beforeRemove + preventDefault desincroniza el stack en native-stack (la
 	// pantalla ya salió nativamente) — usePreventRemove bloquea el pop nativo.
 	// finishing libera el bloqueo para que el flip a MainStack pueda desmontar la pantalla
-	const backIntercepted = !finishing && ['email', 'password', 'phone', 'phoneCode', 'kyc', 'push'].includes(stepKey)
-	usePreventRemove(backIntercepted, () => {
-		if (stepKey === 'email' || stepKey === 'password') goTo(step - 1)
+	const backIntercepted = !finishing && ['email', 'password', 'emailPin', 'phone', 'phoneCode', 'kyc', 'push'].includes(stepKey)
+	usePreventRemove(backIntercepted, ({ data }) => {
+		if (stepKey === 'emailPin') {
+			Alert.alert(t('auth.register.leaveEmailPin.title'), t('auth.register.leaveEmailPin.body'), [
+				{ text: t('auth.register.leaveEmailPin.stay'), style: 'cancel' },
+				{ text: t('auth.register.leaveEmailPin.leave'), style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+			])
+		}
+		else if (stepKey === 'email' || stepKey === 'password') goTo(step - 1)
 		else if (stepKey === 'phone') goToKycStep()
 		else if (stepKey === 'phoneCode') goTo(STEPS.indexOf('phone'))
 		else if (stepKey === 'kyc') goToPushOrFinish()
@@ -222,9 +239,23 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 				terms: true
 			})
 			if (result.success) {
+				savePendingRegistration(email.trim())
+				// El alta ya mandó un código: «Reenviar» espera su minuto
+				startCountdown(60)
 				goTo(STEPS.indexOf('emailPin'))
 			} else {
-				toast.error(result.error || t('auth.register.toasts.registerFailed'))
+				const message = result.error || t('auth.register.toasts.registerFailed')
+				// Correo ya registrado: lo normal es que sea su propia cuenta a medias
+				// (la app se cerró en el paso del código). Se le lleva a confirmarla
+				const inUse = EMAIL_IN_USE_RE.test(String(message)) || isPendingEmail(await readPendingRegistration(), email)
+				if (inUse) {
+					toast.error(message, {
+						description: t('auth.register.toasts.emailInUseHint'),
+						action: { label: t('auth.register.toasts.emailInUseAction'), onClick: () => navigation.navigate(ROUTES.LOGIN_SCREEN, { email: email.trim() }) },
+					})
+				} else {
+					toast.error(message)
+				}
 			}
 		} catch (err) {
 			toast.error(t('auth.register.toasts.connectionError'))
@@ -245,6 +276,7 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 				// 200), pero un 200 con accessToken SIEMPRE lo trae: cast local
 				sessionRef.current = { accessToken: result.accessToken, me: result.me as Me }
 				await setAuthToken(result.accessToken)
+				clearPendingRegistration()
 				goTo(STEPS.indexOf('phone'))
 			} else {
 				// La condición compuesta de arriba no estrecha a la rama de fallo:
@@ -260,6 +292,24 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 		}
 	}
 
+	// Reenviar el código del correo (el del alta caduca a los 10 minutos).
+	// request-pin vale también para una cuenta con el correo sin confirmar
+	const handleResendEmailPin = async () => {
+		setIsLoading(true)
+		try {
+			const result = await authApi.requestPin({ email: email.trim(), password })
+			if (result.success) {
+				toast.success(t('auth.register.toasts.emailCodeResent'))
+				setEmailPin('')
+				startCountdown(60)
+			} else {
+				toast.error(String(result.error || t('auth.register.toasts.codeSendFailed')))
+			}
+		} catch {
+			toast.error(t('auth.register.toasts.codeSendFailed'))
+		} finally { setIsLoading(false) }
+	}
+
 	// Enviar (o reenviar) el código de teléfono vía Telegram
 	const handleSendPhoneCode = async (isResend = false) => {
 		if (phone.trim().length < 7) {
@@ -270,7 +320,8 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 		try {
 			const result = await userApi.verifyPhone({ phone: phone.trim(), country, verify: false })
 			if (result.success) {
-				toast.success(t('auth.register.toasts.codeSentTelegram'))
+				const channel = phoneCodeChannel(result.data)
+				toast.success(t(channel === 'whatsapp' ? 'auth.register.toasts.codeSentWhatsapp' : channel === 'reused' ? 'auth.register.toasts.codeReused' : 'auth.register.toasts.codeSentTelegram'))
 				startCountdown(60)
 				if (!isResend) { goTo(STEPS.indexOf('phoneCode')) }
 			} else {
@@ -444,7 +495,7 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 		// Reenvío del código de teléfono
 		resendDisabled, countdownLabel,
 		// Acciones por paso
-		handleRegister, handleVerifyEmailPin, handleSendPhoneCode, handleVerifyPhoneCode,
+		handleRegister, handleVerifyEmailPin, handleResendEmailPin, handleSendPhoneCode, handleVerifyPhoneCode,
 		handleStartKyc, handleEnablePush, handleSkipPush, goToKycStep, goToPushOrFinish,
 	}
 }
