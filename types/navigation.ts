@@ -83,7 +83,8 @@ export type RootStackParamList = {
 	MainStack: NavigatorScreenParams<MainTabParamList> | undefined
 
 	// ── Auth ───────────────────────────────────────────────────────────────
-	Login: undefined
+	/** `email`: precarga el correo (retomar un registro sin confirmar). */
+	Login: { email?: string } | undefined
 	Register: undefined
 	/** OBLIGATORIO: RecoverPassword.jsx lee route.params.email sin guard. */
 	RecoverPassword: { email: string }
@@ -93,8 +94,8 @@ export type RootStackParamList = {
 	/** `user_uuid` admite uuid O username (Scan manda username en QR de perfil). */
 	Send: { user_uuid?: string, send_amount?: string } | undefined
 	SendConfirm: { user_uuid: string, send_amount: string, description?: string }
-	/** `amount`/`recipient` se mandan pero la pantalla solo lee `description`. */
-	SendSuccess: { amount?: string, recipient?: Record<string, unknown>, description?: string } | undefined
+	/** `amount`/`recipient` se mandan pero la pantalla solo lee `description` y `duplicate` (el servidor devolvió un envío ya hecho). */
+	SendSuccess: { amount?: string, recipient?: Record<string, unknown>, description?: string, duplicate?: boolean } | undefined
 	Receive: { receive_amount?: string } | undefined
 	NearbyPay: { prefill_amount?: string } | undefined
 	Pay: { uuid: string }

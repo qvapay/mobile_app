@@ -31,6 +31,7 @@
 			"networkErrorTitle": "Erro de rede",
 			"transactionErrorTitle": "Erro na transação",
 			"transactionFailed": "Não foi possível concluir a transação",
+			"sendingInProgress": "Enviando o pagamento, aguarde a resposta antes de sair",
 			"unexpectedError": "Erro inesperado ao processar a transação",
 			"attestationRequired": "Você precisa concluir a certificação OFAC para esta transferência"
 		}

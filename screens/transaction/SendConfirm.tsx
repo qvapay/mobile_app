@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useEffectEvent, useReducer } from 'react'
 import { View, Text, type ScrollViewInstance } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
+import { usePreventRemove } from '@react-navigation/native'
 
 // i18n en call time para los toasts disparados dentro de efectos (usar el `t`
 // del hook ahí obligaría a re-correr el fetch del destinatario al cambiar idioma)
@@ -50,9 +51,10 @@ import { useOnlineStatus } from '../../hooks/OnlineStatusContext'
 // Nearby session — payment ack to the chargee's radar (no-op outside NearbyPay)
 import { getActiveSession } from '../../nearby/session'
 
-// Idempotencia: clave estable por intento — un reintento tras timeout no duplica el envío
-import { makeIdempotencyKey, callWithDuplicateRetry, isNetworkFailure, safeRetryHint } from '../../helpers/idempotency'
-import { useIdempotencyKey } from '../../hooks/useIdempotencyKey'
+// Idempotencia: la clave va atada a los datos del envío (destinatario, importe,
+// concepto), no a la pantalla — salir y volver con el mismo envío sin confirmar
+// reutiliza la clave, y solo un 2xx la suelta
+import { runIdempotent, isDuplicateReplay, isNetworkFailure, safeRetryHint } from '../../helpers/idempotency'
 
 // Tipos
 import type { SendCarouselUser } from './sendQueries'
@@ -123,9 +125,18 @@ const SendConfirm = ({ navigation, route }: Props) => {
 	const hasOTP = !!user?.two_factor_secret
 	const scrollViewRef = useRef<ScrollViewInstance | null>(null)
 
-	// Clave de idempotencia del intento: nace con la pantalla de confirmación y
-	// sobrevive a timeouts, 5xx y toques repetidos — solo rota tras éxito confirmado
-	const idempotencyKeyRef = useIdempotencyKey()
+	// Un envío a la vez: el envío automático al completar el PIN y el toque en
+	// «Confirmar» llegaban a mandar dos peticiones antes del re-render de isLoading
+	const inFlightRef = useRef(false)
+	// El envío terminó bien y la pantalla se va: el bloqueo de salida no aplica
+	const leavingRef = useRef(false)
+
+	// Mientras sale la petición no se puede dejar la pantalla: volver a entrar con
+	// el envío aún sin respuesta era la vía de un segundo envío
+	usePreventRemove(isLoading, ({ data }) => {
+		if (leavingRef.current) { navigation.dispatch(data.action); return }
+		toast(t('transactions.sendConfirm.toasts.sendingInProgress'))
+	})
 
 	// ¿Destinatario nacional cubano? Se precarga al resolver el destinatario y se
 	// confirma al tocar Continuar (fail-closed: si falla, se pide la certificación)
@@ -216,27 +227,38 @@ const SendConfirm = ({ navigation, route }: Props) => {
 			return
 		}
 
+		if (inFlightRef.current) return
+		inFlightRef.current = true
+
 		try {
 			setIsLoading(true)
-			// Ante el 409 "en proceso" se espera y reintenta una vez con la MISMA clave
-			const result = await callWithDuplicateRetry(() => transferApi.transferMoney({
+			// El render corta antes con `if (!recipientUser)`, pero el estrechamiento
+			// no alcanza a este handler (se define arriba del guard)
+			const to = recipientUser!.uuid
+			// Ante el 409 "en proceso" o un 429 se espera y reintenta una vez con la MISMA clave
+			const result = await runIdempotent('transfer', { to, amount: String(send_amount), description }, (idempotencyKey) => transferApi.transferMoney({
 				amount: send_amount,
 				description: description,
-				// El render corta antes con `if (!recipientUser)`, pero el estrechamiento
-				// no alcanza a este handler (se define arriba del guard)
-				to: recipientUser!.uuid,
+				to,
 				pin: pin,
-				idempotencyKey: idempotencyKeyRef.current,
+				idempotencyKey,
 				compliance: complianceRef.current,
 			}))
 
 			if (result.success) {
-				idempotencyKeyRef.current = makeIdempotencyKey()
 				complianceRef.current = null
-				getActiveSession()?.notifyPaymentSent({ toUuid: recipientUser!.uuid, amount: send_amount, txUuid: result.data?.uuid })
-				// `amount`/`recipient` son params muertos (SendSuccess solo lee `description`),
-				// modelados en navigation.ts tal cual viajan — el cast solo los acomoda
-				navigation.navigate(ROUTES.SEND_SUCCESS, { amount: send_amount, recipient: recipientUser as Record<string, unknown>, description: description })
+				// El backend devuelve el uuid en `transaction` (la tx entera en versiones viejas)
+				const sent = result.data as { transaction?: unknown, uuid?: string } | undefined
+				const txUuid = typeof sent?.transaction === 'string' ? sent.transaction : sent?.uuid
+				getActiveSession()?.notifyPaymentSent({ toUuid: to, amount: send_amount, txUuid })
+				// Nada queda armado: ni el PIN ni su paso
+				setPin('')
+				setShowPinStep(false)
+				leavingRef.current = true
+				// replace: SendConfirm sale de la pila y el atrás del éxito no puede volver
+				// a ella. `amount`/`recipient` son params muertos (SendSuccess solo lee
+				// `description` y `duplicate`), modelados en navigation.ts tal cual viajan
+				navigation.replace(ROUTES.SEND_SUCCESS, { amount: send_amount, recipient: recipientUser as Record<string, unknown>, description: description, duplicate: isDuplicateReplay(result) })
 			} else if (isAttestationRequiredError((result.details as { code?: unknown } | undefined)?.code)) {
 				// El backend exige la certificación: vuelta a Continuar ⇒ modal
 				complianceRef.current = null
@@ -250,7 +272,10 @@ const SendConfirm = ({ navigation, route }: Props) => {
 			}
 		} catch (error) {
 			toast.error(t('transactions.common.errorTitle'), { description: (error as Error).message || t('transactions.sendConfirm.toasts.unexpectedError') })
-		} finally { setIsLoading(false) }
+		} finally {
+			inFlightRef.current = false
+			setIsLoading(false)
+		}
 	}
 
 	// Loading state — global loading bar handles the indicator

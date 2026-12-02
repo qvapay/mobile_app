@@ -232,7 +232,8 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 	// Send, Receive and Send Success Screens
 	{ name: ROUTES.SEND, component: Send, options: getHeaderOptions(t('navigation.headers.send')) },
 	{ name: ROUTES.SEND_CONFIRM, component: SendConfirm, options: getHeaderOptions(t('navigation.headers.sendConfirm')) },
-	{ name: ROUTES.SEND_SUCCESS, component: SendSuccess },
+	// Sin gesto atrás: el envío ya salió y SendConfirm se reemplaza al llegar aquí
+	{ name: ROUTES.SEND_SUCCESS, component: SendSuccess, options: { gestureEnabled: false } },
 	{ name: ROUTES.RECEIVE, component: Receive, options: { headerShown: false, animation: 'slide_from_bottom' } },
 
 	// Transaction Screens

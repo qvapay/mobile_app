@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { View, Text } from 'react-native'
+import { View, Text, BackHandler } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -34,6 +34,9 @@ import PushPromptModal from '../../ui/PushPromptModal'
 // In-app review
 import { maybeRequestReview } from '../../helpers/inAppReview'
 
+// Idempotencia: aviso cuando el servidor devolvió un envío ya hecho
+import { duplicateNotice } from '../../helpers/idempotency'
+
 // Tipos
 import type { RootStackParamList } from '../../types/navigation'
 
@@ -49,7 +52,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'SendSuccess'>
  */
 const SendSuccess = ({ navigation, route }: Props) => {
 
-	const { description = '' } = route?.params || {}
+	const { description = '', duplicate = false } = route?.params || {}
 	const parsedDescription = parseTransactionDescription(description)
 
 	// Contexts
@@ -63,6 +66,16 @@ const SendSuccess = ({ navigation, route }: Props) => {
 
 	// Push prompt state
 	const [showPushPrompt, setShowPushPrompt] = useState(false)
+
+	// Atrás del sistema = volver al inicio: detrás solo queda el formulario de envío
+	useEffect(() => {
+		const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+			if (!navigation.isFocused()) return false
+			navigation.navigate(ROUTES.MAIN_STACK)
+			return true
+		})
+		return () => sub.remove()
+	}, [navigation])
 
 	// Play money out sound on mount
 	useEffect(() => {
@@ -93,7 +106,7 @@ const SendSuccess = ({ navigation, route }: Props) => {
 				<LottieView source={require('../../assets/lotties/completed.json')} autoPlay loop={false} style={{ width: 500, height: 350 }} />
 				<Text style={textStyles.h2}>{t('transactions.sendSuccess.title')}</Text>
 				<Text style={[textStyles.h6, { textAlign: 'center', paddingHorizontal: 20, color: theme.colors.secondaryText }]}>
-					{t('transactions.sendSuccess.subtitle')}
+					{duplicate ? duplicateNotice() : t('transactions.sendSuccess.subtitle')}
 				</Text>
 				{parsedDescription.type === 'sticker' && (
 					<View style={{ marginTop: 20 }}>
