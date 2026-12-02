@@ -63,7 +63,8 @@
 		"telegram": {
 			"label": "Telegram vinculado",
 			"description": "Vincule sua conta do Telegram para receber notificações P2P"
-		}
+		},
+		"activating": "Você concluiu as etapas. Estamos ativando seu acesso ao P2P: costuma levar alguns minutos, puxe para baixo para verificar. Se passar mais de uma hora, fale conosco pela Ajuda."
 	},
 	"create": {
 		"buyButton": "Comprar {{amount}}",

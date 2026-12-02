@@ -139,3 +139,19 @@ describe('copy del cupo', () => {
 		expect(formatCapDate('nope')).toBe('')
 	})
 })
+
+describe('depositNeedsKyc', () => {
+	const { depositNeedsKyc } = require('./depositEligibility')
+
+	test('banco y TropiPay sin KYC: el servidor lo rechazaría', () => {
+		expect(depositNeedsKyc('BANK', false)).toBe(true)
+		expect(depositNeedsKyc('tropipay', 0)).toBe(true)
+	})
+
+	test('con KYC, o con otra moneda, no hay nada que avisar', () => {
+		expect(depositNeedsKyc('BANK', true)).toBe(false)
+		expect(depositNeedsKyc('TROPIPAY', 1)).toBe(false)
+		expect(depositNeedsKyc('USDT', false)).toBe(false)
+		expect(depositNeedsKyc(null, false)).toBe(false)
+	})
+})

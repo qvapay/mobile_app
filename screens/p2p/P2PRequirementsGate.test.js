@@ -46,3 +46,20 @@ test('sin gate del servidor, tirar solo relee el perfil', async () => {
 	await act(async () => { await mockPull() })
 	expect(mockRefreshProfile).toHaveBeenCalledTimes(1)
 })
+
+describe('acceso aún sin activar (p2p_enabled)', () => {
+	const text = () => JSON.stringify(tree.toJSON())
+
+	test('con los tres pasos hechos dice que se está activando, no que la cuenta no tiene acceso', async () => {
+		const user = { kyc: 1, phone_verified: 1, telegram_id: 123, p2p_enabled: 0 }
+		await act(async () => { tree = create(<P2PRequirementsGate {...props} user={user} />) })
+		expect(text()).toContain('Estamos activando tu acceso al P2P')
+		expect(text()).not.toContain('aún no tiene acceso')
+	})
+
+	test('con pasos pendientes mantiene el aviso de la cuenta', async () => {
+		const user = { kyc: 1, phone_verified: 0, telegram_id: 123, p2p_enabled: 0 }
+		await act(async () => { tree = create(<P2PRequirementsGate {...props} user={user} />) })
+		expect(text()).toContain('aún no tiene acceso')
+	})
+})

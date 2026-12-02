@@ -24,7 +24,9 @@
 			"resetsOn": "Vuelve a tener cupo el {{date}}.",
 			"rateLimited": "Espera unos segundos antes de crear otro depósito.",
 			"eligibility": "No pudimos comprobar qué métodos de depósito tienes disponibles.",
-			"retry": "Reintentar"
+			"retry": "Reintentar",
+			"kycRequired": "Para depositar con este método necesitas verificar tu identidad. Hazlo en Ajustes → Verificación de identidad.",
+			"railUnavailable": "Este método de pago ya no está disponible para tu cuenta. Elige otro."
 		},
 		"ssnTier": {
 			"remaining": "Te quedan ${{remaining}} de ${{cap}} en 30 días",

@@ -53,8 +53,8 @@ import { fundingAttestationRequired } from '../../helpers/ofacCompliance'
 import type { OfacCompliancePayload } from '../../helpers/ofacCompliance'
 
 // Cupo del nivel ssn (tarjeta/PayPal para personas de EE. UU. con SSN verificado)
-import { capIssue, chargeTotalFor, formatCapAmount, formatCapDate } from './depositEligibility'
-import { DEPOSIT_ELIGIBILITY_KEY } from '../../hooks/useDepositEligibilityQuery'
+import { capIssue, chargeTotalFor, depositNeedsKyc, formatCapAmount, formatCapDate, railFor } from './depositEligibility'
+import { DEPOSIT_ELIGIBILITY_KEY, DEPOSIT_ELIGIBILITY_QUERY } from '../../hooks/useDepositEligibilityQuery'
 import type { SsnCap } from './depositEligibility'
 
 // Tipos
@@ -229,6 +229,19 @@ export default function useDepositOrder({ selectedCoin, amount, isCardCoin, feeM
 		// Cupo del nivel ssn: el servidor respondería 400 DEPOSIT_MONTHLY_LIMIT; mejor decirlo
 		// antes, en la misma tarjeta inline que el aviso de "por encima del máximo" de Retirar
 		const tick = selectedCoin.tick
+		// Banco y TropiPay exigen KYC: el servidor respondería «Método de pago no soportado
+		// para este usuario» sin decir por qué
+		if (depositNeedsKyc(tick, user?.kyc)) { setError(t('add.index.errors.kycRequired')); return }
+		// Tarjeta y PayPal: la elegibilidad del selector puede venir del disco (VIP o GOLD
+		// caducados, otro país detectado). Se pregunta al servidor antes de crear la orden
+		const rail = railFor(tick)
+		if (rail) {
+			setIsLoading(true)
+			const fresh = await queryClient.fetchQuery({ ...DEPOSIT_ELIGIBILITY_QUERY, staleTime: 0 }).catch(() => null)
+			setIsLoading(false)
+			// Sin respuesta decide el servidor; con una que lo niega no se crea nada
+			if (fresh && fresh[rail]?.eligible !== true) { setError(t('add.index.errors.railUnavailable')); return }
+		}
 		const issue = capIssue(chargeTotalFor({ tick, amount, feeMode, feeRate: cardFeeRate }), ssnCap)
 		if (issue) { setError(capMessage(ssnCap?.remaining ?? 0, ssnCap?.resetsAt ?? null)); return }
 		// Certificación del uso previsto de los fondos ANTES de crear la orden
