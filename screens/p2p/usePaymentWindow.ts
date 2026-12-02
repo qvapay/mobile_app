@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { serverNow } from "../../helpers/serverClock"
 
 /** Urgencia de la ventana de pago: 'ok' (≥15 min), 'warn' (<15) y 'low' (<5). */
 export type PaymentWindowTone = 'ok' | 'warn' | 'low'
@@ -22,11 +23,14 @@ export default function usePaymentWindow(expiresAtIso: string | null | undefined
 
 	const expiresAt = expiresAtIso ? new Date(expiresAtIso).getTime() : null
 
-	const [nowTs, setNowTs] = useState(() => Date.now())
+	// Hora del SERVIDOR: el plazo es suyo, y con el reloj del teléfono desfasado (en
+	// Cuba se corrige a mano, y tras el cambio de horario muchos quedaron a una hora)
+	// la ventana salía caducada nada más tomar la orden, o con una hora de más
+	const [nowTs, setNowTs] = useState(() => serverNow())
 	useEffect(() => {
 		if (!expiresAt) return undefined
-		setNowTs(Date.now())
-		const id = setInterval(() => setNowTs(Date.now()), 1000)
+		setNowTs(serverNow())
+		const id = setInterval(() => setNowTs(serverNow()), 1000)
 		return () => clearInterval(id)
 	}, [expiresAt])
 

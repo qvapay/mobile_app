@@ -1,5 +1,7 @@
 import axios from 'axios'
 import type { AxiosError } from 'axios'
+// Hora del servidor (cabecera Date): plazos del servidor con el reloj del teléfono desfasado
+import { noteServerDate } from '../helpers/serverClock'
 import { Platform } from 'react-native'
 import DeviceInfo from 'react-native-device-info'
 import * as Keychain from 'react-native-keychain'
@@ -152,10 +154,12 @@ const isCurrentSession = async (reqConfig: AxiosError['config']) => {
 apiClient.interceptors.response.use(
 	(response) => {
 		if (!response.config?.silent && _loadingStop) { _loadingStop() }
+		noteServerDate(response.headers?.date)
 		return response
 	},
 	async (error: AxiosError) => {
 		if (!error.config?.silent && _loadingStop) { _loadingStop() }
+		if (error.response) { noteServerDate(error.response.headers?.date) }
 		// Handle common errors
 		if (error.response) {
 			const { status } = error.response

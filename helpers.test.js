@@ -78,6 +78,25 @@ describe('timeAgo', () => {
 	})
 })
 
+describe('reloj del teléfono desfasado (cambio de hora)', () => {
+	const { noteServerDate, resetServerClock } = require('./helpers/serverClock')
+	afterEach(() => resetServerClock())
+
+	test('una fecha en el futuro del teléfono nunca da tiempos negativos', () => {
+		expect(timeSince(secondsAgo(-3540))).toBe('0 segundos')
+		expect(timeAgo(secondsAgo(-3540))).toBe('0 segundos')
+	})
+
+	test('con el teléfono una hora atrasado, «hace 5 minutos» sigue siendo 5 minutos', () => {
+		// El servidor va una hora por delante del teléfono
+		noteServerDate(new Date(NOW.getTime() + 3600_000).toUTCString(), NOW.getTime())
+		// Una tx de hace 5 minutos según el servidor = 55 minutos en el futuro del teléfono
+		const createdAt = new Date(NOW.getTime() + 3600_000 - 5 * 60_000)
+		expect(timeSince(createdAt)).toBe('5 minutos')
+		expect(timeAgo(createdAt)).toBe('5 minutos')
+	})
+})
+
 describe('getShortDateTime', () => {
 	test('formats as a short es-ES date-time', () => {
 		const out = getShortDateTime('2026-07-07T10:30:00')
