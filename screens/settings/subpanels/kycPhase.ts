@@ -5,10 +5,12 @@ import type { KYCStatusPayload } from '../../../api/userApi'
  *
  * - `verified`      — identidad verificada.
  * - `review`        — documentos enviados y en manos del proveedor: solo esperar.
- * - `manual_review` — el equipo retiene el caso (compliance o demasiados intentos).
+ * - `manual_review` — el equipo retiene el caso (compliance): solo esperar.
+ * - `limit`         — agotó los intentos: no lo revisa nadie hasta que abra un caso en
+ *                     soporte, así que la pantalla se lo dice y le da el botón.
  * - `idle`          — puede abrir o continuar una sesión: la pantalla ofrece el botón.
  */
-export type KycPhase = 'verified' | 'review' | 'manual_review' | 'idle'
+export type KycPhase = 'verified' | 'review' | 'manual_review' | 'limit' | 'idle'
 
 /** Lo que la pantalla necesita saber para pintarse. */
 export type KycView = {
@@ -40,15 +42,17 @@ export const deriveKycView = (data: KYCStatusPayload | undefined | null): KycVie
 
 	// Camino nuevo: el servidor ya resolvió si hay algo que el usuario pueda hacer.
 	if (typeof data?.on_hold === 'boolean' || typeof data?.can_retry === 'boolean') {
-		if (data.on_hold) return { phase: 'manual_review', retryable: false, sessionStatus }
+		if (data.on_hold) return { phase: data.hold_reason === 'limit' ? 'limit' : 'manual_review', retryable: false, sessionStatus }
 		if (data.can_retry === false) return { phase: 'review', retryable: false, sessionStatus }
 		return { phase: 'idle', retryable, sessionStatus }
 	}
 
-	// Fallback: backend sin `?detail=1`.
-	if (data?.kyc_status === 'pending') return { phase: 'review', retryable: false, sessionStatus }
-	if (data?.kyc_status === 'declined') return { phase: 'manual_review', retryable: false, sessionStatus }
-	return { phase: 'idle', retryable: false, sessionStatus }
+	// Sin `on_hold`/`can_retry`: el backend no pudo listar las sesiones del proveedor
+	// (o es anterior a esos campos). `kyc_status` no basta para cerrar la puerta: un
+	// `declined` suele ser un rechazo reintentable y un `pending` una sesión abandonada.
+	// Se deja el botón; si el caso está en revisión o retenido, el POST lo dice (409/403)
+	// y la pantalla cambia entonces. Antes esto pintaba «revisión manual» sin salida.
+	return { phase: 'idle', retryable: data?.kyc_status === 'declined', sessionStatus }
 }
 
 /**
@@ -60,6 +64,6 @@ export const deriveKycView = (data: KYCStatusPayload | undefined | null): KycVie
  */
 export const phaseForRequestError = (status?: number, reason?: string): KycPhase | null => {
 	if (status === 409) return 'review'
-	if (status === 403) return reason ? 'manual_review' : 'idle'
+	if (status === 403) return reason === 'limit' ? 'limit' : reason ? 'manual_review' : 'idle'
 	return null
 }
