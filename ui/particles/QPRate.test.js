@@ -1,5 +1,5 @@
 /**
- * Render tests for QPRate — FontAwesome6 star rating used as display and input.
+ * Render tests for QPRate — QPIcon star rating used as display and input.
  * @jest-environment node
  */
 jest.mock('react-native-reanimated') // manual mock in /__mocks__/react-native-reanimated.js
@@ -7,7 +7,6 @@ jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { createTheme, useTheme: () => ({ theme: createTheme(true) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import { act, create } from 'react-test-renderer'
 import QPRate from './QPRate'
@@ -21,7 +20,7 @@ const render = async (props) => {
 	return tree
 }
 
-const starsOf = (tree) => tree.root.findAllByType('FontAwesome6')
+const starsOf = (tree) => tree.root.findAllByType('QPIcon')
 
 // QPPressable exposes RN Responder handlers on its host View
 const pressables = (tree) =>
@@ -34,16 +33,16 @@ describe('QPRate', () => {
 		expect(starsOf(await render({ maxRating: 3 }))).toHaveLength(3)
 	})
 
-	test('active stars are solid gold, the rest are regular outlines in the border color', async () => {
+	test('active stars are solid gold, the rest are line outlines in the lineStrong color', async () => {
 		const tree = await render({ value: 3 })
 		const stars = starsOf(tree)
 		stars.slice(0, 3).forEach(star => {
-			expect(star.props.iconStyle).toBe('solid')
+			expect(star.props.name).toBe('star-solid')
 			expect(star.props.color).toBe(theme.colors.gold)
 		})
 		stars.slice(3).forEach(star => {
-			expect(star.props.iconStyle).toBe('regular')
-			expect(star.props.color).toBe(theme.colors.border)
+			expect(star.props.name).toBe('star')
+			expect(star.props.color).toBe(theme.colors.lineStrong)
 		})
 	})
 
@@ -58,10 +57,10 @@ describe('QPRate', () => {
 		const tree = await render({ value: 0 })
 		await act(async () => { pressables(tree)[2].props.onResponderGrant() })
 		const held = starsOf(tree)
-		held.slice(0, 3).forEach(star => expect(star.props.iconStyle).toBe('solid'))
-		held.slice(3).forEach(star => expect(star.props.iconStyle).toBe('regular'))
+		held.slice(0, 3).forEach(star => expect(star.props.name).toBe('star-solid'))
+		held.slice(3).forEach(star => expect(star.props.name).toBe('star'))
 		await act(async () => { pressables(tree)[2].props.onResponderTerminate() })
-		starsOf(tree).forEach(star => expect(star.props.iconStyle).toBe('regular'))
+		starsOf(tree).forEach(star => expect(star.props.name).toBe('star'))
 	})
 
 	test('readOnly freezes the row into a pure display', async () => {

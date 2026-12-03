@@ -6,10 +6,6 @@ import { Text, ActivityIndicator, StyleSheet } from 'react-native'
 import { act, create } from 'react-test-renderer'
 
 jest.mock('react-native-reanimated') // manual mock in /__mocks__/react-native-reanimated.js
-jest.mock('@react-native-vector-icons/fontawesome6', () => {
-	const MockIcon = () => null
-	return { __esModule: true, default: MockIcon }
-})
 jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { createTheme, useTheme: () => ({ theme: createTheme(true) }) }
@@ -19,7 +15,6 @@ import QPButton from './QPButton'
 import { createTheme } from '../../theme/themeTokens'
 
 const theme = createTheme(true)
-const MockIcon = require('@react-native-vector-icons/fontawesome6').default
 
 const render = async (props) => {
 	let tree
@@ -28,7 +23,7 @@ const render = async (props) => {
 }
 
 // QPPressable handles touches via the Responder system, not a wrapping Pressable
-const getPressable = (tree) => tree.root.findAllByProps({ accessibilityRole: 'button' })[0]
+const getPressable = (tree) => tree.root.findAll(node => typeof node.props.onResponderGrant === 'function')[0]
 const press = async (tree) => {
 	const pressable = getPressable(tree)
 	await act(async () => {
@@ -76,17 +71,32 @@ describe('QPButton', () => {
 		expect(style.backgroundColor).toBe(theme.colors.primary)
 	})
 
-	test('danger outlined variant renders transparent bg with danger border and text', async () => {
-		const tree = await render({ danger: true, outlined: true })
+	test('dangerOutline variant renders transparent bg with danger border and text', async () => {
+		const tree = await render({ variant: 'dangerOutline' })
 		const style = StyleSheet.flatten(getPressable(tree).props.style)
 		expect(style.backgroundColor).toBe('transparent')
-		expect(style.borderWidth).toBe(1.5)
+		expect(style.borderWidth).toBe(1)
 		expect(style.borderColor).toBe(theme.colors.danger)
-		expect(StyleSheet.flatten(tree.root.findByType(Text).props.style).color).toBe(theme.colors.danger)
+		expect(StyleSheet.flatten(tree.root.findByType(Text).props.style).color).toBe(theme.colors.dangerText)
+	})
+
+	test('variants and sizes: secondary is an outline, sm is 32 tall with radius 10', async () => {
+		const tree = await render({ variant: 'secondary', size: 'sm' })
+		const style = StyleSheet.flatten(getPressable(tree).props.style)
+		expect(style.backgroundColor).toBe('transparent')
+		expect(style.borderColor).toBe(theme.colors.lineStrong)
+		expect(style.height).toBe(32)
+		expect(style.borderRadius).toBe(10)
+		expect(style.borderCurve).toBe('continuous')
+	})
+
+	test('danger variant fills with danger', async () => {
+		const tree = await render({ variant: 'danger' })
+		expect(StyleSheet.flatten(getPressable(tree).props.style).backgroundColor).toBe(theme.colors.danger)
 	})
 
 	test('renders an icon before the title when icon is set', async () => {
 		const tree = await render({ icon: 'paper-plane' })
-		expect(tree.root.findByType(MockIcon).props.name).toBe('paper-plane')
+		expect(tree.root.findByType('QPIcon').props.name).toBe('paper-plane')
 	})
 })

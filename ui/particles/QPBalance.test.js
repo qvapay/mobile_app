@@ -37,11 +37,11 @@ describe('QPBalance', () => {
 		expect(texts).not.toContain('-12.50')
 	})
 
-	test('uses the danger color when negative and primary text color when positive', async () => {
+	test('uses the danger ink (dangerText) when negative and primary text color when positive', async () => {
 		const negative = await render({ formattedAmount: '-5.00' })
 		const [negSymbol, negAmount] = negative.root.findAllByType(Text)
-		expect(negSymbol.props.style[1].color).toBe(theme.colors.danger)
-		expect(negAmount.props.style[1].color).toBe(theme.colors.danger)
+		expect(negSymbol.props.style[1].color).toBe(theme.colors.dangerText)
+		expect(negAmount.props.style[1].color).toBe(theme.colors.dangerText)
 
 		const positive = await render({ formattedAmount: '5.00' })
 		const [posSymbol, posAmount] = positive.root.findAllByType(Text)
@@ -71,7 +71,7 @@ describe('QPBalance con importe crudo', () => {
 		const tree = await render({ amount: -12.5 })
 		const flow = tree.root.findByType('NumberFlow')
 		expect(flow.props.value).toBe(12.5)
-		expect(flow.props.style.color).toBe(theme.colors.danger)
+		expect(flow.props.style.color).toBe(theme.colors.dangerText)
 		expect(tree.root.findAllByType(Text).map(t => t.props.children)).toContain('-$')
 	})
 

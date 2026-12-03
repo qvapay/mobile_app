@@ -1,10 +1,11 @@
 import { useCallback, useEffect } from 'react'
 import { StyleSheet } from 'react-native'
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
+import { tint } from '../../theme/themeUtils'
 
 // UI
 import QPPressable from './QPPressable'
@@ -50,10 +51,10 @@ const QPFlipButton = ({ onPress, loading, disabled, accessibilityLabel }: { onPr
 	return (
 		<QPPressable onPress={press} disabled={!onPress || !!disabled || !!loading} accessibilityRole={onPress ? 'button' : 'image'} style={[styles.button, { backgroundColor: theme.colors.surface, borderColor: theme.colors.background, opacity: disabled ? 0.5 : 1 }]} accessibilityLabel={accessibilityLabel}>
 			{loading ? (
-				<Animated.View style={[styles.ring, { borderColor: theme.colors.primary + '22', borderTopColor: theme.colors.primary }, ring]} />
+				<Animated.View style={[styles.ring, { borderColor: tint(theme, 'primary', 'ring'), borderTopColor: theme.colors.primary }, ring]} />
 			) : (
 				<Animated.View style={spin}>
-					<FontAwesome6 name="arrow-down" size={16} color={theme.colors.primary} iconStyle="solid" />
+					<QPIcon name="arrow-down" size={16} color={theme.colors.primary} />
 				</Animated.View>
 			)}
 		</QPPressable>

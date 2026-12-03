@@ -62,7 +62,7 @@ const QPCoin = ({ coin, size = 32 }: QPCoinProps) => {
 	if (!coinKey || (!svgXml && failed)) {
 		return (
 			<View style={[styles.container, styles.placeholder, { width: size, height: size, backgroundColor: theme.colors.elevation }]}>
-				<Text style={[styles.placeholderText, { color: theme.colors.secondaryText, fontSize: size * 0.4 }]}>
+				<Text style={[styles.placeholderText, { color: theme.colors.secondaryText, fontSize: size * 0.4, fontFamily: theme.typography.fontFamily.semiBold }]}>
 					{(coin || '?').substring(0, 3).toUpperCase()}
 				</Text>
 			</View>
@@ -88,20 +88,19 @@ const QPCoin = ({ coin, size = 32 }: QPCoinProps) => {
 
 const styles = StyleSheet.create({
 	container: {
-		borderRadius: 50,
+		borderRadius: 999,
 		overflow: 'hidden',
 		justifyContent: 'center',
 		alignItems: 'center',
 	},
 	svg: {
-		borderRadius: 50,
+		borderRadius: 999,
 	},
 	placeholder: {
-		borderRadius: 50,
+		borderRadius: 999,
 	},
-	placeholderText: {
-		fontWeight: '600',
-	},
+	// Iniciales dentro de un círculo de tamaño fijo: proporcionales a su caja (no escalan)
+	placeholderText: {},
 })
 
 export default QPCoin

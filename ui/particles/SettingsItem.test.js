@@ -6,10 +6,6 @@ import { Text, StyleSheet } from 'react-native'
 import { act, create } from 'react-test-renderer'
 
 jest.mock('react-native-reanimated') // manual mock in /__mocks__/react-native-reanimated.js
-jest.mock('@react-native-vector-icons/fontawesome6', () => {
-	const MockIcon = () => null
-	return { __esModule: true, default: MockIcon }
-})
 jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { createTheme, useTheme: () => ({ theme: createTheme(true) }) }

@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
@@ -14,7 +14,7 @@ type QPCheckboxProps = {
 }
 
 /**
- * Casilla visual (squircle): marcada = relleno de color + check blanco,
+ * Casilla visual (radio 6, como la web): marcada = relleno de color + check blanco,
  * sin marcar = solo borde. Es PRESENTACIONAL: el toque y la semántica de
  * accesibilidad (`accessibilityRole="checkbox"` + `accessibilityState`) los
  * lleva la fila que la contiene, para que toda la fila sea área de toque.
@@ -33,12 +33,12 @@ const QPCheckbox = ({ checked, size = 22, color, style }: QPCheckboxProps) => {
 		<View
 			style={[
 				styles.box,
-				{ width: size, height: size, borderRadius: Math.round(size * 0.3) },
-				checked ? { backgroundColor: fill, borderColor: fill } : { borderColor: theme.colors.secondaryText },
+				{ width: size, height: size, borderRadius: theme.borderRadius.badge },
+				checked ? { backgroundColor: fill, borderColor: fill } : { borderColor: theme.colors.lineStrong },
 				style,
 			]}
 		>
-			{checked && <FontAwesome6 name="check" size={Math.round(size * 0.55)} color={theme.colors.almostWhite} iconStyle="solid" />}
+			{checked && <QPIcon name="check" size={Math.round(size * 0.55)} color={theme.colors.buttonText} />}
 		</View>
 	)
 }

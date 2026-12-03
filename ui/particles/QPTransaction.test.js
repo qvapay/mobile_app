@@ -68,7 +68,7 @@ describe('QPTransaction', () => {
 		const { tree } = await render(baseTransaction())
 		const amount = amountText(tree)
 		expect(amount.props.children).toBe('-10.50')
-		expect(StyleSheet.flatten(amount.props.style).color).toBe(theme.colors.danger)
+		expect(StyleSheet.flatten(amount.props.style).color).toBe(theme.colors.dangerText)
 		expect(JSON.stringify(tree.toJSON())).toContain('Envío a @napoles')
 	})
 
@@ -131,7 +131,7 @@ describe('QPTransaction', () => {
 		const tx = baseTransaction()
 		const first = await render(tx, { index: 0, totalItems: 3 })
 		const firstStyle = StyleSheet.flatten(first.tree.root.findByType(PressableType).props.children.props.style)
-		expect(firstStyle.borderTopLeftRadius).toBe(10)
+		expect(firstStyle.borderTopLeftRadius).toBe(12)
 		expect(firstStyle.borderBottomLeftRadius).toBe(0)
 		const middle = await render(tx, { index: 1, totalItems: 3 })
 		const middleStyle = StyleSheet.flatten(middle.tree.root.findByType(PressableType).props.children.props.style)
@@ -139,8 +139,8 @@ describe('QPTransaction', () => {
 		expect(middleStyle.borderBottomLeftRadius).toBe(0)
 		const last = await render(tx, { index: 2, totalItems: 3 })
 		const lastStyle = StyleSheet.flatten(last.tree.root.findByType(PressableType).props.children.props.style)
-		expect(lastStyle.borderBottomLeftRadius).toBe(10)
-		expect(lastStyle.marginBottom).toBe(10)
+		expect(lastStyle.borderBottomLeftRadius).toBe(12)
+		expect(lastStyle.marginBottom).toBe(12)
 	})
 })
 

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
@@ -41,7 +41,7 @@ const QPAssetPill = ({ icon, symbol, placeholder, onPress, disabled = false }: {
 			<Text style={[textStyles.h4, { color: symbol ? theme.colors.primaryText : theme.colors.tertiaryText }]} numberOfLines={1}>
 				{symbol || placeholder}
 			</Text>
-			{!!onPress && <FontAwesome6 name="chevron-down" size={11} color={theme.colors.secondaryText} iconStyle="solid" />}
+			{!!onPress && <QPIcon name="chevron-down" size={11} color={theme.colors.secondaryText} />}
 		</View>
 	)
 
@@ -55,7 +55,7 @@ const QPAssetPill = ({ icon, symbol, placeholder, onPress, disabled = false }: {
 
 const styles = StyleSheet.create({
 	// Asimétrica a propósito: el icono ya trae su propio aire por la izquierda
-	pill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingLeft: 5, paddingRight: 11, paddingVertical: 5, borderRadius: 20, borderCurve: 'continuous' },
+	pill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingLeft: 5, paddingRight: 11, paddingVertical: 5, borderRadius: 999 },
 })
 
 export default QPAssetPill

@@ -6,13 +6,13 @@ import QPPressable from './QPPressable'
 import { useTheme } from '../../theme/ThemeContext'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
 
 /**
- * FontAwesome6 star rating row, used both as display and input (P2P offer rating).
+ * Star rating row (QPIcon), used both as display and input (P2P offer rating).
  * Press-and-hold previews the selection: `onPressIn` lights every star up to the
  * touched one before `onRate` commits on release. Active/previewed stars render
- * solid, the rest as regular outlines. `readOnly` freezes it into a pure display.
+ * filled (`star-solid`, the one filled glyph the system allows), the rest as line outlines. `readOnly` freezes it into a pure display.
  *
  * @param props
  * @param props.value - Current rating (0 to maxRating).
@@ -20,7 +20,7 @@ import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
  * @param props.readOnly - Display-only; disables interaction.
  * @param props.size - Star size in px.
  * @param props.color - Active star color (default: theme gold).
- * @param props.inactiveColor - Inactive star color (default: theme border).
+ * @param props.inactiveColor - Inactive star color (default: theme `lineStrong`).
  * @param props.spacing - Gap between stars in px.
  * @param props.maxRating - Number of stars.
  */
@@ -51,7 +51,7 @@ const QPRate = ({
 
 	// Colores por defecto del tema
 	const activeColor = color || theme.colors.gold
-	const inactiveColorFinal = inactiveColor || theme.colors.border
+	const inactiveColorFinal = inactiveColor || theme.colors.lineStrong
 
 	// Manejar la selección de estrella
 	const handleStarPress = (starIndex: number) => {
@@ -79,7 +79,7 @@ const QPRate = ({
 				disabled={readOnly}
 			>
 				<View pointerEvents="none">
-					<FontAwesome6 name="star" size={size} color={starColor} iconStyle={(isActive || isHovered) ? "solid" : "regular"} />
+					<QPIcon name={(isActive || isHovered) ? 'star-solid' : 'star'} size={size} color={starColor} />
 				</View>
 			</QPPressable>
 		);

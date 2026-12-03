@@ -22,8 +22,9 @@ describe('createTheme', () => {
 		const theme = createTheme(false)
 		expect(theme.isDark).toBe(false)
 		expect(theme.colors.primary).toBe('#6759EF')
-		expect(theme.colors.background).toBe('#FFFFFF')
-		expect(theme.colors.surface).toBe('#F0F1F7')
+		// La paleta de la web: página gray-50, tarjeta blanca
+		expect(theme.colors.background).toBe('#F2F3F7')
+		expect(theme.colors.surface).toBe('#FFFFFF')
 	})
 
 	test('font sizes are pre-multiplied by the font scale and rounded', () => {
@@ -101,12 +102,14 @@ describe('createContainerStyles', () => {
 		expect(styles.card.backgroundColor).toBe('#1E2039')
 	})
 
-	test('cards get border + soft shadow in light mode only', () => {
-		const theme = createTheme(false)
-		const styles = createContainerStyles(theme)
-		expect(styles.card.borderWidth).toBe(1)
-		expect(styles.card.borderColor).toBe(theme.colors.border)
-		expect(styles.card.shadowOpacity).toBeCloseTo(0.06)
+	test('cards get a hairline in light mode only and never a shadow (lo apoyado no flota)', () => {
+		const light = createContainerStyles(createTheme(false))
+		expect(light.card.borderWidth).toBe(1)
+		expect(light.card.borderColor).toBe(createTheme(false).colors.line)
+		expect(light.card.shadowOpacity).toBeUndefined()
+		expect(light.card.borderRadius).toBe(12)
+		const dark = createContainerStyles(createTheme(true))
+		expect(dark.card.borderWidth).toBeUndefined()
 	})
 
 	test('containers use the theme background', () => {

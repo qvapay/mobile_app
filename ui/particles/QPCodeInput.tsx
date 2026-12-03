@@ -148,7 +148,8 @@ const QPCodeInput = ({ ref, length = 4, code, onChangeCode, autoFocus = false, d
 							fontSize: length > 4 ? theme.typography.fontSize.xl : theme.typography.fontSize.xxl,
 							fontFamily: theme.typography.fontFamily.semiBold,
 							borderWidth: 1.5,
-							borderColor: focusedIndex === index ? theme.colors.primary : 'transparent',
+							// Anillo de foco como QPInput: primario enfocado; en reposo, contorno de campo en claro
+							borderColor: focusedIndex === index ? theme.colors.primary : theme.isDark ? 'transparent' : theme.colors.lineStrong,
 						},
 					]}
 					value={code[index] || ''}
@@ -183,14 +184,14 @@ const styles = StyleSheet.create({
 		flex: 1,
 		minWidth: 44,
 		height: 60,
-		borderRadius: 12,
+		borderRadius: 8,
 		textAlign: 'center',
 	},
 	boxSmall: {
 		flex: 1,
 		minWidth: 32,
 		height: 52,
-		borderRadius: 10,
+		borderRadius: 8,
 		textAlign: 'center',
 	},
 })

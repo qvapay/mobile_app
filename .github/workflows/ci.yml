@@ -33,5 +33,10 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
 
+      - name: Design system (iconos al día + tokens sin retroceso, ver ui/DESIGN.md)
+        run: |
+          npm run icons:check
+          npm run design:check
+
       - name: Tests
         run: npm test -- --ci

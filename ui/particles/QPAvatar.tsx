@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
 	},
 	avatarContainer: {
 		position: 'absolute',
-		borderRadius: 50,
+		borderRadius: 999,
 		overflow: 'hidden',
 	}
 })

@@ -101,9 +101,6 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
-		<string>FontAwesome6_Brands.ttf</string>
-		<string>FontAwesome6_Regular.ttf</string>
-		<string>FontAwesome6_Solid.ttf</string>
 		<string>Rubik-Black.ttf</string>
 		<string>Rubik-BlackItalic.ttf</string>
 		<string>Rubik-Bold.ttf</string>

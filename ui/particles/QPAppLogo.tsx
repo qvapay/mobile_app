@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { mediaUrl } from '../../helpers/mediaUrl'
@@ -28,7 +28,7 @@ const QPAppLogo = ({ app, size = 40 }: QPAppLogoProps) => {
 		<View style={[styles.clip, box, { backgroundColor: theme.colors.surface }]} accessibilityLabel={app?.name}>
 			{uri
 				? <FastImage source={{ uri, priority: FastImage.priority.normal, cache: FastImage.cacheControl.immutable }} style={box} resizeMode={FastImage.resizeMode.cover} />
-				: <FontAwesome6 name="store" size={Math.round(size * 0.4)} color={theme.colors.primary} iconStyle="solid" />}
+				: <QPIcon name="store" size={Math.round(size * 0.4)} color={theme.colors.primary} />}
 		</View>
 	)
 }
