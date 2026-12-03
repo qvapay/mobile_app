@@ -1,6 +1,6 @@
 /**
  * Render tests for QPInput — themed text input with prelabel, prefix/suffix
- * icons and the eye/eye-slash password visibility toggle.
+ * icons and the eye password visibility toggle.
  * @jest-environment node
  */
 let mockIsDark = true
@@ -8,7 +8,6 @@ jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { createTheme, useTheme: () => ({ theme: createTheme(mockIsDark) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import { Pressable, Text, TextInput, StyleSheet } from 'react-native'
 import { act, create } from 'react-test-renderer'
@@ -53,16 +52,16 @@ describe('QPInput', () => {
 
 	test('prefix icon renders and removes the left text padding', async () => {
 		const tree = await render({ prefixIconName: 'envelope' })
-		expect(tree.root.findByType('FontAwesome6').props.name).toBe('envelope')
+		expect(tree.root.findByType('QPIcon').props.name).toBe('envelope')
 		expect(StyleSheet.flatten(inputOf(tree).props.style).paddingLeft).toBe(0)
 	})
 
-	test('without icons the field keeps its 15px side paddings', async () => {
+	test('without icons the field keeps its 16px side paddings (theme.spacing.md)', async () => {
 		const tree = await render({})
-		expect(tree.root.findAllByType('FontAwesome6')).toHaveLength(0)
+		expect(tree.root.findAllByType('QPIcon')).toHaveLength(0)
 		const style = StyleSheet.flatten(inputOf(tree).props.style)
-		expect(style.paddingLeft).toBe(15)
-		expect(style.paddingRight).toBe(15)
+		expect(style.paddingLeft).toBe(16)
+		expect(style.paddingRight).toBe(16)
 	})
 
 	test('the eye suffix toggles secureTextEntry on every press', async () => {
@@ -75,21 +74,30 @@ describe('QPInput', () => {
 		expect(inputOf(tree).props.secureTextEntry).toBe(true)
 	})
 
-	test('the eye icon follows the visibility on every press (eye = hidden, eye-slash = shown)', async () => {
+	test('the eye stays the eye and its color tells the state (brand ink = shown)', async () => {
 		const tree = await render({ secureTextEntry: true, suffixIconName: 'eye' })
-		const iconName = () => tree.root.findByType('FontAwesome6').props.name
+		const icon = () => tree.root.findByType('QPIcon').props
 		const toggle = tree.root.findByType(PressableType)
-		expect(iconName()).toBe('eye')
+		expect(icon()).toMatchObject({ name: 'eye', color: theme.colors.secondaryText })
+		expect(toggle.props.accessibilityState).toEqual({ checked: false })
 		await act(async () => { toggle.props.onPress() })
-		expect(iconName()).toBe('eye-slash')
+		expect(icon()).toMatchObject({ name: 'eye', color: theme.colors.primaryInk })
+		expect(toggle.props.accessibilityState).toEqual({ checked: true })
 		await act(async () => { toggle.props.onPress() })
-		expect(iconName()).toBe('eye')
+		expect(icon()).toMatchObject({ name: 'eye', color: theme.colors.secondaryText })
+	})
+
+	test('with the eye, the keyboard is the same hidden or shown (no autocorrect, no spellcheck)', async () => {
+		const tree = await render({ secureTextEntry: true, suffixIconName: 'eye', autoCorrect: true })
+		expect(inputOf(tree).props).toMatchObject({ autoCorrect: false, spellCheck: false })
+		await act(async () => { tree.root.findByType(PressableType).props.onPress() })
+		expect(inputOf(tree).props).toMatchObject({ autoCorrect: false, spellCheck: false, secureTextEntry: false })
 	})
 
 	test('a non-eye suffix follows prop changes after mount', async () => {
 		const tree = await render({ suffixIconName: 'magnifying-glass' })
 		await act(async () => { tree.update(<QPInput suffixIconName="circle-check" />) })
-		expect(tree.root.findByType('FontAwesome6').props.name).toBe('circle-check')
+		expect(tree.root.findByType('QPIcon').props.name).toBe('circle-check')
 	})
 
 	test('a non-eye suffix never flips secureTextEntry', async () => {
@@ -118,10 +126,10 @@ describe('QPInput', () => {
 		expect(containerStyle(tree).borderColor).toBe('transparent')
 	})
 
-	test('in light mode the resting border is the neutral `border` token', async () => {
+	test('in light mode the resting border is the field outline `lineStrong` token', async () => {
 		mockIsDark = false
 		const tree = await render({})
-		expect(containerStyle(tree).borderColor).toBe(lightTheme.colors.border)
+		expect(containerStyle(tree).borderColor).toBe(lightTheme.colors.lineStrong)
 		await act(async () => { inputOf(tree).props.onFocus({}) })
 		expect(containerStyle(tree).borderColor).toBe(lightTheme.colors.primary)
 	})
@@ -138,7 +146,8 @@ describe('QPInput', () => {
 
 	test('multiline grows the field to 100px', async () => {
 		const single = await render({})
-		expect(StyleSheet.flatten(inputOf(single).props.style).height).toBe(50)
+		// 46 + el borde de 1 pt arriba y abajo = 48 (controlHeight.lg)
+		expect(StyleSheet.flatten(inputOf(single).props.style).height).toBe(46)
 		const multi = await render({ multiline: true })
 		expect(StyleSheet.flatten(inputOf(multi).props.style).height).toBe(100)
 	})

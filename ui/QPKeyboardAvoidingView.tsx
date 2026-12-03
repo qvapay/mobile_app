@@ -30,6 +30,10 @@ const IOSAvoider = ({ style, children }: Props) => {
 
 	const ref = useRef<ViewInstance>(null)
 	const [overlap, setOverlap] = useState(0)
+	// Lo último aplicado: un evento que no cambia nada no toca el layout. `LayoutAnimation`
+	// es GLOBAL: configurarlo sin cambio de alto animaba el siguiente render de cualquier cosa
+	const applied = useRef(0)
+	const pendingHide = useRef<ReturnType<typeof setTimeout> | null>(null)
 
 	useEffect(() => {
 		// La misma curva y duración que el teclado, como hace el KeyboardAvoidingView de RN
@@ -38,21 +42,31 @@ const IOSAvoider = ({ style, children }: Props) => {
 			const duration = Math.max(e.duration, 10)
 			LayoutAnimation.configureNext({ duration, update: { duration, type: LayoutAnimation.Types[e.easing] || 'keyboard' } })
 		}
+		const apply = (next: number, e: KeyboardEvent) => {
+			if (Math.abs(next - applied.current) < 1) return
+			applied.current = next
+			followKeyboard(e)
+			setOverlap(next)
+		}
 		const onFrame = (e: KeyboardEvent) => {
 			const keyboardTop = e.endCoordinates.screenY
+			// iOS recarga el teclado (mostrar u ocultar la contraseña, cambiar de campo) con un
+			// «se oculta» y un «se muestra» seguidos: el botón de abajo bajaba y volvía a subir
+			if (pendingHide.current) { clearTimeout(pendingHide.current); pendingHide.current = null }
 			ref.current?.measureInWindow((_x, y, _width, height) => {
 				// El padding va por dentro: no mueve el frame que se acaba de medir
-				const next = Math.max(0, Math.round(y + height - keyboardTop))
-				followKeyboard(e)
-				setOverlap(next)
+				apply(Math.max(0, Math.round(y + height - keyboardTop)), e)
 			})
 		}
 		const onHide = (e: KeyboardEvent) => {
-			followKeyboard(e)
-			setOverlap(0)
+			if (pendingHide.current) clearTimeout(pendingHide.current)
+			pendingHide.current = setTimeout(() => { pendingHide.current = null; apply(0, e) }, 80)
 		}
 		const subs = [Keyboard.addListener('keyboardWillChangeFrame', onFrame), Keyboard.addListener('keyboardWillHide', onHide)]
-		return () => subs.forEach(sub => sub.remove())
+		return () => {
+			subs.forEach(sub => sub.remove())
+			if (pendingHide.current) clearTimeout(pendingHide.current)
+		}
 	}, [])
 
 	return <View ref={ref} style={[style, overlap > 0 && { paddingBottom: overlap }]}>{children}</View>

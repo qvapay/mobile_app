@@ -81,11 +81,36 @@ describe('iOS', () => {
 	})
 
 	test('sigue la curva del teclado y al esconderse suelta el hueco', () => {
+		jest.useFakeTimers()
 		const tree = render()
 		show()
 		expect(configureNext).toHaveBeenCalledWith({ duration: 250, update: { duration: 250, type: 'keyboard' } })
 		act(() => { listeners.keyboardWillHide({ endCoordinates: { height: 0, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		act(() => { jest.advanceTimersByTime(100) })
 		expect(rootPadding(tree)).toBe(0)
+		jest.useRealTimers()
+	})
+
+	test('un evento que no cambia el alto no toca el layout (ni anima nada)', () => {
+		const tree = render()
+		show()
+		configureNext.mockClear()
+		show()
+		expect(configureNext).not.toHaveBeenCalled()
+		expect(rootPadding(tree)).toBe(336)
+	})
+
+	test('«se oculta» y «se muestra» seguidos (iOS recarga el teclado al mostrar la contraseña): el botón no se mueve', () => {
+		jest.useFakeTimers()
+		const tree = render()
+		show()
+		configureNext.mockClear()
+		act(() => { listeners.keyboardWillHide({ endCoordinates: { height: 0, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		show()
+		act(() => { jest.advanceTimersByTime(200) })
+		expect(rootPadding(tree)).toBe(336)
+		expect(configureNext).not.toHaveBeenCalled()
+		jest.useRealTimers()
 	})
 
 	test('sin duración (teclado físico, cambios instantáneos) no anima', () => {
