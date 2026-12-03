@@ -8,11 +8,16 @@ import usePullRefresh from '../../../hooks/usePullRefresh'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint, toneInk } from '../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import { QPStatusBadge } from '../../../ui/particles/QPBadge'
+import { QPBulletList } from '../../../ui/particles/QPList'
 
 // API
 import { userApi } from '../../../api/userApi'
@@ -23,16 +28,13 @@ import { getShortDateTime } from '../../../helpers'
 import { statutesRowKey } from './enterprise/enterpriseForm'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Routes
 import { ROUTES } from '../../../routes'
 
 // Tipos
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
-import type { Theme } from '../../../theme/ThemeContext'
-import type { TextStyles } from '../../../theme/themeUtils'
 import type { SettingsStackParamList } from '../../../types/navigation'
 
 /** Estados del registro empresarial (espejo de /settings/company de la web). */
@@ -99,16 +101,6 @@ const Enterprise = ({ navigation }: NativeStackScreenProps<SettingsStackParamLis
 	const textStyles = createTextStyles(theme)
 	const containerStyles = createContainerStyles(theme)
 
-	// Colores de badge por estado (espejo de los de /settings/company; el azul de
-	// "contactado" no existe como token del theme, se fija igual que en la web)
-	const STATUS_COLOR: Record<CompanyStatus, string> = {
-		pending: theme.colors.warning,
-		reviewing: theme.colors.primary,
-		contacted: '#3B82F6',
-		approved: theme.colors.successText,
-		rejected: theme.colors.danger,
-	}
-
 	// Empresas del usuario
 	const { data, isPending, isError, refetch } = useQuery({
 		queryKey: ['user', 'company'],
@@ -144,14 +136,12 @@ const Enterprise = ({ navigation }: NativeStackScreenProps<SettingsStackParamLis
 		return (
 			<View style={containerStyles.subContainer}>
 				<View style={styles.center}>
-					<View style={[styles.heroIcon, { backgroundColor: theme.colors.danger + '18' }]}>
-						<FontAwesome6 name="building-circle-exclamation" size={36} color={theme.colors.danger} iconStyle="solid" />
-					</View>
-					<Text style={[textStyles.h1, { color: theme.colors.primaryText, marginTop: 18, textAlign: 'center' }]}>{t('settings.enterprise.errorTitle')}</Text>
-					<Text style={[textStyles.h3, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 6 }]}>
-						{t('settings.enterprise.errorBody')}
-					</Text>
-					<QPButton title={t('common.actions.retry')} onPress={() => refetch()} style={{ marginTop: 24, alignSelf: 'stretch' }} textStyle={{ color: theme.colors.almostWhite }} />
+					<QPEmptyState
+						icon="building-circle-exclamation"
+						title={t('settings.enterprise.errorTitle')}
+						body={t('settings.enterprise.errorBody')}
+						onRetry={() => refetch()}
+					/>
 				</View>
 			</View>
 		)
@@ -163,28 +153,29 @@ const Enterprise = ({ navigation }: NativeStackScreenProps<SettingsStackParamLis
 			<View style={[containerStyles.subContainer, { justifyContent: 'space-between', paddingHorizontal: 20 }]}>
 
 				<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-					<View style={[styles.heroIcon, { backgroundColor: theme.colors.primary + '18' }]}>
-						<FontAwesome6 name="building" size={40} color={theme.colors.primary} iconStyle="solid" />
+					<View style={[styles.heroIcon, { backgroundColor: tint(theme, 'primary') }]}>
+						<QPIcon name="building" size={28} color={theme.colors.primaryInk} />
 					</View>
 
-					<Text style={[textStyles.h1, { color: theme.colors.primaryText, marginTop: 18 }]}>{t('settings.enterprise.emptyTitle')}</Text>
+					<Text style={[textStyles.h1, { color: theme.colors.primaryText, marginTop: theme.spacing.md }]}>{t('settings.enterprise.emptyTitle')}</Text>
 					<Text style={[textStyles.h3, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 6, marginBottom: 24 }]}>
 						{t('settings.enterprise.emptyBody')}
 					</Text>
 
-					<View style={[containerStyles.card, { width: '100%' }]}>
-						<BenefitItem icon="gem" text={t('settings.enterprise.benefits.vipBadge')} theme={theme} textStyles={textStyles} />
-						<BenefitItem icon="store" text={t('settings.enterprise.benefits.marketplaceStore')} theme={theme} textStyles={textStyles} />
-						<BenefitItem icon="credit-card" text={t('settings.enterprise.benefits.morePaymentMethods')} theme={theme} textStyles={textStyles} />
-						<BenefitItem icon="bullhorn" text={t('settings.enterprise.benefits.promotion')} theme={theme} textStyles={textStyles} />
-					</View>
+					<QPCard style={styles.fullWidth}>
+						<QPBulletList items={[
+							{ icon: 'gem', title: t('settings.enterprise.benefits.vipBadge') },
+							{ icon: 'store', title: t('settings.enterprise.benefits.marketplaceStore') },
+							{ icon: 'credit-card', title: t('settings.enterprise.benefits.morePaymentMethods') },
+							{ icon: 'bullhorn', title: t('settings.enterprise.benefits.promotion') },
+						]} />
+					</QPCard>
 				</View>
 
 				<View style={containerStyles.bottomButtonContainer}>
 					<QPButton
 						title={t('settings.enterprise.registerButton')}
 						onPress={() => navigation.navigate(ROUTES.ENTERPRISE_REGISTER)}
-						textStyle={{ color: theme.colors.almostWhite }}
 					/>
 				</View>
 
@@ -202,54 +193,52 @@ const Enterprise = ({ navigation }: NativeStackScreenProps<SettingsStackParamLis
 					{t('settings.enterprise.subtitle')}
 				</Text>
 
-				<View style={{ marginTop: 20, marginBottom: 24, gap: 14 }}>
-					{companies.map((company: Company) => {
-						const color = STATUS_COLOR[company.status] || theme.colors.secondaryText
-						return (
-							<View key={company.uuid} style={[containerStyles.card, { flexDirection: 'column', alignItems: 'stretch' }]}>
+				<View style={{ marginTop: theme.spacing.mdl, marginBottom: theme.spacing.lg, gap: theme.spacing.smd }}>
+					{companies.map((company: Company) => (
+						<QPCard key={company.uuid}>
 
-								<View style={styles.cardHeader}>
-									<View style={[styles.companyIcon, { backgroundColor: theme.colors.primary + '18' }]}>
-										<FontAwesome6 name="building" size={20} color={theme.colors.primary} iconStyle="solid" />
-									</View>
-									<View style={{ flex: 1 }}>
-										<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{company.company_name}</Text>
-										<View style={[styles.statusPill, { backgroundColor: color + '18' }]}>
-											<Text style={[textStyles.h7, { color }]}>{STATUS_LABEL[company.status] ? t(STATUS_LABEL[company.status]) : company.status}</Text>
-										</View>
-									</View>
+							<View style={styles.cardHeader}>
+								<View style={[styles.companyIcon, { backgroundColor: tint(theme, 'primary') }]}>
+									<QPIcon name="building" size={20} color={theme.colors.primaryInk} />
 								</View>
-
-								<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 10 }]}>
-									{STATUS_EXPLAINER[company.status] ? t(STATUS_EXPLAINER[company.status]) : ''}
-								</Text>
-
-								<View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
-
-								<DetailRow label={t('settings.enterprise.details.director')} value={company.director_name} theme={theme} textStyles={textStyles} />
-								<DetailRow label={t('settings.enterprise.details.email')} value={company.email} theme={theme} textStyles={textStyles} />
-								<DetailRow label={t('settings.enterprise.details.activity')} value={company.activity} theme={theme} textStyles={textStyles} />
-								<DetailRow label={t('settings.enterprise.details.employees')} value={company.employee_count} theme={theme} textStyles={textStyles} />
-								<DetailRow label={t('settings.enterprise.details.statutes')} value={t(statutesRowKey(company))} theme={theme} textStyles={textStyles} />
-								<DetailRow label={t('settings.enterprise.details.submittedAt')} value={company.created_at ? getShortDateTime(company.created_at) : 'N/A'} theme={theme} textStyles={textStyles} />
-
-								{company.status === 'rejected' && (
-									<QPButton
-										title={t('settings.enterprise.reapplyButton')}
-										onPress={() => navigation.navigate(ROUTES.ENTERPRISE_REGISTER)}
-										style={{ marginTop: 14 }}
-										textStyle={{ color: theme.colors.almostWhite }}
+								<View style={{ flex: 1 }}>
+									<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{company.company_name}</Text>
+									<QPStatusBadge
+										status={company.status}
+										label={STATUS_LABEL[company.status] ? t(STATUS_LABEL[company.status]) : company.status}
+										style={styles.statusPill}
 									/>
-								)}
+								</View>
 							</View>
-						)
-					})}
+
+							<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: theme.spacing.smd }]}>
+								{STATUS_EXPLAINER[company.status] ? t(STATUS_EXPLAINER[company.status]) : ''}
+							</Text>
+
+							<View style={[styles.divider, { backgroundColor: theme.colors.line }]} />
+
+							<QPKeyValueRow label={t('settings.enterprise.details.director')} value={company.director_name} />
+							<QPKeyValueRow label={t('settings.enterprise.details.email')} value={company.email} />
+							<QPKeyValueRow label={t('settings.enterprise.details.activity')} value={company.activity} />
+							<QPKeyValueRow label={t('settings.enterprise.details.employees')} value={company.employee_count} />
+							<QPKeyValueRow label={t('settings.enterprise.details.statutes')} value={t(statutesRowKey(company))} />
+							<QPKeyValueRow label={t('settings.enterprise.details.submittedAt')} value={company.created_at ? getShortDateTime(company.created_at) : 'N/A'} last />
+
+							{company.status === 'rejected' && (
+								<QPButton
+									title={t('settings.enterprise.reapplyButton')}
+									onPress={() => navigation.navigate(ROUTES.ENTERPRISE_REGISTER)}
+									style={{ marginTop: theme.spacing.smd }}
+								/>
+							)}
+						</QPCard>
+					))}
 
 					{hasApproved && (
-						<View style={[containerStyles.card, { flexDirection: 'column', alignItems: 'stretch' }]}>
+						<QPCard>
 							<View style={styles.cardHeader}>
-								<View style={[styles.companyIcon, { backgroundColor: theme.colors.successText + '18' }]}>
-									<FontAwesome6 name="store" size={20} color={theme.colors.successText} iconStyle="solid" />
+								<View style={[styles.companyIcon, { backgroundColor: tint(theme, 'success') }]}>
+									<QPIcon name="store" size={20} color={toneInk(theme, 'success')} />
 								</View>
 								<View style={{ flex: 1 }}>
 									<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('settings.enterprise.stores.title')}</Text>
@@ -261,10 +250,9 @@ const Enterprise = ({ navigation }: NativeStackScreenProps<SettingsStackParamLis
 							<QPButton
 								title={t('settings.enterprise.stores.manageButton')}
 								onPress={() => openInBrowser(SELLER_URL)}
-								style={{ marginTop: 14 }}
-								textStyle={{ color: theme.colors.almostWhite }}
+								style={{ marginTop: theme.spacing.smd }}
 							/>
-						</View>
+						</QPCard>
 					)}
 				</View>
 
@@ -272,24 +260,6 @@ const Enterprise = ({ navigation }: NativeStackScreenProps<SettingsStackParamLis
 		</View>
 	)
 }
-
-type BenefitItemProps = { icon: FontAwesome6SolidIconName, text: string, theme: Theme, textStyles: TextStyles }
-
-const BenefitItem = ({ icon, text, theme, textStyles }: BenefitItemProps) => (
-	<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
-		<FontAwesome6 name={icon} size={16} color={theme.colors.successText} iconStyle="solid" />
-		<Text style={[textStyles.body, { color: theme.colors.secondaryText }]}>{text}</Text>
-	</View>
-)
-
-type DetailRowProps = { label: string, value?: string, theme: Theme, textStyles: TextStyles }
-
-const DetailRow = ({ label, value, theme, textStyles }: DetailRowProps) => (
-	<View style={styles.detailRow}>
-		<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{label}</Text>
-		<Text style={[textStyles.h6, { color: theme.colors.primaryText, flexShrink: 1, textAlign: 'right' }]} numberOfLines={2}>{value}</Text>
-	</View>
-)
 
 const styles = StyleSheet.create({
 	center: {
@@ -300,12 +270,14 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 20,
 	},
 	heroIcon: {
-		width: 96,
-		height: 96,
-		borderRadius: 24,
-		borderCurve: 'continuous',
+		width: 64,
+		height: 64,
+		borderRadius: 32,
 		alignItems: 'center',
 		justifyContent: 'center',
+	},
+	fullWidth: {
+		width: '100%',
 	},
 	cardHeader: {
 		flexDirection: 'row',
@@ -313,30 +285,18 @@ const styles = StyleSheet.create({
 		gap: 12,
 	},
 	companyIcon: {
-		width: 44,
-		height: 44,
-		borderRadius: 12,
-		borderCurve: 'continuous',
+		width: 40,
+		height: 40,
+		borderRadius: 8,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
 	statusPill: {
-		alignSelf: 'flex-start',
-		borderRadius: 999,
-		paddingHorizontal: 10,
-		paddingVertical: 3,
 		marginTop: 4,
 	},
 	divider: {
 		height: StyleSheet.hairlineWidth,
 		marginVertical: 12,
-	},
-	detailRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'flex-start',
-		gap: 16,
-		paddingVertical: 5,
 	},
 })
 

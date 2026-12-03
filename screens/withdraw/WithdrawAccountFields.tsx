@@ -1,6 +1,6 @@
 import { View, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import QPInput from '../../ui/particles/QPInput'
 import QPPressable from '../../ui/particles/QPPressable'
@@ -44,11 +44,11 @@ const WithdrawAccountFields = ({ workingFields, workingForm, onChangeField, mult
 	const slotAt = slot ? workingFields.findIndex((field) => slot.keys.includes(keyFromFieldName(field.name))) : -1
 	return (
 	<View style={{ marginTop: 20 }}>
-		<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+		<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.spacing.sm }}>
 			<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{title ?? t('withdraw.accountFields.title')}</Text>
 			{onOpenSaved && (
 				<QPPressable onPress={onOpenSaved} hitSlop={10} accessibilityLabel={t('withdraw.savedMethods.open')} testID="withdraw-saved-methods" style={{ padding: 4 }}>
-					<FontAwesome6 name="book" size={16} color={theme.colors.primary} iconStyle="solid" />
+					<QPIcon name="book" size={16} color={theme.colors.primaryInk} />
 				</QPPressable>
 			)}
 		</View>
@@ -63,7 +63,7 @@ const WithdrawAccountFields = ({ workingFields, workingForm, onChangeField, mult
 				const current = workingForm[key] || ''
 				return (
 					<View key={key} style={{ marginVertical: 6 }}>
-						<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginBottom: 8 }]}>{field.name}:</Text>
+						<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginBottom: theme.spacing.sm }]}>{field.name}</Text>
 						<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
 							{field.options.map((opt) => {
 								const value = String(opt.value)
@@ -76,20 +76,22 @@ const WithdrawAccountFields = ({ workingFields, workingForm, onChangeField, mult
 										style={{
 											flexDirection: 'row',
 											alignItems: 'center',
-											gap: 6,
-											paddingHorizontal: 12,
-											paddingVertical: 7,
-											borderRadius: 16,
+											gap: theme.spacing.xs,
+											paddingHorizontal: theme.spacing.smd,
+											minHeight: theme.controlHeight.sm,
+											borderRadius: theme.borderRadius.full,
 											backgroundColor: selected ? theme.colors.primary : 'transparent',
 											borderWidth: 1,
-											borderColor: selected ? theme.colors.primary : theme.colors.border,
+											borderColor: selected ? theme.colors.primary : theme.colors.lineStrong,
 										}}
+										accessibilityRole="radio"
+										accessibilityState={{ selected }}
 									>
 										<Text style={[textStyles.h7, { color: selected ? theme.colors.almostWhite : theme.colors.primaryText }]}>
 											{value}
 										</Text>
 										{pct > 0 && (
-											<Text style={[textStyles.caption, { color: selected ? theme.colors.almostWhite : theme.colors.warning }]}>
+											<Text style={[textStyles.caption, { color: selected ? theme.colors.almostWhite : theme.colors.warningText }]}>
 												+{pct}%
 											</Text>
 										)}

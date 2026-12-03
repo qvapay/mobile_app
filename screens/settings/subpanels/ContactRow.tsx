@@ -1,5 +1,5 @@
 import { View, Pressable } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import ProfileContainerHorizontal from '../../../ui/ProfileContainerHorizontal'
 
 // Tipos
@@ -46,7 +46,7 @@ type ContactRowProps = {
 // A single saved-contact row. Top/bottom rows get rounded outer corners.
 const ContactRow = ({ contact, user, isFirst, isLast, isOnline, theme, containerStyles, onSend, onToggleFavorite, onDelete }: ContactRowProps) => {
 
-	const radius = theme.borderRadius?.md ?? 12
+	const radius = theme.borderRadius.card
 	const cardStyle: StyleProp<ViewStyle> = [
 		containerStyles.card,
 		{
@@ -67,13 +67,13 @@ const ContactRow = ({ contact, user, isFirst, isLast, isOnline, theme, container
 			</View>
 			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
 				<Pressable onPress={onSend} hitSlop={8}>
-					<FontAwesome6 name="dollar-sign" size={18} color={theme.colors.successText} iconStyle="solid" />
+					<QPIcon name="dollar-sign" size={18} color={theme.colors.successText} />
 				</Pressable>
 				<Pressable onPress={onToggleFavorite} hitSlop={8}>
-					<FontAwesome6 name="star" size={18} color={contact.favorite ? theme.colors.warning : theme.colors.tertiaryText} iconStyle={contact.favorite ? 'solid' : 'regular'} />
+					<QPIcon name={contact.favorite ? 'star-solid' : 'star'} size={18} color={contact.favorite ? theme.colors.warningText : theme.colors.tertiaryText} />
 				</Pressable>
 				<Pressable onPress={onDelete} hitSlop={8}>
-					<FontAwesome6 name="trash" size={16} color={theme.colors.danger} iconStyle="solid" />
+					<QPIcon name="trash" size={16} color={theme.colors.dangerText} />
 				</Pressable>
 			</View>
 		</View>

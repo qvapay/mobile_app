@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import useMarketCart from '../../screens/store/market/useMarketCart'
@@ -19,10 +19,10 @@ const CartHeaderButton = () => {
 
 	return (
 		<Pressable onPress={() => navigation.navigate(ROUTES.MARKET_CART)} hitSlop={10} style={styles.wrap}>
-			<FontAwesome6 name="cart-shopping" size={17} color={theme.colors.primaryText} iconStyle="solid" />
+			<QPIcon name="cart-shopping" size={18} color={theme.colors.primaryText} />
 			{count > 0 && (
 				<View style={[styles.badge, { backgroundColor: theme.colors.primary }]}>
-					<Text style={styles.badgeText}>{count > 99 ? '99+' : count}</Text>
+					<Text style={[styles.badgeText, { color: theme.colors.buttonText, fontSize: theme.typography.fontSize.xxs, fontFamily: theme.typography.fontFamily.semiBold }]}>{count > 99 ? '99+' : count}</Text>
 				</View>
 			)}
 		</Pressable>
@@ -45,9 +45,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'center',
 	},
 	badgeText: {
-		color: '#FFF',
-		fontSize: 9,
-		fontWeight: '700',
+		fontVariant: ['tabular-nums'],
 	},
 })
 

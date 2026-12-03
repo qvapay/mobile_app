@@ -5,16 +5,18 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, rowDivider } from '../../theme/themeUtils'
 
 // Particles
 import QPInput from '../../ui/particles/QPInput'
 import QPButton from '../../ui/particles/QPButton'
 import QPAvatar from '../../ui/particles/QPAvatar'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPIconButton from '../../ui/particles/QPIconButton'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
 
-// Font Awesome
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+// Icons
+import QPIcon from '../../ui/particles/QPIcon'
 
 // API
 import { userApi } from '../../api/userApi'
@@ -111,22 +113,17 @@ const SendUserSearchModal = ({ visible, onClose, carouselUsers, onSelect }: Send
 
 	return (
 		<Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-			<View style={[containerStyles.subContainer, { flex: 1, backgroundColor: theme.colors.background, paddingTop: 20, paddingHorizontal: 0 }]}>
+			<View style={[containerStyles.subContainer, { flex: 1, backgroundColor: theme.colors.background, paddingTop: theme.spacing.mdl, paddingHorizontal: 0 }]}>
 
 				{/* Modal Header */}
-				<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, paddingHorizontal: 20 }}>
+				<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.spacing.mdl, paddingHorizontal: theme.spacing.mdl }}>
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('transactions.userSearch.title')}</Text>
-					<QPPressable
-						onPress={onClose}
-						style={{ backgroundColor: theme.colors.elevation, width: 32, height: 32, borderRadius: 16, justifyContent: 'center', alignItems: 'center' }}
-					>
-						<FontAwesome6 name="xmark" size={16} color={theme.colors.primaryText} iconStyle="solid" />
-					</QPPressable>
+					<QPIconButton icon="xmark" label={t('common.actions.close')} onPress={onClose} variant="soft" size={32} round color={theme.colors.primaryText} />
 				</View>
 
 				{/* Search Input */}
-				<View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-					<View style={{ flexDirection: 'row', borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: theme.colors.primary, backgroundColor: theme.colors.surface, alignItems: 'center', height: 50 }}>
+				<View style={{ paddingHorizontal: theme.spacing.mdl, marginBottom: theme.spacing.mdl }}>
+					<View style={{ flexDirection: 'row', borderRadius: theme.borderRadius.control, overflow: 'hidden', borderWidth: 1, borderColor: theme.colors.lineStrong, backgroundColor: theme.colors.surface, alignItems: 'center', height: theme.controlHeight.lg }}>
 						<View style={{ flex: 1 }}>
 							<QPInputWithDisabled
 								placeholder={t('transactions.userSearch.placeholder')}
@@ -143,69 +140,63 @@ const SendUserSearchModal = ({ visible, onClose, carouselUsers, onSelect }: Send
 							onPress={handleSearch}
 							disabled={isSearching}
 							loading={isSearching}
-							textStyle={{ color: theme.colors.almostWhite }}
 							icon="magnifying-glass"
-							iconStyle="solid"
-							iconColor={theme.colors.almostWhite}
-							style={{ width: 50, height: '100%', borderRadius: 0, marginVertical: 0 }}
+							size="lg"
+							accessibilityLabel={t('common.actions.search')}
+							style={{ width: theme.controlHeight.lg, height: '100%', borderRadius: 0, marginVertical: 0 }}
 						/>
 					</View>
 				</View>
 
 				{/* Search Results / Contacts list */}
-				<View style={{ flex: 1, paddingHorizontal: 20 }}>
+				<View style={{ flex: 1, paddingHorizontal: theme.spacing.mdl }}>
 					{merged.length > 0 ? (
 						<FlatList
 							data={merged}
 							keyExtractor={(item) => item.uuid}
 							showsVerticalScrollIndicator={false}
 							renderItem={({ item, index }) => {
-								const radius = theme.borderRadius?.md ?? 12
+								// Filas de UNA tarjeta agrupada: esquinas solo arriba y abajo, hairline entre filas
+								const radius = theme.borderRadius.card
+								const first = index === 0
+								const last = index === merged.length - 1
+								const light = !theme.isDark
 								return (
 									<QPPressable
 										variant="opacity"
 										onPress={() => handleSelect(item)}
-										style={[containerStyles.card, {
-											flexDirection: 'row',
-											alignItems: 'center',
-											gap: 12,
-											marginVertical: 0,
-											borderRadius: 0,
-											...(index === 0 && { borderTopLeftRadius: radius, borderTopRightRadius: radius }),
-											...(index === merged.length - 1 && { borderBottomLeftRadius: radius, borderBottomRightRadius: radius }),
-										}]}
+										accessibilityRole="button"
+										style={[
+											{
+												flexDirection: 'row',
+												alignItems: 'center',
+												gap: theme.spacing.smd,
+												padding: theme.spacing.md,
+												backgroundColor: theme.colors.surface,
+											},
+											light && { borderLeftWidth: 1, borderRightWidth: 1, borderColor: theme.colors.line },
+											first && { borderTopLeftRadius: radius, borderTopRightRadius: radius, ...(light && { borderTopWidth: 1 }) },
+											last ? { borderBottomLeftRadius: radius, borderBottomRightRadius: radius, ...(light && { borderBottomWidth: 1 }) } : rowDivider(theme),
+										]}
 									>
 										<QPAvatar user={item} size={48} isOnline={isUserOnline(item.uuid)} />
 										<View style={{ flex: 1 }}>
-											<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+											<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 												{displayFullName(item)}
 											</Text>
 											<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>
 												@{item.username}
 											</Text>
 										</View>
-										<FontAwesome6 name="chevron-right" size={16} color={theme.colors.tertiaryText} iconStyle="solid" />
+										<QPIcon name="chevron-right" size={16} color={theme.colors.tertiaryText} />
 									</QPPressable>
 								)
 							}}
 						/>
 					) : hasQuery && !isSearching ? (
-						<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40 }}>
-							<FontAwesome6 name="user-slash" size={48} color={theme.colors.tertiaryText} iconStyle="solid" />
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 16, textAlign: 'center' }]}>
-								{t('transactions.userSearch.noResults')}
-							</Text>
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 8, textAlign: 'center' }]}>
-								{t('transactions.userSearch.tryAnother')}
-							</Text>
-						</View>
+						<QPEmptyState icon="user-slash" title={t('transactions.userSearch.noResults')} body={t('transactions.userSearch.tryAnother')} style={{ flex: 1 }} />
 					) : (
-						<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40 }}>
-							<FontAwesome6 name="magnifying-glass" size={48} color={theme.colors.tertiaryText} iconStyle="solid" />
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 16, textAlign: 'center' }]}>
-								{t('transactions.userSearch.hint')}
-							</Text>
-						</View>
+						<QPEmptyState icon="magnifying-glass" title={t('transactions.userSearch.hint')} style={{ flex: 1 }} />
 					)}
 				</View>
 			</View>

@@ -12,7 +12,6 @@ jest.mock('../../../../theme/ThemeContext', () => {
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
 jest.mock('react-native-reanimated', () => ({ __esModule: true, default: { View: 'AnimatedView' } }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../../../ui/particles/QPInput', () => 'QPInput')
 jest.mock('../../../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../../../ui/particles/QPStepDots', () => 'QPStepDots')

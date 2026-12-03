@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo, useCallback, useReducer } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable, Modal } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import useContentPadding from '../../../hooks/useContentPadding'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Contexts
 import { useAuth } from '../../../auth/AuthContext'
@@ -12,10 +11,14 @@ import { createContainerStyles, createTextStyles, scaleType } from '../../../the
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPDialog from '../../../ui/QPDialog'
 import AddressPicker from '../../../ui/store/AddressPicker'
 import NewAddressForm from '../../../ui/store/NewAddressForm'
 import OfacAttestationModal from '../../../ui/OfacAttestationModal'
-import { useModalGate } from '../../../ui/useModalGate'
 import { formatAddress, EMPTY_ADDRESS_FORM, formFromSavedAddress, validateAddress, validateCubaAddress } from '../../../ui/store/shippingAddress'
 import { cubaAddressNeedsCompletion } from '../../../ui/store/cubaAddress'
 import MarketCartShopGroup from './MarketCartShopGroup'
@@ -81,36 +84,31 @@ type ConfirmModalProps = {
 	textStyles: TextStyles
 }
 
-// Purchase confirmation — centered card modal (house pattern). Con puerta (`useModalGate`): la
-// atestación OFAC puede abrirse justo después y espera a que este termine de irse
+// Confirmación de la compra: QPDialog pasa por `useModalGate`, así la atestación OFAC que puede
+// abrirse justo después espera a que este termine de irse
 const ConfirmModal = ({ visible, paying, total, count, addressSummary, onPay, onClose, theme, textStyles }: ConfirmModalProps) => {
 	const { t } = useTranslation()
-	const containerStyles = createContainerStyles(theme)
-	const gate = useModalGate(visible)
-	if (!gate.mounted) return null
 	return (
-		<Modal visible={gate.visible} onShow={gate.onShow} onDismiss={gate.onDismiss} transparent animationType="fade" statusBarTranslucent onRequestClose={() => { if (!paying) onClose() }}>
-			<Pressable style={containerStyles.modalOverlay} onPress={() => !paying && onClose()}>
-				<Pressable style={containerStyles.modalCard} onPress={() => { }}>
-					<View style={[styles.confirmIcon, { backgroundColor: `${theme.colors.primary}1A` }]}>
-						<FontAwesome6 name="cart-shopping" size={22} color={theme.colors.primary} iconStyle="solid" />
-					</View>
-					<Text style={[textStyles.h4, { fontWeight: '600', textAlign: 'center', marginTop: 12 }]}>{t('market.cart.confirm.title')}</Text>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 8, lineHeight: scaleType(theme, 18) }]}>
-						{t('market.cart.confirm.body', { amount: money(total), count })}
-					</Text>
-					{!!addressSummary && (
-						<Text style={[textStyles.caption, { color: theme.colors.primaryText, textAlign: 'center', marginTop: 6, lineHeight: scaleType(theme, 18) }]} numberOfLines={3}>
-							{t('market.cart.confirm.shippingTo', { address: addressSummary })}
-						</Text>
-					)}
-					<QPButton title={t('market.cart.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} style={{ marginTop: 18 }} />
-					<Pressable style={{ marginTop: 12, alignSelf: 'center' }} onPress={() => !paying && onClose()}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('common.actions.cancel')}</Text>
-					</Pressable>
-				</Pressable>
-			</Pressable>
-		</Modal>
+		<QPDialog
+			visible={visible}
+			onClose={onClose}
+			dismissable={!paying}
+			icon="cart-shopping"
+			title={t('market.cart.confirm.title')}
+			body={t('market.cart.confirm.body', { amount: money(total), count })}
+			actions={(
+				<>
+					<QPButton title={t('market.cart.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} size="lg" />
+					<QPButton title={t('common.actions.cancel')} onPress={onClose} disabled={paying} variant="ghost" size="lg" />
+				</>
+			)}
+		>
+			{addressSummary ? (
+				<Text style={[textStyles.caption, { color: theme.colors.primaryText, textAlign: 'center', lineHeight: scaleType(theme, 18) }]} numberOfLines={3}>
+					{t('market.cart.confirm.shippingTo', { address: addressSummary })}
+				</Text>
+			) : null}
+		</QPDialog>
 	)
 }
 
@@ -281,21 +279,25 @@ const MarketCart = ({ navigation }: NativeStackScreenProps<RootStackParamList, '
 	// ── Vacío ──
 	if (items.length === 0) {
 		return (
-			<View style={[containerStyles.subContainer, { justifyContent: 'center', alignItems: 'center' }]}>
-				<Text style={{ fontSize: 44 }}>🛒</Text>
-				<Text style={[textStyles.h5, { fontWeight: '600', marginTop: 12 }]}>{t('market.cart.empty.title')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 4, textAlign: 'center' }]}>
-					{t('market.cart.empty.subtitle')}
-				</Text>
-				{succeededCount > 0 && (
-					<Pressable onPress={() => navigation.replace(ROUTES.MARKET_ORDERS)} style={{ marginTop: 10 }}>
-						<Text style={[textStyles.caption, { color: theme.colors.primary, fontWeight: '600' }]}>{t('market.cart.empty.seeOrders')}</Text>
-					</Pressable>
-				)}
-				<QPButton
-					title={t('market.cart.empty.explore')}
-					onPress={() => navigation.navigate(ROUTES.MARKET_STORES)}
-					style={{ marginTop: 20, width: 220 }}
+			<View style={[containerStyles.subContainer, { justifyContent: 'center' }]}>
+				<QPEmptyState
+					icon="cart-shopping"
+					title={t('market.cart.empty.title')}
+					body={t('market.cart.empty.subtitle')}
+					action={(
+						<View style={styles.emptyActions}>
+							{succeededCount > 0 && (
+								<Pressable onPress={() => navigation.replace(ROUTES.MARKET_ORDERS)}>
+									<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.cart.empty.seeOrders')}</Text>
+								</Pressable>
+							)}
+							<QPButton
+								title={t('market.cart.empty.explore')}
+								onPress={() => navigation.navigate(ROUTES.MARKET_STORES)}
+								style={styles.emptyButton}
+							/>
+						</View>
+					)}
 				/>
 			</View>
 		)
@@ -312,23 +314,27 @@ const MarketCart = ({ navigation }: NativeStackScreenProps<RootStackParamList, '
 				keyboardShouldPersistTaps="handled"
 			>
 				{revalidating && (
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginBottom: 10 }]}>
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginBottom: theme.spacing.smd }]}>
 						{t('market.cart.revalidating')}
 					</Text>
 				)}
 				{offline && (
-					<View style={[styles.banner, { backgroundColor: `${theme.colors.warning}1A` }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.warning }]}>
-							{t('market.cart.offlineBanner')}
-						</Text>
-						<Pressable onPress={revalidate} style={{ marginTop: 6 }}>
-							<Text style={[textStyles.caption, { color: theme.colors.primary, fontWeight: '600' }]}>{t('common.actions.retry')}</Text>
-						</Pressable>
-					</View>
+					<QPNotice
+						tone="warning"
+						size="sm"
+						style={styles.banner}
+						action={(
+							<Pressable onPress={revalidate} hitSlop={8}>
+								<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('common.actions.retry')}</Text>
+							</Pressable>
+						)}
+					>
+						{t('market.cart.offlineBanner')}
+					</QPNotice>
 				)}
 
 				{/* Grupos por tienda */}
-				<View style={{ gap: 14 }}>
+				<View style={{ gap: theme.spacing.md }}>
 					{byShop.map(group => (
 						<MarketCartShopGroup
 							key={group.name}
@@ -346,9 +352,9 @@ const MarketCart = ({ navigation }: NativeStackScreenProps<RootStackParamList, '
 
 				{/* Dirección de envío (solo con físicos) */}
 				{anyPhysical && (
-					<View style={{ marginTop: 20 }}>
-						<Text style={[textStyles.h5, { fontWeight: '600' }]}>{t('market.cart.shippingAddress')}</Text>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 4 }]}>
+					<View style={{ marginTop: theme.spacing.mdl }}>
+						<Text style={[textStyles.h5, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.cart.shippingAddress')}</Text>
+						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.xs }]}>
 							{t('market.cart.shippingAddressHint')}
 						</Text>
 						<AddressPicker
@@ -379,7 +385,7 @@ const MarketCart = ({ navigation }: NativeStackScreenProps<RootStackParamList, '
 						)}
 						{choiceKind === 'edit' && (
 							<View style={styles.completeBlock}>
-								<Text style={[textStyles.h6, styles.completeTitle]}>{t('market.cart.completeAddress.title')}</Text>
+								<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.cart.completeAddress.title')}</Text>
 								<Text style={[textStyles.caption, styles.completeSubtitle, { color: theme.colors.secondaryText }]}>{t('market.cart.completeAddress.subtitle')}</Text>
 								<NewAddressForm
 									form={form}
@@ -394,43 +400,32 @@ const MarketCart = ({ navigation }: NativeStackScreenProps<RootStackParamList, '
 				)}
 
 				{/* Resumen */}
-				<View style={[styles.summaryCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
-					<View style={styles.summaryRow}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
-							{t('market.common.products', { count: payable.length })}
-						</Text>
-						<Text style={[textStyles.h6, { fontWeight: '500' }]}>{money(total)}</Text>
-					</View>
-					<View style={[styles.summaryRow, styles.totalRow, { borderTopColor: `${theme.colors.secondaryText}33` }]}>
-						<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('market.common.total')}</Text>
-						<Text style={[textStyles.h5, { fontWeight: '600', color: theme.colors.primary }]}>{money(total)}</Text>
-					</View>
-					<View style={[styles.summaryRow, { marginTop: 6 }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{t('market.cart.availableBalance')}</Text>
-						<Text style={[textStyles.caption, { color: theme.colors.primaryText, fontWeight: '600' }]}>{money(balance)}</Text>
-					</View>
+				<QPCard style={styles.summaryCard}>
+					<QPKeyValueRow label={t('market.common.products', { count: payable.length })} value={money(total)} numeric />
+					<QPKeyValueRow label={t('market.common.total')} value={money(total)} total />
+					<QPKeyValueRow label={t('market.cart.availableBalance')} value={money(balance)} numeric last />
 
 					{!enoughBalance && !pix.selected && (
-						<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 8 }]}>
+						<Text style={[textStyles.caption, styles.summaryNote, { color: theme.colors.dangerText }]}>
 							{t('market.cart.insufficientBalance')}
 						</Text>
 					)}
 					{unavailable.length > 0 && (
-						<Text style={[textStyles.caption, { color: theme.colors.warning, marginTop: 8 }]}>
+						<Text style={[textStyles.caption, styles.summaryNote, { color: theme.colors.warningText }]}>
 							{t('market.cart.unavailable', { count: unavailable.length })}
 						</Text>
 					)}
 					{anyPhysical && !addressReady && (
-						<Text style={[textStyles.caption, { color: theme.colors.warning, marginTop: 8 }]}>
+						<Text style={[textStyles.caption, styles.summaryNote, { color: theme.colors.warningText }]}>
 							{formError || t('market.cart.chooseAddress')}
 						</Text>
 					)}
 					{anyShipBlocked && (
-						<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 8 }]}>
+						<Text style={[textStyles.caption, styles.summaryNote, { color: theme.colors.dangerText }]}>
 							{mixedCountries ? t('market.cart.mixedCountries') : t('market.cart.shipBlockedSummary')}
 						</Text>
 					)}
-				</View>
+				</QPCard>
 
 				<PixMethodPicker pix={pix} balance={balance} />
 
@@ -469,44 +464,28 @@ const MarketCart = ({ navigation }: NativeStackScreenProps<RootStackParamList, '
 }
 
 const styles = StyleSheet.create({
+	emptyActions: {
+		alignItems: 'center',
+		gap: 16,
+	},
+	emptyButton: {
+		width: 220,
+	},
 	completeBlock: {
 		marginTop: 16,
-	},
-	completeTitle: {
-		fontWeight: '600',
 	},
 	completeSubtitle: {
 		marginTop: 4,
 	},
 	banner: {
-		padding: 12,
-		borderRadius: 12,
 		marginBottom: 12,
 	},
 	summaryCard: {
-		padding: 14,
-		borderRadius: 14,
 		marginTop: 20,
+		paddingVertical: 4,
 	},
-	summaryRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginBottom: 6,
-	},
-	totalRow: {
-		borderTopWidth: 1,
-		paddingTop: 8,
-		marginTop: 4,
-		marginBottom: 0,
-	},
-	confirmIcon: {
-		width: 52,
-		height: 52,
-		borderRadius: 14,
-		alignItems: 'center',
-		justifyContent: 'center',
-		alignSelf: 'center',
+	summaryNote: {
+		marginTop: 8,
 	},
 })
 

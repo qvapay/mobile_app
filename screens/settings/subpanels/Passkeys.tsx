@@ -9,13 +9,13 @@ import i18n, { getDateLocale } from '../../../i18n'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint } from '../../../theme/themeUtils'
 
 // API
 import { authApi } from '../../../api/authApi'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Notifications
 import { toast } from 'sonner-native'
@@ -23,9 +23,11 @@ import { toast } from 'sonner-native'
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
+import { QPStepList } from '../../../ui/particles/QPList'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
 
 /** Passkey registrada (`GET /auth/passkey/list`). El nombre evita chocar con
  * el binding `Passkey` del require de react-native-passkey. */
@@ -144,11 +146,11 @@ const Passkeys = () => {
                 {/* Registered passkeys */}
                 {passkeys.length > 0 && (
                     <View style={{ marginTop: 16 }}>
-                        <Text style={[textStyles.h4, { marginBottom: 12, color: theme.colors.secondaryText }]}>{t('settings.passkeys.yourPasskeys')}</Text>
+                        <QPSectionHeader title={t('settings.passkeys.yourPasskeys')} style={{ marginBottom: theme.spacing.smd }} />
                         {passkeys.map((pk) => (
-                            <View key={pk.id} style={{ backgroundColor: theme.colors.surface, borderRadius: 12, padding: 16, marginBottom: 8, flexDirection: 'row', alignItems: 'center' }}>
-                                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: theme.colors.background, alignItems: 'center', justifyContent: 'center' }}>
-                                    <FontAwesome6 name="key" size={16} color={theme.colors.primary} iconStyle="solid" />
+                            <QPCard key={pk.id} style={{ marginBottom: theme.spacing.sm, flexDirection: 'row', alignItems: 'center' }}>
+                                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tint(theme, 'primary'), alignItems: 'center', justifyContent: 'center' }}>
+                                    <QPIcon name="key" size={16} color={theme.colors.primaryInk} />
                                 </View>
                                 <View style={{ flex: 1, marginLeft: 12 }}>
                                     <Text style={[textStyles.body, { fontFamily: theme.typography.fontFamily.medium }]}>{pk.name}</Text>
@@ -157,31 +159,23 @@ const Passkeys = () => {
                                     </Text>
                                 </View>
                                 <Pressable onPress={() => handleDeletePasskey(pk)} hitSlop={10}>
-                                    <FontAwesome6 name="trash-can" size={16} color={theme.colors.danger} iconStyle="solid" />
+                                    <QPIcon name="trash-can" size={16} color={theme.colors.dangerText} />
                                 </Pressable>
-                            </View>
+                            </QPCard>
                         ))}
                     </View>
                 )}
 
                 {/* How it works */}
                 {passkeys.length === 0 && (
-                    <View style={{ backgroundColor: theme.colors.surface, borderRadius: 12, padding: 16, marginTop: 16 }}>
-                        <Text style={[textStyles.h4, { marginBottom: 12 }]}>{t('settings.passkeys.howItWorks.title')}</Text>
-                        {([
-                            { icon: 'key', text: t('settings.passkeys.howItWorks.step1') },
-                            { icon: 'right-to-bracket', text: t('settings.passkeys.howItWorks.step2') },
-                            { icon: 'face-smile', text: t('settings.passkeys.howItWorks.step3') },
-                            { icon: 'check', text: t('settings.passkeys.howItWorks.step4') },
-                        ] as { icon: FontAwesome6SolidIconName, text: string }[]).map((step, i) => (
-                            <View key={step.text} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: i < 3 ? 12 : 0 }}>
-                                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.background, alignItems: 'center', justifyContent: 'center' }}>
-                                    <FontAwesome6 name={step.icon} size={14} color={theme.colors.primary} iconStyle="solid" />
-                                </View>
-                                <Text style={[textStyles.body, { marginLeft: 12, flex: 1 }]}>{step.text}</Text>
-                            </View>
-                        ))}
-                    </View>
+                    <QPCard title={t('settings.passkeys.howItWorks.title')} style={{ marginTop: theme.spacing.md }}>
+                        <QPStepList steps={[
+                            t('settings.passkeys.howItWorks.step1'),
+                            t('settings.passkeys.howItWorks.step2'),
+                            t('settings.passkeys.howItWorks.step3'),
+                            t('settings.passkeys.howItWorks.step4'),
+                        ]} />
+                    </QPCard>
                 )}
 
             </ScrollView>
@@ -193,7 +187,6 @@ const Passkeys = () => {
                     onPress={handleRegisterPasskey}
                     loading={isRegistering}
                     disabled={isRegistering}
-                    textStyle={{ color: theme.colors.almostWhite }}
                 />
             </View>
         </View>

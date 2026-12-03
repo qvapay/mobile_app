@@ -55,7 +55,7 @@
 		"giftCards": {
 			"hint": "Amazon, Steam, Apple, Google Play and more",
 			"favorites": "Your favorite brands",
-			"featured": "⚡ Popular",
+			"featured": "Popular",
 			"byCategory": "Browse by category",
 			"exploreCta": "Explore gift cards",
 			"exploreCtaHint": "Hundreds of brands in 11 countries"
@@ -67,7 +67,7 @@
 	"topupIndex": {
 		"recipientCountry": "Recipient's country",
 		"cubaHint": "Local Cubacel — no international surcharge.",
-		"featuredTitle": "⚡ Popular operators",
+		"featuredTitle": "Popular operators",
 		"searchPlaceholder": "Filter operators in {{country}}…",
 		"operatorsIn": "Operators in {{country}}",
 		"operatorCount_one": "{{count}} operator",

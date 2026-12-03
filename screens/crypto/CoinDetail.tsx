@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
-import type { ImageStyle, TextStyle, ViewStyle } from 'react-native'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 // i18n (locale de fechas del scrubbing)
@@ -8,7 +7,7 @@ import { getDateLocale } from '../../i18n'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
+import { tint, toneInk, useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 
 // Data (React Query)
 import { useCoinHistoryQuery, useCryptoCoinsQuery } from './cryptoQueries'
@@ -25,11 +24,14 @@ import QPLoader from '../../ui/particles/QPLoader'
 import QPCoin from '../../ui/particles/QPCoin'
 import QPBalance from '../../ui/particles/QPBalance'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPCard from '../../ui/particles/QPCard'
+import QPChip from '../../ui/particles/QPChip'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
 import PriceChart from '../../ui/charts/PriceChart'
 import PriceChartPro from '../../ui/charts/PriceChartPro'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import QPFitText from '../../ui/particles/QPFitText'
 
 // Tipos
@@ -43,14 +45,6 @@ import type { ScrubPoint } from '../../ui/charts/PriceChartPro'
 import { displayTick } from '../../helpers/displayTick'
 
 type CoinDetailProps = NativeStackScreenProps<RootStackParamList, 'CoinDetail'>
-
-/**
- * `StyleSheet.create` es una función IDENTIDAD, pero su tipo solo admite
- * objetos de estilo; esta hoja mezcla estáticos con builders que reciben el
- * theme (`cardBorder(theme)`). El alias tipado los deja convivir sin tocar el
- * runtime: se sigue emitiendo `StyleSheet.create({ … })`.
- */
-type StyleMap = Record<string, ViewStyle | TextStyle | ImageStyle | ((theme: Theme) => ViewStyle)>
 
 // Whitelist del backend (/coins/price-history) — cualquier otro valor cae a 24H.
 // Son VALORES del API; el label visible es `crypto.timeframes.<valor>`
@@ -94,22 +88,6 @@ const formatScrubTime = (t: number) => {
 	return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) +
 		', ' + date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 }
-
-// --- Sub-components ---
-const TimeframePill = ({ label, active, theme, onPress }: { label: string, active: boolean, theme: Theme, onPress: () => void }) => (
-	<Pressable onPress={onPress} style={[styles.pill, active ? { backgroundColor: theme.colors.primary } : { backgroundColor: theme.colors.surface }]}>
-		<Text style={[styles.pillText, { color: active ? theme.colors.buttonText : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.semiBold }]}>
-			{label}
-		</Text>
-	</Pressable>
-)
-
-const StatRow = ({ label, value, theme, isLast }: { label: string, value: string, theme: Theme, isLast?: boolean }) => (
-	<View style={[styles.statRow, !isLast && styles.statBorder(theme)]}>
-		<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{label}</Text>
-		<Text style={[styles.statValue, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }]}>{value}</Text>
-	</View>
-)
 
 
 /**
@@ -161,7 +139,10 @@ const useCoinDetailData = ({ tick, initialData, initialCoin, timeframe }: { tick
  * Cabecera: logo, símbolo y precio grande. Durante el scrubbing PRO manda el punto bajo el
  * dedo (precio y hora); si no, el precio live con su insignia de cambio 24H.
  */
-const CoinHero = ({ tick, price, scrub, trendColor, isPositive, change, changeDollar, theme, textStyles }: { tick: string, price: number, scrub: ScrubPoint | null, trendColor: string, isPositive: boolean, change: number, changeDollar: number, theme: Theme, textStyles: TextStyles }) => {
+const CoinHero = ({ tick, price, scrub, isPositive, change, changeDollar, theme, textStyles }: { tick: string, price: number, scrub: ScrubPoint | null, isPositive: boolean, change: number, changeDollar: number, theme: Theme, textStyles: TextStyles }) => {
+
+	const trendTone = isPositive ? 'success' as const : 'danger' as const
+	const trendInk = toneInk(theme, trendTone)
 
 	const heroValue = Number(scrub ? scrub.value : price)
 	const heroPrice = formatPriceDigits(heroValue)
@@ -183,16 +164,16 @@ const CoinHero = ({ tick, price, scrub, trendColor, isPositive, change, changeDo
 				<QPBalance animated={!scrub} amount={heroValue} fractionDigits={heroFractionDigits} fontSize={theme.typography.fontSize.display} theme={theme} style={styles.heroPrice} />
 			)}
 			{scrub ? (
-				<View style={[styles.changeBadge, { backgroundColor: theme.colors.surface }]}>
-					<FontAwesome6 name="clock" size={11} color={theme.colors.secondaryText} iconStyle="solid" />
+				<View style={[styles.changeBadge, { backgroundColor: theme.colors.elevation, borderRadius: theme.borderRadius.control }]}>
+					<QPIcon name="clock" size={12} color={theme.colors.secondaryText} />
 					<Text style={[styles.changeBadgeText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>
 						{formatScrubTime(scrub.time)}
 					</Text>
 				</View>
 			) : change !== 0 && (
-				<View style={[styles.changeBadge, { backgroundColor: trendColor + '18' }]}>
-					<FontAwesome6 name={isPositive ? 'caret-up' : 'caret-down'} size={11} color={trendColor} iconStyle="solid" />
-					<Text style={[styles.changeBadgeText, { color: trendColor, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }]}>
+				<View style={[styles.changeBadge, { backgroundColor: tint(theme, trendTone), borderRadius: theme.borderRadius.control }]}>
+					<QPIcon name={isPositive ? 'caret-up' : 'caret-down'} size={12} color={trendInk} />
+					<Text style={[styles.changeBadgeText, { color: trendInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{isPositive ? '+' : ''}{changeDollar >= 1 || changeDollar <= -1 ? changeDollar.toFixed(2) : changeDollar.toFixed(4)} ({isPositive ? '+' : ''}{change.toFixed(2)}%)
 					</Text>
 				</View>
@@ -227,7 +208,7 @@ const CoinChart = ({ data, isGold, isLoading, trendColor, onScrub, onUpsell, the
 			{/* Upsell sutil del gráfico PRO (solo no-GOLD) */}
 			{!isGold && hasChart && (
 				<QPPressable variant="opacity" onPress={onUpsell} style={styles.proUpsell}>
-					<FontAwesome6 name="crown" size={12} color={theme.colors.gold} iconStyle="solid" />
+					<QPIcon name="crown" size={12} color={theme.colors.gold} />
 					<Text style={[styles.proUpsellText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}>
 						{t('crypto.coinDetail.goldUpsell')}
 					</Text>
@@ -238,7 +219,7 @@ const CoinChart = ({ data, isGold, isLoading, trendColor, onScrub, onUpsell, the
 }
 
 /** Lo que hoy se puede hacer con la moneda: depositar y/o ir al mercado P2P. */
-const CoinActions = ({ coin, theme, onDeposit, onP2P }: { coin: Partial<EnrichedCoin>, theme: Theme, onDeposit: () => void, onP2P: () => void }) => {
+const CoinActions = ({ coin, onDeposit, onP2P }: { coin: Partial<EnrichedCoin>, onDeposit: () => void, onP2P: () => void }) => {
 
 	const { t } = useTranslation()
 	// Sin dato del catálogo se asume habilitado (la fila de origen no trae capacidades)
@@ -259,9 +240,8 @@ const CoinActions = ({ coin, theme, onDeposit, onP2P }: { coin: Partial<Enriched
 				<QPButton
 					title={t('crypto.common.p2pMarket')}
 					icon="scale-balanced"
-					style={[styles.actionButton, { backgroundColor: theme.colors.surface }]}
-					textStyle={{ color: theme.colors.primaryText }}
-					iconColor={theme.colors.primaryText}
+					variant="secondary"
+					style={styles.actionButton}
 					// CoinDetail vive en el stack raíz y P2P es un tab DENTRO de
 					// MainStack — sin la forma anidada el navigate no lo resuelve
 					// ningún navigator (desde Invest funciona porque son tabs hermanos)
@@ -273,7 +253,7 @@ const CoinActions = ({ coin, theme, onDeposit, onP2P }: { coin: Partial<Enriched
 }
 
 /** Máx/mín del periodo visible y capacidades/comisiones de la moneda. */
-const CoinStatsCard = ({ coin, timeframe, priceHistory, theme }: { coin: Partial<EnrichedCoin>, timeframe: string, priceHistory: { value: number }[], theme: Theme }) => {
+const CoinStatsCard = ({ coin, timeframe, priceHistory }: { coin: Partial<EnrichedCoin>, timeframe: string, priceHistory: { value: number }[] }) => {
 
 	const { t } = useTranslation()
 	const values = priceHistory.map((p) => Number(p.value)).filter(Boolean)
@@ -282,16 +262,15 @@ const CoinStatsCard = ({ coin, timeframe, priceHistory, theme }: { coin: Partial
 	const availability = (enabled?: unknown) => enabled ? t('crypto.coinDetail.available') : t('crypto.coinDetail.notAvailable')
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && styles.cardBorder(theme)]}>
-			<Text style={[styles.sectionTitle, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('crypto.common.statistics')}</Text>
-			<StatRow label={t('crypto.coinDetail.periodHigh', { timeframe: t(`crypto.timeframes.${timeframe}`) })} value={formatPrice(periodHigh)} theme={theme} />
-			<StatRow label={t('crypto.coinDetail.periodLow', { timeframe: t(`crypto.timeframes.${timeframe}`) })} value={formatPrice(periodLow)} theme={theme} />
-			{coin?.fee_in != null && <StatRow label={t('crypto.coinDetail.depositFee')} value={`${Number(coin.fee_in)}%`} theme={theme} />}
-			{coin?.fee_out != null && <StatRow label={t('crypto.coinDetail.withdrawFee')} value={`${Number(coin.fee_out)}%`} theme={theme} />}
-			<StatRow label={t('crypto.coinDetail.deposits')} value={availability(coin?.enabled_in)} theme={theme} />
-			<StatRow label={t('crypto.coinDetail.withdrawals')} value={availability(coin?.enabled_out)} theme={theme} />
-			<StatRow label="P2P" value={availability(coin?.enabled_p2p)} theme={theme} isLast />
-		</View>
+		<QPCard title={t('crypto.common.statistics')} style={styles.card}>
+			<QPKeyValueRow label={t('crypto.coinDetail.periodHigh', { timeframe: t(`crypto.timeframes.${timeframe}`) })} value={formatPrice(periodHigh)} numeric />
+			<QPKeyValueRow label={t('crypto.coinDetail.periodLow', { timeframe: t(`crypto.timeframes.${timeframe}`) })} value={formatPrice(periodLow)} numeric />
+			{coin?.fee_in != null && <QPKeyValueRow label={t('crypto.coinDetail.depositFee')} value={`${Number(coin.fee_in)}%`} numeric />}
+			{coin?.fee_out != null && <QPKeyValueRow label={t('crypto.coinDetail.withdrawFee')} value={`${Number(coin.fee_out)}%`} numeric />}
+			<QPKeyValueRow label={t('crypto.coinDetail.deposits')} value={availability(coin?.enabled_in)} />
+			<QPKeyValueRow label={t('crypto.coinDetail.withdrawals')} value={availability(coin?.enabled_out)} />
+			<QPKeyValueRow label="P2P" value={availability(coin?.enabled_p2p)} last />
+		</QPCard>
 	)
 }
 
@@ -338,7 +317,8 @@ const CoinDetail = ({ navigation, route }: CoinDetailProps) => {
 	const change = Number(coin?.change || 0)
 	const changeDollar = Number(coin?.changeDollar || 0)
 	const isPositive = change >= 0
-	const trendColor = isPositive ? theme.colors.successText : theme.colors.danger
+	// El trazo del gráfico es tinta (como en las acciones): verde o rojo legibles sobre el fondo
+	const trendColor = isPositive ? theme.colors.successText : theme.colors.dangerText
 	// Cambiar de timeframe es cambiar de query; el header no cambia
 	const handleTimeframeChange = useCallback((tf: string) => { setTimeframe(tf) }, [])
 
@@ -349,18 +329,18 @@ const CoinDetail = ({ navigation, route }: CoinDetailProps) => {
 		<View style={[containerStyles.subContainer, styles.noHPad]}>
 			<ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-				<CoinHero tick={tick} price={price} scrub={scrub} trendColor={trendColor} isPositive={isPositive} change={change} changeDollar={changeDollar} theme={theme} textStyles={textStyles} />
+				<CoinHero tick={tick} price={price} scrub={scrub} isPositive={isPositive} change={change} changeDollar={changeDollar} theme={theme} textStyles={textStyles} />
 
 				<CoinChart data={priceHistory} isGold={isGold} isLoading={isLoading} trendColor={trendColor} onScrub={setScrub} onUpsell={() => navigation.navigate(ROUTES.GOLD_CHECK)} theme={theme} />
 
 				{/* Timeframe Pills */}
 				<View style={styles.pillRow}>
 					{TIMEFRAMES.map((tf) => (
-						<TimeframePill
+						<QPChip
 							key={tf}
 							label={t(`crypto.timeframes.${tf}`)}
-							active={timeframe === tf}
-							theme={theme}
+							selected={timeframe === tf}
+							variant="solid"
 							onPress={() => handleTimeframeChange(tf)}
 						/>
 					))}
@@ -368,7 +348,6 @@ const CoinDetail = ({ navigation, route }: CoinDetailProps) => {
 
 				<CoinActions
 					coin={coin}
-					theme={theme}
 					onDeposit={() => navigation.navigate(ROUTES.ADD)}
 					onP2P={() => navigation.navigate(ROUTES.MAIN_STACK, {
 						screen: ROUTES.P2P_SCREEN,
@@ -376,21 +355,21 @@ const CoinDetail = ({ navigation, route }: CoinDetailProps) => {
 					})}
 				/>
 
-				<CoinStatsCard coin={coin} timeframe={timeframe} priceHistory={priceHistory} theme={theme} />
+				<CoinStatsCard coin={coin} timeframe={timeframe} priceHistory={priceHistory} />
 
 				{/* Spot: teaser de futuro */}
-				<View style={[styles.card, styles.spotTeaser, { backgroundColor: theme.colors.surface }, !theme.isDark && styles.cardBorder(theme)]}>
-					<FontAwesome6 name="chart-line" size={16} color={theme.colors.secondaryText} iconStyle="solid" />
+				<QPCard tone="muted" style={[styles.card, styles.spotTeaser]}>
+					<QPIcon name="chart-line" size={16} color={theme.colors.secondaryText} />
 					<Text style={[styles.spotTeaserText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>
 						{t('crypto.coinDetail.spotTeaser')}
 					</Text>
-				</View>
+				</QPCard>
 			</ScrollView>
 		</View>
 	)
 }
 
-const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
+const styles = StyleSheet.create({
 	scroll: {
 		flex: 1,
 	},
@@ -422,7 +401,6 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		gap: 4,
 		paddingHorizontal: 10,
 		paddingVertical: 4,
-		borderRadius: 8,
 		marginTop: 4,
 	},
 	changeBadgeText: {},
@@ -448,15 +426,9 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		justifyContent: 'center',
 		gap: 8,
 	},
-	pill: {
-		paddingHorizontal: 14,
-		paddingVertical: 6,
-		borderRadius: 16,
-	},
-	pillText: {},
 	buttonRow: {
 		flexDirection: 'row',
-		gap: 10,
+		gap: 12,
 		// 16 = el mismo margen lateral de las tarjetas y del header: todo el
 		// contenido comparte una única línea vertical (el gráfico es la
 		// excepción deliberada, va a ancho completo)
@@ -466,36 +438,15 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		flex: 1,
 	},
 	card: {
-		borderRadius: 14,
-		padding: 12,
 		marginHorizontal: 16,
 	},
-	cardBorder: (theme: Theme) => ({
-		borderWidth: 1,
-		borderColor: theme.colors.border,
-	}),
-	sectionTitle: {
-		marginBottom: 8,
-	},
-	statRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-		paddingVertical: 10,
-	},
-	statBorder: (theme: Theme) => ({
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: theme.colors.border + '60',
-	}),
-	statLabel: {},
-	statValue: {},
 	spotTeaser: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
 		gap: 8,
 	},
-	spotTeaserText: {},
+	spotTeaserText: { flexShrink: 1 },
 })
 
 export default CoinDetail

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useEffectEvent, useReducer } from 'react'
-import { View, Text, type ScrollViewInstance } from 'react-native'
+import { View, type ScrollViewInstance } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { usePreventRemove } from '@react-navigation/native'
@@ -16,6 +16,7 @@ import { createTextStyles, createContainerStyles } from '../../theme/themeUtils'
 // UI Particles
 import PinConfirmStep from './PinConfirmStep'
 import QPButton from '../../ui/particles/QPButton'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
 import QPKeyboardView from '../../ui/QPKeyboardView'
 import TransferSummaryCards from './TransferSummaryCards'
 import usePinEntry from '../../hooks/usePinEntry'
@@ -41,9 +42,6 @@ import { ROUTES } from '../../routes'
 
 // Toast
 import { toast } from 'sonner-native'
-
-// Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Online Status
 import { useOnlineStatus } from '../../hooks/OnlineStatusContext'
@@ -284,19 +282,12 @@ const SendConfirm = ({ navigation, route }: Props) => {
 	// Show error if no recipient user found
 	if (!recipientUser) {
 		return (
-			<View style={[containerStyles.subContainer, { justifyContent: 'center', alignItems: 'center' }]}>
-				<FontAwesome6 name="user-slash" size={64} color={theme.colors.tertiaryText} iconStyle="solid" />
-				<Text style={[textStyles.h4, { color: theme.colors.primaryText, marginTop: 20, textAlign: 'center' }]}>
-					{t('transactions.sendConfirm.userNotFound')}
-				</Text>
-				<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 10, textAlign: 'center' }]}>
-					{t('transactions.sendConfirm.recipientNotFound')}
-				</Text>
-				<QPButton
-					title={t('common.actions.back')}
-					onPress={() => navigation.goBack()}
-					style={{ marginTop: 30, width: '80%' }}
-					textStyle={{ color: theme.colors.buttonText }}
+			<View style={[containerStyles.subContainer, { justifyContent: 'center' }]}>
+				<QPEmptyState
+					icon="user-slash"
+					title={t('transactions.sendConfirm.userNotFound')}
+					body={t('transactions.sendConfirm.recipientNotFound')}
+					action={<QPButton title={t('common.actions.back')} onPress={() => navigation.goBack()} variant="secondary" size="lg" />}
 				/>
 			</View>
 		)
@@ -312,11 +303,10 @@ const SendConfirm = ({ navigation, route }: Props) => {
 						title=""
 						onPress={() => navigation.goBack()}
 						disabled={isLoading}
-						style={{ width: 56, minHeight: 56, borderRadius: 16, borderCurve: 'continuous', paddingHorizontal: 0, backgroundColor: theme.colors.danger }}
-						textStyle={{ color: theme.colors.primaryText }}
+						variant="danger"
+						style={{ width: 56, paddingHorizontal: 0 }}
 						icon="xmark"
-						iconColor={theme.colors.primaryText}
-						iconStyle="solid"
+						accessibilityLabel={t('common.actions.cancel')}
 					/>
 
 					{showPinStep ? (
@@ -325,11 +315,8 @@ const SendConfirm = ({ navigation, route }: Props) => {
 							onPress={executeTransaction}
 							loading={isLoading}
 							disabled={isLoading || !pin || pin.length < codeLength}
-							style={{ flex: 1, minHeight: 56 }}
-							textStyle={{ color: theme.colors.buttonText }}
+							style={{ flex: 1 }}
 							icon="check"
-							iconColor={theme.colors.buttonText}
-							iconStyle="solid"
 						/>
 					) : (
 						<QPButton
@@ -353,11 +340,8 @@ const SendConfirm = ({ navigation, route }: Props) => {
 							}}
 							loading={checkingOfac}
 							disabled={checkingOfac}
-							style={{ flex: 1, minHeight: 56 }}
-							textStyle={{ color: theme.colors.buttonText }}
+							style={{ flex: 1 }}
 							icon="arrow-right"
-							iconColor={theme.colors.buttonText}
-							iconStyle="solid"
 						/>
 					)}
 				</>

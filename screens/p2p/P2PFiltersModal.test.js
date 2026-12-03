@@ -8,7 +8,6 @@ jest.mock('../../ui/particles/QPAssetPill', () => 'QPAssetPill')
 jest.mock('../../ui/particles/QPInput', () => 'QPInput')
 jest.mock('../../ui/particles/QPSwitch', () => 'QPSwitch')
 jest.mock('../../ui/particles/QPSplitButton', () => 'QPSplitButton')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'

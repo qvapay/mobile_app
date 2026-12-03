@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
+import { createTextStyles } from '../../theme/themeUtils'
 
 // Context
 import { useAuth } from '../../auth/AuthContext'
@@ -37,6 +37,7 @@ import { useQuery } from '@tanstack/react-query'
 import { filterGatedCoins, formatCapAmount, formatCapDate, railFor, ssnCapFor, ssnCtaVisible } from './depositEligibility'
 import SsnTierCta from './SsnTierCta'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPNotice from '../../ui/particles/QPNotice'
 import { ROUTES } from '../../routes'
 
 // Orden de depósito: creación, modal, cuenta atrás y seguimiento en vivo
@@ -47,7 +48,7 @@ import OfacAttestationModal from '../../ui/OfacAttestationModal'
 import useWalletDepositBridge from './useWalletDepositBridge'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Tipos
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -104,7 +105,6 @@ const Add = ({ navigation, route }: AddProps) => {
 	// salen del catálogo completo (caché compartida) y se añaden al final del selector
 	const { coins: allCoins } = useCoins('all')
 	const viaP2PCoins = useMemo(() => viaP2PCoinsFrom(allCoins, coinCatalog), [allCoins, coinCatalog])
-	const containerStyles = createContainerStyles(theme)
 	const textStyles = createTextStyles(theme)
 	// Coin/amount form (same-named setters keep every call site unchanged)
 	const [form, dispatchForm] = useReducer(setFieldReducer<FormState>, { availableCoins: [], selectedCoin: null, amount: '' })
@@ -244,7 +244,6 @@ const Add = ({ navigation, route }: AddProps) => {
 						disabled={!selectedCoin || !amount || capExhausted}
 						loading={isLoading}
 						icon="plus"
-						iconStyle="solid"
 						iconColor={theme.colors.almostWhite}
 						textStyle={{ color: theme.colors.almostWhite }}
 					/>
@@ -288,8 +287,8 @@ const Add = ({ navigation, route }: AddProps) => {
 				{/* Nivel ssn: lo que queda del cupo de 30 días bajo la moneda; agotado, cuándo vuelve */}
 				{ssnCap && (
 					<View style={styles.capNote} testID="ssn-cap-note">
-						<FontAwesome6 name={capExhausted ? 'hourglass-half' : 'circle-info'} size={12} color={capExhausted ? theme.colors.warning : theme.colors.secondaryText} iconStyle="solid" />
-						<Text style={[textStyles.caption, { color: capExhausted ? theme.colors.warning : theme.colors.secondaryText, flex: 1 }]}>
+						<QPIcon name={capExhausted ? 'hourglass-half' : 'circle-info'} size={12} color={capExhausted ? theme.colors.warningText : theme.colors.secondaryText} />
+						<Text style={[textStyles.caption, { color: capExhausted ? theme.colors.warningText : theme.colors.secondaryText, flex: 1 }]}>
 							{capExhausted
 								? exhaustedCopy(ssnCap.resetsAt)
 								: t('add.index.ssnTier.remaining', { remaining: formatCapAmount(ssnCap.remaining), cap: formatCapAmount(ssnCap.cap) })}
@@ -302,12 +301,19 @@ const Add = ({ navigation, route }: AddProps) => {
 
 				{/* No se pudo saber qué rieles acepta el servidor: se dice, con reintento, sin tapar el resto */}
 				{eligibilityFailed && !eligibility && (
-					<View style={[containerStyles.card, styles.eligibilityError, { backgroundColor: theme.colors.warning + '1A' }]} testID="eligibility-error">
-						<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1 }]}>{t('add.index.errors.eligibility')}</Text>
-						<QPPressable onPress={() => refetchEligibility()} accessibilityRole="button">
-							<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>{t('add.index.errors.retry')}</Text>
-						</QPPressable>
-					</View>
+					<QPNotice
+						tone="warning"
+						size="sm"
+						style={styles.notice}
+						testID="eligibility-error"
+						action={
+							<QPPressable onPress={() => refetchEligibility()} accessibilityRole="button" hitSlop={8}>
+								<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>{t('add.index.errors.retry')}</Text>
+							</QPPressable>
+						}
+					>
+						{t('add.index.errors.eligibility')}
+					</QPNotice>
 				)}
 
 				{/* El saldo en esta moneda se vende en el P2P: ofertas abiertas en vez de depósito */}
@@ -327,9 +333,7 @@ const Add = ({ navigation, route }: AddProps) => {
 
 				{/* Error/Success Messages */}
 				{error && (
-					<View style={[containerStyles.card, { backgroundColor: theme.colors.danger + '20', marginVertical: 10 }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.danger }]}>{error}</Text>
-					</View>
+					<QPNotice tone="danger" size="sm" style={styles.notice}>{error}</QPNotice>
 				)}
 
 
@@ -396,7 +400,7 @@ const styles = StyleSheet.create({
 	cards: { marginTop: 4, marginBottom: 16 },
 	dimmed: { opacity: 0.4 },
 	capNote: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -8, marginBottom: 12, paddingHorizontal: 4 },
-	eligibilityError: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 10 },
+	notice: { marginVertical: 8 },
 	// Deja 6 px de junta entre las dos tarjetas, igual que en el swap, el retiro y el P2P
 	flipWrap: { alignItems: 'center', marginVertical: -(FLIP_BUTTON_SIZE / 2) + 3, zIndex: 2, elevation: 2 },
 })

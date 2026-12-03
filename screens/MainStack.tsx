@@ -53,8 +53,8 @@ import { BottomBarProvider } from '../ui/BottomBarContext'
 import GlassTabBar from '../ui/GlassTabBar'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../ui/particles/QPIcon'
+import type { IconName } from '../ui/icons/map'
 
 // Tipos
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -62,14 +62,14 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 type MainStackProps = NativeStackScreenProps<RootStackParamList, 'MainStack'>
 
 /**
- * Icono de un tab por plataforma: SF Symbol en iOS 26+, FontAwesome6 en el resto.
+ * Icono de un tab por plataforma: SF Symbol en iOS 26+, QPIcon (Lineicons) en el resto.
  * Con `image` (PNG monocromo blanco sobre transparente, 30pt @1x/@2x/@3x) el
  * icono custom gana en las DOS plataformas: el tab bar nativo lo tiñe como
  * template y en el JS se tiñe con `tintColor`.
  */
-type TabIconConfig = { ios: string, android: FontAwesome6SolidIconName, label: string, image?: ImageSourcePropType }
+type TabIconConfig = { ios: string, android: IconName, label: string, image?: ImageSourcePropType }
 
-// Tab icon config per screen: iOS uses sfSymbol, Android uses FontAwesome6
+// Tab icon config per screen: iOS uses sfSymbol, Android (y iOS < 26) uses QPIcon
 const TAB_ICONS: Record<string, TabIconConfig> = {
 	[ROUTES.HOME_SCREEN]: { ios: 'wallet.pass.fill', android: 'wallet', label: 'Inicio' },
 	[ROUTES.CRYPTO_SCREEN]: { ios: 'bitcoinsign.circle.fill', android: 'bitcoin-sign', label: 'Cripto' },
@@ -93,7 +93,7 @@ const getTabIcon = (routeName: string) => {
 		}
 	}
 	return ({ color, size }: { color: string, size?: number }) => (
-		<FontAwesome6 name={config.android} size={size || 22} color={color} iconStyle="solid" />
+		<QPIcon name={config.android} size={size || 22} color={color} />
 	)
 }
 
@@ -128,7 +128,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 		),
 		headerRight: () => (
 			<Pressable style={containerStyles.headerRight} onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)}>
-				<FontAwesome6 name="qrcode" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+				<QPIcon name="qrcode" size={24} color={theme.colors.primaryText} />
 			</Pressable>
 		),
 		// iOS 26+ native header items (liquid glass compatible)
@@ -169,18 +169,18 @@ const MainStack = ({ navigation }: MainStackProps) => {
 		headerRight: () => (
 			<View style={containerStyles.headerRight}>
 				<Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 16 }} hitSlop={8} onPress={openLightningAddress} accessibilityRole="button">
-					<FontAwesome6 name="bolt" size={14} color="#F7931A" iconStyle="solid" />
+					<QPIcon name="bolt" size={14} color="#F7931A" />
 					<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>
 						{showBalance ? (user!.satoshis || 0).toLocaleString() : '***'}
 					</Text>
 				</Pressable>
 				{!user!.golden_check && (
 					<Pressable style={{ marginRight: 16 }} onPress={() => navigation.navigate(ROUTES.GOLD_CHECK)}>
-						<FontAwesome6 name="crown" size={20} color={theme.colors.gold} iconStyle="solid" />
+						<QPIcon name="crown" size={20} color={theme.colors.gold} />
 					</Pressable>
 				)}
 				<Pressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)}>
-					<FontAwesome6 name="qrcode" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+					<QPIcon name="qrcode" size={24} color={theme.colors.primaryText} />
 				</Pressable>
 			</View>
 		),
@@ -191,7 +191,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 					type: 'custom',
 					element: (
 						<Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} hitSlop={8} onPress={openLightningAddress} accessibilityRole="button">
-							<FontAwesome6 name="bolt" size={14} color="#F7931A" iconStyle="solid" />
+							<QPIcon name="bolt" size={14} color="#F7931A" />
 							<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>
 								{showBalance ? (user!.satoshis || 0).toLocaleString() : '***'}
 							</Text>
@@ -203,7 +203,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 					type: 'custom',
 					element: (
 						<Pressable onPress={() => navigation.navigate(ROUTES.GOLD_CHECK)}>
-							<FontAwesome6 name="crown" size={18} color={theme.colors.gold} iconStyle="solid" />
+							<QPIcon name="crown" size={18} color={theme.colors.gold} />
 						</Pressable>
 					),
 					hidesSharedBackground: true,
@@ -230,11 +230,11 @@ const MainStack = ({ navigation }: MainStackProps) => {
 			<View style={containerStyles.headerRight}>
 				{!user!.golden_check && (
 					<Pressable style={{ marginRight: 16 }} onPress={() => navigation.navigate(ROUTES.GOLD_CHECK)}>
-						<FontAwesome6 name="crown" size={20} color={theme.colors.gold} iconStyle="solid" />
+						<QPIcon name="crown" size={20} color={theme.colors.gold} />
 					</Pressable>
 				)}
 				<Pressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)}>
-					<FontAwesome6 name="qrcode" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+					<QPIcon name="qrcode" size={24} color={theme.colors.primaryText} />
 				</Pressable>
 			</View>
 		),
@@ -245,7 +245,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 					type: 'custom',
 					element: (
 						<Pressable onPress={() => navigation.navigate(ROUTES.GOLD_CHECK)}>
-							<FontAwesome6 name="crown" size={18} color={theme.colors.gold} iconStyle="solid" />
+							<QPIcon name="crown" size={18} color={theme.colors.gold} />
 						</Pressable>
 					),
 					hidesSharedBackground: true,
@@ -301,7 +301,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 		// Android fallback
 		headerRight: () => (
 			<Pressable style={containerStyles.headerRight} onPress={() => navigation.navigate(ROUTES.MY_PURCHASES)}>
-				<FontAwesome6 name="cart-shopping" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+				<QPIcon name="cart-shopping" size={24} color={theme.colors.primaryText} />
 			</Pressable>
 		),
 		// iOS 26+ native header items (liquid glass compatible)

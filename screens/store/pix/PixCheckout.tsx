@@ -1,24 +1,23 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppState, BackHandler, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import type { ComponentProps, ComponentType } from 'react'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { CommonActions } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import LottieView from 'lottie-react-native'
-import QRCodeStyled from 'react-native-qrcode-styled'
 import { toast } from 'sonner-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { tint, toneInk, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPFitText from '../../../ui/particles/QPFitText'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPQRCode from '../../../ui/particles/QPQRCode'
 import PixIofNotice from './PixIofNotice'
 
 // API
@@ -40,13 +39,11 @@ import { PIX_ELIGIBILITY_KEY, pixChargeKey } from './pixQueries'
 import { formatBrl, formatPixClock, isPixPaid, pixPollDelay, pixSecondsLeft } from './pixRules'
 import { serverNow } from '../../../helpers/serverClock'
 import type { PixStage } from '../../../types/domain'
+import type { IconName } from '../../../ui/icons/map'
 import type { RootStackParamList } from '../../../types/navigation'
 
-// `errorCorrectionLevel` existe pero no está en sus tipos (ver Receive.tsx)
-const QRCode = QRCodeStyled as ComponentType<ComponentProps<typeof QRCodeStyled> & { errorCorrectionLevel?: string }>
-
 /** Lo que se pinta de una etapa cerrada. */
-const FINISHED: Record<Exclude<PixStage, 'awaiting_payment'>, { icon?: string, tone: 'primary' | 'muted' }> = {
+const FINISHED: Record<Exclude<PixStage, 'awaiting_payment'>, { icon?: IconName, tone: 'primary' | 'muted' }> = {
 	delivered: { tone: 'primary' },
 	verifying: { icon: 'shield-halved', tone: 'primary' },
 	refunded: { icon: 'rotate-left', tone: 'muted' },
@@ -55,11 +52,9 @@ const FINISHED: Record<Exclude<PixStage, 'awaiting_payment'>, { icon?: string, t
 	failed: { icon: 'stopwatch', tone: 'muted' },
 }
 
-/** Sin decoración a propósito: lo escanea la cámara de un banco, y su fondo tiene que ser blanco. */
+/** Sin decoración a propósito: lo escanea la cámara de un banco, así que todo en negro sobre blanco. */
 const PixQr = memo(({ data, size, dimmed }: { data: string, size: number, dimmed: boolean }) => (
-	<View style={[styles.qrCard, dimmed && styles.qrDimmed]} testID="pix-qr">
-		<QRCode data={data} size={size} padding={8} errorCorrectionLevel="M" color="#000000" />
-	</View>
+	<QPQRCode data={data} size={size} level="M" eyeColor="#000000" style={dimmed && styles.qrDimmed} testID="pix-qr" />
 ))
 
 /**
@@ -190,7 +185,7 @@ const PixCheckout = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 
 					{seconds !== null && (
 						<View style={styles.clock}>
-							<FontAwesome6 name="stopwatch" size={13} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name="stopwatch" size={13} color={theme.colors.secondaryText} />
 							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]} testID="pix-countdown">
 								{expired ? t('store.pix.checkout.expired') : t('store.pix.checkout.expiresIn', { time: formatPixClock(seconds) })}
 							</Text>
@@ -225,12 +220,12 @@ const PixCheckout = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 				<View style={styles.spacer} />
 				{view.icon
 					? (
-						<View style={[styles.finishedIcon, { backgroundColor: `${view.tone === 'primary' ? theme.colors.primary : theme.colors.tertiaryText}1A` }]}>
-							<FontAwesome6 name={view.icon as 'stopwatch'} size={26} color={view.tone === 'primary' ? theme.colors.primary : theme.colors.tertiaryText} iconStyle="solid" />
+						<View style={[styles.finishedIcon, { backgroundColor: tint(theme, view.tone === 'primary' ? 'primary' : 'neutral') }]}>
+							<QPIcon name={view.icon} size={28} color={toneInk(theme, view.tone === 'primary' ? 'primary' : 'neutral')} />
 						</View>
 					)
 					: <LottieView source={require('../../../assets/lotties/verified.json')} autoPlay loop={false} style={styles.lottie} />}
-				<Text style={[textStyles.h3, styles.centered, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 16 }]} testID="pix-finished-title">
+				<Text style={[textStyles.h3, styles.centered, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: 16 }]} testID="pix-finished-title">
 					{t(`store.pix.checkout.finished.${shown}.title`)}
 				</Text>
 				<Text style={[textStyles.h6, styles.centered, { color: theme.colors.secondaryText, marginTop: 8 }]}>
@@ -249,16 +244,15 @@ const PixCheckout = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 const styles = StyleSheet.create({
 	scroll: { flexGrow: 1, alignItems: 'center' },
 	centered: { textAlign: 'center' },
-	amount: { marginTop: 6, marginBottom: 18 },
-	qrCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 8 },
+	amount: { marginTop: 8, marginBottom: 16 },
 	qrDimmed: { opacity: 0.25 },
 	qrLoading: { alignItems: 'center', justifyContent: 'center' },
-	clock: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
-	instructions: { marginTop: 10, paddingHorizontal: 8 },
+	clock: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
+	instructions: { marginTop: 12, paddingHorizontal: 8 },
 	spacer: { flex: 1, minHeight: 16 },
 	legal: { alignSelf: 'stretch', marginBottom: 12 },
 	textAction: { alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 16, marginTop: 4 },
-	finishedIcon: { width: 64, height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+	finishedIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
 	lottie: { width: 140, height: 140 },
 })
 

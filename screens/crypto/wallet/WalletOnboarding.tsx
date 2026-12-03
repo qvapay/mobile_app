@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { tint, toneInk, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Bloqueo (el PIN protege la seed: WalletAuthModal)
 import { appLockPinStatus } from '../../../api/client'
@@ -58,8 +58,8 @@ const WalletOnboarding = ({ navigation }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
-	const textStyles = createTextStyles(theme)
-	const containerStyles = createContainerStyles(theme)
+	const textStyles = useTextStyles(theme)
+	const containerStyles = useContainerStyles(theme)
 
 	// El cuerpo escala con el ajuste de tamaño de fuente, así que ni el interlineado
 	// ni el icono se fijan en píxeles: se derivan del tipo (h4 = fontSize.lg).
@@ -110,8 +110,8 @@ const WalletOnboarding = ({ navigation }: Props) => {
 			<View testID="wallet-recovery" style={[containerStyles.subContainer, styles.container]}>
 
 				<View style={styles.hero}>
-					<View style={[styles.heroIcon, { backgroundColor: theme.colors.warning + '20' }]}>
-						<FontAwesome6 name="key" size={28} color={theme.colors.warning} iconStyle="solid" />
+					<View style={[styles.heroIcon, { backgroundColor: tint(theme, 'warning') }]}>
+						<QPIcon name="key" size={28} color={toneInk(theme, 'warning')} />
 					</View>
 					<Text style={[textStyles.h1, styles.centered]}>{t('crypto.wallet.recovery.title')}</Text>
 				</View>
@@ -121,7 +121,7 @@ const WalletOnboarding = ({ navigation }: Props) => {
 						{t(recovery.reason === 'unknown' ? 'crypto.wallet.recovery.unknown' : 'crypto.wallet.recovery.unreadable')}
 					</Text>
 					{recovery.addresses && (
-						<View style={[styles.addressChip, { backgroundColor: theme.colors.surface }]}>
+						<View style={[styles.addressChip, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.control }]}>
 							<QPAddress address={recovery.addresses.evm} visible={{ head: 10, tail: 8 }} style={[textStyles.h5, { color: theme.colors.primaryText }]} numberOfLines={1} />
 						</View>
 					)}
@@ -135,7 +135,7 @@ const WalletOnboarding = ({ navigation }: Props) => {
 					{recovery.addresses && (
 						<QPButton testID="wallet-recovery-restore" title={t('crypto.wallet.recovery.restore')} onPress={() => go(ROUTES.WALLET_IMPORT)} disabled={hasPin === null} />
 					)}
-					<QPButton testID="wallet-recovery-retry" outlined title={t('crypto.wallet.recovery.retry')} onPress={retry} loading={retrying} />
+					<QPButton testID="wallet-recovery-retry" variant="secondary" title={t('crypto.wallet.recovery.retry')} onPress={retry} loading={retrying} />
 					<QPPressable
 						testID="wallet-recovery-remove"
 						onPress={() => navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.WALLET_SETTINGS, initial: !isAuthenticated })}
@@ -153,8 +153,8 @@ const WalletOnboarding = ({ navigation }: Props) => {
 		<View style={[containerStyles.subContainer, styles.container]}>
 
 			<View style={styles.hero}>
-				<View style={[styles.heroIcon, { backgroundColor: theme.colors.primary + '15' }]}>
-					<FontAwesome6 name="key" size={28} color={theme.colors.primary} iconStyle="solid" />
+				<View style={[styles.heroIcon, { backgroundColor: tint(theme, 'primary') }]}>
+					<QPIcon name="key" size={28} color={theme.colors.primaryInk} />
 				</View>
 				<Text style={[textStyles.h1, styles.centered]}>{t('crypto.wallet.onboarding.title')}</Text>
 			</View>
@@ -163,7 +163,7 @@ const WalletOnboarding = ({ navigation }: Props) => {
 				{POINTS.map(point => (
 					<View key={point.key} style={styles.point}>
 						<View style={[styles.pointIcon, { height: lineHeight }]}>
-							<FontAwesome6 name={point.icon} size={iconSize} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name={point.icon} size={iconSize} color={theme.colors.secondaryText} />
 						</View>
 						<Text style={[textStyles.h4, styles.pointText, { lineHeight, color: theme.colors.secondaryText }]}>{t(point.key)}</Text>
 					</View>
@@ -172,7 +172,7 @@ const WalletOnboarding = ({ navigation }: Props) => {
 
 			<View style={styles.actions}>
 				<QPButton testID="wallet-onboarding-create" title={t('crypto.wallet.onboarding.create')} onPress={() => go(ROUTES.WALLET_BACKUP)} disabled={hasPin === null} />
-				<QPButton testID="wallet-onboarding-import" outlined title={t('crypto.wallet.onboarding.import')} onPress={() => go(ROUTES.WALLET_IMPORT)} disabled={hasPin === null} />
+				<QPButton testID="wallet-onboarding-import" variant="secondary" title={t('crypto.wallet.onboarding.import')} onPress={() => go(ROUTES.WALLET_IMPORT)} disabled={hasPin === null} />
 			</View>
 		</View>
 	)
@@ -186,15 +186,15 @@ const styles = StyleSheet.create({
 	centered: { textAlign: 'center' },
 	points: { gap: 18, flex: 1 },
 	point: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingRight: 10 },
-	// Caja de ancho FIJO para el icono: los glifos de FA6 no miden lo mismo
-	// (mobile-screen estrecho, triangle-exclamation ancho) y sin ella las tres
-	// líneas de texto arrancan en x distintas. El alto = interlineado de la
+	// Caja de ancho FIJO para el icono: aunque los glifos van en una rejilla de 24,
+	// su trazo no ocupa lo mismo y sin ella las tres líneas de texto podrían
+	// arrancar en x distintas. El alto = interlineado de la
 	// primera línea, para que el icono quede centrado CON ESA línea y no con el
 	// bloque entero (que es de 1 o 2 líneas según el punto).
 	pointIcon: { width: 24, alignItems: 'center', justifyContent: 'center' },
 	pointText: { flex: 1 },
-	actions: { gap: 10 },
-	addressChip: { alignSelf: 'flex-start', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
+	actions: { gap: 8 },
+	addressChip: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 12 },
 	remove: { alignSelf: 'center', paddingVertical: 10 },
 })
 

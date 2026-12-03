@@ -2,12 +2,13 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import { useQueryClient } from '@tanstack/react-query'
 
 import QPSheet from '../../ui/QPSheet'
 import QPSheetScroll from '../../ui/QPSheetScroll'
+import QPNotice from '../../ui/particles/QPNotice'
 import QPButton from '../../ui/particles/QPButton'
 import QPFitText from '../../ui/particles/QPFitText'
 import PinConfirmStep from '../transaction/PinConfirmStep'
@@ -142,7 +143,7 @@ const MiniAppPaySheet = ({ app, invoiceUuid, onPaid, onCancel }: Props) => {
 				<View style={styles.loading}>
 					{loadFailed ? (
 						<>
-							<FontAwesome6 name="circle-exclamation" size={32} color={theme.colors.danger} iconStyle="solid" />
+							<QPIcon name="circle-exclamation" size={32} color={theme.colors.danger} />
 							<Text style={[textStyles.h5, styles.center, { marginTop: 12 }]}>{t('transactions.pay.invoiceUnavailable')}</Text>
 							<QPButton title={t('common.actions.close')} onPress={() => onCancel(bridgeErrors.invoiceNotFound())} style={{ marginTop: 16, alignSelf: 'stretch' }} textStyle={{ color: theme.colors.buttonText }} />
 						</>
@@ -167,15 +168,12 @@ const MiniAppPaySheet = ({ app, invoiceUuid, onPaid, onCancel }: Props) => {
 					) : null}
 
 					{!canPay ? (
-						<View style={[styles.notice, { backgroundColor: theme.colors.danger + '20' }]}>
-							<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.danger} iconStyle="solid" />
-							<Text style={[textStyles.h6, { color: theme.colors.danger, marginLeft: 8, flex: 1 }]}>
-								{alreadyPaid ? t('miniapps.pay.alreadyPaid') : isOwn ? t('miniapps.pay.ownInvoice') : t('transactions.pay.insufficientBalance', { amount: balanceFixed })}
-							</Text>
-						</View>
+						<QPNotice tone="danger" icon="triangle-exclamation" style={styles.notice}>
+							{alreadyPaid ? t('miniapps.pay.alreadyPaid') : isOwn ? t('miniapps.pay.ownInvoice') : t('transactions.pay.insufficientBalance', { amount: balanceFixed })}
+						</QPNotice>
 					) : (
 						<>
-							<Text style={[textStyles.h7, styles.center, { color: hasEnough ? theme.colors.secondaryText : theme.colors.danger, marginVertical: 12 }]}>
+							<Text style={[textStyles.h7, styles.center, { color: hasEnough ? theme.colors.secondaryText : theme.colors.dangerText, marginVertical: 12 }]}>
 								{t('transactions.pay.balanceAvailable', { amount: balanceFixed })}
 							</Text>
 							<PinConfirmStep
@@ -207,7 +205,7 @@ const MiniAppPaySheet = ({ app, invoiceUuid, onPaid, onCancel }: Props) => {
 								textStyle={{ color: theme.colors.buttonText }}
 							/>
 						) : null}
-						<QPButton title={t('common.actions.cancel')} onPress={cancel} disabled={paying} style={{ backgroundColor: 'transparent' }} textStyle={{ color: theme.colors.secondaryText }} />
+						<QPButton title={t('common.actions.cancel')} onPress={cancel} disabled={paying} variant="ghost" />
 					</View>
 				</QPSheetScroll>
 			)}
@@ -220,8 +218,8 @@ const styles = StyleSheet.create({
 	center: { textAlign: 'center' },
 	merchant: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
 	amount: { textAlign: 'center', marginTop: 18, marginBottom: 6 },
-	notice: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, padding: 12, marginTop: 16 },
-	actions: { marginTop: 14, gap: 4 },
+	notice: { marginTop: 16 },
+	actions: { marginTop: 16, gap: 4 },
 })
 
 export default MiniAppPaySheet

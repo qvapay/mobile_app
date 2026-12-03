@@ -1,9 +1,10 @@
-import { View, Text, Pressable, Image, Platform, ActivityIndicator } from 'react-native'
+import { View, Text, Pressable, Platform, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import QPButton from '../../../../ui/particles/QPButton'
 import { getProductId, getAndroidOfferToken } from '../../../../helpers/iap'
 import QPFitText from '../../../../ui/particles/QPFitText'
+import { QPBulletList } from '../../../../ui/particles/QPList'
 
 // Tipos
 import type { EdgeInsets } from 'react-native-safe-area-context'
@@ -83,25 +84,17 @@ const GoldUpsell = ({ plans, selectedPlan, onSelectPlan, subscriptions, connecte
 							{
 								flex: 1,
 								backgroundColor: theme.colors.surface,
-								borderRadius: theme.borderRadius.lg,
+								borderRadius: theme.borderRadius.card,
 								padding: theme.spacing.lg,
 								borderWidth: 2,
-								borderColor: selectedPlan === key ? theme.colors.primary : theme.colors.border,
+								borderColor: selectedPlan === key ? theme.colors.primary : theme.colors.line,
 								position: 'relative'
-							},
-							selectedPlan === key && {
-								borderColor: theme.colors.primary,
-								shadowColor: theme.colors.primary,
-								shadowOffset: { width: 0, height: 0 },
-								shadowOpacity: 0.3,
-								shadowRadius: 8,
-								elevation: 8
 							}
 						]}
 						onPress={() => onSelectPlan(key)}
 					>
 						{key === 'yearly' && (
-							<View style={{ position: 'absolute', top: -8, right: 8, backgroundColor: theme.colors.primary, paddingHorizontal: theme.spacing.sm, paddingVertical: 4, borderRadius: theme.borderRadius.sm }}>
+							<View style={{ position: 'absolute', top: -8, right: 8, backgroundColor: theme.colors.primary, paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs, borderRadius: theme.borderRadius.badge }}>
 								<Text style={[textStyles.caption, { color: theme.colors.buttonText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}>
 									{t('settings.goldCheck.upsell.bestValue')}
 								</Text>
@@ -126,18 +119,11 @@ const GoldUpsell = ({ plans, selectedPlan, onSelectPlan, subscriptions, connecte
 
 			{/* Benefits Section */}
 			<View style={{ marginBottom: theme.spacing.xl }}>
-				<Text style={[textStyles.h3, { marginBottom: theme.spacing.lg, color: theme.colors.primaryText }]}>
+				<Text style={[textStyles.h3, { marginBottom: theme.spacing.md, color: theme.colors.primaryText }]}>
 					{t('settings.goldCheck.upsell.benefitsTitle')}
 				</Text>
 
-				{benefits.map((benefit) => (
-					<View key={benefit} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: theme.spacing.md, paddingLeft: theme.spacing.sm }}>
-						<Image source={require('../../../../assets/images/ui/qvapay-logo-gold.png')} style={{ width: 20, height: 20, marginRight: theme.spacing.md }} resizeMode="contain" />
-						<Text style={[textStyles.text, { flex: 1, color: theme.colors.primaryText, lineHeight: scaleType(theme, 22) }]}>
-							{t(benefit)}
-						</Text>
-					</View>
-				))}
+				<QPBulletList items={benefits.map(benefit => t(benefit))} />
 			</View>
 
 			{/* Subscribe Buttons */}
@@ -154,7 +140,6 @@ const GoldUpsell = ({ plans, selectedPlan, onSelectPlan, subscriptions, connecte
 				{(subscriptions?.length as number) > 0 ? (
 					<QPButton
 						icon={Platform.OS === 'ios' ? 'apple' : 'google-play'}
-						iconStyle="brand"
 						iconColor={theme.colors.primaryText}
 						title={isPurchasingIAP
 							? t('settings.goldCheck.upsell.processing')
@@ -165,8 +150,7 @@ const GoldUpsell = ({ plans, selectedPlan, onSelectPlan, subscriptions, connecte
 						onPress={onSubscribeIAP}
 						disabled={isPurchasingIAP || isPurchasing || isLoading}
 						loading={isPurchasingIAP}
-						style={{ backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.colors.border }}
-						textStyle={{ color: theme.colors.primaryText }}
+						variant="secondary"
 					/>
 				) : connected ? (
 					<View style={{ alignItems: 'center', paddingVertical: theme.spacing.sm }}>
@@ -179,7 +163,7 @@ const GoldUpsell = ({ plans, selectedPlan, onSelectPlan, subscriptions, connecte
 
 				{/* Restore Purchases */}
 				<Pressable onPress={onRestore} disabled={isRestoringPurchases} style={{ alignItems: 'center', paddingVertical: theme.spacing.sm }}>
-					<Text style={[textStyles.text, { color: theme.colors.primary, fontSize: theme.typography.fontSize.sm }]}>
+					<Text style={[textStyles.text, { color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm }]}>
 						{isRestoringPurchases ? t('settings.goldCheck.upsell.restoring') : t('settings.goldCheck.upsell.restorePurchases')}
 					</Text>
 				</Pressable>

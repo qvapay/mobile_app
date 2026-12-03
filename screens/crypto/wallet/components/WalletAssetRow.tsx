@@ -4,7 +4,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../theme/themeUtils'
+import { rowDivider, useTextStyles } from '../../../../theme/themeUtils'
 
 // UI
 import QPPressable from '../../../../ui/particles/QPPressable'
@@ -50,7 +50,7 @@ const WalletAssetRow = ({ asset, prices, stockShares, stockPrice, showBalance, i
 		<QPPressable
 			onPress={() => onPress(asset)}
 			testID={`wallet-asset-${asset.id}`}
-			style={[styles.row, !isLast && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}
+			style={[styles.row, rowDivider(theme, isLast)]}
 			accessibilityRole="button"
 			accessibilityLabel={`${asset.symbol} ${asset.chainName}`}
 		>
@@ -62,7 +62,7 @@ const WalletAssetRow = ({ asset, prices, stockShares, stockPrice, showBalance, i
 			<View style={styles.info}>
 				<View style={styles.titleRow}>
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{asset.symbol}</Text>
-					<View style={[styles.networkPill, { backgroundColor: theme.colors.elevation }]}>
+					<View style={[styles.networkPill, { backgroundColor: theme.colors.elevation, borderRadius: theme.borderRadius.badge }]}>
 						<Text style={[styles.networkText, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]} numberOfLines={1}>
 							{asset.chainName}
 						</Text>
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
 	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 	info: { flex: 1, minWidth: 0 },
 	titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-	networkPill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, flexShrink: 1 },
+	networkPill: { paddingHorizontal: 6, paddingVertical: 2, flexShrink: 1 },
 	networkText: {},
 	sub: { marginTop: 2 },
 	amounts: { alignItems: 'flex-end', maxWidth: '45%' },

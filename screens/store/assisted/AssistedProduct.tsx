@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable, Linking } from 'react-na
 import { useTranslation } from 'react-i18next'
 import useContentPadding from '../../../hooks/useContentPadding'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -14,6 +14,9 @@ import { createContainerStyles, createTextStyles, scaleType } from '../../../the
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPBadge from '../../../ui/particles/QPBadge'
+import QPCard from '../../../ui/particles/QPCard'
+import QPQuantityStepper from '../../../ui/particles/QPQuantityStepper'
 
 // Routes & API
 import { ROUTES } from '../../../routes'
@@ -114,7 +117,7 @@ const AssistedProduct = ({ navigation, route }: Props) => {
 							resizeMode={FastImage.resizeMode.contain}
 						/>
 					) : (
-						<FontAwesome6 name="image" size={40} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="image" size={40} color={theme.colors.secondaryText} />
 					)}
 				</View>
 				{gallery.length > 1 && (
@@ -133,58 +136,38 @@ const AssistedProduct = ({ navigation, route }: Props) => {
 
 				{/* Provider + title */}
 				<View style={styles.providerRow}>
-					<View style={[styles.providerPill, { backgroundColor: `${theme.colors.primary}1A` }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>
-							{providerLabel(product.provider)}
-						</Text>
-					</View>
+					<QPBadge label={providerLabel(product.provider)} tone="primary" />
 					<Pressable style={styles.externalLink} onPress={() => Linking.openURL(product.url)}>
 						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.product.viewOn', { store: providerLabel(product.provider) })}</Text>
-						<FontAwesome6 name="arrow-up-right-from-square" size={11} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="arrow-up-right-from-square" size={12} color={theme.colors.secondaryText} />
 					</Pressable>
 				</View>
-				<Text style={[textStyles.h4, { fontWeight: '600', marginTop: 10, lineHeight: scaleType(theme, 24) }]}>
+				<Text style={[textStyles.h4, { fontFamily: theme.typography.fontFamily.semiBold, marginTop: theme.spacing.smd, lineHeight: scaleType(theme, 24) }]}>
 					{product.title}
 				</Text>
 
 				{/* Price */}
 				<View style={styles.priceRow}>
-					<Text style={[textStyles.h2, { color: theme.colors.primary, fontWeight: '700' }]}>
+					<Text style={[textStyles.h2, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.bold, fontVariant: ['tabular-nums'] }]}>
 						{money(product.qp_price)}
 					</Text>
 					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
 						{fee > 0 ? t('assisted.product.feeIncluded', { fee }) : t('assisted.product.feeNone')}
 					</Text>
 				</View>
-				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>
+				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: theme.spacing.xs }]}>
 					{t('assisted.product.taxNote')}
 				</Text>
 
 				{/* Quantity + total */}
-				<View style={[styles.quantityCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}>
-					<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('assisted.product.quantity')}</Text>
-					<View style={styles.stepper}>
-						<Pressable
-							style={[styles.stepperButton, { backgroundColor: theme.colors.background }, quantity <= 1 && { opacity: 0.4 }]}
-							onPress={() => setQuantity(q => Math.max(1, q - 1))}
-							disabled={quantity <= 1}
-						>
-							<FontAwesome6 name="minus" size={14} color={theme.colors.primaryText} iconStyle="solid" />
-						</Pressable>
-						<Text style={[textStyles.h5, { fontWeight: '600', minWidth: 28, textAlign: 'center' }]}>{quantity}</Text>
-						<Pressable
-							style={[styles.stepperButton, { backgroundColor: theme.colors.background }, quantity >= MAX_QUANTITY && { opacity: 0.4 }]}
-							onPress={() => setQuantity(q => Math.min(MAX_QUANTITY, q + 1))}
-							disabled={quantity >= MAX_QUANTITY}
-						>
-							<FontAwesome6 name="plus" size={14} color={theme.colors.primaryText} iconStyle="solid" />
-						</Pressable>
-					</View>
-				</View>
+				<QPCard style={styles.quantityCard}>
+					<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('assisted.product.quantity')}</Text>
+					<QPQuantityStepper value={quantity} onChange={setQuantity} min={1} max={MAX_QUANTITY} />
+				</QPCard>
 
 				{/* Description */}
 				{!!product.description && (
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 14, lineHeight: scaleType(theme, 18) }]} numberOfLines={8}>
+					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.md, lineHeight: scaleType(theme, 18) }]} numberOfLines={8}>
 						{product.description}
 					</Text>
 				)}
@@ -194,7 +177,7 @@ const AssistedProduct = ({ navigation, route }: Props) => {
 					icon="basket-shopping"
 					onPress={handleAddToCart}
 					loading={adding}
-					style={{ marginTop: 22 }}
+					style={{ marginTop: theme.spacing.lg }}
 				/>
 
 			</ScrollView>
@@ -203,23 +186,24 @@ const AssistedProduct = ({ navigation, route }: Props) => {
 }
 
 const styles = StyleSheet.create({
+	// Fondos blancos fijos a propósito: las fotos de Amazon/eBay vienen sobre blanco
 	mainImageWrap: {
 		height: 280,
-		borderRadius: 16,
+		borderRadius: 12,
 		backgroundColor: '#FFFFFF',
 		alignItems: 'center',
 		justifyContent: 'center',
 		overflow: 'hidden',
-		marginTop: 10,
+		marginTop: 12,
 	},
 	thumbsRow: {
 		gap: 8,
-		marginTop: 10,
+		marginTop: 12,
 	},
 	thumb: {
 		width: 56,
 		height: 56,
-		borderRadius: 10,
+		borderRadius: 8,
 		backgroundColor: '#FFFFFF',
 		overflow: 'hidden',
 	},
@@ -229,41 +213,22 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		marginTop: 16,
 	},
-	providerPill: {
-		paddingHorizontal: 10,
-		paddingVertical: 4,
-		borderRadius: 12,
-	},
 	externalLink: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 5,
+		gap: 4,
 	},
 	priceRow: {
 		flexDirection: 'row',
 		alignItems: 'baseline',
-		gap: 10,
+		gap: 12,
 		marginTop: 12,
 	},
 	quantityCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		padding: 14,
-		borderRadius: 14,
 		marginTop: 16,
-	},
-	stepper: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 12,
-	},
-	stepperButton: {
-		width: 34,
-		height: 34,
-		borderRadius: 10,
-		alignItems: 'center',
-		justifyContent: 'center',
 	},
 })
 

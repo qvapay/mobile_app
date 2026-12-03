@@ -15,7 +15,6 @@ jest.mock('@d11/react-native-fast-image', () => {
 	FastImage.resizeMode = { cover: 'cover', contain: 'contain' }
 	return FastImage
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { Linking } from 'react-native'

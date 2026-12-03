@@ -3,7 +3,6 @@
  * that replaces the search animation — node environment with the real dark theme.
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../ui/particles/QPRate', () => 'QPRate')

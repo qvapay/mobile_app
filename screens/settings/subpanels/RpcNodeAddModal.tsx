@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
-import QPModalCard from '../../../ui/QPModalCard'
+import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles } from '../../../theme/themeUtils'
 
 // Wallet registry
 import { PROBE_TIMEOUT_MS, probeRpc, RpcNetworkMismatchError, verifyRpcNetwork } from '../../../wallet/registry/rpcRouter'
@@ -16,6 +15,8 @@ import type { RegistryChain } from '../../../wallet/registry/types'
 // UI
 import QPInput from '../../../ui/particles/QPInput'
 import QPButton from '../../../ui/particles/QPButton'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPDialog from '../../../ui/QPDialog'
 
 type RpcNodeAddModalProps = {
 	/** null = cerrado. */
@@ -37,7 +38,6 @@ const RpcNodeAddModal = ({ target, customRpcs, onClose, onAdd }: RpcNodeAddModal
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const textStyles = createTextStyles(theme)
-	const containerStyles = createContainerStyles(theme)
 
 	const [url, setUrl] = useState('')
 	const [error, setError] = useState<CustomRpcError | 'unreachable' | 'wrongNetwork' | 'unverified' | null>(null)
@@ -76,62 +76,58 @@ const RpcNodeAddModal = ({ target, customRpcs, onClose, onAdd }: RpcNodeAddModal
 	const chainLabel = target?.chainKey.toUpperCase() ?? ''
 
 	return (
-		<Modal visible={target !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-			<Pressable style={containerStyles.modalOverlay} onPress={onClose}>
-				<QPModalCard>
-					<Text style={[textStyles.h3, { color: theme.colors.primaryText }]}>{t('crypto.nodes.add.title', { chain: chainLabel })}</Text>
-					<Text style={[textStyles.h6, styles.subtitle, { color: theme.colors.secondaryText }]}>
-						{t('crypto.nodes.add.subtitle', { chain: chainLabel })}
-					</Text>
-					{/* Lo que se ve en la wallet pasa a decirlo este nodo: es lo que hace posible la estafa del «cambia el nodo» */}
-					<Text testID="rpc-add-warning" style={[textStyles.h6, styles.warning, { color: theme.colors.warning }]}>
-						{t('crypto.nodes.add.warning')}
-					</Text>
-
-					<QPInput
-						placeholder={t('crypto.nodes.add.placeholder')}
-						value={url}
-						onChangeText={v => { setUrl(v); setError(null) }}
-						autoCapitalize="none"
-						autoCorrect={false}
-						keyboardType="url"
-						textContentType="URL"
-						returnKeyType="go"
-						onSubmitEditing={submit}
-						editable={!testing}
-						prefixIconName="server"
-						style={styles.input}
-					/>
-
-					<View style={styles.errorSlot}>
-						{error && (
-							<Text style={[textStyles.h6, { color: theme.colors.danger }]}>
-								{t(`crypto.nodes.add.errors.${error}`, { count: MAX_CUSTOM_RPCS_PER_CHAIN, chain: chainLabel })}
-							</Text>
-						)}
-					</View>
-
+		<QPDialog
+			visible={target !== null}
+			onClose={onClose}
+			dismissable={!testing}
+			align="left"
+			title={t('crypto.nodes.add.title', { chain: chainLabel })}
+			body={t('crypto.nodes.add.subtitle', { chain: chainLabel })}
+			actions={
+				<>
 					<QPButton
 						title={testing ? t('crypto.nodes.add.testing') : t('crypto.nodes.add.save')}
 						onPress={submit}
 						loading={testing}
 						disabled={!url.trim()}
 					/>
-					<Pressable onPress={onClose} disabled={testing} style={styles.cancel} hitSlop={8}>
-						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.nodes.add.cancel')}</Text>
-					</Pressable>
-				</QPModalCard>
-			</Pressable>
-		</Modal>
+					<QPButton title={t('crypto.nodes.add.cancel')} onPress={onClose} disabled={testing} variant="ghost" size="lg" />
+				</>
+			}
+		>
+			{/* Lo que se ve en la wallet pasa a decirlo este nodo: es lo que hace posible la estafa del «cambia el nodo» */}
+			<QPNotice tone="warning" size="sm" testID="rpc-add-warning" style={styles.warning}>{t('crypto.nodes.add.warning')}</QPNotice>
+
+			<QPInput
+				placeholder={t('crypto.nodes.add.placeholder')}
+				value={url}
+				onChangeText={v => { setUrl(v); setError(null) }}
+				autoCapitalize="none"
+				autoCorrect={false}
+				keyboardType="url"
+				textContentType="URL"
+				returnKeyType="go"
+				onSubmitEditing={submit}
+				editable={!testing}
+				prefixIconName="server"
+				style={styles.input}
+			/>
+
+			<View style={styles.errorSlot}>
+				{error && (
+					<Text style={[textStyles.h6, { color: theme.colors.dangerText }]}>
+						{t(`crypto.nodes.add.errors.${error}`, { count: MAX_CUSTOM_RPCS_PER_CHAIN, chain: chainLabel })}
+					</Text>
+				)}
+			</View>
+		</QPDialog>
 	)
 }
 
 const styles = StyleSheet.create({
-	subtitle: { marginTop: 6, marginBottom: 8 },
 	warning: { marginBottom: 16 },
 	input: { marginVertical: 0 },
-	errorSlot: { minHeight: 22, justifyContent: 'center', marginTop: 8, marginBottom: 8 },
-	cancel: { alignSelf: 'center', paddingVertical: 12 },
+	errorSlot: { minHeight: 22, justifyContent: 'center', marginTop: 8 },
 })
 
 export default RpcNodeAddModal

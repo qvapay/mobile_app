@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 import QPAssetSheet from '../../ui/QPAssetSheet'
 import type { QPAssetOption } from '../../ui/QPAssetSheet'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPCard from '../../ui/particles/QPCard'
+import { useFieldFill } from '../../ui/SurfaceContext'
 import { CASH_CANCEL_AFTER_DAYS, etaParts, formatPct, normalizePlace, provinceSummaries, sortedMunicipalities, zoneSurchargePct } from './cashZones'
 import type { CashZone, CashZoneMode, ZoneCharge } from './cashZones'
 
 import type { Theme } from '../../theme/ThemeContext'
+import { tint } from '../../theme/themeUtils'
 import type { TextStyles } from '../../theme/themeUtils'
 
 type CashZoneFieldsProps = {
@@ -48,19 +51,21 @@ const ZoneTrigger = ({ label, icon, placeholder, value, detail, disabled, onPres
 	onPress: () => void
 	theme: Theme
 	textStyles: TextStyles
-}) => (
+}) => {
+	const fill = useFieldFill()
+	return (
 	<View style={styles.field}>
-		<Text style={[textStyles.h7, styles.label, { color: theme.colors.tertiaryText }]}>{label}:</Text>
+		<Text style={[textStyles.h7, styles.label, { color: theme.colors.tertiaryText }]}>{label}</Text>
 		<QPPressable
 			variant="opacity"
 			disabled={disabled}
 			onPress={onPress}
 			accessibilityRole="button"
 			accessibilityLabel={label}
-			style={[styles.trigger, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }, disabled && styles.disabled]}
+			style={[styles.trigger, { borderColor: theme.colors.lineStrong, backgroundColor: fill, borderRadius: theme.borderRadius.control }, disabled && styles.disabled]}
 		>
-			<View style={[styles.triggerIcon, { backgroundColor: theme.colors.primary + '1F' }]}>
-				<FontAwesome6 name={icon} size={14} color={theme.colors.primary} iconStyle="solid" />
+			<View style={[styles.triggerIcon, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]}>
+				<QPIcon name={icon} size={14} color={theme.colors.primaryInk} />
 			</View>
 			<View style={styles.triggerTexts}>
 				<Text style={[textStyles.h6, { color: value ? theme.colors.primaryText : theme.colors.placeholder }]} numberOfLines={1}>
@@ -68,10 +73,11 @@ const ZoneTrigger = ({ label, icon, placeholder, value, detail, disabled, onPres
 				</Text>
 				{!!value && !!detail && <Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{detail}</Text>}
 			</View>
-			<FontAwesome6 name="chevron-down" size={13} color={theme.colors.tertiaryText} iconStyle="solid" />
+			<QPIcon name="chevron-down" size={13} color={theme.colors.tertiaryText} />
 		</QPPressable>
 	</View>
-)
+	)
+}
 
 /**
  * Provincia → Municipio para la entrega de efectivo por zonas (USDCASH…), más el aviso
@@ -181,7 +187,7 @@ const CashZoneFields = ({ mode, province, municipality, zone, charge, belowMin, 
 				footnote={hasPickup ? t('withdraw.cashZones.picker.pickupFootnote') : null}
 			/>
 
-			{showNotice && <View style={[styles.notice, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
+			{showNotice && <QPCard style={[styles.notice, { padding: theme.spacing.smd }]}>
 				{zone ? (
 					<>
 						<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>
@@ -200,7 +206,7 @@ const CashZoneFields = ({ mode, province, municipality, zone, charge, belowMin, 
 							{t('withdraw.cashZones.minimum', { min: zone.min_usd })}
 						</Text>
 						{zone.home_delivery === false && (
-							<Text style={[textStyles.caption, styles.line, { color: theme.colors.warning }]}>{t('withdraw.cashZones.noHomeDeliveryNotice')}</Text>
+							<Text style={[textStyles.caption, styles.line, { color: theme.colors.warningText }]}>{t('withdraw.cashZones.noHomeDeliveryNotice')}</Text>
 						)}
 						<Text style={[textStyles.caption, styles.line, { color: theme.colors.tertiaryText }]}>{t('withdraw.cashZones.cancelNotice', { days: CASH_CANCEL_AFTER_DAYS })}</Text>
 						{belowMin && (
@@ -212,7 +218,7 @@ const CashZoneFields = ({ mode, province, municipality, zone, charge, belowMin, 
 				) : (
 					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('withdraw.cashZones.pickPrompt')}</Text>
 				)}
-			</View>}
+			</QPCard>}
 		</View>
 	)
 }
@@ -220,11 +226,11 @@ const CashZoneFields = ({ mode, province, municipality, zone, charge, belowMin, 
 const styles = StyleSheet.create({
 	field: { marginVertical: 6 },
 	label: { marginBottom: 8 },
-	trigger: { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 12, paddingVertical: 10, minHeight: 52 },
-	triggerIcon: { width: 30, height: 30, borderRadius: 9, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+	trigger: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8, minHeight: 48 },
+	triggerIcon: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 	triggerTexts: { flex: 1, gap: 1 },
 	disabled: { opacity: 0.5 },
-	notice: { marginTop: 10, marginBottom: 6, padding: 12, borderRadius: 12 },
+	notice: { marginTop: 8, marginBottom: 8 },
 	line: { marginTop: 4 },
 })
 

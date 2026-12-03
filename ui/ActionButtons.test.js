@@ -20,7 +20,6 @@ jest.mock('react-native-reanimated', () => {
 	}
 })
 jest.mock('./particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./KycGateModal', () => 'KycGateModal')
 
 // Usuario verificado por defecto; los tests de gate lo vacían
@@ -81,7 +80,7 @@ test('sin KYC, Extraer no navega: se atenúa y abre el KycGateModal', () => {
 	const extraerTile = tree.root.findAllByType('QPPressable').find((p) =>
 		p.findAllByType('Text').some((t) => t.props.children === 'Extraer')
 	)
-	expect(extraerTile.findByType('FontAwesome6').props.color).toBe(theme.colors.tertiaryText)
+	expect(extraerTile.findByType('QPIcon').props.color).toBe(theme.colors.tertiaryText)
 
 	pressByLabel(tree, 'Extraer')
 	expect(navigation.navigate).not.toHaveBeenCalled()

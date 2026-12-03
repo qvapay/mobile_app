@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../particles/QPIcon'
+import QPRadio from '../particles/QPRadio'
 
 import type { TextStyle } from 'react-native'
 import type { Theme } from '../../theme/ThemeContext'
+import { surfaceCard, tint } from '../../theme/themeUtils'
 
 import { formatAddress } from './shippingAddress'
 import type { ShippingAddress } from './shippingAddress'
@@ -52,43 +54,37 @@ const AddressPicker = ({ addresses, useNewAddress, selectedUuid, onSelectAddress
 				<Pressable
 					key={address.uuid}
 					style={[
+						surfaceCard(theme),
 						styles.addressCard,
-						{ backgroundColor: theme.colors.surface },
-						!theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight },
-						selected && { borderWidth: 1.5, borderColor: theme.colors.primary },
+						selected && { backgroundColor: tint(theme, 'primary'), borderWidth: 1, borderColor: theme.colors.primary },
 					]}
 					onPress={() => onSelectAddress(address.uuid)}
 					accessibilityRole="radio"
 					accessibilityState={{ selected }}
 				>
-					<FontAwesome6
-						name={selected ? 'circle-check' : 'circle'}
-						size={16}
-						color={selected ? theme.colors.primary : theme.colors.secondaryText}
-						iconStyle={selected ? 'solid' : 'regular'}
-					/>
+					<QPRadio selected={selected} />
 					<View style={{ flex: 1 }}>
 						<View style={[issue && !selected && styles.dimmed]}>
-							<Text style={[textStyles.h6, { fontWeight: '600' }]}>
+							<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]}>
 								{address.label || t('ui.addressPicker.addressFallback')}{address.is_default ? t('ui.addressPicker.defaultSuffix') : ''}
 							</Text>
-							<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 2 }]} numberOfLines={2}>
+							<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.xs }]} numberOfLines={2}>
 								{formatAddress(address)}
 							</Text>
 						</View>
 						{editing && (
-							<Text style={[textStyles.caption, styles.note, styles.completing, { color: theme.colors.primary }]}>
+							<Text style={[textStyles.caption, styles.note, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>
 								{t('ui.addressPicker.completing')}
 							</Text>
 						)}
 						{!!issue && (
-							<Text style={[textStyles.caption, styles.note, { color: selected ? theme.colors.warning : theme.colors.tertiaryText }]}>
+							<Text style={[textStyles.caption, styles.note, { color: selected ? theme.colors.warningText : theme.colors.tertiaryText }]}>
 								{issue}
 							</Text>
 						)}
 						{completable && (
 							<Pressable onPress={() => onComplete!(address.uuid)} hitSlop={8} style={styles.completeLink} accessibilityRole="button">
-								<Text style={[textStyles.caption, styles.completeText, { color: theme.colors.primary }]}>{t('ui.addressPicker.complete')}</Text>
+								<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('ui.addressPicker.complete')}</Text>
 							</Pressable>
 						)}
 					</View>
@@ -98,15 +94,14 @@ const AddressPicker = ({ addresses, useNewAddress, selectedUuid, onSelectAddress
 
 		<Pressable
 			style={[
+				surfaceCard(theme),
 				styles.addressCard,
-				{ backgroundColor: theme.colors.surface },
-				!theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight },
-				useNewAddress && { borderWidth: 1.5, borderColor: theme.colors.primary },
+				useNewAddress && { backgroundColor: tint(theme, 'primary'), borderWidth: 1, borderColor: theme.colors.primary },
 			]}
 			onPress={onNewAddress}
 		>
-			<FontAwesome6 name="plus" size={14} color={useNewAddress ? theme.colors.primary : theme.colors.secondaryText} iconStyle="solid" />
-			<Text style={[textStyles.h6, { fontWeight: '600', color: useNewAddress ? theme.colors.primary : theme.colors.primaryText }]}>
+			<QPIcon name="plus" size={14} color={useNewAddress ? theme.colors.primaryInk : theme.colors.secondaryText} />
+			<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold, color: useNewAddress ? theme.colors.primaryInk : theme.colors.primaryText }]}>
 				{t('ui.addressPicker.newAddress')}
 			</Text>
 		</Pressable>
@@ -119,8 +114,7 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 12,
-		padding: 14,
-		borderRadius: 14,
+		padding: 16,
 	},
 	dimmed: {
 		opacity: 0.55,
@@ -128,15 +122,9 @@ const styles = StyleSheet.create({
 	note: {
 		marginTop: 4,
 	},
-	completing: {
-		fontWeight: '500',
-	},
 	completeLink: {
 		alignSelf: 'flex-start',
-		marginTop: 6,
-	},
-	completeText: {
-		fontWeight: '600',
+		marginTop: 8,
 	},
 })
 

@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable, Modal } from 'react-native'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import useContentPadding from '../../../hooks/useContentPadding'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -14,6 +13,9 @@ import { createContainerStyles, createTextStyles, scaleType } from '../../../the
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPDialog from '../../../ui/QPDialog'
 import AddressPicker from '../../../ui/store/AddressPicker'
 import NewAddressForm from '../../../ui/store/NewAddressForm'
 import { formatAddress, EMPTY_US_ADDRESS, validateUsAddress, buildAddressBody } from '../../../ui/store/shippingAddress'
@@ -66,36 +68,28 @@ const QuoteSummary = ({ quote, insufficient, balance, total, theme, textStyles }
 	const { t } = useTranslation()
 
 	return (
-	<View style={[styles.summaryCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}>
-		<Text style={[textStyles.h6, { fontWeight: '600', marginBottom: 10 }]}>{t('assisted.common.summary')}</Text>
-		{quote ? (
-			<>
-				<View style={styles.summaryRow}>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.checkout.subtotalItems', { count: quote.item_count })}</Text>
-					<Text style={[textStyles.h6, { fontWeight: '500' }]}>{money(quote.subtotal)}</Text>
-				</View>
-				<View style={styles.summaryRow}>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
-						{t('assisted.checkout.taxLine', { state: quote.state, rate: (quote.tax_rate * 100).toFixed(2) })}
-					</Text>
-					<Text style={[textStyles.h6, { fontWeight: '500' }]}>{money(quote.tax)}</Text>
-				</View>
-				<View style={[styles.summaryRow, styles.totalRow, { borderTopColor: `${theme.colors.secondaryText}33` }]}>
-					<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('assisted.checkout.total')}</Text>
-					<Text style={[textStyles.h5, { fontWeight: '600', color: theme.colors.primary }]}>{money(quote.total)}</Text>
-				</View>
-				{insufficient && (
-					<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 8 }]}>
-						{t('assisted.checkout.insufficientBalance', { balance: money(balance), total: money(total) })}
-					</Text>
-				)}
-			</>
-		) : (
-			<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
-				{t('assisted.checkout.selectStateHint')}
-			</Text>
-		)}
-	</View>
+		<QPCard title={t('assisted.common.summary')} style={styles.summaryCard}>
+			{quote ? (
+				<>
+					<QPKeyValueRow label={t('assisted.checkout.subtotalItems', { count: quote.item_count })} value={money(quote.subtotal)} numeric />
+					<QPKeyValueRow
+						label={t('assisted.checkout.taxLine', { state: quote.state, rate: (quote.tax_rate * 100).toFixed(2) })}
+						value={money(quote.tax)}
+						numeric
+					/>
+					<QPKeyValueRow label={t('assisted.checkout.total')} value={money(quote.total)} total last />
+					{insufficient && (
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: theme.spacing.sm }]}>
+							{t('assisted.checkout.insufficientBalance', { balance: money(balance), total: money(total) })}
+						</Text>
+					)}
+				</>
+			) : (
+				<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
+					{t('assisted.checkout.selectStateHint')}
+				</Text>
+			)}
+		</QPCard>
 	)
 }
 
@@ -110,33 +104,32 @@ type ConfirmPurchaseModalProps = {
 	textStyles: Record<string, TextStyle>
 }
 
-// Purchase confirmation — centered card modal
+// Confirmación de la compra: QPDialog (pasa por `useModalGate`) con la dirección de envío debajo
 const ConfirmPurchaseModal = ({ visible, paying, total, addressSummary, onPay, onClose, theme, textStyles }: ConfirmPurchaseModalProps) => {
 
 	const { t } = useTranslation()
-	const containerStyles = createContainerStyles(theme)
 
 	return (
-	<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => { if (!paying) onClose() }}>
-		<Pressable style={containerStyles.modalOverlay} onPress={() => !paying && onClose()}>
-			<Pressable style={containerStyles.modalCard} onPress={() => { }}>
-				<View style={[styles.confirmIcon, { backgroundColor: `${theme.colors.primary}1A` }]}>
-					<FontAwesome6 name="basket-shopping" size={22} color={theme.colors.primary} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h4, { fontWeight: '600', textAlign: 'center', marginTop: 12 }]}>{t('assisted.checkout.confirmTitle')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 8, lineHeight: scaleType(theme, 18) }]}>
-					{t('assisted.checkout.confirmBody', { amount: money(total) })}
-				</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.primaryText, textAlign: 'center', marginTop: 6, lineHeight: scaleType(theme, 18) }]} numberOfLines={3}>
+		<QPDialog
+			visible={visible}
+			onClose={onClose}
+			dismissable={!paying}
+			icon="basket-shopping"
+			title={t('assisted.checkout.confirmTitle')}
+			body={t('assisted.checkout.confirmBody', { amount: money(total) })}
+			actions={(
+				<>
+					<QPButton title={t('assisted.checkout.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} size="lg" />
+					<QPButton title={t('common.actions.cancel')} onPress={onClose} disabled={paying} variant="ghost" size="lg" />
+				</>
+			)}
+		>
+			{addressSummary ? (
+				<Text style={[textStyles.caption, { color: theme.colors.primaryText, textAlign: 'center', lineHeight: scaleType(theme, 18) }]} numberOfLines={3}>
 					{addressSummary}
 				</Text>
-				<QPButton title={t('assisted.checkout.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} style={{ marginTop: 18 }} />
-				<Pressable style={{ marginTop: 12, alignSelf: 'center' }} onPress={() => !paying && onClose()}>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('common.actions.cancel')}</Text>
-				</Pressable>
-			</Pressable>
-		</Pressable>
-	</Modal>
+			) : null}
+		</QPDialog>
 	)
 }
 
@@ -270,8 +263,8 @@ const AssistedCheckout = ({ navigation }: Props) => {
 			>
 
 				{/* Address selector */}
-				<Text style={[textStyles.h5, { fontWeight: '600' }]}>{t('assisted.common.shippingAddress')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 4 }]}>
+				<Text style={[textStyles.h5, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('assisted.common.shippingAddress')}</Text>
+				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.xs }]}>
 					{t('assisted.checkout.usOnly')}
 				</Text>
 
@@ -321,29 +314,7 @@ const AssistedCheckout = ({ navigation }: Props) => {
 
 const styles = StyleSheet.create({
 	summaryCard: {
-		padding: 14,
-		borderRadius: 14,
 		marginTop: 20,
-	},
-	summaryRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginBottom: 6,
-	},
-	totalRow: {
-		borderTopWidth: 1,
-		paddingTop: 8,
-		marginTop: 4,
-		marginBottom: 0,
-	},
-	confirmIcon: {
-		width: 52,
-		height: 52,
-		borderRadius: 14,
-		alignItems: 'center',
-		justifyContent: 'center',
-		alignSelf: 'center',
 	},
 })
 

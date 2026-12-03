@@ -10,7 +10,6 @@ jest.mock('../../theme/ThemeContext', () => {
 })
 jest.mock('../../ui/QPSheet', () => 'QPSheet')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('@d11/react-native-fast-image', () => ({
 	__esModule: true,
 	default: Object.assign(() => null, { cacheControl: { web: 'web' }, resizeMode: { cover: 'cover' } }),

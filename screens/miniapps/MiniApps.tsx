@@ -7,7 +7,7 @@ import LinearGradient from 'react-native-linear-gradient'
 import FastImage from '@d11/react-native-fast-image'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import { toast } from 'sonner-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -15,10 +15,15 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import QPInput from '../../ui/particles/QPInput'
 import QPPressable from '../../ui/particles/QPPressable'
 import QPLoader from '../../ui/particles/QPLoader'
+import QPChip from '../../ui/particles/QPChip'
+import QPBadge from '../../ui/particles/QPBadge'
+import QPCtaCard from '../../ui/particles/QPCtaCard'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
 import useContentPadding from '../../hooks/useContentPadding'
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles, useContainerStyles, hexToRgba } from '../../theme/themeUtils'
+import { useTextStyles, useContainerStyles, surfaceCard, tint, toneInk } from '../../theme/themeUtils'
 import { ROUTES } from '../../routes'
 
 import MiniAppIcon from './MiniAppIcon'
@@ -84,7 +89,7 @@ const authorOf = (app: MiniApp): string | null => {
 const MiniApps = ({ navigation }: Props) => {
 
 	const { t } = useTranslation()
-	const { theme, isDark } = useTheme()
+	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	const containerStyles = useContainerStyles(theme)
 	const contentPadding = useContentPadding(24)
@@ -133,9 +138,6 @@ const MiniApps = ({ navigation }: Props) => {
 		try { await Promise.all([refetch(), refetchInvites()]) } finally { setRefreshing(false) }
 	}, [refetch, refetchInvites])
 
-	// Tarjetas de superficie: borde solo en claro (en oscuro, sin bordes)
-	const cardBorder = useMemo(() => !isDark ? { borderWidth: 1, borderColor: theme.colors.border } : null, [isDark, theme])
-
 	// Antes del return temprano: un hook después de él cambiaría el orden de hooks entre renders
 	const renderApp = useCallback(({ item }: { item: MiniApp }) => {
 		const cat = categoryOf(item)
@@ -148,7 +150,7 @@ const MiniApps = ({ navigation }: Props) => {
 					<View style={styles.nameRow}>
 						<Text style={[textStyles.h5, styles.shrink, { color: theme.colors.primaryText }]} numberOfLines={1}>{item.name}</Text>
 						{isFavorite(item.slug) ? (
-							<FontAwesome6 name="star" size={11} color={theme.colors.warning} iconStyle="solid" style={styles.ml5} accessibilityLabel={t('miniapps.actions.favoriteBadge')} />
+							<QPIcon name="star" size={11} color={theme.colors.warning} accessibilityLabel={t('miniapps.actions.favoriteBadge')} />
 						) : null}
 						{badge ? <PreviewBadge label={badge} /> : null}
 					</View>
@@ -156,8 +158,8 @@ const MiniApps = ({ navigation }: Props) => {
 						<Text style={[textStyles.caption, styles.mt2]} numberOfLines={2}>{item.tagline}</Text>
 					) : null}
 					<View style={styles.metaRow}>
-						<FontAwesome6 name={CATEGORY_META[cat].icon} size={10} color={CATEGORY_META[cat].color} iconStyle="solid" />
-						<Text style={[textStyles.h7, styles.shrink, styles.ml5, { color: theme.colors.tertiaryText }]} numberOfLines={1}>
+						<QPIcon name={CATEGORY_META[cat].icon} size={10} color={toneInk(theme, CATEGORY_META[cat].tone)} />
+						<Text style={[textStyles.h7, styles.shrink, { color: theme.colors.tertiaryText }]} numberOfLines={1}>
 							{author ? `${categoryLabel(t, cat)} · ${t('miniapps.directory.by', { name: author })}` : categoryLabel(t, cat)}
 						</Text>
 					</View>
@@ -176,7 +178,7 @@ const MiniApps = ({ navigation }: Props) => {
 		<View>
 			{pendingInvites.length > 0 ? (
 				<>
-					<Text style={[textStyles.h4, styles.sectionTitle]}>{t('miniapps.testing.invitesTitle')}</Text>
+					<QPSectionHeader title={t('miniapps.testing.invitesTitle')} style={styles.sectionTitle} />
 					{pendingInvites.map(invite => (
 						<MiniAppInviteCard
 							key={invite.slug}
@@ -192,7 +194,7 @@ const MiniApps = ({ navigation }: Props) => {
 
 			{view.featured.length > 0 ? (
 				<>
-					<Text style={[textStyles.h4, styles.sectionTitle, pendingInvites.length > 0 && styles.mt12]}>{t('miniapps.directory.featured')}</Text>
+					<QPSectionHeader title={t('miniapps.directory.featured')} style={[styles.sectionTitle, pendingInvites.length > 0 && styles.mt12]} />
 					<ScrollView
 						horizontal
 						showsHorizontalScrollIndicator={false}
@@ -203,7 +205,7 @@ const MiniApps = ({ navigation }: Props) => {
 						contentContainerStyle={[styles.featuredRow, { paddingHorizontal: theme.spacing.md }]}
 					>
 						{view.featured.map(app => (
-							<FeaturedCard key={app.slug} app={app} width={featuredWidth} cardBorder={cardBorder} onPress={() => open(app)} onLongPress={() => openMenu(app)} />
+							<FeaturedCard key={app.slug} app={app} width={featuredWidth} onPress={() => open(app)} onLongPress={() => openMenu(app)} />
 						))}
 					</ScrollView>
 				</>
@@ -216,44 +218,35 @@ const MiniApps = ({ navigation }: Props) => {
 					style={[{ marginHorizontal: -theme.spacing.md }, view.featured.length > 0 && styles.mt24]}
 					contentContainerStyle={[styles.chipsRow, { paddingHorizontal: theme.spacing.md }]}
 				>
-					<CategoryChip label={t('miniapps.directory.all')} active={activeCategory == null} onPress={() => setCategory(null)} />
+					<QPChip size="md" label={t('miniapps.directory.all')} selected={activeCategory == null} onPress={() => setCategory(null)} />
 					{categories.map(c => (
-						<CategoryChip key={c} label={categoryLabel(t, c)} icon={CATEGORY_META[c].icon} active={activeCategory === c} onPress={() => setCategory(activeCategory === c ? null : c)} />
+						<QPChip key={c} size="md" label={categoryLabel(t, c)} icon={CATEGORY_META[c].icon} selected={activeCategory === c} onPress={() => setCategory(activeCategory === c ? null : c)} />
 					))}
 				</ScrollView>
 			) : null}
 
 			{/* "Más apps" solo separa la lista del carrusel; con un filtro la lista ya es el resultado */}
 			{!view.filtering && view.featured.length > 0 && view.list.length > 0 ? (
-				<Text style={[textStyles.h4, styles.sectionTitle, categories.length > 1 ? styles.mt20 : styles.mt28]}>{t('miniapps.directory.more')}</Text>
+				<QPSectionHeader title={t('miniapps.directory.more')} style={[styles.sectionTitle, categories.length > 1 ? styles.mt20 : styles.mt28]} />
 			) : <View style={styles.spacer8} />}
 		</View>
 	)
 
 	const empty = view.filtering ? (
-		<View style={styles.noResults}>
-			<FontAwesome6 name="magnifying-glass" size={22} color={theme.colors.tertiaryText} iconStyle="solid" />
-			<Text style={[textStyles.h6, styles.emptyText, { color: theme.colors.tertiaryText }]}>{t('miniapps.directory.noResults')}</Text>
-		</View>
+		<QPEmptyState icon="magnifying-glass" title={t('miniapps.directory.noResults')} />
 	) : view.featured.length === 0 ? (
-		<View style={[styles.empty, { backgroundColor: theme.colors.surface }, cardBorder]}>
-			<FontAwesome6 name="puzzle-piece" size={28} color={theme.colors.tertiaryText} iconStyle="solid" />
-			<Text style={[textStyles.h6, styles.emptyText, { color: theme.colors.tertiaryText }]}>{t('miniapps.directory.empty')}</Text>
-		</View>
+		<QPEmptyState icon="puzzle-piece" title={t('miniapps.directory.empty')} variant="card" style={styles.mt8} />
 	) : null
 
 	// La invitación a publicar acompaña al catálogo, no a un resultado de búsqueda
 	const footer = view.filtering ? null : (
-		<QPPressable onPress={() => { Linking.openURL(PUBLISH_URL).catch(() => {}) }} style={[styles.publish, { backgroundColor: theme.colors.surface }, cardBorder]}>
-			<View style={[styles.publishIcon, { backgroundColor: hexToRgba(theme.colors.primary, 0.15) }]}>
-				<FontAwesome6 name="code" size={16} color={theme.colors.primary} iconStyle="solid" />
-			</View>
-			<View style={styles.rowText}>
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('miniapps.directory.publishTitle')}</Text>
-				<Text style={[textStyles.caption, styles.mt2]}>{t('miniapps.directory.publishBody')}</Text>
-			</View>
-			<FontAwesome6 name="arrow-up-right-from-square" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
-		</QPPressable>
+		<QPCtaCard
+			icon="code"
+			title={t('miniapps.directory.publishTitle')}
+			body={t('miniapps.directory.publishBody')}
+			onPress={() => { Linking.openURL(PUBLISH_URL).catch(() => {}) }}
+			style={styles.mt24}
+		/>
 	)
 
 	return (
@@ -293,17 +286,16 @@ const MiniApps = ({ navigation }: Props) => {
 
 /**
  * Tarjeta grande del carrusel. Con portada, la imagen a sangre con un velo
- * oscuro abajo y el texto en blanco encima; sin ella (o si no carga), teñida
- * con el color de su categoría. El degradado va siempre debajo: es lo que se
- * ve mientras la portada carga.
+ * oscuro abajo y el texto en blanco encima; sin ella (o si no carga), una
+ * tarjeta plana con el icono de la app y la etiqueta de su categoría.
  */
-const FeaturedCard = ({ app, width, cardBorder, onPress, onLongPress }: { app: MiniApp, width: number, cardBorder: object | null, onPress: () => void, onLongPress: () => void }) => {
+const FeaturedCard = ({ app, width, onPress, onLongPress }: { app: MiniApp, width: number, onPress: () => void, onLongPress: () => void }) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	const cat = categoryOf(app)
-	const { color, icon } = CATEGORY_META[cat]
+	const { tone, icon } = CATEGORY_META[cat]
 	const author = authorOf(app)
 	const cover = coverOf(app)
 	const badge = previewLabel(t, app)
@@ -311,13 +303,7 @@ const FeaturedCard = ({ app, width, cardBorder, onPress, onLongPress }: { app: M
 	const withCover = !!cover && !coverFailed
 
 	return (
-		<QPPressable onPress={onPress} onLongPress={onLongPress} accessibilityHint={t('miniapps.actions.longPressHint')} style={[styles.featuredCard, { width, backgroundColor: theme.colors.surface }, cardBorder]}>
-			<LinearGradient
-				colors={[hexToRgba(color, 0.32), hexToRgba(color, 0.04)]}
-				start={{ x: 0, y: 0 }}
-				end={{ x: 1, y: 1 }}
-				style={StyleSheet.absoluteFill}
-			/>
+		<QPPressable onPress={onPress} onLongPress={onLongPress} accessibilityHint={t('miniapps.actions.longPressHint')} style={[surfaceCard(theme), styles.featuredCard, { width }]}>
 			{withCover ? (
 				<>
 					<FastImage source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode={FastImage.resizeMode.cover} onError={() => setCoverFailed(true)} />
@@ -327,9 +313,9 @@ const FeaturedCard = ({ app, width, cardBorder, onPress, onLongPress }: { app: M
 
 			<View style={withCover ? styles.featuredTopEnd : styles.featuredTop}>
 				{withCover ? null : <MiniAppIcon app={app} size={64} />}
-				<View style={[styles.categoryTag, { backgroundColor: withCover ? COVER_TAG_BG : hexToRgba(color, 0.18) }]}>
-					<FontAwesome6 name={icon} size={10} color={withCover ? COVER_TEXT : color} iconStyle="solid" />
-					<Text style={[textStyles.h7, styles.ml5, { color: withCover ? COVER_TEXT : theme.colors.primaryText }]}>{categoryLabel(t, cat)}</Text>
+				<View style={[styles.categoryTag, { backgroundColor: withCover ? COVER_TAG_BG : tint(theme, tone) }]}>
+					<QPIcon name={icon} size={10} color={withCover ? COVER_TEXT : toneInk(theme, tone)} />
+					<Text style={[textStyles.h7, { color: withCover ? COVER_TEXT : toneInk(theme, tone), fontFamily: theme.typography.fontFamily.medium }]}>{categoryLabel(t, cat)}</Text>
 				</View>
 			</View>
 
@@ -359,68 +345,27 @@ const FeaturedCard = ({ app, width, cardBorder, onPress, onLongPress }: { app: M
 	)
 }
 
-/** Chip de filtro: sin marcar transparente con borde (en oscuro, superficie sin borde); marcado primario + blanco. */
-const CategoryChip = ({ label, icon, active, onPress }: { label: string, icon?: typeof CATEGORY_META[MiniAppCategory]['icon'], active: boolean, onPress: () => void }) => {
-
-	const { theme, isDark } = useTheme()
-	const textStyles = useTextStyles(theme)
-	const fg = active ? theme.colors.almostWhite : theme.colors.primaryText
-
-	return (
-		<QPPressable
-			onPress={onPress}
-			style={[
-				styles.chip,
-				active
-					? { backgroundColor: theme.colors.primary }
-					: isDark ? { backgroundColor: theme.colors.surface } : [styles.chipOutline, { borderColor: theme.colors.border }],
-			]}
-		>
-			{icon ? <FontAwesome6 name={icon} size={11} color={fg} iconStyle="solid" style={styles.chipIcon} /> : null}
-			<Text style={[textStyles.h6, { color: fg }]}>{label}</Text>
-		</QPPressable>
-	)
-}
-
 /** Sin publicar: solo la ven su autor y sus testers. */
-const PreviewBadge = ({ label }: { label: string }) => {
-	const { theme } = useTheme()
-	const textStyles = useTextStyles(theme)
-	return (
-		<View style={[styles.previewBadge, { backgroundColor: hexToRgba(theme.colors.warning, 0.18) }]}>
-			<Text style={[textStyles.h7, { color: theme.colors.warning }]}>{label}</Text>
-		</View>
-	)
-}
+const PreviewBadge = ({ label }: { label: string }) => <QPBadge label={label} tone="warning" />
 
 const styles = StyleSheet.create({
 	center: { justifyContent: 'center', alignItems: 'center' },
 	search: { paddingTop: 4, paddingBottom: 8 },
 	sectionTitle: { marginTop: 8, marginBottom: 12 },
 	featuredRow: { gap: FEATURED_GAP },
-	featuredCard: { height: 196, borderRadius: 20, borderCurve: 'continuous', padding: 16, overflow: 'hidden', justifyContent: 'space-between' },
+	featuredCard: { height: 196, padding: 16, overflow: 'hidden', justifyContent: 'space-between' },
 	featuredTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
 	featuredTopEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
 	coverBody: { flexDirection: 'row', alignItems: 'center' },
 	featuredBody: { marginTop: 12 },
-	categoryTag: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+	categoryTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
 	chipsRow: { gap: 8 },
-	chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999 },
-	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
+	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
 	rowText: { flex: 1, marginHorizontal: 12 },
-	nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-	metaRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
+	nameRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+	metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
 	shrink: { flexShrink: 1 },
-	previewBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-	publish: { flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderCurve: 'continuous', padding: 14, marginTop: 24 },
-	publishIcon: { width: 36, height: 36, borderRadius: 10, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-	noResults: { alignItems: 'center', paddingVertical: 40 },
-	empty: { borderRadius: 16, padding: 28, alignItems: 'center', marginTop: 8 },
-	emptyText: { textAlign: 'center', marginTop: 10 },
-	chipOutline: { borderWidth: 1 },
-	chipIcon: { marginRight: 6 },
 	spacer8: { height: 8 },
-	ml5: { marginLeft: 5 },
 	mt2: { marginTop: 2 },
 	mt4: { marginTop: 4 },
 	mt8: { marginTop: 8 },

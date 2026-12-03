@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react'
-import type { ComponentType } from 'react'
 import { View, Text, Pressable, Animated, Easing, StyleSheet } from 'react-native'
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
-import FontAwesome6Icon from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
+import type { IconName } from './QPIcon'
 
-// Mismo recorte de tipos que QPButton: los de FontAwesome6 exigen uniones literales por iconStyle
-const FontAwesome6 = FontAwesome6Icon as ComponentType<{ name?: string, size?: number, color?: string, iconStyle?: 'solid' | 'regular' | 'brand' }>
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
@@ -43,9 +41,9 @@ type Props = {
 	defaultValue?: SwitchSide
 	leftText: string
 	rightText: string
-	/** Icono FontAwesome6 (solid) delante de cada etiqueta, del mismo color que el texto. Sustituye a los emojis en el copy. */
-	leftIcon?: string
-	rightIcon?: string
+	/** Icono delante de cada etiqueta, del mismo color que el texto. Sustituye a los emojis en el copy. */
+	leftIcon?: IconName
+	rightIcon?: IconName
 	leftColor?: string
 	rightColor?: string
 	leftTextColor?: string
@@ -141,7 +139,7 @@ const QPSwitch = ({
 	}
 
 	return (
-		<View onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)} style={[styles.segmentedContainer, { backgroundColor: theme.colors.elevation, borderColor: theme.colors.border, opacity: disabled ? 0.6 : 1 }, bare && styles.bare, style]}>
+		<View onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)} style={[styles.segmentedContainer, { backgroundColor: theme.colors.elevation, borderColor: theme.isDark ? 'transparent' : theme.colors.line, opacity: disabled ? 0.6 : 1 }, bare && styles.bare, style]}>
 			<Animated.View
 				pointerEvents='none'
 				style={[styles.segmentedPill, bare && styles.barePill, {
@@ -153,11 +151,11 @@ const QPSwitch = ({
 				}]}
 			/>
 			<Pressable style={styles.segmentedOption} onPress={() => handlePress('left')} disabled={disabled}>
-				{!!leftIcon && <FontAwesome6 name={leftIcon} size={13} color={currentValue === 'left' ? (leftTextColor || theme.colors.almostWhite) : theme.colors.primaryText} iconStyle="solid" />}
+				{!!leftIcon && <QPIcon name={leftIcon} size={13} color={currentValue === 'left' ? (leftTextColor || theme.colors.almostWhite) : theme.colors.primaryText} />}
 				<Text style={[textStyles.h6, { color: currentValue === 'left' ? (leftTextColor || theme.colors.almostWhite) : theme.colors.primaryText }]}>{leftText}</Text>
 			</Pressable>
 			<Pressable style={styles.segmentedOption} onPress={() => handlePress('right')} disabled={disabled}>
-				{!!rightIcon && <FontAwesome6 name={rightIcon} size={13} color={currentValue === 'right' ? (rightTextColor || theme.colors.almostWhite) : theme.colors.primaryText} iconStyle="solid" />}
+				{!!rightIcon && <QPIcon name={rightIcon} size={13} color={currentValue === 'right' ? (rightTextColor || theme.colors.almostWhite) : theme.colors.primaryText} />}
 				<Text style={[textStyles.h6, { color: currentValue === 'right' ? (rightTextColor || theme.colors.almostWhite) : theme.colors.primaryText }]}>{rightText}</Text>
 			</Pressable>
 		</View>
@@ -168,7 +166,10 @@ const styles = StyleSheet.create({
 	segmentedContainer: {
 		position: 'relative',
 		height: 44,
-		borderRadius: 22,
+		// Segmentado de la web: pozo de radio 12 con la opción en un bloque de radio 10
+		// (antes píldora de 22: en la web la píldora es estado, no un conmutador)
+		borderRadius: 12,
+		borderCurve: 'continuous',
 		borderWidth: 1,
 		overflow: 'hidden',
 		flexDirection: 'row',
@@ -181,14 +182,15 @@ const styles = StyleSheet.create({
 	barePill: {
 		top: BARE_PILL_INSET,
 		bottom: BARE_PILL_INSET,
-		borderRadius: (44 - 2 * BARE_PILL_INSET) / 2,
+		borderRadius: 10,
 	},
 	segmentedPill: {
 		position: 'absolute',
 		left: 0,
 		top: 2,
 		bottom: 2,
-		borderRadius: 20,
+		borderRadius: 10,
+		borderCurve: 'continuous',
 	},
 	segmentedOption: {
 		flexDirection: 'row',

@@ -3,18 +3,19 @@ import { View } from 'react-native'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import { CartesianChart, Line, Area, useChartPressState } from 'victory-native'
 import type { ChartPressState } from 'victory-native'
-import { Circle, DashPathEffect, LinearGradient, Line as SkiaLine, vec, useFont } from 'react-native-skia'
+import { Circle, DashPathEffect, Line as SkiaLine, vec, useFont } from 'react-native-skia'
 import { useAnimatedReaction, useDerivedValue, useReducedMotion } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
+import { hexToRgba } from '../../theme/themeUtils'
 
 // i18n (locale de fechas del eje de tiempo)
 import { getDateLocale } from '../../i18n'
 
 // Base compartida con el gráfico básico
-import { LiveDot } from './PriceChart'
+import { AREA_OPACITY, GRID_OPACITY, LiveDot } from './PriceChart'
 import { formatAxisPrice, toChartPoints } from './pricePoints'
 import type { RawPricePoint } from './pricePoints'
 
@@ -50,7 +51,7 @@ const ScrubCursor = ({ state, top, bottom, lineColor, dotColor }: ScrubCursorPro
 			<SkiaLine p1={p1} p2={p2} color={lineColor} strokeWidth={1}>
 				<DashPathEffect intervals={[3, 4]} />
 			</SkiaLine>
-			<Circle cx={state.x.position} cy={state.y.value.position} r={11} color={dotColor + '2E'} />
+			<Circle cx={state.x.position} cy={state.y.value.position} r={11} color={hexToRgba(dotColor, 0.18)} />
 			<Circle cx={state.x.position} cy={state.y.value.position} r={5} color={dotColor} />
 		</>
 	)
@@ -144,7 +145,7 @@ const PriceChartPro = ({ data, trendColor, onScrub, height = 220 }: Props) => {
 					labelPosition: 'inset',
 					labelOffset: 8,
 					labelColor: theme.colors.tertiaryText,
-					lineColor: theme.colors.border + '40',
+					lineColor: hexToRgba(theme.colors.line, GRID_OPACITY),
 					linePathEffect: <DashPathEffect intervals={[2, 6]} />,
 					formatYLabel: formatAxisPrice,
 				}]}
@@ -158,7 +159,7 @@ const PriceChartPro = ({ data, trendColor, onScrub, height = 220 }: Props) => {
 								<SkiaLine
 									p1={vec(chartBounds.left, last.y)}
 									p2={vec(chartBounds.right, last.y)}
-									color={brand + '5C'}
+									color={hexToRgba(brand, 0.36)}
 									strokeWidth={1}
 								>
 									<DashPathEffect intervals={[3, 5]} />
@@ -167,15 +168,10 @@ const PriceChartPro = ({ data, trendColor, onScrub, height = 220 }: Props) => {
 							<Area
 								points={chartPoints.value}
 								y0={chartBounds.bottom}
+								color={hexToRgba(brand, AREA_OPACITY)}
 								curveType="monotoneX"
 								animate={{ type: 'timing', duration: 350 }}
-							>
-								<LinearGradient
-									start={vec(0, chartBounds.top)}
-									end={vec(0, chartBounds.bottom)}
-									colors={[brand + '1F', brand + '00']}
-								/>
-							</Area>
+							/>
 							<Line
 								points={chartPoints.value}
 								color={brand}
@@ -189,7 +185,7 @@ const PriceChartPro = ({ data, trendColor, onScrub, height = 220 }: Props) => {
 									state={state}
 									top={chartBounds.top}
 									bottom={chartBounds.bottom}
-									lineColor={theme.colors.border}
+									lineColor={theme.colors.lineStrong}
 									dotColor={cursorColor}
 								/>
 							) : (

@@ -9,7 +9,6 @@ jest.mock('../../theme/ThemeContext', () => {
 })
 jest.mock('../../ui/P2POfferItem', () => 'P2POfferItem')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./homeQueries', () => ({ useHomeP2PQuery: jest.fn() }))
 jest.mock('../p2p/p2pQueries', () => ({ useP2pMarketAveragesQuery: () => ({ data: { BANK_CUP: { average: 400 } } }) }))
 

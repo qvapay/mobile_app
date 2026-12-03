@@ -32,7 +32,6 @@ jest.mock('../../ui/QPKeyboardView', () => {
 	const { View } = require('react-native')
 	return ({ children, actions }) => React.createElement(View, null, children, actions)
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('sonner-native', () => ({ toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() } }))
 
 import React from 'react'

@@ -4,7 +4,6 @@
  * @jest-environment node
  */
 jest.mock('../../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../../theme/ThemeContext', () => {
 	const { createTheme } = require('../../../theme/themeTokens')
 	const theme = createTheme(true)

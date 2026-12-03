@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../../theme/ThemeContext'
 
 // UI
 import QPPressable from '../../../../../ui/particles/QPPressable'
+import QPBadge from '../../../../../ui/particles/QPBadge'
+import QPKeyValueRow from '../../../../../ui/particles/QPKeyValueRow'
 
 export type SwapDetailRow = { key: string, label: string, value: string, highlight?: boolean }
 
@@ -34,14 +36,10 @@ const SwapDetails = ({ rate, badge, rows, expanded = false, collapsible = true }
 
 	const header = (
 		<View style={styles.header}>
-			<FontAwesome6 name="circle-info" size={13} color={theme.colors.tertiaryText} iconStyle="solid" />
+			<QPIcon name="circle-info" size={13} color={theme.colors.tertiaryText} />
 			<Text style={[small, styles.rate, { color: theme.colors.primaryText }]}>{rate}</Text>
-			{!!badge && (
-				<View style={[styles.badge, { backgroundColor: theme.colors.success + '26' }]}>
-					<Text style={{ color: theme.colors.successText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{badge}</Text>
-				</View>
-			)}
-			{collapsible && <FontAwesome6 name={open ? 'chevron-up' : 'chevron-down'} size={11} color={theme.colors.secondaryText} iconStyle="solid" />}
+			{!!badge && <QPBadge label={badge} tone="success" pill />}
+			{collapsible && <QPIcon name={open ? 'chevron-up' : 'chevron-down'} size={11} color={theme.colors.secondaryText} />}
 		</View>
 	)
 
@@ -52,11 +50,8 @@ const SwapDetails = ({ rate, badge, rows, expanded = false, collapsible = true }
 				: header}
 			{(open || !collapsible) && (
 				<Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.rows}>
-					{rows.map(row => (
-						<View key={row.key} style={styles.row}>
-							<Text style={[small, { color: theme.colors.secondaryText }]}>{row.label}</Text>
-							<Text style={[small, styles.value, { color: row.highlight ? theme.colors.successText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={1}>{row.value}</Text>
-						</View>
+					{rows.map((row, index) => (
+						<QPKeyValueRow key={row.key} label={row.label} value={row.value} tone={row.highlight ? 'success' : undefined} last={index === rows.length - 1} />
 					))}
 				</Animated.View>
 			)}
@@ -68,10 +63,7 @@ const styles = StyleSheet.create({
 	container: { paddingHorizontal: 4 },
 	header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
 	rate: { flex: 1 },
-	badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-	rows: { gap: 10, paddingTop: 4, paddingBottom: 6 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-	value: { flexShrink: 1, textAlign: 'right' },
+	rows: { paddingBottom: 4 },
 })
 
 export default SwapDetails

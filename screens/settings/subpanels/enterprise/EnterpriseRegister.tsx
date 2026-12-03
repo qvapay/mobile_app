@@ -8,11 +8,12 @@ import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint, toneInk } from '../../../../theme/themeUtils'
 
 // UI
 import QPInput from '../../../../ui/particles/QPInput'
 import QPPressable from '../../../../ui/particles/QPPressable'
+import QPChip from '../../../../ui/particles/QPChip'
 import QPStepDots from '../../../../ui/particles/QPStepDots'
 import QPSplitButton from '../../../../ui/particles/QPSplitButton'
 import QPKeyboardAvoidingView from '../../../../ui/QPKeyboardAvoidingView'
@@ -49,7 +50,7 @@ import {
 } from './enterpriseForm'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -214,12 +215,13 @@ const EnterpriseRegister = ({ navigation }: NativeStackScreenProps<SettingsStack
 						<FieldLabel text={t('settings.enterprise.register.step1.employeesLabel')} theme={theme} textStyles={textStyles} />
 						<View style={styles.chipRow}>
 							{EMPLOYEE_RANGES.map((range) => (
-								<Chip
+								<QPChip
 									key={range.value}
 									label={range.label}
+									size="md"
+									variant="solid"
 									selected={form.employeeCount === range.value}
 									onPress={() => setField('employeeCount')(range.value)}
-									theme={theme}
 								/>
 							))}
 						</View>
@@ -248,7 +250,7 @@ const EnterpriseRegister = ({ navigation }: NativeStackScreenProps<SettingsStack
 								<FieldLabel text={t('settings.enterprise.register.step2.entityLabel')} theme={theme} textStyles={textStyles} />
 								<View style={styles.chipRow}>
 									{US_ENTITY_TYPES.map((entity) => (
-										<Chip key={entity} label={entity} selected={form.entityType === entity} onPress={() => setField('entityType')(entity)} theme={theme} />
+										<QPChip key={entity} label={entity} size="md" variant="solid" selected={form.entityType === entity} onPress={() => setField('entityType')(entity)} />
 									))}
 								</View>
 
@@ -257,7 +259,7 @@ const EnterpriseRegister = ({ navigation }: NativeStackScreenProps<SettingsStack
 									<Text style={[textStyles.text, { color: form.incState ? theme.colors.primaryText : theme.colors.secondaryText }]}>
 										{US_STATES.find((s) => s.code === form.incState)?.name || t('settings.enterprise.register.step2.statePlaceholder')}
 									</Text>
-									<FontAwesome6 name="angle-down" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+									<QPIcon name="angle-down" size={14} color={theme.colors.secondaryText} />
 								</QPPressable>
 
 								<FieldLabel text={t('settings.enterprise.register.step2.usAddressLabel')} theme={theme} textStyles={textStyles} />
@@ -268,7 +270,7 @@ const EnterpriseRegister = ({ navigation }: NativeStackScreenProps<SettingsStack
 										<Text style={[textStyles.text, { color: form.addrState ? theme.colors.primaryText : theme.colors.secondaryText }]}>
 											{form.addrState || t('settings.enterprise.register.step2.addrStatePlaceholder')}
 										</Text>
-										<FontAwesome6 name="angle-down" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+										<QPIcon name="angle-down" size={14} color={theme.colors.secondaryText} />
 									</QPPressable>
 									<View style={styles.addrZip}>
 										<QPInput value={form.addrZip} onChangeText={setField('addrZip')} placeholder="ZIP" keyboardType="number-pad" maxLength={10} style={{ marginVertical: 0 }} />
@@ -412,8 +414,8 @@ const OrgKindField = ({ isTcp, onSelect, theme, textStyles }: OrgKindFieldProps)
 		<>
 			<FieldLabel text={t('settings.enterprise.register.orgKind.label')} theme={theme} textStyles={textStyles} />
 			<View style={styles.chipRow}>
-				<Chip label={t('settings.enterprise.register.orgKind.business')} selected={!isTcp} onPress={() => onSelect('business')} theme={theme} />
-				<Chip label={t('settings.enterprise.register.orgKind.tcp')} selected={isTcp} onPress={() => onSelect('tcp')} theme={theme} />
+				<QPChip label={t('settings.enterprise.register.orgKind.business')} size="md" variant="solid" selected={!isTcp} onPress={() => onSelect('business')} />
+				<QPChip label={t('settings.enterprise.register.orgKind.tcp')} size="md" variant="solid" selected={isTcp} onPress={() => onSelect('tcp')} />
 			</View>
 			{isTcp && (
 				<Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginTop: 8 }]}>
@@ -441,7 +443,7 @@ const CountryField = ({ isTcp, countryName, onOpen, theme, textStyles }: Country
 					<Text style={[textStyles.text, { color: countryName ? theme.colors.primaryText : theme.colors.secondaryText }]}>
 						{countryName || t('settings.enterprise.register.step2.countryPlaceholder')}
 					</Text>
-					<FontAwesome6 name="angle-down" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="angle-down" size={14} color={theme.colors.secondaryText} />
 				</QPPressable>
 			)}
 		</>
@@ -484,7 +486,7 @@ const OwnersField = ({ owners, isCuba, onChange, onAdd, onRemove, theme, textSty
 									accessibilityRole="button"
 									accessibilityLabel={t('settings.enterprise.register.owners.remove', { number: index + 1 })}
 								>
-									<FontAwesome6 name="xmark" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+									<QPIcon name="xmark" size={14} color={theme.colors.secondaryText} />
 								</QPPressable>
 							)}
 						</View>
@@ -503,8 +505,8 @@ const OwnersField = ({ owners, isCuba, onChange, onAdd, onRemove, theme, textSty
 			))}
 			{owners.length < MAX_COMPANY_OWNERS && (
 				<QPPressable style={styles.ownerAdd} onPress={onAdd} accessible accessibilityRole="button">
-					<FontAwesome6 name="plus" size={12} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.h6, { color: theme.colors.primary }]}>{t('settings.enterprise.register.owners.add')}</Text>
+					<QPIcon name="plus" size={14} color={theme.colors.primaryInk} />
+					<Text style={[textStyles.h6, { color: theme.colors.primaryInk }]}>{t('settings.enterprise.register.owners.add')}</Text>
 				</QPPressable>
 			)}
 		</>
@@ -529,8 +531,8 @@ const DocumentField = ({ isTcp, file, onPick, onRemove, theme, textStyles }: Doc
 			)}
 			<View style={styles.fileRow}>
 				<QPPressable style={[styles.fileCard, styles.fill, { backgroundColor: theme.colors.elevation }]} onPress={onPick}>
-					<View style={[styles.fileIcon, { backgroundColor: (file ? theme.colors.successText : theme.colors.primary) + '1F' }]}>
-						<FontAwesome6 name={file ? 'file-circle-check' : 'file-arrow-up'} size={18} color={file ? theme.colors.successText : theme.colors.primary} iconStyle="solid" />
+					<View style={[styles.fileIcon, { backgroundColor: tint(theme, file ? 'success' : 'primary') }]}>
+						<QPIcon name={file ? 'file-circle-check' : 'file-arrow-up'} size={18} color={toneInk(theme, file ? 'success' : 'primary')} />
 					</View>
 					<View style={styles.fill}>
 						<Text numberOfLines={1} style={textStyles.text}>
@@ -549,7 +551,7 @@ const DocumentField = ({ isTcp, file, onPick, onRemove, theme, textStyles }: Doc
 						accessibilityRole="button"
 						accessibilityLabel={t('settings.enterprise.register.tcp.removeFile')}
 					>
-						<FontAwesome6 name="xmark" size={16} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="xmark" size={16} color={theme.colors.secondaryText} />
 					</QPPressable>
 				)}
 			</View>
@@ -564,25 +566,6 @@ const FieldLabel = ({ text, theme, textStyles }: FieldLabelProps) => (
 	<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 14, marginBottom: 6 }]}>{text}</Text>
 )
 
-// Chip de selección: sin seleccionar = borde + fondo transparente, seleccionado = primary
-type ChipProps = { label: string, selected: boolean, onPress: () => void, theme: Theme }
-
-const Chip = ({ label, selected, onPress, theme }: ChipProps) => (
-	<QPPressable
-		onPress={onPress}
-		style={[
-			styles.chip,
-			selected
-				? { backgroundColor: theme.colors.primary }
-				: { borderWidth: 1, borderColor: theme.colors.border },
-		]}
-	>
-		<Text style={{ color: selected ? theme.colors.almostWhite : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
-			{label}
-		</Text>
-	</QPPressable>
-)
-
 const styles = StyleSheet.create({
 	fill: {
 		flex: 1,
@@ -592,18 +575,13 @@ const styles = StyleSheet.create({
 		flexWrap: 'wrap',
 		gap: 8,
 	},
-	chip: {
-		borderRadius: 999,
-		paddingHorizontal: 14,
-		paddingVertical: 8,
-	},
 	pickerRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		borderRadius: 12,
 		borderCurve: 'continuous',
-		paddingHorizontal: 14,
+		paddingHorizontal: 16,
 		height: 48,
 	},
 	addrRow: {
@@ -654,13 +632,12 @@ const styles = StyleSheet.create({
 		gap: 12,
 		borderRadius: 12,
 		borderCurve: 'continuous',
-		padding: 14,
+		padding: 12,
 	},
 	fileIcon: {
-		width: 38,
-		height: 38,
-		borderRadius: 11,
-		borderCurve: 'continuous',
+		width: 40,
+		height: 40,
+		borderRadius: 8,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},

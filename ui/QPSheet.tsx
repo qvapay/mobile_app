@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated from 'react-native-reanimated'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 // Theme
@@ -47,16 +47,16 @@ const QPSheet = ({ visible, title, onClose, children, dismissable = true, avoidK
 			{/* El responder absorbe los toques: sin él, tocar el tirador o cualquier hueco de la
 			    hoja caía al overlay y la cerraba. Animated.View y no Pressable: animar un
 			    Pressable revienta en Fabric */}
-			<Animated.View entering={SHEET_ENTERING} onStartShouldSetResponder={() => true} style={[styles.sheet, { backgroundColor: theme.colors.background, paddingBottom: Math.max(insets.bottom, 16) }]}>
-				<View style={[styles.grabber, { backgroundColor: theme.colors.border }]} />
+			<Animated.View entering={SHEET_ENTERING} onStartShouldSetResponder={() => true} style={[styles.sheet, { backgroundColor: theme.colors.background, paddingBottom: Math.max(insets.bottom, 16), borderTopLeftRadius: theme.borderRadius.modal, borderTopRightRadius: theme.borderRadius.modal, boxShadow: theme.shadow.modal }]}>
+				<View style={[styles.grabber, { backgroundColor: theme.colors.lineStrong }]} />
 				{(!!title || dismissable) && (
 					<View style={styles.header}>
-						<Text style={[textStyles.h3, { color: theme.colors.primaryText }]} numberOfLines={1}>{title ?? ''}</Text>
+						<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, flexShrink: 1 }]} numberOfLines={1}>{title ?? ''}</Text>
 						<View style={styles.headerRight}>
 							{headerRight}
 							{dismissable && (
 								<Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
-									<FontAwesome6 name="xmark" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
+									<QPIcon name="xmark" size={20} color={theme.colors.secondaryText} />
 								</Pressable>
 							)}
 						</View>
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
 	overlay: { flex: 1, justifyContent: 'flex-end' },
 	veil: { backgroundColor: 'rgba(0,0,0,0.55)' },
 	sheet: {
-		borderTopLeftRadius: 22, borderTopRightRadius: 22, borderCurve: 'continuous',
+		borderCurve: 'continuous',
 		maxHeight: `${SHEET_MAX_RATIO * 100}%`, paddingHorizontal: 20, overflow: 'hidden',
 	},
 	grabber: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 8, marginBottom: 6 },

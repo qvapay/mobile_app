@@ -1,9 +1,10 @@
 import { View, Text, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import LottieView from 'lottie-react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 import QPButton from '../../../../ui/particles/QPButton'
+import QPCard from '../../../../ui/particles/QPCard'
+import { QPBulletList } from '../../../../ui/particles/QPList'
 
 // Tipos
 import type { ReactNode } from 'react'
@@ -46,7 +47,7 @@ const AppLockSetupView = ({ mode, security, setupRow, confirmRow, onActivate, on
 					</Text>
 
 					{/* Status icon */}
-					<View style={{ alignItems: 'center', paddingVertical: 30 }}>
+					<View style={{ alignItems: 'center', paddingVertical: theme.spacing.xl }}>
 						<LottieView
 							style={{ width: 120, height: 120 }}
 							source={require('../../../../assets/lotties/security.json')}
@@ -56,26 +57,16 @@ const AppLockSetupView = ({ mode, security, setupRow, confirmRow, onActivate, on
 					</View>
 
 					{/* Info card */}
-					<View style={[containerStyles.card, { marginBottom: 24 }]}>
-						<View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 }}>
-							<FontAwesome6 name="shield-halved" size={16} color={theme.colors.primary} iconStyle="solid" />
-							<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-								{t('settings.appLock.setup.features.autoLock', { minutes: security.autoLockTimeout || 5 })}
-							</Text>
-						</View>
-						<View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 }}>
-							<FontAwesome6 name="fingerprint" size={16} color={theme.colors.primary} iconStyle="solid" />
-							<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-								{t('settings.appLock.setup.features.unlockMethods')}
-							</Text>
-						</View>
-						<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-							<FontAwesome6 name="lock" size={16} color={theme.colors.primary} iconStyle="solid" />
-							<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-								{t('settings.appLock.setup.features.localOnly')}
-							</Text>
-						</View>
-					</View>
+					<QPCard style={{ marginBottom: theme.spacing.lg }}>
+						<QPBulletList
+							tone="primary"
+							items={[
+								{ title: t('settings.appLock.setup.features.autoLock', { minutes: security.autoLockTimeout || 5 }), icon: 'shield-halved' },
+								{ title: t('settings.appLock.setup.features.unlockMethods'), icon: 'fingerprint' },
+								{ title: t('settings.appLock.setup.features.localOnly'), icon: 'lock' },
+							]}
+						/>
+					</QPCard>
 				</>
 			)}
 
@@ -111,7 +102,7 @@ const AppLockSetupView = ({ mode, security, setupRow, confirmRow, onActivate, on
 			{mode === 'setup' && (
 				<>
 					<QPButton title={t('common.actions.continue')} onPress={onSubmit} disabled={!pinComplete} />
-					<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={{ marginTop: 12 }} danger outlined />
+					<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={{ marginTop: theme.spacing.smd }} variant="secondary" />
 				</>
 			)}
 
@@ -119,12 +110,11 @@ const AppLockSetupView = ({ mode, security, setupRow, confirmRow, onActivate, on
 				<>
 					<QPButton
 						title={t('settings.appLock.setup.activateButton')}
-						textStyle={{ color: theme.colors.buttonText }}
 						onPress={onSubmit}
 						loading={isLoading}
 						disabled={!confirmComplete}
 					/>
-					<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={{ marginTop: 12 }} danger outlined />
+					<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={{ marginTop: theme.spacing.smd }} variant="secondary" />
 				</>
 			)}
 		</View>

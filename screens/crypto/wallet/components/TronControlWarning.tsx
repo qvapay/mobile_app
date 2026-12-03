@@ -2,11 +2,10 @@ import { useMemo } from 'react'
 import { Linking, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../theme/themeUtils'
+import { scaleType, toneInk, useTextStyles } from '../../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../../wallet/WalletContext'
@@ -15,6 +14,7 @@ import { explorerAddressUrl } from '../../../../wallet/assets'
 
 // UI
 import QPAddress from '../../../../ui/particles/QPAddress'
+import QPNotice from '../../../../ui/particles/QPNotice'
 import QPPressable from '../../../../ui/particles/QPPressable'
 
 /**
@@ -44,16 +44,16 @@ const TronControlWarning = ({ controllers, variant = 'account' }: { controllers:
 		Linking.openURL(explorerUrl).catch(() => toast.error(t('crypto.wallet.asset.explorerFailed')))
 	}
 
+	const ink = toneInk(theme, 'danger')
+
 	return (
-		<View testID="tron-control-warning" style={[styles.card, { backgroundColor: theme.colors.danger + '1A' }]}>
-			<FontAwesome6 name="triangle-exclamation" size={16} color={theme.colors.dangerText} iconStyle="solid" style={styles.icon} />
-			<View style={styles.texts}>
-				<Text style={[textStyles.h5, { color: theme.colors.dangerText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('crypto.wallet.tronControl.title')}</Text>
-				<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>
+		<QPNotice testID="tron-control-warning" tone="danger" icon="triangle-exclamation" title={t('crypto.wallet.tronControl.title')}>
+			<View style={[styles.texts, { marginTop: 2, gap: theme.spacing.sm }]}>
+				<Text style={[textStyles.h6, { color: ink, lineHeight: scaleType(theme, 20) }]}>
 					{t(variant === 'receive' ? 'crypto.wallet.tronControl.receiveBody' : 'crypto.wallet.tronControl.body')}
 				</Text>
 				{controllers.length > 0 && (
-					<View style={styles.controllers}>
+					<View style={[styles.controllers, { gap: theme.spacing.xs }]}>
 						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.tronControl.controlledBy')}</Text>
 						{controllers.map(address => (
 							<QPAddress key={address} address={address} visible={{ head: 8, tail: 8 }} highlight={false} style={[textStyles.h6, { color: theme.colors.secondaryText }]} numberOfLines={1} />
@@ -62,19 +62,17 @@ const TronControlWarning = ({ controllers, variant = 'account' }: { controllers:
 				)}
 				{!!explorerUrl && (
 					<QPPressable onPress={openExplorer} accessibilityRole="link" hitSlop={8}>
-						<Text style={[textStyles.h6, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>{t('crypto.wallet.tronControl.explorer')}</Text>
+						<Text style={[textStyles.h6, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>{t('crypto.wallet.tronControl.explorer')}</Text>
 					</QPPressable>
 				)}
 			</View>
-		</View>
+		</QPNotice>
 	)
 }
 
 const styles = StyleSheet.create({
-	card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: 14 },
-	icon: { marginTop: 2 },
-	texts: { flex: 1, gap: 6 },
-	controllers: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+	texts: { alignItems: 'flex-start' },
+	controllers: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
 })
 
 export default TronControlWarning

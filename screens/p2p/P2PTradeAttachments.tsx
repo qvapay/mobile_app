@@ -1,11 +1,11 @@
 import { ActivityIndicator, View, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import QPPressable from '../../ui/particles/QPPressable'
+import QPNotice from '../../ui/particles/QPNotice'
 import { SurfaceHost, useFieldFill } from '../../ui/SurfaceContext'
 import { timeAgo } from '../../helpers'
-import { scaleType } from '../../theme/themeUtils'
 import { formatAttachmentSize, proofWarningVisible } from './p2pAttachments'
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles, ContainerStyles } from '../../theme/themeUtils'
@@ -25,17 +25,17 @@ export const P2PProofPickers = ({ uploading, onPickImage, onPickPdf, compact = f
 
 	const { t } = useTranslation()
 	const fill = useFieldFill()
-	const tile = { width: compact ? 34 : 42, height: compact ? 34 : 50, borderRadius: 10, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' } as const
+	const tile = { width: compact ? theme.controlHeight.sm : 40, height: compact ? theme.controlHeight.sm : theme.controlHeight.lg, borderRadius: theme.borderRadius.control, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' } as const
 
 	return (
-		<View style={{ flexDirection: 'row', gap: 6 }}>
+		<View style={{ flexDirection: 'row', gap: 8 }}>
 			<QPPressable onPress={onPickImage} disabled={uploading} accessibilityRole="button" accessibilityLabel={t('p2p.attachments.attachPhoto')} style={tile}>
 				{uploading
 					? <ActivityIndicator size="small" color={theme.colors.primary} />
-					: <FontAwesome6 name="image" size={16} color={theme.colors.secondaryText} iconStyle="solid" />}
+					: <QPIcon name="image" size={16} color={theme.colors.secondaryText} />}
 			</QPPressable>
 			<QPPressable onPress={onPickPdf} disabled={uploading} accessibilityRole="button" accessibilityLabel={t('p2p.attachments.attachPdf')} style={tile}>
-				<FontAwesome6 name="file-pdf" size={16} color={theme.colors.secondaryText} iconStyle="solid" />
+				<QPIcon name="file-pdf" size={16} color={theme.colors.secondaryText} />
 			</QPPressable>
 		</View>
 	)
@@ -64,7 +64,7 @@ export const P2PProofRows = ({ attachments, openingUuid, onOpen, theme, textStyl
 					accessibilityLabel={t('p2p.attachments.openLabel', { index: index + 1 })}
 					style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}
 				>
-					<FontAwesome6 name={attachment.kind === 'pdf' ? 'file-pdf' : 'image'} size={13} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name={attachment.kind === 'pdf' ? 'file-pdf' : 'image'} size={14} color={theme.colors.secondaryText} />
 					<Text style={[textStyles.h7, { flex: 1, color: theme.colors.primaryText }]} numberOfLines={1}>
 						{t(attachment.kind === 'pdf' ? 'p2p.attachments.rowPdf' : 'p2p.attachments.rowImage', { size: formatAttachmentSize(attachment.size) })}
 					</Text>
@@ -73,7 +73,7 @@ export const P2PProofRows = ({ attachments, openingUuid, onOpen, theme, textStyl
 					</Text>
 					{openingUuid === attachment.uuid
 						? <ActivityIndicator size="small" color={theme.colors.primary} />
-						: <FontAwesome6 name="chevron-right" size={10} color={theme.colors.tertiaryText} iconStyle="solid" />}
+						: <QPIcon name="chevron-right" size={12} color={theme.colors.tertiaryText} />}
 				</QPPressable>
 			))}
 		</View>
@@ -110,12 +110,12 @@ const P2PTradeAttachments = ({ attachments, canUpload, isReceiver, status, uploa
 	const warn = proofWarningVisible({ isReceiver, status, fromCounterparty: attachments.some(attachment => !attachment.mine) })
 
 	return (
-		<View style={[containerStyles.card, { marginVertical: 4, paddingVertical: 8, paddingHorizontal: 12 }]}>
+		<View style={[containerStyles.card, { marginVertical: 4, paddingVertical: 8 }]}>
 			<SurfaceHost tone="surface">
-				<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 34 }}>
+				<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: theme.controlHeight.sm }}>
 					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-						<FontAwesome6 name="paperclip" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
-						<Text style={[textStyles.h7, { color: theme.colors.secondaryText, textTransform: 'uppercase', letterSpacing: 0.5 }]}>{t('p2p.attachments.title')}</Text>
+						<QPIcon name="paperclip" size={14} color={theme.colors.secondaryText} />
+						<Text style={[textStyles.kicker, { color: theme.colors.secondaryText }]}>{t('p2p.attachments.title')}</Text>
 					</View>
 					{canUpload && <P2PProofPickers compact uploading={uploading} onPickImage={onPickImage} onPickPdf={onPickPdf} theme={theme} />}
 				</View>
@@ -124,10 +124,7 @@ const P2PTradeAttachments = ({ attachments, canUpload, isReceiver, status, uploa
 
 				{/* Pegado a los adjuntos a propósito: el comprobante falso es la estafa clásica del P2P */}
 				{warn && (
-					<View style={{ flexDirection: 'row', gap: 8, marginTop: 4, marginBottom: 2 }}>
-						<FontAwesome6 name="triangle-exclamation" size={13} color={theme.colors.warning} iconStyle="solid" style={{ marginTop: 2 }} />
-						<Text style={[textStyles.h7, { flex: 1, color: theme.colors.warning, lineHeight: scaleType(theme, 17) }]}>{t('p2p.tradeProgress.safety')}</Text>
-					</View>
+					<QPNotice tone="warning" size="sm" style={{ marginTop: 4, marginBottom: 4 }}>{t('p2p.tradeProgress.safety')}</QPNotice>
 				)}
 			</SurfaceHost>
 		</View>

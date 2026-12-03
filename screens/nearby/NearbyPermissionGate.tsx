@@ -2,7 +2,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
@@ -36,11 +36,10 @@ const NearbyPermissionGate = ({ state }: NearbyPermissionGateProps) => {
 
 	return (
 		<View style={styles.container}>
-			<FontAwesome6
+			<QPIcon
 				name={denied ? 'tower-broadcast' : 'triangle-exclamation'}
 				size={56}
 				color={theme.colors.tertiaryText}
-				iconStyle="solid"
 			/>
 
 			<Text style={[textStyles.h4, { color: theme.colors.primaryText, textAlign: 'center', marginTop: 20 }]}>
@@ -58,7 +57,6 @@ const NearbyPermissionGate = ({ state }: NearbyPermissionGateProps) => {
 					title={t('misc.nearby.gate.openSettings')}
 					onPress={() => Linking.openSettings()}
 					icon="gear"
-					iconStyle="solid"
 					style={styles.button}
 				/>
 			)}

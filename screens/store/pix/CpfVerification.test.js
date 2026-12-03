@@ -8,7 +8,6 @@ jest.mock('../../../ui/QPKeyboardView', () => ({ __esModule: true, default: ({ c
 	const { createElement } = require('react')
 	return createElement('View', null, children, actions)
 } }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('@react-navigation/native', () => ({ useFocusEffect: (effect) => require('react').useEffect(effect, [effect]) }))
 jest.mock('lottie-react-native', () => 'LottieView')
 jest.mock('../../../api/userApi', () => ({ userApi: { getCip: jest.fn(), verifyCpf: jest.fn() } }))

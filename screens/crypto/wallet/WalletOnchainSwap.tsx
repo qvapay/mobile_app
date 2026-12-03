@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import { toast } from 'sonner-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
 import type { Theme } from '../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { scaleType, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -39,6 +39,9 @@ import type { ExchangeOnchainBuild } from '../../../types/domain'
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../../ui/particles/QPNotice'
 import WalletAuthModal from './components/WalletAuthModal'
 import EnergyRentModal from './components/EnergyRentModal'
 import usePendingEnergyOrder from './usePendingEnergyOrder'
@@ -52,17 +55,11 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WalletOnchainSwap'>
 
 const KEY = 'crypto.wallet.exchange.onchain.'
 
-const Row = ({ label, value, theme, last }: { label: string, value: string, theme: Theme, last?: boolean }) => (
-	<View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
-		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-		<Text selectable style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]}>{value}</Text>
-	</View>
-)
-
-const Notice = ({ theme, icon, color, text }: { theme: Theme, icon: 'shield-halved' | 'triangle-exclamation' | 'circle-info' | 'circle-check' | 'bolt', color: string, text: string }) => (
-	<View style={[styles.notice, { backgroundColor: color + '12' }]}>
-		<FontAwesome6 name={icon} size={14} color={color} iconStyle="solid" style={styles.noticeIcon} />
-		<Text style={[styles.noticeText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]}>{text}</Text>
+/** Nota al pie sin caja (quién custodia qué): se lee, pero no es un aviso que frene. */
+const Footnote = ({ theme, text }: { theme: Theme, text: string }) => (
+	<View style={styles.footnote}>
+		<QPIcon name="shield-halved" size={14} color={theme.colors.tertiaryText} style={styles.footnoteIcon} />
+		<Text style={[styles.footnoteText, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs, lineHeight: scaleType(theme, 17) }]}>{text}</Text>
 	</View>
 )
 
@@ -379,7 +376,7 @@ const WalletOnchainSwap = ({ navigation, route }: Props) => {
 			<View style={styles.hero}>
 				<View style={styles.pair}>
 					<QPAssetIcon logoTick={from.logoTick} networkTick={from.networkTick} size={44} ringColor={theme.colors.background} />
-					<FontAwesome6 name="arrow-right" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="arrow-right" size={14} color={theme.colors.secondaryText} />
 					<QPAssetIcon logoTick={to.logoTick} networkTick={to.networkTick} size={44} ringColor={theme.colors.background} />
 				</View>
 				<Text style={[textStyles.amount, styles.heroAmount, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.displaySm }]}>
@@ -390,23 +387,23 @@ const WalletOnchainSwap = ({ navigation, route }: Props) => {
 				</Text>
 			</View>
 
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-				{rows.map((row, index) => <Row key={row.label} theme={theme} label={row.label} value={row.value} last={index === rows.length - 1} />)}
-			</View>
+			<QPCard style={styles.card}>
+				{rows.map((row, index) => <QPKeyValueRow key={row.label} label={row.label} value={row.value} last={index === rows.length - 1} />)}
+			</QPCard>
 
-			{plan?.family === 'btc' && !fatal && <Notice theme={theme} icon="circle-info" color={theme.colors.primary} text={t(`${KEY}btcNotice`, { symbol: to.symbol })} />}
-			{!!energyWait && !fatal && (energyWait !== 'pending' || !!energyOffer) && <Notice theme={theme} icon="bolt" color={theme.colors.primary} text={t(ENERGY_WAIT_COPY[energyWait])} />}
+			{plan?.family === 'btc' && !fatal && <QPNotice tone="info">{t(`${KEY}btcNotice`, { symbol: to.symbol })}</QPNotice>}
+			{!!energyWait && !fatal && (energyWait !== 'pending' || !!energyOffer) && <QPNotice tone="info" icon="bolt">{t(ENERGY_WAIT_COPY[energyWait])}</QPNotice>}
 			{!!energyOffer && isAuthenticated && !energyRented && prepared?.family === 'tron' && prepared.summary.feeEstimated > 0n && !fatal && (
 				<>
-					<Notice theme={theme} icon="circle-info" color={theme.colors.warning} text={t(`${KEY}tronEnergyNotice`, { amount: nativeFee(prepared.summary.feeEstimated) })} />
-					<QPButton title={t(`${KEY}rentEnergy`)} onPress={() => setRentOpen(true)} outlined disabled={busy || waitingApproval} />
+					<QPNotice tone="warning" icon="circle-info">{t(`${KEY}tronEnergyNotice`, { amount: nativeFee(prepared.summary.feeEstimated) })}</QPNotice>
+					<QPButton title={t(`${KEY}rentEnergy`)} onPress={() => setRentOpen(true)} variant="secondary" disabled={busy || waitingApproval} />
 				</>
 			)}
-			{approved && step === 'swap' && !fatal && phase !== 'error' && <Notice theme={theme} icon="circle-check" color={theme.colors.successText} text={t(`${KEY}approvedNotice`, { symbol: from.symbol })} />}
-			{step !== 'swap' && !fatal && <Notice theme={theme} icon="circle-info" color={theme.colors.primary} text={t(step === 'reset' ? `${KEY}resetNotice` : `${KEY}approveNotice`, { symbol: from.symbol, provider: providerLabel })} />}
-			{!!fatal && <Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={fatal} />}
-			{phase === 'error' && !!error && !fatal && <Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={error} />}
-			<Notice theme={theme} icon="shield-halved" color={theme.colors.secondaryText} text={t(`${KEY}nonCustodial`, { provider: providerLabel })} />
+			{approved && step === 'swap' && !fatal && phase !== 'error' && <QPNotice tone="success">{t(`${KEY}approvedNotice`, { symbol: from.symbol })}</QPNotice>}
+			{step !== 'swap' && !fatal && <QPNotice tone="info">{t(step === 'reset' ? `${KEY}resetNotice` : `${KEY}approveNotice`, { symbol: from.symbol, provider: providerLabel })}</QPNotice>}
+			{!!fatal && <QPNotice tone="danger" icon="triangle-exclamation">{fatal}</QPNotice>}
+			{phase === 'error' && !!error && !fatal && <QPNotice tone="danger" icon="triangle-exclamation">{error}</QPNotice>}
+			<Footnote theme={theme} text={t(`${KEY}nonCustodial`, { provider: providerLabel })} />
 
 			<View style={styles.spacer} />
 
@@ -424,7 +421,7 @@ const WalletOnchainSwap = ({ navigation, route }: Props) => {
 						testID="onchain-swap-confirm"
 					/>
 				)}
-				<QPButton title={t(`${KEY}back`)} onPress={() => navigation.goBack()} outlined disabled={busy || waitingApproval} />
+				<QPButton title={t(`${KEY}back`)} onPress={() => navigation.goBack()} variant="secondary" disabled={busy || waitingApproval} />
 			</View>
 
 			<WalletAuthModal visible={tx.authVisible} subtitle={authSubtitle} onClose={tx.closeAuth} onAuthorized={tx.onAuthorized} />
@@ -455,13 +452,11 @@ const styles = StyleSheet.create({
 	hero: { alignItems: 'center', gap: 6, paddingBottom: 8 },
 	pair: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 	heroAmount: { marginTop: 8, textAlign: 'center' },
-	card: { borderRadius: 14, paddingHorizontal: 14 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 12 },
-	rowValue: { flex: 1, textAlign: 'right' },
-	notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	noticeIcon: { marginTop: 2 },
-	noticeText: { flex: 1 },
-	actions: { gap: 10, marginTop: 8 },
+	card: { paddingVertical: 4 },
+	footnote: { flexDirection: 'row', gap: 8, paddingHorizontal: 4, alignItems: 'flex-start' },
+	footnoteIcon: { marginTop: 1 },
+	footnoteText: { flex: 1 },
+	actions: { gap: 8, marginTop: 8 },
 })
 
 export default WalletOnchainSwap

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Settings
 import { useSettings } from '../../../settings/SettingsContext'
@@ -21,9 +21,10 @@ import type { RegistryChain, RegistryRpc } from '../../../wallet/registry/types'
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPCard from '../../../ui/particles/QPCard'
+import { QPBadge } from '../../../ui/particles/QPBadge'
 import RpcNodeAddModal from './RpcNodeAddModal'
 
-import type { Theme } from '../../../theme/ThemeContext'
 
 const NO_CUSTOM: CustomRpcMap = {}
 
@@ -76,10 +77,10 @@ const RpcNodes = () => {
 	}, [customRpcs, t, updateSetting])
 
 	const dotColor = (rpc: RegistryRpc): string => {
-		if (rpc.enabled === false) return theme.colors.secondaryText + '55'
+		if (rpc.enabled === false) return theme.colors.lineStrong
 		const h = health[rpc.url]
 		if (!h) return theme.colors.secondaryText
-		return h.ok ? theme.colors.success : theme.colors.danger
+		return h.ok ? theme.colors.successFill : theme.colors.danger
 	}
 
 	return (
@@ -93,7 +94,7 @@ const RpcNodes = () => {
 			{Object.entries(registry.chains).map(([chainKey, chain]) => {
 				const active = router.pickRpc(chainKey)
 				return (
-					<View key={chainKey} style={[styles.card, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+					<QPCard key={chainKey} style={styles.card}>
 						<View style={styles.cardHeader}>
 							<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{chainKey.toUpperCase()}</Text>
 							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{chain.native.symbol}</Text>
@@ -104,10 +105,10 @@ const RpcNodes = () => {
 							const isActive = active?.url === rpc.url && rpc.enabled !== false
 							const isCustom = rpc.owner === CUSTOM_RPC_OWNER
 							return (
-								<View key={rpc.url} style={[styles.row, { borderTopColor: theme.colors.border + '60' }]}>
+								<View key={rpc.url} style={[styles.row, { borderTopColor: theme.colors.line }]}>
 									<View style={[styles.dot, { backgroundColor: dotColor(rpc) }]} />
 									<View style={styles.rowBody}>
-										<Text style={[textStyles.h5, { color: isCustom ? theme.colors.primary : theme.colors.primaryText }]} numberOfLines={1}>
+										<Text style={[textStyles.h5, { color: isCustom ? theme.colors.primaryInk : theme.colors.primaryText }]} numberOfLines={1}>
 											{isCustom ? t('crypto.nodes.custom') : rpc.owner}
 											<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>  {rpc.url.replace('https://', '')}</Text>
 										</Text>
@@ -121,9 +122,7 @@ const RpcNodes = () => {
 										</Text>
 									</View>
 									{isActive && (
-										<Text style={[textStyles.h7, styles.activePill, { color: theme.colors.successText, borderColor: theme.colors.successText }]}>
-											{t('crypto.nodes.active')}
-										</Text>
+										<QPBadge label={t('crypto.nodes.active')} tone="success" size="sm" style={styles.activePill} />
 									)}
 									{isCustom && (
 										<QPPressable
@@ -133,7 +132,7 @@ const RpcNodes = () => {
 											accessibilityRole="button"
 											accessibilityLabel={t('crypto.nodes.removeNode')}
 										>
-											<FontAwesome6 name="trash" size={14} color={theme.colors.danger} iconStyle="solid" />
+											<QPIcon name="trash" size={16} color={theme.colors.dangerText} />
 										</QPPressable>
 									)}
 								</View>
@@ -143,13 +142,13 @@ const RpcNodes = () => {
 						<QPPressable
 							variant="opacity"
 							onPress={() => setAdding({ chainKey, chain })}
-							style={[styles.addRow, { borderTopColor: theme.colors.border + '60' }]}
+							style={[styles.addRow, { borderTopColor: theme.colors.line }]}
 							accessibilityRole="button"
 						>
-							<FontAwesome6 name="plus" size={12} color={theme.colors.primary} iconStyle="solid" />
-							<Text style={[textStyles.h6, { color: theme.colors.primary }]}>{t('crypto.nodes.addNode')}</Text>
+							<QPIcon name="plus" size={14} color={theme.colors.primaryInk} />
+							<Text style={[textStyles.h6, { color: theme.colors.primaryInk }]}>{t('crypto.nodes.addNode')}</Text>
 						</QPPressable>
-					</View>
+					</QPCard>
 				)
 			})}
 
@@ -164,19 +163,15 @@ const RpcNodes = () => {
 	)
 }
 
-// Borde solo en claro: las cards de superficie no llevan borde en oscuro.
-const cardBorder = (theme: Theme) =>
-	!theme.isDark ? { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border } : null
-
 const styles = StyleSheet.create({
-	content: { paddingBottom: 40, gap: 10 },
-	header: { marginBottom: 10, gap: 4 },
-	card: { borderRadius: 14, padding: 12 },
+	content: { paddingBottom: 40, gap: 12 },
+	header: { marginBottom: 8, gap: 4 },
+	card: { paddingVertical: 12 },
 	cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-	row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
 	rowBody: { flex: 1, gap: 2 },
 	dot: { width: 8, height: 8, borderRadius: 4 },
-	activePill: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, overflow: 'hidden' },
+	activePill: { alignSelf: 'center' },
 	trash: { padding: 6 },
 	addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12, paddingBottom: 2, borderTopWidth: StyleSheet.hairlineWidth },
 })

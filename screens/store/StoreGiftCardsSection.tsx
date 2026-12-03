@@ -1,38 +1,18 @@
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
+import { surfaceCard, tint, toneInk } from '../../theme/themeUtils'
+import QPIcon from '../../ui/particles/QPIcon'
+import QPCtaCard from '../../ui/particles/QPCtaCard'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import BrandTile from '../../ui/store/BrandTile'
+import { voucherCategoryIcon } from './voucherCategories'
 import { ROUTES } from '../../routes'
 
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
 import type { StoreBrand, StoreCategory } from './storeQueries'
 import type { StoreNavigation } from './Store'
-
-type SectionHeaderProps = {
-	title: string
-	hint?: string
-	actionLabel?: string
-	onAction?: () => void
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const SectionHeader = ({ title, hint, actionLabel, onAction, theme, textStyles }: SectionHeaderProps) => (
-	<View style={styles.sectionHeader}>
-		<View style={{ flex: 1 }}>
-			<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>{title}</Text>
-			{hint && <Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>{hint}</Text>}
-		</View>
-		{actionLabel && onAction && (
-			<Pressable onPress={onAction} hitSlop={8}>
-				<Text style={[textStyles.caption, { color: theme.colors.primary, fontWeight: '600' }]}>
-					{actionLabel} ›
-				</Text>
-			</Pressable>
-		)}
-	</View>
-)
 
 type Props = {
 	favorites: StoreBrand[]
@@ -59,22 +39,21 @@ const StoreGiftCardsSection = ({ favorites, featured, categories, numColumns, th
 
 	return (
 		<View style={styles.section}>
-			<SectionHeader
+			<QPSectionHeader
 				title={t('store.landing.departments.giftCards.title')}
 				hint={t('store.landing.giftCards.hint')}
-				actionLabel={t('common.actions.seeAll')}
-				onAction={() => navigation.navigate(ROUTES.GIFT_CARDS)}
-				theme={theme}
-				textStyles={textStyles}
+				subtitle={t('common.actions.seeAll')}
+				onPress={() => navigation.navigate(ROUTES.GIFT_CARDS)}
+				style={styles.sectionHeader}
 			/>
 
 			{/* Favoritos del usuario */}
 			{favorites.length > 0 && (
-				<View style={{ marginBottom: 14 }}>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+				<View style={styles.shelfBlock}>
+					<Text style={[textStyles.kicker, styles.kicker]}>
 						{t('store.landing.giftCards.favorites')}
 					</Text>
-					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 10 }}>
+					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
 						{favorites.map(b => (
 							<View key={`fav-${b.country}-${b.brand}`} style={{ width: 150 }}>
 								<BrandTile
@@ -90,11 +69,11 @@ const StoreGiftCardsSection = ({ favorites, featured, categories, numColumns, th
 
 			{/* Populares */}
 			{featured.length > 0 && (
-				<View style={{ marginBottom: 14 }}>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+				<View style={styles.shelfBlock}>
+					<Text style={[textStyles.kicker, styles.kicker]}>
 						{t('store.landing.giftCards.featured')}
 					</Text>
-					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 10 }}>
+					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
 						{featured.map(b => (
 							<View key={`feat-${b.country}-${b.brand}`} style={{ width: 150 }}>
 								<BrandTile
@@ -111,7 +90,7 @@ const StoreGiftCardsSection = ({ favorites, featured, categories, numColumns, th
 			{/* Categorías */}
 			{categories.length > 0 && (
 				<View>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+					<Text style={[textStyles.kicker, styles.kicker]}>
 						{t('store.landing.giftCards.byCategory')}
 					</Text>
 					<View style={styles.catGrid}>
@@ -120,14 +99,16 @@ const StoreGiftCardsSection = ({ favorites, featured, categories, numColumns, th
 								key={c.key}
 								onPress={() => navigation.navigate(ROUTES.GIFT_CARDS, { category: c.key })}
 								style={[
+									surfaceCard(theme),
 									styles.catCard,
-									{ backgroundColor: theme.colors.surface, width: numColumns === 2 ? '48%' : numColumns === 3 ? '31.5%' : '23%' },
-									!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
+									{ width: numColumns === 2 ? '48%' : numColumns === 3 ? '31.5%' : '23%' },
 								]}
 							>
-								<Text style={{ fontSize: 26 }}>{c.emoji}</Text>
-								<View style={{ flex: 1, marginLeft: 10 }}>
-									<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]} numberOfLines={1}>
+								<View style={[styles.catIcon, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]}>
+									<QPIcon name={voucherCategoryIcon(c.key)} size={18} color={toneInk(theme, 'primary')} />
+								</View>
+								<View style={styles.catTexts}>
+									<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>
 										{c.label}
 									</Text>
 									<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
@@ -142,21 +123,12 @@ const StoreGiftCardsSection = ({ favorites, featured, categories, numColumns, th
 
 			{/* Empty state: aún sin featured/favorites/categorías → CTA único */}
 			{favorites.length === 0 && featured.length === 0 && categories.length === 0 && (
-				<Pressable
+				<QPCtaCard
+					icon="gift"
+					title={t('store.landing.giftCards.exploreCta')}
+					body={t('store.landing.giftCards.exploreCtaHint')}
 					onPress={() => navigation.navigate(ROUTES.GIFT_CARDS)}
-					style={[styles.giftCardCta, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
-				>
-					<Text style={{ fontSize: 36 }}>🎁</Text>
-					<View style={{ flex: 1, marginLeft: 14 }}>
-						<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>
-							{t('store.landing.giftCards.exploreCta')}
-						</Text>
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>
-							{t('store.landing.giftCards.exploreCtaHint')}
-						</Text>
-					</View>
-					<Text style={[textStyles.h5, { color: theme.colors.primary, fontWeight: '600' }]}>›</Text>
-				</Pressable>
+				/>
 			)}
 		</View>
 	)
@@ -164,29 +136,23 @@ const StoreGiftCardsSection = ({ favorites, featured, categories, numColumns, th
 
 const styles = StyleSheet.create({
 	section: { marginBottom: 24 },
-	sectionHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		marginBottom: 10,
-	},
+	sectionHeader: { marginBottom: 12 },
+	kicker: { marginBottom: 8 },
+	shelfBlock: { marginBottom: 16 },
+	shelf: { gap: 12, paddingRight: 12 },
 	catGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
 		justifyContent: 'space-between',
-		gap: 10,
+		gap: 12,
 	},
 	catCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		padding: 12,
-		borderRadius: 14,
 	},
-	giftCardCta: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		padding: 18,
-		borderRadius: 16,
-	},
+	catIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+	catTexts: { flex: 1, marginLeft: 12 },
 })
 
 export default StoreGiftCardsSection

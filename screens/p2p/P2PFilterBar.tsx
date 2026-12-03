@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
 import { View, Text, ScrollView, StyleSheet } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
 
+import QPChip from "../../ui/particles/QPChip"
 import QPCoin from "../../ui/particles/QPCoin"
 import QPPressable from "../../ui/particles/QPPressable"
 import { SORT_OPTIONS } from "./useP2PFilters"
@@ -11,6 +12,7 @@ import { composeQuickCoins, RECENT_COINS_KEY } from "./p2pQuickCoins"
 import type { FilterCoin, P2PFilterBadge } from "./useP2PFilters"
 
 import type { Theme } from "../../theme/ThemeContext"
+import { hexToRgba, tint } from "../../theme/themeUtils"
 import type { TextStyles } from "../../theme/themeUtils"
 
 type P2PFilterBarProps = {
@@ -27,9 +29,6 @@ type P2PFilterBarProps = {
 	theme: Theme
 	textStyles: TextStyles
 }
-
-/** Alpha del tinte de los badges de filtro (los acentos son hex de 6 dígitos). */
-const TINT_ALPHA = "26"
 
 /**
  * Barra de filtros del mercado P2P, al estilo de los P2P de la industria (Binance/OKX):
@@ -63,13 +62,19 @@ const P2PFilterBar = ({ selectedCoin, sortIndex, showSortMenu, activeFilterBadge
 	const quickCoins = useMemo(() => composeQuickCoins(selectedCoin, recents), [selectedCoin, recents])
 
 	const sortActive = sortIndex > 0 || showSortMenu
-	const chipText = (active: boolean) => [textStyles.caption, styles.chipText, { color: active ? theme.colors.almostWhite : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium }]
+	// Los chips con logo de moneda (y los que llevan un icono detrás del texto) no caben en
+	// QPChip: se pintan con SU aspecto (contorno en reposo; tinte + anillo + tinta encendido)
+	const chipInk = (active: boolean) => active ? theme.colors.primaryInk : theme.colors.secondaryText
+	const chipText = (active: boolean) => [textStyles.caption, styles.chipText, { color: chipInk(active), fontFamily: theme.typography.fontFamily.medium }]
 	const chipStyle = (active: boolean) => [
 		styles.chip,
-		{ backgroundColor: active ? theme.colors.primary : theme.colors.surface },
-		!theme.isDark && !active && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border },
+		{
+			height: theme.controlHeight.sm,
+			borderRadius: theme.borderRadius.full,
+			backgroundColor: active ? tint(theme, "primary") : "transparent",
+			borderColor: active ? hexToRgba(theme.colors.primary, 0.4) : theme.colors.lineStrong,
+		},
 	]
-	const tint = `${theme.colors.primary}${TINT_ALPHA}`
 
 	return (
 		<View style={styles.bar}>
@@ -94,12 +99,12 @@ const P2PFilterBar = ({ selectedCoin, sortIndex, showSortMenu, activeFilterBadge
 				{/* El catálogo entero, con buscador: fuera del scroll para que no se esconda en pantallas estrechas */}
 				<QPPressable style={chipStyle(false)} onPress={onOpenCoinPicker} accessibilityRole="button" accessibilityLabel={t('p2p.common.coin')} testID="p2p-coin-more">
 					<Text style={chipText(false)}>{t('p2p.filters.moreCoins')}</Text>
-					<FontAwesome6 name="chevron-down" size={10} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />
 				</QPPressable>
 
 				{/* Orden, fijo a la derecha: dice lo que aplica en vez de un icono mudo */}
 				<QPPressable style={[chipStyle(sortActive), styles.sortChip]} onPress={onToggleSortMenu} accessibilityRole="button" accessibilityState={{ expanded: showSortMenu }} testID="p2p-sort">
-					<FontAwesome6 name="arrow-down-short-wide" size={12} color={sortActive ? theme.colors.almostWhite : theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="arrow-down-short-wide" size={14} color={chipInk(sortActive)} />
 					<Text style={chipText(sortActive)}>{t(SORT_OPTIONS[sortIndex]?.labelKey ?? SORT_OPTIONS[0].labelKey)}</Text>
 				</QPPressable>
 			</View>
@@ -115,7 +120,7 @@ const P2PFilterBar = ({ selectedCoin, sortIndex, showSortMenu, activeFilterBadge
 						return (
 							<QPPressable key={option.labelKey} style={chipStyle(active)} onPress={() => onSelectSort(idx)} accessibilityRole="button" accessibilityState={{ selected: active }}>
 								<Text style={chipText(active)}>{t(option.labelKey)}</Text>
-								{needsCoin && <FontAwesome6 name="coins" size={10} color={active ? theme.colors.almostWhite : theme.colors.tertiaryText} iconStyle="solid" />}
+								{needsCoin && <QPIcon name="coins" size={12} color={active ? chipInk(true) : theme.colors.tertiaryText} />}
 							</QPPressable>
 						)
 					})}
@@ -126,10 +131,7 @@ const P2PFilterBar = ({ selectedCoin, sortIndex, showSortMenu, activeFilterBadge
 			{activeFilterBadges.length > 0 && (
 				<View style={styles.wrapRow}>
 					{activeFilterBadges.map((badge) => (
-						<QPPressable key={badge.key} style={[styles.badge, { backgroundColor: tint }]} onPress={() => onRemoveBadge(badge)} accessibilityRole="button" accessibilityLabel={badge.label}>
-							<Text style={[textStyles.caption, styles.chipText, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>{badge.label}</Text>
-							<FontAwesome6 name="xmark" size={10} color={theme.colors.primary} iconStyle="solid" />
-						</QPPressable>
+						<QPChip key={badge.key} selected icon="xmark" label={badge.label} onPress={() => onRemoveBadge(badge)} accessibilityLabel={badge.label} />
 					))}
 				</View>
 			)}
@@ -137,35 +139,22 @@ const P2PFilterBar = ({ selectedCoin, sortIndex, showSortMenu, activeFilterBadge
 	)
 }
 
-const CHIP_HEIGHT = 34
-
 const styles = StyleSheet.create({
 	// Abraza sus chips y solo cede ancho (y se desliza) cuando no caben: «Más» va pegado a ellos
 	coins: { flexGrow: 0, flexShrink: 1 },
-	bar: { paddingVertical: 6, gap: 8 },
+	bar: { paddingVertical: 8, gap: 8 },
 	row: { flexDirection: "row", alignItems: "center", gap: 8 },
 	scroll: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 2 },
 	chip: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 6,
-		height: CHIP_HEIGHT,
 		paddingHorizontal: 12,
-		borderRadius: CHIP_HEIGHT / 2,
-		borderCurve: "continuous",
+		borderWidth: 1,
 	},
 	chipText: { lineHeight: undefined },
 	sortChip: { marginLeft: "auto", marginRight: 2 },
-	wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingHorizontal: 2 },
-	badge: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		height: 28,
-		paddingHorizontal: 10,
-		borderRadius: 14,
-		borderCurve: "continuous",
-	},
+	wrapRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 2 },
 })
 
 export default P2PFilterBar

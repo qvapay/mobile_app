@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { ReactElement } from 'react'
-import { View, Text, StyleSheet, Pressable } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import type { RefreshControlProps } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { FlashList } from '@shopify/flash-list'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -16,6 +16,8 @@ import { createContainerStyles, createTextStyles } from '../../../theme/themeUti
 
 // UI
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 
 // Routes & API
 import { ROUTES } from '../../../routes'
@@ -79,36 +81,36 @@ const AssistedOrders = ({ navigation }: Props) => {
 		const titles = (item.items || []).map(i => i.title.split(' ').slice(0, 5).join(' ')).join(', ')
 
 		return (
-			<Pressable
-				style={[styles.orderCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}
+			<QPCard
+				style={styles.orderCard}
 				onPress={() => navigation.navigate(ROUTES.ASSISTED_ORDER_DETAIL, { id: item.id })}
 			>
 				<View style={styles.thumbWrap}>
 					{firstImage ? (
 						<FastImage source={{ uri: firstImage }} style={containerStyles.fill} resizeMode={FastImage.resizeMode.contain} />
 					) : (
-						<FontAwesome6 name="box-open" size={18} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="box-open" size={18} color={theme.colors.secondaryText} />
 					)}
 				</View>
-				<View style={{ flex: 1, gap: 3 }}>
+				<View style={styles.grow}>
 					<View style={styles.titleRow}>
-						<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('assisted.common.orderNumber', { id: item.id })}</Text>
+						<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('assisted.common.orderNumber', { id: item.id })}</Text>
 						<FulfillmentBadge status={item.status} />
 					</View>
 					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]} numberOfLines={1}>
 						{titles || t('assisted.common.products', { count: item.item_count })}
 					</Text>
 					{item.tracking_code ? (
-						<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.secondaryText }} numberOfLines={1}>
+						<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]} numberOfLines={1}>
 							{t('assisted.orders.tracking', { code: item.tracking_code })}
 						</Text>
 					) : null}
 				</View>
-				<View style={{ alignItems: 'flex-end', gap: 3 }}>
-					<Text style={[textStyles.h6, { fontWeight: '600' }]}>{money(item.total)}</Text>
-					<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.tertiaryText }}>{getShortDateTime(item.created_at)}</Text>
+				<View style={styles.aside}>
+					<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>{money(item.total)}</Text>
+					<Text style={[textStyles.h7, { color: theme.colors.tertiaryText }]}>{getShortDateTime(item.created_at)}</Text>
 				</View>
-			</Pressable>
+			</QPCard>
 		)
 	}
 
@@ -117,13 +119,7 @@ const AssistedOrders = ({ navigation }: Props) => {
 	if (orders.length === 0) {
 		return (
 			<View style={[containerStyles.subContainer, styles.emptyContainer]}>
-				<View style={[styles.emptyIcon, { backgroundColor: `${theme.colors.primary}1A` }]}>
-					<FontAwesome6 name="clipboard-list" size={26} color={theme.colors.primary} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h5, { fontWeight: '600', marginTop: 16 }]}>{t('assisted.orders.emptyTitle')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 6, textAlign: 'center' }]}>
-					{t('assisted.orders.emptySubtitle')}
-				</Text>
+				<QPEmptyState icon="clipboard-list" title={t('assisted.orders.emptyTitle')} body={t('assisted.orders.emptySubtitle')} />
 			</View>
 		)
 	}
@@ -150,33 +146,27 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		padding: 12,
-		borderRadius: 14,
 		gap: 12,
 		marginBottom: 8,
 	},
 	thumbWrap: {
 		width: 48,
 		height: 48,
-		borderRadius: 10,
+		borderRadius: 8,
+		// Fondo blanco fijo a propósito: las fotos de Amazon/eBay vienen sobre blanco
 		backgroundColor: '#FFFFFF',
 		overflow: 'hidden',
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
+	grow: { flex: 1, gap: 4 },
+	aside: { alignItems: 'flex-end', gap: 4 },
 	titleRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
 	},
 	emptyContainer: {
-		justifyContent: 'center',
-		alignItems: 'center',
-	},
-	emptyIcon: {
-		width: 60,
-		height: 60,
-		borderRadius: 16,
-		alignItems: 'center',
 		justifyContent: 'center',
 	},
 })

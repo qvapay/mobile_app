@@ -1,10 +1,11 @@
 import { View, Text, Modal, Pressable, TextInput, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 import QPButton from '../../ui/particles/QPButton'
+import QPIconButton from '../../ui/particles/QPIconButton'
+import QPModalCard from '../../ui/QPModalCard'
 import { formatMoney } from '../../helpers'
 import { sanitizeAmountInput, parseAmountInput } from '../../helpers/amountInput'
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
@@ -50,28 +51,26 @@ const SavingsOperationModal = ({ operation, amount, loading, available, onChange
 			    re-centrar la card en el espacio restante — KeyboardAvoidingView
 			    no es fiable dentro de un Modal statusBarTranslucent en Android */}
 			<Pressable
-				style={[containerStyles.modalOverlay, keyboardVisible && { paddingBottom: keyboardHeight + 16 }]}
+				style={[containerStyles.modalOverlay, keyboardVisible && { paddingBottom: keyboardHeight + theme.spacing.md }]}
 				onPress={close}
 			>
-				<Pressable onPress={() => { }} style={[containerStyles.modalCard, { maxHeight: keyboardVisible ? windowHeight - keyboardHeight - 48 : windowHeight * 0.75 }]}>
+				<QPModalCard style={{ maxHeight: keyboardVisible ? windowHeight - keyboardHeight - 48 : windowHeight * 0.75 }}>
 
 					{/* Header */}
-					<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-						<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>
+					<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.lg }}>
+						<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 							{t(ui.titleKey)}
 						</Text>
-						<Pressable onPress={close} hitSlop={8}>
-							<FontAwesome6 name="xmark" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
-						</Pressable>
+						<QPIconButton icon="xmark" label={t('common.actions.close')} onPress={close} size={32} />
 					</View>
 
 					{/* Available balance hint */}
-					<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, textAlign: 'center', marginBottom: 8 }}>
+					<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, textAlign: 'center', marginBottom: theme.spacing.sm }}>
 						{t(ui.availableKey, { amount: formatMoney(available) })}
 					</Text>
 
 					{/* Amount input */}
-					<View style={{ alignItems: 'center', marginBottom: 24 }}>
+					<View style={{ alignItems: 'center', marginBottom: theme.spacing.lg }}>
 						<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
 							{/* Símbolo al patrón de QPBalance: gris medio y un paso menor que las cifras */}
 							<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold, marginRight: 4 }}>$</Text>
@@ -97,9 +96,11 @@ const SavingsOperationModal = ({ operation, amount, loading, available, onChange
 					{/* Max button */}
 					<Pressable
 						onPress={() => onChangeAmount(available.toFixed(2))}
-						style={{ alignSelf: 'center', marginBottom: 24 }}
+						style={{ alignSelf: 'center', marginBottom: theme.spacing.lg }}
+						hitSlop={8}
+						accessibilityRole="button"
 					>
-						<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.savings.useMax')}</Text>
+						<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.savings.useMax')}</Text>
 					</Pressable>
 
 					{/* Submit */}
@@ -111,7 +112,7 @@ const SavingsOperationModal = ({ operation, amount, loading, available, onChange
 						disabled={loading || !amount || parseAmountInput(amount) < 1}
 					/>
 
-				</Pressable>
+				</QPModalCard>
 			</Pressable>
 		</Modal>
 	)

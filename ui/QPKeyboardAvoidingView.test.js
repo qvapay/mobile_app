@@ -10,7 +10,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 
 import React from 'react'
-import { Keyboard, LayoutAnimation, Platform, Text, View } from 'react-native'
+import { Dimensions, Keyboard, LayoutAnimation, Platform, Text, View } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import QPKeyboardAvoidingView from './QPKeyboardAvoidingView'
 
@@ -81,11 +81,63 @@ describe('iOS', () => {
 	})
 
 	test('sigue la curva del teclado y al esconderse suelta el hueco', () => {
+		jest.useFakeTimers()
 		const tree = render()
 		show()
 		expect(configureNext).toHaveBeenCalledWith({ duration: 250, update: { duration: 250, type: 'keyboard' } })
 		act(() => { listeners.keyboardWillHide({ endCoordinates: { height: 0, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		act(() => { jest.advanceTimersByTime(100) })
 		expect(rootPadding(tree)).toBe(0)
+		jest.useRealTimers()
+	})
+
+	test('un evento que no cambia el alto no toca el layout (ni anima nada)', () => {
+		const tree = render()
+		show()
+		configureNext.mockClear()
+		show()
+		expect(configureNext).not.toHaveBeenCalled()
+		expect(rootPadding(tree)).toBe(336)
+	})
+
+	test('«se oculta» y «se muestra» seguidos (iOS recarga el teclado al mostrar la contraseña): el botón no se mueve', () => {
+		jest.useFakeTimers()
+		const tree = render()
+		show()
+		configureNext.mockClear()
+		act(() => { listeners.keyboardWillHide({ endCoordinates: { height: 0, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		show()
+		act(() => { jest.advanceTimersByTime(200) })
+		expect(rootPadding(tree)).toBe(336)
+		expect(configureNext).not.toHaveBeenCalled()
+		jest.useRealTimers()
+	})
+
+	test('un teclado que se va llega también como cambio de frame: espera igual que «se oculta»', () => {
+		jest.useFakeTimers()
+		jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 440, height: 956, scale: 3, fontScale: 1 })
+		const tree = render()
+		show()
+		act(() => { listeners.keyboardWillChangeFrame({ endCoordinates: { height: 336, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		act(() => { listeners.keyboardWillHide({ endCoordinates: { height: 0, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		show()
+		act(() => { jest.advanceTimersByTime(200) })
+		expect(rootPadding(tree)).toBe(336)
+		act(() => { listeners.keyboardWillChangeFrame({ endCoordinates: { height: 336, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		act(() => { jest.advanceTimersByTime(100) })
+		expect(rootPadding(tree)).toBe(0)
+		jest.useRealTimers()
+	})
+
+	test('una medición que contesta tarde no pisa a la más nueva', () => {
+		const tree = render()
+		const pending = []
+		tree.root.findByType(View).instance.measureInWindow = jest.fn(cb => pending.push(cb))
+		show()
+		act(() => { listeners.keyboardWillChangeFrame({ endCoordinates: { height: 300, screenY: 656 }, duration: 250, easing: 'keyboard' }) })
+		act(() => { pending[1](0, WINDOW.y, 440, WINDOW.height) })
+		act(() => { pending[0](0, WINDOW.y, 440, WINDOW.height) })
+		expect(rootPadding(tree)).toBe(300)
 	})
 
 	test('sin duración (teclado físico, cambios instantáneos) no anima', () => {

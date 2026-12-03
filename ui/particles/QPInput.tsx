@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { ComponentType, Ref } from 'react'
+import type { Ref } from 'react'
 import { StyleSheet, View, TextInput, Pressable, Text, type TextInputInstance } from 'react-native'
-import type { StyleProp, TextInputProps, TextStyle } from 'react-native'
+import type { TextInputProps, TextStyle } from 'react-native'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
@@ -11,33 +11,23 @@ import { splitAddress } from '../../helpers/addressHighlight'
 import { AddressSpans } from './QPAddress'
 
 // Icons
-import FontAwesome6Icon from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
+import type { IconName } from './QPIcon'
 
-// Los tipos de FontAwesome6 exigen uniones literales de nombres por iconStyle;
-// aquí los nombres llegan como props libres, así que se relaja el tipo del
-// componente en local (cast de tipos, cero cambio de runtime).
-const FontAwesome6 = FontAwesome6Icon as ComponentType<{
-	name?: string
-	size?: number
-	color?: string
-	iconStyle?: 'solid' | 'regular' | 'brand'
-	style?: StyleProp<TextStyle>
-}>
 
 type QPInputProps = TextInputProps & {
 	ref?: Ref<TextInputInstance>
 	prelabel?: string
-	prefixIconName?: string
-	suffixIconName?: string
+	prefixIconName?: IconName
+	suffixIconName?: IconName
 	/** Texto fijo pegado al final del campo, a la altura del texto tecleado (p. ej. `@qvpay.me`); con `textAlign="right"` el texto se lee seguido. */
 	suffixText?: string
-	iconStyle?: 'solid' | 'regular' | 'brand'
 	/** Campo de dirección de wallet: resalta sus extremos y apaga autocorrección/mayúsculas. */
 	highlightAddress?: boolean
 }
 
 /**
- * Themed text input with optional prelabel and prefix/suffix FontAwesome6 icons.
+ * Themed text input with optional prelabel and prefix/suffix icons.
  * Passing `suffixIconName` as 'eye'/'eye-slash' turns the suffix into a password
  * visibility toggle that flips `secureTextEntry`. The fill comes from the host
  * (`useFieldFill`: surface on a page, background inside a surface card/modal — the
@@ -49,8 +39,8 @@ type QPInputProps = TextInputProps & {
  *
  * @param props
  * @param [props.prelabel] - Small muted label rendered above the field.
- * @param [props.prefixIconName] - FontAwesome6 icon on the left.
- * @param [props.suffixIconName] - FontAwesome6 icon on the right ('eye' enables the toggle).
+ * @param [props.prefixIconName] - Icon on the left.
+ * @param [props.suffixIconName] - Icon on the right ('eye' enables the toggle).
  * @param [props.highlightAddress] - Wallet-address field: the first/last 6 chars of a
  *   typed or pasted address render in the primary color (Text children instead of `value`).
  */
@@ -71,13 +61,15 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 	// El icono del ojo se DERIVA de isSecure (antes era un segundo estado que se
 	// actualizaba con el isSecure viejo y quedaba un toque desfasado). Cualquier otro
 	// sufijo se lee de la prop en cada render, así sigue sus cambios
+	// El ojo es SIEMPRE el ojo (Lineicons no trae el tachado): el estado lo dice el color, de
+	// marca con la contraseña a la vista
 	const isEyeToggle = props.suffixIconName === 'eye' || props.suffixIconName === 'eye-slash'
-	const suffixIconName = isEyeToggle ? (isSecure ? 'eye' : 'eye-slash') : props.suffixIconName
+	const suffixIconName = isEyeToggle ? 'eye' : props.suffixIconName
 
 	// Theme variables, dark and light modes
 	const { theme } = useTheme()
 	const fill = useFieldFill()
-	const borderColor = focused ? theme.colors.primary : theme.isDark ? 'transparent' : theme.colors.border
+	const borderColor = focused ? theme.colors.primary : theme.isDark ? 'transparent' : theme.colors.lineStrong
 
 	// Dirección resaltada: el TextInput acepta Text anidado en lugar de `value`.
 	// Un campo de dirección va SIEMPRE por children (resaltado o no): cambiar de
@@ -85,7 +77,6 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 	const addressParts = highlightAddress ? splitAddress(props.value) : null
 
 	// Icon style
-	const iconStyle = props.iconStyle || 'solid'
 
 	// Change the TextInput between password and text
 	const handleSuffixPress = () => {
@@ -105,7 +96,7 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 						style?.borderTopLeftRadius !== undefined && { borderTopLeftRadius: style.borderTopLeftRadius },
 						style?.borderBottomLeftRadius !== undefined && { borderBottomLeftRadius: style.borderBottomLeftRadius }
 					]}>
-						<FontAwesome6 size={18} color={theme.colors.secondaryText} name={props.prefixIconName} style={styles.icon} iconStyle={iconStyle} />
+						<QPIcon size={18} color={theme.colors.secondaryText} name={props.prefixIconName as IconName} style={styles.icon} />
 					</View>
 				)}
 
@@ -113,6 +104,12 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 					ref={ref}
 					{...(highlightAddress ? { autoCapitalize: 'none', autoCorrect: false, spellCheck: false } as const : null)}
 					{...props}
+					// Con el ojo, el MISMO teclado oculto y a la vista: sin corrector ni ortografía, la
+					// barra de sugerencias de iOS no aparece al mostrar la contraseña y el teclado no
+					// cambia de alto (la pantalla daba un brinco en cada toque del ojo). Quien lo usa
+					// pasa además un `textContentType` de contraseña, que mantiene fija la barra de
+					// llaves de iOS en los dos estados
+					{...(isEyeToggle ? { autoCorrect: false, spellCheck: false } : null)}
 					value={highlightAddress ? undefined : props.value}
 					secureTextEntry={isSecure}
 					onFocus={(e) => { setFocused(true); props.onFocus?.(e) }}
@@ -125,13 +122,14 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 						{
 							// Campo de dirección: mono desde la primera tecla (cambiar de fuente al cruzar los 12 caracteres saltaría)
 							color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: highlightAddress ? theme.typography.fontFamily.mono : theme.typography.fontFamily.regular,
-							height: multiline ? 100 : 50,
-							paddingLeft: hasPrefix ? 0 : 15,
-							paddingRight: hasSuffix || hasSuffixText ? 0 : 15,
+							// 46 + el borde constante de 1 pt a cada lado = 48 (`controlHeight.lg`)
+							height: multiline ? 100 : FIELD_INNER_HEIGHT,
+							paddingLeft: hasPrefix ? 0 : 16,
+							paddingRight: hasSuffix || hasSuffixText ? 0 : 16,
 						}
 					]}
 				>
-					{highlightAddress ? <Text>{addressParts ? <AddressSpans parts={addressParts} color={theme.colors.primary} /> : props.value}</Text> : null}
+					{highlightAddress ? <Text>{addressParts ? <AddressSpans parts={addressParts} color={theme.colors.primaryInk} /> : props.value}</Text> : null}
 				</TextInput>
 
 				{hasSuffixText && (
@@ -141,13 +139,16 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 				)}
 
 				{hasSuffix && (
-					<Pressable onPress={handleSuffixPress}>
+					<Pressable
+						onPress={handleSuffixPress}
+						{...(isEyeToggle ? { accessibilityRole: 'button' as const, accessibilityState: { checked: !isSecure } } : null)}
+					>
 						<View style={[
 							styles.suffixContainer,
 							style?.borderTopRightRadius !== undefined && { borderTopRightRadius: style.borderTopRightRadius },
 							style?.borderBottomRightRadius !== undefined && { borderBottomRightRadius: style.borderBottomRightRadius }
 						]}>
-							<FontAwesome6 size={18} color={theme.colors.secondaryText} name={suffixIconName} style={styles.icon} iconStyle="solid" />
+							<QPIcon size={18} color={isEyeToggle && !isSecure ? theme.colors.primaryInk : theme.colors.secondaryText} name={suffixIconName as IconName} style={styles.icon} />
 						</View>
 					</Pressable>
 				)}
@@ -158,39 +159,42 @@ const QPInput = ({ ref, highlightAddress, ...props }: QPInputProps) => {
 	)
 }
 
+/** Alto interior del campo de una línea: con el borde de 1 pt, 48 en total (`controlHeight.lg`). */
+const FIELD_INNER_HEIGHT = 46
+
 const styles = StyleSheet.create({
 	container: {
-		borderRadius: 10,
-		marginVertical: 5,
+		borderRadius: 8,
+		marginVertical: 4,
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		borderWidth: 1,
 	},
 	label: {
-		marginBottom: 5,
+		marginBottom: 4,
 	},
 	prefixContainer: {
-		width: 50,
-		height: 50,
+		width: 46,
+		height: FIELD_INNER_HEIGHT,
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderTopLeftRadius: 10,
-		borderBottomLeftRadius: 10,
+		borderTopLeftRadius: 8,
+		borderBottomLeftRadius: 8,
 	},
 	suffixContainer: {
-		width: 50,
-		height: 50,
+		width: 46,
+		height: FIELD_INNER_HEIGHT,
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderTopRightRadius: 10,
-		borderBottomRightRadius: 10,
+		borderTopRightRadius: 8,
+		borderBottomRightRadius: 8,
 	},
 	icon: {
-		marginHorizontal: 10
+		marginHorizontal: 8
 	},
 	suffixText: {
-		paddingRight: 15,
+		paddingRight: 16,
 	},
 	input: {
 		flex: 1,

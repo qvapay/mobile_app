@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { StyleSheet } from 'react-native'
-import type { StyleProp, TextStyle } from 'react-native'
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
 import type { Theme } from './ThemeContext'
 
 /**
@@ -19,6 +19,88 @@ export const hexToRgba = (hex: string, alpha: number = 1) => {
 	const b = parseInt(h.slice(4, 6), 16)
 	return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
+
+/** Los tonos semánticos del sistema de diseño (los mismos de la web). */
+export type Tone = 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral'
+
+/**
+ * El RELLENO sólido de un tono: botón, insignia sólida, punto de estado.
+ *
+ * @param theme - Tema activo.
+ * @param tone - Tono semántico.
+ * @returns Color hex.
+ */
+export const toneFill = (theme: Theme, tone: Tone) => {
+	switch (tone) {
+		case 'primary': return theme.colors.primary
+		case 'info': return theme.colors.info
+		case 'success': return theme.colors.successFill
+		case 'warning': return theme.colors.warning
+		case 'danger': return theme.colors.danger
+		default: return theme.colors.secondaryText
+	}
+}
+
+/**
+ * La TINTA de un tono: texto e icono que tienen que leerse (4,5:1) sobre el fondo o sobre
+ * su propio tinte. Nunca pintar texto con el relleno (`success`, `danger`, `primary`).
+ *
+ * @param theme - Tema activo.
+ * @param tone - Tono semántico.
+ * @returns Color hex.
+ */
+export const toneInk = (theme: Theme, tone: Tone) => {
+	switch (tone) {
+		case 'primary': return theme.colors.primaryInk
+		case 'info': return theme.colors.infoText
+		case 'success': return theme.colors.successText
+		case 'warning': return theme.colors.warningText
+		case 'danger': return theme.colors.dangerText
+		default: return theme.colors.secondaryText
+	}
+}
+
+/**
+ * Tinte translúcido de un tono, con los niveles de la web: `soft` es el fondo de un aviso,
+ * de un chip activo o de la caja de un icono (`bg-x/10`, más denso en oscuro); `ring` es el
+ * contorno de ese mismo elemento (`ring-x/20`). Sustituye a los `color + '20'` sueltos.
+ *
+ * @param theme - Tema activo.
+ * @param tone - Tono semántico.
+ * @param level - `soft` (fondo) o `ring` (contorno).
+ * @returns Color `rgba()`.
+ */
+export const tint = (theme: Theme, tone: Tone, level: 'soft' | 'ring' = 'soft') => {
+	const base = tone === 'neutral' ? theme.colors.secondaryText : toneFill(theme, tone)
+	const alpha = level === 'ring'
+		// En claro, un punto más denso que la web (bg-x/10, ring-x/20): sobre la página gris del
+		// teléfono los avisos y chips al 10 % se perdían (QA 2026-12-03)
+		? (theme.isDark ? 0.28 : 0.3)
+		: (theme.isDark ? 0.16 : 0.13)
+	return hexToRgba(base, alpha)
+}
+
+/**
+ * Separador de fila: hairline `line` abajo, salvo en la última.
+ *
+ * @param theme - Tema activo.
+ * @param last - La fila es la última del grupo (sin línea).
+ * @returns Estilo para fundir en la fila.
+ */
+export const rowDivider = (theme: Theme, last = false): ViewStyle | null => last ? null : { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.line }
+
+/**
+ * La tarjeta apoyada (`QPCard`) como estilo: superficie, radio 12, línea de 1 px SOLO en
+ * claro (en oscuro la superficie se distingue sola: regla de PR #89) y ninguna sombra.
+ *
+ * @param theme - Tema activo.
+ * @returns Estilo de la tarjeta (sin relleno: lo pone quien la usa).
+ */
+export const surfaceCard = (theme: Theme): ViewStyle => ({
+	backgroundColor: theme.colors.surface,
+	borderRadius: theme.borderRadius.card,
+	...(!theme.isDark ? { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.colors.line } : null),
+})
 
 /**
  * La mono del MISMO peso que el texto al que sustituye: Medium o más pesado (por familia
@@ -76,6 +158,22 @@ export const createTextStyles = (theme: Theme) => StyleSheet.create({
 		fontFamily: theme.typography.fontFamily.black,
 		color: theme.colors.primaryText,
 		textAlign: 'center',
+		fontVariant: ['tabular-nums'],
+	},
+	// La etiqueta sobre un título (la de PageHeader de la web): el ÚNICO texto en mayúsculas
+	kicker: {
+		fontSize: theme.typography.fontSize.xxs,
+		fontFamily: theme.typography.fontFamily.semiBold,
+		color: theme.colors.primaryInk,
+		textTransform: 'uppercase',
+		letterSpacing: 0.6,
+	},
+	// Cifras en filas y tablas: alineadas por columna
+	figure: {
+		fontSize: theme.typography.fontSize.sm,
+		fontFamily: theme.typography.fontFamily.semiBold,
+		color: theme.colors.primaryText,
+		fontVariant: ['tabular-nums'],
 	},
 	h1: {
 		fontSize: theme.typography.fontSize.xxxl,
@@ -153,23 +251,19 @@ export const createContainerStyles = (theme: Theme) => StyleSheet.create({
 		flexGrow: 1
 	},
 	bottomButtonContainer: {
-		paddingTop: 16,
-		paddingBottom: 24,
-		gap: 12,
+		paddingTop: theme.spacing.md,
+		paddingBottom: theme.spacing.lg,
+		gap: theme.spacing.smd,
 	},
+	// Tarjeta apoyada: línea en claro, nada en oscuro, NINGUNA sombra (lo apoyado no flota)
 	card: {
 		backgroundColor: theme.colors.surface,
-		borderRadius: theme.borderRadius.md,
+		borderRadius: theme.borderRadius.card,
 		padding: theme.spacing.md,
 		marginVertical: theme.spacing.sm,
 		...(!theme.isDark ? {
 			borderWidth: 1,
-			borderColor: theme.colors.border,
-			shadowColor: '#000',
-			shadowOffset: { width: 0, height: 1 },
-			shadowOpacity: 0.06,
-			shadowRadius: 3,
-			elevation: 1,
+			borderColor: theme.colors.line,
 		} : {}),
 	},
 	box: {
@@ -178,9 +272,9 @@ export const createContainerStyles = (theme: Theme) => StyleSheet.create({
 		alignItems: 'center',
 		paddingHorizontal: theme.spacing.md,
 		paddingVertical: theme.spacing.sm,
-		borderRadius: theme.borderRadius.md,
+		borderRadius: theme.borderRadius.control,
 		backgroundColor: theme.colors.elevation,
-		gap: 10
+		gap: theme.spacing.sm,
 	},
 	row: {
 		flexDirection: 'row',
@@ -195,23 +289,27 @@ export const createContainerStyles = (theme: Theme) => StyleSheet.create({
 		width: '100%',
 		height: '100%',
 	},
+	// Velo de un modal: el `bg-gray-900/50` de la web (`black/70` en oscuro)
 	modalOverlay: {
 		flex: 1,
-		backgroundColor: 'rgba(0,0,0,0.6)',
+		backgroundColor: theme.isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(16, 24, 40, 0.5)',
 		justifyContent: 'center',
 		alignItems: 'center',
-		padding: 24,
+		padding: theme.spacing.lg,
 	},
+	// Lo que flota lleva sombra y no línea
 	modalCard: {
 		width: '100%',
-		borderRadius: 16,
-		padding: 24,
+		borderRadius: theme.borderRadius.modal,
+		borderCurve: 'continuous',
+		padding: theme.spacing.lg,
 		backgroundColor: theme.colors.surface,
+		boxShadow: theme.shadow.modal,
 	},
 	center: {
 		justifyContent: 'center',
 		alignItems: 'center',
-		gap: 10,
+		gap: theme.spacing.sm,
 	},
 	headerLeft: {
 		marginLeft: 20,

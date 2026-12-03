@@ -2,21 +2,22 @@ import { StyleSheet, Text, View } from 'react-native'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { scaleType, useTextStyles } from '../../../../theme/themeUtils'
+import { scaleType, tint, toneInk, useTextStyles } from '../../../../theme/themeUtils'
+import type { Tone } from '../../../../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../../ui/icons/map'
 
 type Props = {
-	icon: FontAwesome6SolidIconName
+	icon: IconName
 	text: string
 	/** Segunda línea más tenue (p. ej. desde cuándo se podrá). */
 	detail?: string
-	/** Tinte del tile; por defecto el primario. */
-	tint?: string
+	/** Tono del tile; por defecto el primario. */
+	tone?: Tone
 	/** Texto en el color principal en vez del secundario (cuando la fila ES el mensaje). */
 	strong?: boolean
 }
@@ -26,17 +27,16 @@ type Props = {
  * lado. El ancho fijo del tile alinea todos los textos aunque cada icono mida distinto, y el
  * centrado vertical lo mantiene a la altura de un texto de una o de varias líneas.
  */
-const EmailChangeInfoRow = ({ icon, text, detail, tint, strong = false }: Props) => {
+const EmailChangeInfoRow = ({ icon, text, detail, tone = 'primary', strong = false }: Props) => {
 
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
-	const color = tint ?? theme.colors.primary
 	const lineHeight = scaleType(theme, 20)
 
 	return (
 		<View style={styles.row}>
-			<View style={[styles.tile, { backgroundColor: color + '1F' }]}>
-				<FontAwesome6 name={icon} size={14} color={color} iconStyle="solid" />
+			<View style={[styles.tile, { backgroundColor: tint(theme, tone) }]}>
+				<QPIcon name={icon} size={14} color={toneInk(theme, tone)} />
 			</View>
 			<View style={styles.texts}>
 				<Text style={[textStyles.body, { color: strong ? theme.colors.primaryText : theme.colors.secondaryText, lineHeight }]}>{text}</Text>
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
 	tile: {
 		width: 30,
 		height: 30,
-		borderRadius: 9,
+		borderRadius: 8,
 		borderCurve: 'continuous',
 		alignItems: 'center',
 		justifyContent: 'center',

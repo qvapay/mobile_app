@@ -6,12 +6,15 @@ import i18n from '../../../i18n'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint } from '../../../theme/themeUtils'
 
 // UI Particles
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPKeyboardView from '../../../ui/QPKeyboardView'
+import QPCard from '../../../ui/particles/QPCard'
+import QPResultHero from '../../../ui/particles/QPResultHero'
+import { QPBulletList } from '../../../ui/particles/QPList'
 import TwoFactorSetupView from './TwoFactorSetupView'
 import TwoFactorRecoveryCodesView from './TwoFactorRecoveryCodesView'
 import TwoFactorDeactivateView from './TwoFactorDeactivateView'
@@ -31,7 +34,7 @@ import usePullRefresh from '../../../hooks/usePullRefresh'
 import { copyTextToClipboard } from '../../../helpers'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Tipos
 /** Flujo de alta de 2FA: activo + secreto/URL generados + código tecleado. */
@@ -231,34 +234,22 @@ const TwoFactor = () => {
 					<QPButton
 						title={t('settings.twoFactor.deactivateButton')}
 						onPress={() => setDeactivateCode('')}
-						style={{ backgroundColor: theme.colors.danger }}
-						textStyle={{ color: theme.colors.almostWhite }}
+						variant="dangerOutline"
 					/>
 				}
 			>
 
-				<View style={styles.statusContainer}>
-					<View style={[styles.statusIcon, { backgroundColor: theme.colors.successFill + '20' }]}>
-						<FontAwesome6 name="shield-halved" size={48} color={theme.colors.successText} iconStyle="solid" />
-					</View>
+				<QPResultHero
+					icon="shield-halved"
+					tone="success"
+					title={t('settings.twoFactor.enabled.title')}
+					body={t('settings.twoFactor.enabled.subtitle')}
+					style={styles.statusContainer}
+				/>
 
-					<Text style={[textStyles.h1, { color: theme.colors.successText, marginTop: 20 }]}>
-						{t('settings.twoFactor.enabled.title')}
-					</Text>
-
-					<Text style={[textStyles.h3, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 10 }]}>
-						{t('settings.twoFactor.enabled.subtitle')}
-					</Text>
-				</View>
-
-				<View style={[containerStyles.card, { marginTop: 30 }]}>
-					<View style={styles.infoRow}>
-						<FontAwesome6 name="circle-check" size={20} color={theme.colors.successText} iconStyle="solid" />
-						<Text style={[textStyles.body, { color: theme.colors.primaryText, marginLeft: 12, flex: 1 }]}>
-							{t('settings.twoFactor.enabled.info')}
-						</Text>
-					</View>
-				</View>
+				<QPCard style={{ marginTop: theme.spacing.lg }}>
+					<QPBulletList items={[{ title: t('settings.twoFactor.enabled.info'), icon: 'circle-check' }]} />
+				</QPCard>
 
 			</QPKeyboardView>
 		)
@@ -293,7 +284,6 @@ const TwoFactor = () => {
 					onPress={handleGenerate2FA}
 					loading={isLoading}
 					disabled={isLoading}
-					textStyle={{ color: theme.colors.almostWhite }}
 				/>
 			}
 		>
@@ -303,42 +293,26 @@ const TwoFactor = () => {
 				{t('settings.twoFactor.subtitle')}
 			</Text>
 
-			<View style={[styles.statusContainer, { marginTop: 30 }]}>
-				<View style={[styles.statusIcon, { backgroundColor: theme.colors.warning + '20' }]}>
-					<FontAwesome6 name="shield" size={48} color={theme.colors.warning} iconStyle="solid" />
+			<View style={[styles.statusContainer, { marginTop: theme.spacing.lg }]}>
+				<View style={[styles.statusIcon, { backgroundColor: tint(theme, 'warning') }]}>
+					<QPIcon name="shield" size={28} color={theme.colors.warningText} />
 				</View>
 
-				<Text style={[textStyles.h2, { color: theme.colors.warning, marginTop: 20 }]}>
+				<Text style={[textStyles.h3, { color: theme.colors.warningText, marginTop: theme.spacing.md }]}>
 					{t('settings.twoFactor.notEnabled.status')}
 				</Text>
 			</View>
 
-			<View style={[containerStyles.card, { marginTop: 30 }]}>
-				<Text style={[textStyles.h4, { color: theme.colors.primaryText, marginBottom: 12 }]}>
-					{t('settings.twoFactor.notEnabled.benefitsTitle')}
-				</Text>
-
-				<View style={styles.benefitRow}>
-					<FontAwesome6 name="lock" size={16} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-						{t('settings.twoFactor.notEnabled.benefit1')}
-					</Text>
-				</View>
-
-				<View style={styles.benefitRow}>
-					<FontAwesome6 name="mobile-screen" size={16} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-						{t('settings.twoFactor.notEnabled.benefit2')}
-					</Text>
-				</View>
-
-				<View style={styles.benefitRow}>
-					<FontAwesome6 name="clock" size={16} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-						{t('settings.twoFactor.notEnabled.benefit3')}
-					</Text>
-				</View>
-			</View>
+			<QPCard title={t('settings.twoFactor.notEnabled.benefitsTitle')} style={{ marginTop: theme.spacing.lg }}>
+				<QPBulletList
+					tone="primary"
+					items={[
+						{ title: t('settings.twoFactor.notEnabled.benefit1'), icon: 'lock' },
+						{ title: t('settings.twoFactor.notEnabled.benefit2'), icon: 'mobile-screen' },
+						{ title: t('settings.twoFactor.notEnabled.benefit3'), icon: 'clock' },
+					]}
+				/>
+			</QPCard>
 
 		</QPKeyboardView>
 	)
@@ -347,23 +321,14 @@ const TwoFactor = () => {
 const styles = StyleSheet.create({
 	statusContainer: {
 		alignItems: 'center',
-		paddingVertical: 30
+		paddingVertical: 32
 	},
 	statusIcon: {
-		width: 100,
-		height: 100,
-		borderRadius: 50,
+		width: 64,
+		height: 64,
+		borderRadius: 32,
 		alignItems: 'center',
 		justifyContent: 'center'
-	},
-	infoRow: {
-		flexDirection: 'row',
-		alignItems: 'center'
-	},
-	benefitRow: {
-		flexDirection: 'row',
-		alignItems: 'flex-start',
-		marginBottom: 12
 	}
 })
 

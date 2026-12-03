@@ -9,7 +9,6 @@ jest.mock('../theme/ThemeContext', () => {
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPAssetIcon', () => 'QPAssetIcon')
 jest.mock('./particles/QPInput', () => 'QPInput')
 jest.mock('./particles/QPPressable', () => 'QPPressable')
@@ -204,7 +203,7 @@ test('lo que no es un activo lleva tesela de siglas o de glifo, y su insignia', 
 	expect(json).toContain('LHA')
 	expect(json).toContain('Cabecera')
 	expect(tree.root.findAllByType('QPAssetIcon')).toHaveLength(0)
-	expect(tree.root.findAll(n => n.type === 'FontAwesome6' && n.props.name === 'house')).toHaveLength(1)
+	expect(tree.root.findAll(n => n.type === 'QPIcon' && n.props.name === 'house')).toHaveLength(1)
 })
 
 test('el buscador y el vacío aceptan su propio texto', async () => {

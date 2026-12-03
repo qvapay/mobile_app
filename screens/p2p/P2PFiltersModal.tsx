@@ -1,6 +1,6 @@
 import { View, Text, ScrollView, Pressable, Modal, Switch, StyleSheet } from "react-native"
 import QPModalCard from "../../ui/QPModalCard"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
 
 import QPAssetPill from "../../ui/particles/QPAssetPill"
@@ -49,10 +49,10 @@ const P2PFiltersModal = ({ visible, onClose, filters, setFilter, onOpenCoinPicke
 
 					{/* Header */}
 					<View style={styles.filterCardHeader}>
-						<FontAwesome6 name="sliders" size={20} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={[textStyles.h3, { flex: 1, marginLeft: 12 }]}>{t('p2p.filters.title')}</Text>
-						<Pressable onPress={onClose} hitSlop={12}>
-							<FontAwesome6 name="xmark" size={20} color={theme.colors.primaryText} iconStyle="solid" />
+						<QPIcon name="sliders" size={20} color={theme.colors.primaryInk} />
+						<Text style={[textStyles.h4, { flex: 1, marginLeft: 12, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('p2p.filters.title')}</Text>
+						<Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
+							<QPIcon name="xmark" size={20} color={theme.colors.secondaryText} />
 						</Pressable>
 					</View>
 

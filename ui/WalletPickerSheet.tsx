@@ -1,10 +1,14 @@
-import { Modal, View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native'
+import { View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import { useTheme } from '../theme/ThemeContext'
-import { createContainerStyles, createTextStyles } from '../theme/themeUtils'
+import { tint, useTextStyles } from '../theme/themeUtils'
 
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
+import QPIconButton from './particles/QPIconButton'
+import QPNotice from './particles/QPNotice'
+import QPEmptyState from './particles/QPEmptyState'
+import QPDialog from './QPDialog'
 
 import { openInWallet } from '../helpers/walletDeeplinks'
 
@@ -47,8 +51,7 @@ const WalletPickerSheet = ({ visible, wallets, ctx, onClose, onOpened }: WalletP
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
-	const textStyles = createTextStyles(theme)
-	const containerStyles = createContainerStyles(theme)
+	const textStyles = useTextStyles(theme)
 	const { height: windowHeight } = useWindowDimensions()
 
 	const handlePick = async (wallet: InstalledWallet) => {
@@ -60,49 +63,36 @@ const WalletPickerSheet = ({ visible, wallets, ctx, onClose, onOpened }: WalletP
 	const needsMemo = !!ctx?.memo
 
 	return (
-		<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-			<Pressable style={containerStyles.modalOverlay} onPress={onClose}>
-				<Pressable onPress={() => { }} style={[containerStyles.modalCard, { maxHeight: windowHeight * 0.75 }]} >
-					<View style={styles.header}>
-						<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('ui.walletPicker.title')}</Text>
-						<Pressable onPress={onClose} hitSlop={8}>
-							<FontAwesome6 name="xmark" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
-						</Pressable>
-					</View>
+		<QPDialog visible={visible} onClose={() => onClose?.()} style={{ maxHeight: windowHeight * 0.75 }}>
+			<View style={styles.header}>
+				<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, flex: 1 }]}>{t('ui.walletPicker.title')}</Text>
+				<QPIconButton icon="xmark" label={t('common.actions.close')} onPress={onClose} size={32} />
+			</View>
 
-					{needsMemo && (
-						<View style={[styles.memoWarning, { backgroundColor: theme.colors.warning + '20', borderColor: theme.colors.warning }]}>
-							<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.warning} iconStyle="solid" />
-							<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1, marginLeft: 8 }]}>
-								{t('ui.walletPicker.memoWarning')}
-							</Text>
-						</View>
-					)}
+			{needsMemo && (
+				<QPNotice tone="warning" size="sm" style={styles.memoWarning}>
+					{t('ui.walletPicker.memoWarning')}
+				</QPNotice>
+			)}
 
-					<ScrollView showsVerticalScrollIndicator={false} bounces={false}>
-						{wallets?.length ? (
-							wallets.map((w) => (
-								<Pressable key={w.id} onPress={() => handlePick(w)} style={({ pressed }) => [styles.walletRow, { backgroundColor: pressed ? theme.colors.elevation : 'transparent' }]}>
-									<View style={[styles.iconCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-										<FontAwesome6 name="wallet" size={16} color={theme.colors.primary} iconStyle="solid" />
-									</View>
-									<Text style={[textStyles.h5, { color: theme.colors.primaryText, flex: 1, marginLeft: 12 }]} numberOfLines={1}>
-										{w.name}
-									</Text>
-									<FontAwesome6 name="arrow-up-right-from-square" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
-								</Pressable>
-							))
-						) : (
-							<View style={styles.emptyState}>
-								<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center' }]}>
-									{t('ui.walletPicker.empty')}
-								</Text>
+			<ScrollView showsVerticalScrollIndicator={false} bounces={false}>
+				{wallets?.length ? (
+					wallets.map((w) => (
+						<Pressable key={w.id} onPress={() => handlePick(w)} style={({ pressed }) => [styles.walletRow, { backgroundColor: pressed ? theme.colors.elevation : 'transparent' }]}>
+							<View style={[styles.iconCircle, { backgroundColor: tint(theme, 'primary') }]}>
+								<QPIcon name="wallet" size={16} color={theme.colors.primaryInk} />
 							</View>
-						)}
-					</ScrollView>
-				</Pressable>
-			</Pressable>
-		</Modal>
+							<Text style={[textStyles.h5, { color: theme.colors.primaryText, flex: 1, marginLeft: 12 }]} numberOfLines={1}>
+								{w.name}
+							</Text>
+							<QPIcon name="arrow-up-right-from-square" size={16} color={theme.colors.secondaryText} />
+						</Pressable>
+					))
+				) : (
+					<QPEmptyState icon="wallet" title={t('ui.walletPicker.empty')} />
+				)}
+			</ScrollView>
+		</QPDialog>
 	)
 }
 
@@ -111,22 +101,18 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		alignItems: 'center',
-		marginBottom: 14,
+		gap: 8,
+		marginBottom: 12,
 	},
 	memoWarning: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		padding: 10,
-		borderRadius: 10,
-		borderWidth: 1,
-		marginBottom: 10,
+		marginBottom: 12,
 	},
 	walletRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		paddingVertical: 12,
-		paddingHorizontal: 10,
-		borderRadius: 12,
+		paddingHorizontal: 8,
+		borderRadius: 8,
 	},
 	iconCircle: {
 		width: 36,
@@ -134,10 +120,6 @@ const styles = StyleSheet.create({
 		borderRadius: 18,
 		alignItems: 'center',
 		justifyContent: 'center',
-	},
-	emptyState: {
-		paddingVertical: 24,
-		paddingHorizontal: 12,
 	},
 })
 

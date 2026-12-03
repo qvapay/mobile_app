@@ -4,7 +4,7 @@ import FastImage from '@d11/react-native-fast-image'
 
 import QPPressable from '../particles/QPPressable'
 import { useTheme } from '../../theme/ThemeContext'
-import { createTextStyles } from '../../theme/themeUtils'
+import { createTextStyles, surfaceCard } from '../../theme/themeUtils'
 import { mediaUrl } from '../../helpers/mediaUrl'
 import { formatPriceRange } from '../../screens/store/market/marketConstants'
 
@@ -57,9 +57,8 @@ const ProductTile = ({ product, onPress, style }: Props) => {
 		<QPPressable
 			onPress={onPress}
 			style={[
+				surfaceCard(theme),
 				styles.tile,
-				{ backgroundColor: theme.colors.surface },
-				!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
 				style,
 			]}
 		>
@@ -73,15 +72,15 @@ const ProductTile = ({ product, onPress, style }: Props) => {
 				)}
 				{soldOut && (
 					<View style={styles.soldOutVeil}>
-						<Text style={[textStyles.caption, { color: '#FFF', fontWeight: '600' }]}>{t('ui.productTile.soldOut')}</Text>
+						<Text style={[textStyles.caption, { color: '#FFF', fontFamily: theme.typography.fontFamily.semiBold }]}>{t('ui.productTile.soldOut')}</Text>
 					</View>
 				)}
 			</View>
 			<View style={styles.body}>
-				<Text numberOfLines={2} style={[textStyles.caption, { color: theme.colors.primaryText, fontWeight: '500' }]}>
+				<Text numberOfLines={2} style={[textStyles.caption, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]}>
 					{product?.title}
 				</Text>
-				<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primary, fontWeight: '600' }]}>
+				<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>
 					{priceLabel}
 				</Text>
 			</View>
@@ -91,7 +90,6 @@ const ProductTile = ({ product, onPress, style }: Props) => {
 
 const styles = StyleSheet.create({
 	tile: {
-		borderRadius: 14,
 		overflow: 'hidden',
 	},
 	imageWrap: {
@@ -104,7 +102,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'center',
 	},
 	body: {
-		paddingHorizontal: 10,
+		paddingHorizontal: 12,
 		paddingVertical: 8,
 		gap: 4,
 	},

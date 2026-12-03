@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
+import type { IconName } from '../../ui/icons/map'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
+import { hexToRgba } from '../../theme/themeUtils'
 
-type Props = { icon: FontAwesome6SolidIconName, tint?: string }
+type Props = { icon: IconName, tint?: string }
 
 /** Héroe genérico de Novedades: un glifo en un círculo tintado con flotación sutil. */
 const IconHero = ({ icon, tint }: Props) => {
@@ -15,6 +16,7 @@ const IconHero = ({ icon, tint }: Props) => {
 	const { theme } = useTheme()
 	const reducedMotion = useReducedMotion()
 	const color = tint || theme.colors.primary
+	const ink = tint || theme.colors.primaryInk
 
 	const floatY = useSharedValue(0)
 	useEffect(() => {
@@ -27,9 +29,9 @@ const IconHero = ({ icon, tint }: Props) => {
 	const style = useAnimatedStyle(() => ({ transform: [{ translateY: floatY.value }] }))
 
 	return (
-		<Animated.View style={[styles.circle, { backgroundColor: color + '1A' }, style]}>
-			<View style={[styles.inner, { backgroundColor: color + '22' }]}>
-				<FontAwesome6 name={icon} size={56} color={color} iconStyle="solid" />
+		<Animated.View style={[styles.circle, { backgroundColor: hexToRgba(color, 0.1) }, style]}>
+			<View style={[styles.inner, { backgroundColor: hexToRgba(color, 0.13) }]}>
+				<QPIcon name={icon} size={56} color={ink} />
 			</View>
 		</Animated.View>
 	)

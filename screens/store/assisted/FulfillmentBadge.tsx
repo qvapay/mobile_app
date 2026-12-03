@@ -1,7 +1,6 @@
-import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-import { useTheme } from '../../../theme/ThemeContext'
+import QPBadge from '../../../ui/particles/QPBadge'
 import { ORDER_STATUS } from './assistedConstants'
 import type { AssistedOrderStatus } from './assistedConstants'
 
@@ -11,34 +10,17 @@ type Props = {
 }
 
 /**
- * Pill badge for an assisted-shopping order status
+ * Insignia del estado de un pedido asistido
  * (paid | purchased | delivered | cancelled | pending).
  */
 const FulfillmentBadge = ({ status }: Props) => {
 
 	const { t } = useTranslation()
-	const { theme } = useTheme()
 	// El status llega del backend como string libre: el cast solo permite el
 	// índice, el `||` sigue cubriendo los valores fuera del catálogo.
 	const meta = ORDER_STATUS[status as AssistedOrderStatus] || ORDER_STATUS.pending
-	const color = theme.colors[meta.color] || theme.colors.secondaryText
 
-	return (
-		<View style={[styles.badge, { backgroundColor: `${color}26` }]}>
-			<Text style={{ color, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }}>
-				{t(meta.labelKey)}
-			</Text>
-		</View>
-	)
+	return <QPBadge label={t(meta.labelKey)} tone={meta.tone} size="sm" />
 }
-
-const styles = StyleSheet.create({
-	badge: {
-		paddingHorizontal: 10,
-		paddingVertical: 4,
-		borderRadius: 12,
-		alignSelf: 'flex-start',
-	},
-})
 
 export default FulfillmentBadge

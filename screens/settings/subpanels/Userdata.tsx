@@ -9,7 +9,7 @@ import i18n, { getDateLocale } from '../../../i18n'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles } from '../../../theme/themeUtils'
 
 // UI
 import QPKeyboardView from '../../../ui/QPKeyboardView'
@@ -19,6 +19,8 @@ import QPInput from '../../../ui/particles/QPInput'
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 
 // API
 import { userApi } from '../../../api/userApi'
@@ -43,15 +45,10 @@ import { toast } from 'sonner-native'
 // User AuthContext
 import { useAuth } from '../../../auth/AuthContext'
 
-// Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { SettingsStackParamList } from '../../../types/navigation'
-import type { Theme } from '../../../theme/ThemeContext'
-import type { TextStyles } from '../../../theme/themeUtils'
 import type { User } from '../../../types/domain'
 
 /** Campos editables del perfil, como una unidad. */
@@ -118,7 +115,6 @@ const Userdata = () => {
 	const { updateUser } = useAuth()
 	const { theme } = useTheme()
 	const textStyles = createTextStyles(theme)
-	const containerStyles = createContainerStyles(theme)
 	const navigation = useNavigation<NativeStackNavigationProp<SettingsStackParamList>>()
 
 	// States
@@ -297,7 +293,6 @@ const Userdata = () => {
 					title={t('settings.userdata.submitButton')}
 					onPress={handleSubmit}
 					disabled={!name || !lastname || isLoading}
-					textStyle={{ color: theme.colors.almostWhite }}
 					loading={isLoading}
 				/>
 			}
@@ -308,7 +303,7 @@ const Userdata = () => {
 
 			{/* Account section */}
 			<View style={{ marginTop: 20 }}>
-				<SectionHeader icon="user-tag" title={t('settings.userdata.sections.account')} theme={theme} textStyles={textStyles} />
+				<QPSectionHeader icon="user-tag" title={t('settings.userdata.sections.account')} style={{ marginBottom: theme.spacing.sm }} />
 				<QPInput
 					placeholder={t('settings.userdata.placeholders.username')}
 					value={username}
@@ -316,7 +311,7 @@ const Userdata = () => {
 					editable={false}
 					prefixIconName="user"
 					style={{ opacity: 0.6 }}
-					suffixIconName={userStatus.kyc ? 'circle-check' : ''}
+					suffixIconName={userStatus.kyc ? 'circle-check' : undefined}
 				/>
 				<QPInput
 					placeholder={t('settings.userdata.placeholders.email')}
@@ -331,12 +326,12 @@ const Userdata = () => {
 				{emailChange?.enabled && (
 					<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: 8 }}>
 						{emailChangePending && (
-							<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1, marginRight: 12 }]}>
+							<Text style={[textStyles.caption, { color: theme.colors.warningText, flex: 1, marginRight: 12 }]}>
 								{t('settings.userdata.emailChange.inProgress', { email: emailChangePending.new_email })}
 							</Text>
 						)}
 						<QPPressable onPress={() => navigation.navigate(ROUTES.EMAIL_CHANGE)} hitSlop={8} testID="userdata-email-change">
-							<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>
+							<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>
 								{t(emailChangePending ? 'settings.userdata.emailChange.view' : 'settings.userdata.emailChange.change')}
 							</Text>
 						</QPPressable>
@@ -346,7 +341,7 @@ const Userdata = () => {
 
 			{/* Personal info section */}
 			<View style={{ marginTop: 10 }}>
-				<SectionHeader icon="id-card" title={t('settings.userdata.sections.personal')} theme={theme} textStyles={textStyles} />
+				<QPSectionHeader icon="id-card" title={t('settings.userdata.sections.personal')} style={{ marginBottom: theme.spacing.sm }} />
 				<QPInput
 					placeholder={t('settings.userdata.placeholders.name')}
 					value={name}
@@ -374,14 +369,14 @@ const Userdata = () => {
 
 			{/* Contact section */}
 			<View style={{ marginTop: 10 }}>
-				<SectionHeader icon="address-book" title={t('settings.userdata.sections.contact')} theme={theme} textStyles={textStyles} />
+				<QPSectionHeader icon="address-book" title={t('settings.userdata.sections.contact')} style={{ marginBottom: theme.spacing.sm }} />
 				<QPInput
 					placeholder={t('settings.userdata.placeholders.phone')}
 					value={phone}
 					onChangeText={(value) => dispatchForm({ type: 'set', field: 'phone', value })}
 					keyboardType="phone-pad"
 					prefixIconName="phone-volume"
-					suffixIconName={userStatus.phone_verified ? 'circle-check' : ''}
+					suffixIconName={userStatus.phone_verified ? 'circle-check' : undefined}
 					editable={false}
 					style={{ opacity: 0.6 }}
 				/>
@@ -391,8 +386,7 @@ const Userdata = () => {
 					onChangeText={(value) => dispatchForm({ type: 'set', field: 'telegram', value })}
 					autoCapitalize="none"
 					prefixIconName="telegram"
-					iconStyle="brand"
-					suffixIconName={userStatus.telegram_id ? 'circle-check' : ''}
+					suffixIconName={userStatus.telegram_id ? 'circle-check' : undefined}
 				/>
 				<QPInput
 					placeholder={t('settings.userdata.placeholders.twitter')}
@@ -400,7 +394,6 @@ const Userdata = () => {
 					onChangeText={(value) => dispatchForm({ type: 'set', field: 'twitter', value })}
 					autoCapitalize="none"
 					prefixIconName="x-twitter"
-					iconStyle="brand"
 				/>
 			</View>
 
@@ -417,41 +410,19 @@ const Userdata = () => {
 			{cip?.us_person && <SsnVerificationBlock cip={cip} onHighlight={highlightFromSsn} hasUnsavedChanges={isCipDirty(cipForm, cipLoaded)} />}
 
 			{/* Info card */}
-			<View style={[containerStyles.card, { marginTop: 10 }]}>
-				<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-					<FontAwesome6 name="circle-info" size={16} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-						{t('settings.userdata.info')}
-					</Text>
-				</View>
-			</View>
+			<QPNotice tone="info" style={{ marginTop: theme.spacing.smd, marginBottom: theme.spacing.md }}>{t('settings.userdata.info')}</QPNotice>
 
 			{/* La frase vive en UNA clave; la fecha estilizada entra como <0> vía Trans */}
 			<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center', marginBottom: 40 }]}>
 				<Trans
 					i18nKey="settings.userdata.memberSince"
 					values={{ date: formatDate(userStatus.createdAt) }}
-					components={[<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }} />]}
+					components={[<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }} />]}
 				/>
 			</Text>
 
 		</QPKeyboardView>
 	)
 }
-
-// Section header component
-type SectionHeaderProps = {
-	icon: FontAwesome6SolidIconName
-	title: string
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const SectionHeader = ({ icon, title, theme, textStyles }: SectionHeaderProps) => (
-	<View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-		<FontAwesome6 name={icon} size={14} color={theme.colors.primary} iconStyle="solid" />
-		<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginLeft: 8, marginBottom: 0 }]}>{title}</Text>
-	</View>
-)
 
 export default Userdata

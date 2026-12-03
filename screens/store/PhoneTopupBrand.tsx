@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useLayoutEffect, useCallback, useReducer,
 import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import useContentPadding from '../../hooks/useContentPadding'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import { toast } from 'sonner-native'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
@@ -14,6 +14,9 @@ import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
 
 import QPButton from '../../ui/particles/QPButton'
 import QPLoader from '../../ui/particles/QPLoader'
+import QPCard from '../../ui/particles/QPCard'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
 import QPInput from '../../ui/particles/QPInput'
 import OperatorAvatar from '../../ui/store/OperatorAvatar'
 import SatsDiscountRow from '../../ui/store/SatsDiscountRow'
@@ -35,8 +38,6 @@ import type { PixPurchaseFields } from './pix/usePixPayment'
 import { useOfacChecks } from '../../hooks/useOfacQueries'
 import { isValidRecipientName, normalizeRecipientName, RECIPIENT_NAME_MAX } from '../../helpers/ofacCompliance'
 
-import type { Theme } from '../../theme/ThemeContext'
-import type { TextStyles } from '../../theme/themeUtils'
 import type { RootStackParamList } from '../../types/navigation'
 import type { StoreCountry, StoreOffer } from './storeQueries'
 import type { PhonePackagePurchaseInput, TopupPurchaseInput } from '../../api/storeApi'
@@ -131,9 +132,9 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 		const sats = Number(user?.satoshis || 0)
 
 		const balanceNode = (
-			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 12 }}>
-				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-					<FontAwesome6 name="bolt" size={12} color="#F7931A" iconStyle="solid" />
+			<View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginRight: theme.spacing.smd }}>
+				<View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
+					<QPIcon name="bolt" size={12} color="#F7931A" />
 					<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>
 						{sats.toLocaleString()}
 					</Text>
@@ -292,13 +293,12 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 
 	if (offers.length === 0) {
 		return (
-			<View style={[containerStyles.subContainer, { padding: 24 }]}>
-				<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontWeight: '600' }]}>
-					{brand} · {country?.name}
-				</Text>
-				<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 8 }]}>
-					{t('store.topupBrand.noActivePlans')}
-				</Text>
+			<View style={[containerStyles.subContainer, { justifyContent: 'center' }]}>
+				<QPEmptyState
+					icon="mobile-screen"
+					title={`${brand ?? ''} · ${country?.name ?? ''}`}
+					body={t('store.topupBrand.noActivePlans')}
+				/>
 			</View>
 		)
 	}
@@ -310,8 +310,8 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 				{/* Header */}
 				<View style={styles.header}>
 					<OperatorAvatar brand={brand} logoUrl={brandLogo} size="lg" />
-					<View style={{ flex: 1, marginLeft: 12 }}>
-						<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: '600' }]} numberOfLines={1}>{brand}</Text>
+					<View style={styles.headerTexts}>
+						<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>{brand}</Text>
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
 							{country?.flag} {country?.name} · {t('store.common.plans', { count: offers.length })}
 						</Text>
@@ -339,17 +339,14 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 
 				{step === 2 && selectedOffer && (
 					<View style={styles.section}>
-						<View style={[styles.summary, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
-							<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 12 }]}>
-								{t('store.topupBrand.confirmTitle')}
-							</Text>
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.operator')} value={`${brand} (${country?.name})`} />
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.number')} value={fullPhoneNumber} />
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.plan')} value={(selectedOffer.name || selectedOffer.notes || '—') as string} />
+						<QPCard title={t('store.topupBrand.confirmTitle')}>
+							<QPKeyValueRow label={t('store.summary.operator')} value={`${brand} (${country?.name})`} />
+							<QPKeyValueRow label={t('store.summary.number')} value={fullPhoneNumber} numeric />
+							<QPKeyValueRow label={t('store.summary.plan')} value={(selectedOffer.name || selectedOffer.notes || '—') as string} />
 							{selectedOffer.sent_benefits && (
-								<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.benefits')} value={selectedOffer.sent_benefits} />
+								<QPKeyValueRow label={t('store.summary.benefits')} value={selectedOffer.sent_benefits} />
 							)}
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.total')} value={`$${offerPrice.toFixed(2)} USD`} bold={!satsDiscount.enabled} />
+							<QPKeyValueRow label={t('store.summary.total')} value={`$${offerPrice.toFixed(2)} USD`} total={!satsDiscount.enabled} numeric />
 							{satsDiscount.available && (
 								<SatsDiscountRow
 									enabled={satsDiscount.enabled}
@@ -363,22 +360,22 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 							)}
 							{satsDiscount.enabled && (
 								<>
-									<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.satsDiscount')} value={`≈ −$${satsDiscount.discountUsd.toFixed(2)}`} highlight />
-									<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.youPay')} value={`≈ $${satsDiscount.cashDue.toFixed(2)} USD`} bold />
+									<QPKeyValueRow label={t('store.summary.satsDiscount')} value={`≈ −$${satsDiscount.discountUsd.toFixed(2)}`} tone="success" numeric />
+									<QPKeyValueRow label={t('store.summary.youPay')} value={`≈ $${satsDiscount.cashDue.toFixed(2)} USD`} total />
 								</>
 							)}
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.yourBalance')} value={`$${Number(user?.balance ?? 0).toFixed(2)} USD`} />
-						</View>
+							<QPKeyValueRow label={t('store.summary.yourBalance')} value={`$${Number(user?.balance ?? 0).toFixed(2)} USD`} numeric last />
+						</QPCard>
 						{!hasBalance && !pix.selected && (
-							<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 8 }]}>
+							<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: theme.spacing.sm }]}>
 								{t('store.common.insufficientBalanceNote')}
 							</Text>
 						)}
 
 						{/* Nombre y apellidos del destinatario (US person → Cuba) */}
 						{selectedOffer.source === 'cuba' && needsRecipient && (
-							<View style={{ marginTop: 16 }}>
-								<Text style={[textStyles.h6, { color: theme.colors.primaryText, marginBottom: 6 }]}>{t('store.topupBrand.recipient.label')}</Text>
+							<View style={{ marginTop: theme.spacing.md }}>
+								<Text style={[textStyles.h6, { color: theme.colors.primaryText, marginBottom: theme.spacing.sm }]}>{t('store.topupBrand.recipient.label')}</Text>
 								<QPInput
 									value={recipientName}
 									onChangeText={setRecipientName}
@@ -388,7 +385,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 									autoCorrect={false}
 									textContentType="name"
 								/>
-								<Text style={[textStyles.caption, { color: recipientName && !recipientValid ? theme.colors.dangerText : theme.colors.tertiaryText, marginTop: 6 }]}>
+								<Text style={[textStyles.caption, { color: recipientName && !recipientValid ? theme.colors.dangerText : theme.colors.tertiaryText, marginTop: theme.spacing.sm }]}>
 									{recipientName && !recipientValid ? t('store.topupBrand.recipient.invalid') : t('store.topupBrand.recipient.hint')}
 								</Text>
 							</View>
@@ -398,7 +395,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 					</View>
 				)}
 
-				<View style={{ marginTop: 18, gap: 12 }}>
+				<View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
 					{step === 1 ? (
 						<QPButton
 							title={selectedOffer && phoneValid ? t('store.common.continueWithAmount', { amount: `$${offerPrice.toFixed(2)}` }) : t('store.topupBrand.selectPlanAndNumberCta')}
@@ -407,9 +404,9 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 							disabled={checkingRecipient || !selectedOffer || !phoneValid || (selectedOffer?.price_type === 'RANGE' && !rangeAmount)}
 						/>
 					) : (
-						<View style={{ flexDirection: 'row', gap: 10 }}>
+						<View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
 							<View style={{ flex: 1 }}>
-								<QPButton title={t('store.common.back')} onPress={() => setStep(1)} disabled={submitting || pix.starting} />
+								<QPButton title={t('store.common.back')} variant="secondary" onPress={() => setStep(1)} disabled={submitting || pix.starting} />
 							</View>
 							<View style={{ flex: 2 }}>
 								{pix.selected
@@ -431,43 +428,15 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 	)
 }
 
-type SummaryRowProps = {
-	label: string
-	value: string
-	bold?: boolean
-	highlight?: boolean
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const SummaryRow = ({ label, value, bold, highlight, theme, textStyles }: SummaryRowProps) => (
-	<View style={styles.summaryRow}>
-		<Text style={[textStyles.caption, { color: highlight ? theme.colors.successText : theme.colors.tertiaryText, fontWeight: highlight ? '700' : undefined }]}>{label}</Text>
-		<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: bold ? '700' : '500', flexShrink: 1, textAlign: 'right' }]} numberOfLines={2}>
-			{value}
-		</Text>
-	</View>
-)
-
 const styles = StyleSheet.create({
 	header: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		paddingVertical: 12,
-		marginBottom: 6,
+		marginBottom: 8,
 	},
-	section: { marginBottom: 18 },
-	summary: {
-		padding: 16,
-		borderRadius: 14,
-	},
-	summaryRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'flex-start',
-		paddingVertical: 6,
-		gap: 12,
-	},
+	headerTexts: { flex: 1, marginLeft: 12 },
+	section: { marginBottom: 16 },
 })
 
 export default PhoneTopupBrand

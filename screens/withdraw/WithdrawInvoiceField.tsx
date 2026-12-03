@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import { pick, types, errorCodes, isErrorWithCode } from '@react-native-documents/picker'
 import { toast } from 'sonner-native'
 
@@ -57,12 +57,12 @@ const WithdrawInvoiceField = ({ reason, file, onChange, maxBytes = INVOICE_MAX_B
 		}
 	}
 
-	const surfaceBorder = !embedded && !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }
+	const surfaceBorder = !embedded && !theme.isDark && { borderWidth: 1, borderColor: theme.colors.line }
 
 	return (
 		<View testID="withdraw-invoice" style={[styles.card, embedded ? styles.embedded : { backgroundColor: theme.colors.surface }, surfaceBorder, highlighted && { borderWidth: 1.5, borderColor: theme.colors.danger }]}>
 			<View style={styles.header}>
-				<FontAwesome6 name="file-pdf" size={16} color={theme.colors.primary} iconStyle="solid" />
+				<QPIcon name="file-pdf" size={16} color={theme.colors.primaryInk} />
 				<Text style={[textStyles.h6, styles.flex, { color: theme.colors.primaryText }]}>{t('withdraw.usRail.invoice.title')}</Text>
 			</View>
 			<Text style={[textStyles.caption, styles.body, { color: theme.colors.secondaryText, lineHeight: scaleType(theme, 17) }]}>
@@ -72,22 +72,22 @@ const WithdrawInvoiceField = ({ reason, file, onChange, maxBytes = INVOICE_MAX_B
 			</Text>
 			{file ? (
 				<View style={[styles.fileRow, { backgroundColor: theme.colors.background }]}>
-					<FontAwesome6 name="file-lines" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="file-lines" size={14} color={theme.colors.secondaryText} />
 					<View style={styles.flex}>
 						<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.primaryText }]}>{file.name}</Text>
 						{!!formatSize(file.size) && <Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{formatSize(file.size)}</Text>}
 					</View>
 					<QPPressable onPress={choose} hitSlop={8} accessibilityRole="button" testID="withdraw-invoice-replace">
-						<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('withdraw.usRail.invoice.replace')}</Text>
+						<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('withdraw.usRail.invoice.replace')}</Text>
 					</QPPressable>
 					<QPPressable onPress={() => onChange(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('withdraw.usRail.invoice.remove')} testID="withdraw-invoice-remove">
-						<FontAwesome6 name="xmark" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="xmark" size={14} color={theme.colors.secondaryText} />
 					</QPPressable>
 				</View>
 			) : (
-				<QPPressable onPress={choose} accessibilityRole="button" testID="withdraw-invoice-pick" style={[styles.pick, { borderColor: theme.colors.primary }]}>
-					<FontAwesome6 name="paperclip" size={14} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.h7, { color: theme.colors.primary }]}>{t('withdraw.usRail.invoice.pick')}</Text>
+				<QPPressable onPress={choose} accessibilityRole="button" testID="withdraw-invoice-pick" style={[styles.pick, { borderColor: theme.colors.primaryInk, minHeight: theme.controlHeight.lg }]}>
+					<QPIcon name="paperclip" size={14} color={theme.colors.primaryInk} />
+					<Text style={[textStyles.h7, { color: theme.colors.primaryInk }]}>{t('withdraw.usRail.invoice.pick')}</Text>
 				</QPPressable>
 			)}
 		</View>
@@ -95,13 +95,13 @@ const WithdrawInvoiceField = ({ reason, file, onChange, maxBytes = INVOICE_MAX_B
 }
 
 const styles = StyleSheet.create({
-	card: { marginTop: 16, padding: 14, borderRadius: 14, borderCurve: 'continuous' },
+	card: { marginTop: 16, padding: 16, borderRadius: 12 },
 	embedded: { paddingHorizontal: 0, paddingBottom: 0 },
 	header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 	flex: { flex: 1 },
 	body: { marginTop: 6 },
-	fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, padding: 12, borderRadius: 12, borderCurve: 'continuous' },
-	pick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingVertical: 12, borderRadius: 12, borderCurve: 'continuous', borderWidth: 1.5, borderStyle: 'dashed' },
+	fileRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, padding: 12, borderRadius: 8 },
+	pick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed' },
 })
 
 export default WithdrawInvoiceField

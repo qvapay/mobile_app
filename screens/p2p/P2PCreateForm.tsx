@@ -1,18 +1,20 @@
 import { useRef } from 'react'
 import { View, Text, TextInput, Pressable, Switch, StyleSheet } from 'react-native'
 import { SurfaceHost } from '../../ui/SurfaceContext'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 import QPAmountCard from '../../ui/QPAmountCard'
 import QPFlipButton, { FLIP_BUTTON_SIZE } from '../../ui/particles/QPFlipButton'
 import QPInput from '../../ui/particles/QPInput'
 import QPSwitch from '../../ui/particles/QPSwitch'
+import QPBadge from '../../ui/particles/QPBadge'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import P2PApplicantRequirementsPicker from './P2PApplicantRequirementsPicker'
 import { activeRequirementsCount, P2P_MESSAGE_MAX } from './p2pApplicantRequirements'
 import { applyAmount, applyRate, applyReceive, receiveDecimals } from './p2pCreateRate'
 import type { RateFields } from './p2pCreateRate'
-import { scaleType } from '../../theme/themeUtils'
+import { scaleType, tint } from '../../theme/themeUtils'
 
 import { isWalletFieldName } from '../../helpers/addressHighlight'
 import type { Theme } from '../../theme/ThemeContext'
@@ -103,8 +105,9 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 				accessibilityLabel={t('p2p.create.form.rate', { tick: displayTick(selectedCoin.tick) })}
 				style={[styles.rateInput, {
 					height: scaleType(theme, 26),
-					backgroundColor: theme.colors.primary + '18',
-					color: theme.colors.primary,
+					backgroundColor: tint(theme, 'primary'),
+					color: theme.colors.primaryInk,
+					borderRadius: theme.borderRadius.control,
 					fontFamily: theme.typography.fontFamily.semiBold,
 					fontSize: theme.typography.fontSize.sm,
 				}]}
@@ -169,7 +172,7 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 			{/* Por rango (toda cuenta con KYC; el backend responde 403 a las demás): la oferta
 			    se reparte en órdenes entre un mínimo y un máximo hasta agotarse */}
 			{canCreateFlexible && (
-				<View style={[containerStyles.card, { flexDirection: 'column', alignItems: 'stretch', marginTop: 6 }]}>
+				<View style={[containerStyles.card, { flexDirection: 'column', alignItems: 'stretch', marginTop: 8 }]}>
 					<SurfaceHost tone="surface">
 						<View style={styles.switchRow}>
 							<View style={{ flex: 1, paddingRight: 12 }}>
@@ -179,7 +182,7 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 							<Switch value={flexible} onValueChange={(v) => onField('flexible', v)} trackColor={{ true: theme.colors.primary }} />
 						</View>
 						{flexible && (
-							<View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+							<View style={{ flexDirection: 'row', gap: 12, marginTop: 8 }}>
 								<View style={{ flex: 1 }}>
 									<QPInput value={orderMin} onChangeText={(v) => onField('orderMin', sanitizeAmountInput(v))} placeholder="0.00" keyboardType="decimal-pad" prelabel={t('p2p.flexible.orderMin')} />
 								</View>
@@ -194,13 +197,16 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 
 			{/* Details: Coin working data */}
 			{selectedCoin && workingFields.length > 0 && (
-				<View style={{ marginTop: 12, marginBottom: 6 }}>
-					<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-						<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: 6 }]}>{t('p2p.create.form.detailsTitle')}</Text>
-						<Pressable onPress={onLaunchSavedMethods}>
-							<FontAwesome6 name="book" size={16} color={theme.colors.primary} iconStyle="solid" />
-						</Pressable>
-					</View>
+				<View style={{ marginTop: 12, marginBottom: 8 }}>
+					<QPSectionHeader
+						title={t('p2p.create.form.detailsTitle')}
+						style={{ marginBottom: 4 }}
+						action={(
+							<Pressable onPress={onLaunchSavedMethods} hitSlop={8} accessibilityRole="button">
+								<QPIcon name="book" size={16} color={theme.colors.primaryInk} />
+							</Pressable>
+						)}
+					/>
 
 					{workingFields.map((field) => {
 						const key = keyFromFieldName(field.name)
@@ -238,19 +244,17 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 						accessibilityState={{ expanded: advancedOpen }}
 					>
 						<View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-							<FontAwesome6 name="sliders" size={16} color={theme.colors.primaryText} iconStyle="solid" />
+							<QPIcon name="sliders" size={16} color={theme.colors.primaryText} />
 							<Text style={[textStyles.h5, { marginLeft: 8 }]}>{t('p2p.create.form.advanced')}</Text>
 							{advancedCount > 0 && (
-								<View style={[styles.badge, { backgroundColor: theme.colors.warning + '26' }]}>
-									<Text style={[textStyles.caption, { color: theme.colors.warning, fontWeight: '600' }]}>{t('p2p.create.form.activeCount', { count: advancedCount })}</Text>
-								</View>
+								<QPBadge tone="warning" size="sm" label={t('p2p.create.form.activeCount', { count: advancedCount })} style={styles.badge} />
 							)}
 						</View>
-						<FontAwesome6 name={advancedOpen ? 'angle-up' : 'angle-down'} size={18} color={theme.colors.primaryText} iconStyle="solid" />
+						<QPIcon name={advancedOpen ? 'angle-up' : 'angle-down'} size={18} color={theme.colors.primaryText} />
 					</Pressable>
 
 					{advancedOpen && (
-						<View style={{ marginTop: 14, gap: 12 }}>
+						<View style={{ marginTop: 16, gap: 12 }}>
 							<View style={styles.switchRow}>
 								<Text style={textStyles.h6}>{t('p2p.common.onlyVipUsers')}</Text>
 								<Switch value={onlyVIP} onValueChange={(v) => onField('onlyVIP', v)} trackColor={{ true: theme.colors.primary }} />
@@ -272,8 +276,8 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 										? <Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{message.length}/{P2P_MESSAGE_MAX}</Text>
 										: (
 											<View style={styles.goldTag}>
-												<FontAwesome6 name="crown" size={11} color={theme.colors.gold} iconStyle="solid" />
-												<Text style={[textStyles.caption, { color: theme.colors.gold, fontWeight: '600' }]}>{t('p2p.create.form.goldOnly')}</Text>
+												<QPIcon name="crown" size={11} color={theme.colors.gold} />
+												<Text style={[textStyles.caption, { color: theme.colors.gold, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('p2p.create.form.goldOnly')}</Text>
 											</View>
 										)}
 								</View>
@@ -292,7 +296,7 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 								</View>
 							</View>
 
-							<View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+							<View style={[styles.divider, { backgroundColor: theme.colors.line }]} />
 
 							<P2PApplicantRequirementsPicker
 								value={requirements}
@@ -309,14 +313,14 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 }
 
 const styles = StyleSheet.create({
-	cards: { marginTop: 10, marginBottom: 6 },
+	cards: { marginTop: 12, marginBottom: 8 },
 	// Deja 6 px de junta entre las dos tarjetas, igual que en el swap y en el retiro
 	flipWrap: { alignItems: 'center', marginVertical: -(FLIP_BUTTON_SIZE / 2) + 3, zIndex: 2, elevation: 2 },
-	badge: { marginLeft: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+	badge: { marginLeft: 8, alignSelf: 'center' },
 	goldTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 	rateRow: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
 	// Píldora teñida como los chips de porcentaje: se lee como tocable sin icono de lápiz
-	rateInput: { minWidth: 56, maxWidth: 140, paddingHorizontal: 8, paddingVertical: 0, borderRadius: 8, textAlign: 'center' },
+	rateInput: { minWidth: 56, maxWidth: 140, paddingHorizontal: 8, paddingVertical: 0, textAlign: 'center' },
 	rateTick: { flexShrink: 1 },
 	divider: { height: StyleSheet.hairlineWidth, marginVertical: 2 },
 	switchRow: {

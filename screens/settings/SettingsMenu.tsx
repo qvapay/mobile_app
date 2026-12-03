@@ -55,7 +55,7 @@ import { RELEASES } from '../../whatsnew/releases'
 import { releaseForVersion } from '../../whatsnew/whatsNewGate'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -275,7 +275,7 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 
 				{/* Buscador */}
 				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.colors.elevation, borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 14, height: 42, marginTop: searching ? insets.top + 56 : 6 }}>
-					<FontAwesome6 name="magnifying-glass" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="magnifying-glass" size={14} color={theme.colors.secondaryText} />
 					<TextInput
 						value={query}
 						onChangeText={setQuery}
@@ -289,14 +289,14 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 					/>
 					{searching && Platform.OS !== 'ios' && (
 						<Pressable onPress={() => setQuery('')} hitSlop={8}>
-							<FontAwesome6 name="circle-xmark" size={15} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name="circle-xmark" size={15} color={theme.colors.secondaryText} />
 						</Pressable>
 					)}
 				</View>
 
 				{noResults && (
 					<View style={{ alignItems: 'center', paddingVertical: 40, gap: 10 }}>
-						<FontAwesome6 name="magnifying-glass" size={28} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="magnifying-glass" size={28} color={theme.colors.secondaryText} />
 						<Text style={[textStyles.h5, { color: theme.colors.secondaryText, textAlign: 'center' }]}>
 							{t('settings.menu.noResults', { query: query.trim() })}
 						</Text>
@@ -333,28 +333,28 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 				{/* Github, Twitter and Instagram accounts */}
 				{!searching && <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', marginVertical: 20 }}>
 					<Pressable onPress={() => Linking.openURL('https://support.qvapay.com')}>
-						<FontAwesome6 name="headset" size={24} style={{ color: theme.colors.contrast }} iconStyle="solid" />
+						<QPIcon name="headset" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 					<Pressable onPress={async () => {
 						const result = await requestReview()
 						if (!result.shown) toast.info(t('settings.menu.reviewUnavailable'))
 					}}>
-						<FontAwesome6 name="star" size={24} style={{ color: theme.colors.contrast }} iconStyle="solid" />
+						<QPIcon name="star" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 					<Pressable onPress={() => Linking.openURL('https://t.me/qvapay')}>
-						<FontAwesome6 name="telegram" size={24} style={{ color: theme.colors.contrast }} iconStyle="brand" />
+						<QPIcon name="telegram" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 					<Pressable onPress={() => Linking.openURL('https://github.com/qvapay')}>
-						<FontAwesome6 name="github" size={24} style={{ color: theme.colors.contrast }} iconStyle="brand" />
+						<QPIcon name="github" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 					<Pressable onPress={() => Linking.openURL('https://twitter.com/qvapay')}>
-						<FontAwesome6 name="x-twitter" size={24} style={{ color: theme.colors.contrast }} iconStyle="brand" />
+						<QPIcon name="x-twitter" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 					<Pressable onPress={() => Linking.openURL('https://instagram.com/qvapay')}>
-						<FontAwesome6 name="instagram" size={24} style={{ color: theme.colors.contrast }} iconStyle="brand" />
+						<QPIcon name="instagram" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 					<Pressable onPress={() => Linking.openURL('https://youtube.com/@qvapay')}>
-						<FontAwesome6 name="youtube" size={24} style={{ color: theme.colors.contrast }} iconStyle="brand" />
+						<QPIcon name="youtube" size={24} style={{ color: theme.colors.contrast }} />
 					</Pressable>
 				</View>}
 
@@ -369,7 +369,7 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 				{/* Repetir las Novedades de esta versión (solo si la versión trae manifiesto) */}
 				{!searching && whatsNewRelease && (
 					<Pressable onPress={() => navigation.navigate(ROUTES.WHATS_NEW, { version: whatsNewRelease.version })} hitSlop={12} style={{ marginTop: 10, alignSelf: 'center' }}>
-						<Text style={[textStyles.h6, { color: theme.colors.primary, textAlign: 'center' }]}>{t('settings.menu.whatsNew')}</Text>
+						<Text style={[textStyles.h6, { color: theme.colors.primaryInk, textAlign: 'center' }]}>{t('settings.menu.whatsNew')}</Text>
 					</Pressable>
 				)}
 
@@ -379,11 +379,11 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 
 			{/* Floating header buttons (en iOS 26+ van en la barra nativa: useGlassHeaderButtons) */}
 			{supportsLiquidGlass ? null : <>
-			<Pressable onPress={() => navigation.goBack()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.actions.close')} style={{ position: 'absolute', top: insets.top + 8, left: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, justifyContent: 'center', alignItems: 'center' }}>
-				<FontAwesome6 name="xmark" size={18} color={theme.colors.primaryText} iconStyle="solid" />
+			<Pressable onPress={() => navigation.goBack()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.actions.close')} style={{ position: 'absolute', top: insets.top + 8, left: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: theme.isDark ? 0 : 1, borderColor: theme.colors.line, justifyContent: 'center', alignItems: 'center' }}>
+				<QPIcon name="xmark" size={18} color={theme.colors.primaryText} />
 			</Pressable>
-			<Pressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'show' })} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('misc.scan.modeSwitch.myQr')} style={{ position: 'absolute', top: insets.top + 8, right: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, justifyContent: 'center', alignItems: 'center' }}>
-				<FontAwesome6 name="qrcode" size={18} color={theme.colors.primaryText} iconStyle="solid" />
+			<Pressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'show' })} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('misc.scan.modeSwitch.myQr')} style={{ position: 'absolute', top: insets.top + 8, right: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: theme.isDark ? 0 : 1, borderColor: theme.colors.line, justifyContent: 'center', alignItems: 'center' }}>
+				<QPIcon name="qrcode" size={18} color={theme.colors.primaryText} />
 			</Pressable>
 			</>}
 

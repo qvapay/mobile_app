@@ -2,11 +2,10 @@ import { useMemo } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../theme/themeUtils'
+import { scaleType, toneInk, useTextStyles } from '../../../../theme/themeUtils'
 
 // Wallet
 import { useAuth } from '../../../../auth/AuthContext'
@@ -16,6 +15,7 @@ import { customRpcChains } from '../../../../wallet/registry/customRpcs'
 import type { CustomRpcMap } from '../../../../wallet/registry/customRpcs'
 
 // UI
+import QPNotice from '../../../../ui/particles/QPNotice'
 import QPPressable from '../../../../ui/particles/QPPressable'
 
 // Routes
@@ -50,24 +50,22 @@ const CustomNodeNotice = ({ chains }: { chains: string[] }) => {
 
 	if (chains.length === 0) { return null }
 
+	const body = [textStyles.h6, { color: toneInk(theme, 'warning'), lineHeight: scaleType(theme, 20) }]
+
 	return (
-		<View testID="custom-node-notice" style={[styles.card, { backgroundColor: theme.colors.warning + '1A' }]}>
-			<FontAwesome6 name="server" size={14} color={theme.colors.warning} iconStyle="solid" style={styles.icon} />
-			<View style={styles.texts}>
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('crypto.wallet.customNode.title')}</Text>
-				<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>{t('crypto.wallet.customNode.body', { chains: chains.join(', ') })}</Text>
+		<QPNotice testID="custom-node-notice" tone="warning" icon="server" title={t('crypto.wallet.customNode.title')}>
+			<View style={[styles.texts, { marginTop: 2, gap: theme.spacing.xs }]}>
+				<Text style={body}>{t('crypto.wallet.customNode.body', { chains: chains.join(', ') })}</Text>
 				<QPPressable onPress={() => navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.RPC_NODES, initial: !isAuthenticated })} accessibilityRole="link" hitSlop={8}>
-					<Text style={[textStyles.h6, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>{t('crypto.wallet.customNode.action')}</Text>
+					<Text style={[textStyles.h6, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>{t('crypto.wallet.customNode.action')}</Text>
 				</QPPressable>
 			</View>
-		</View>
+		</QPNotice>
 	)
 }
 
 const styles = StyleSheet.create({
-	card: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 14 },
-	icon: { marginTop: 3 },
-	texts: { flex: 1, gap: 4 },
+	texts: { alignItems: 'flex-start' },
 })
 
 export default CustomNodeNotice

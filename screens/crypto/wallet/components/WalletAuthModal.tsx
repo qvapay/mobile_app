@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import QPModalCard from '../../../../ui/QPModalCard'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 import { useNavigation } from '@react-navigation/native'
 import type { NavigationProp } from '@react-navigation/native'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../theme/themeUtils'
+import { tint, useTextStyles } from '../../../../theme/themeUtils'
 
 // Seguridad: PIN de bloqueo y credenciales biométricas (Keychain)
 import { useSettings } from '../../../../settings/SettingsContext'
@@ -191,8 +191,8 @@ const WalletAuthModal = ({ visible, subtitle, onClose, onAuthorized }: Props) =>
 				<Pressable style={styles.overlay} onPress={onClose} accessible={false}>
 					<QPModalCard testID="wallet-auth-modal" style={styles.card} accessible={false}>
 						<View style={styles.header}>
-							<View style={[styles.icon, { backgroundColor: theme.colors.primary + '15' }]}>
-								<FontAwesome6 name="lock" size={18} color={theme.colors.primary} iconStyle="solid" />
+							<View style={[styles.icon, { backgroundColor: tint(theme, 'primary') }]}>
+								<QPIcon name="lock" size={20} color={theme.colors.primaryInk} />
 							</View>
 							<Text style={[textStyles.h3, { color: theme.colors.primaryText }]}>{t('crypto.wallet.auth.title')}</Text>
 							<Text style={[textStyles.h5, styles.subtitle, { color: theme.colors.secondaryText }]}>{subtitle}</Text>
@@ -227,9 +227,9 @@ const WalletAuthModal = ({ visible, subtitle, onClose, onAuthorized }: Props) =>
 								{biometryType && bioArmed && !prompting && (
 									<Pressable onPress={authorizeWithBiometrics} style={styles.biometric} hitSlop={8} accessibilityRole="button">
 										{biometryType === 'FaceID'
-											? <FaceIDIcon size={22} color={theme.colors.primary} />
-											: <FontAwesome6 name="fingerprint" size={22} color={theme.colors.primary} iconStyle="solid" />}
-										<Text style={[textStyles.h5, { color: theme.colors.primary }]}>
+											? <FaceIDIcon size={22} color={theme.colors.primaryInk} />
+											: <QPIcon name="fingerprint" size={22} color={theme.colors.primaryInk} />}
+										<Text style={[textStyles.h5, { color: theme.colors.primaryInk }]}>
 											{t(biometryType === 'FaceID' ? 'misc.lock.unlock.faceId' : biometryType === 'TouchID' ? 'misc.lock.unlock.touchId' : 'misc.lock.unlock.fingerprint')}
 										</Text>
 									</Pressable>
@@ -251,14 +251,14 @@ const styles = StyleSheet.create({
 	fill: { flex: 1 },
 	overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 },
 	card: { width: '100%', borderRadius: 16, padding: 24, alignItems: 'center', gap: 6 },
-	header: { alignItems: 'center', gap: 8, marginBottom: 14 },
-	icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+	header: { alignItems: 'center', gap: 8, marginBottom: 16 },
+	icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
 	subtitle: { textAlign: 'center' },
-	noPin: { alignSelf: 'stretch', gap: 14 },
-	limit: { alignSelf: 'stretch', gap: 14, paddingVertical: 6 },
+	noPin: { alignSelf: 'stretch', gap: 16 },
+	limit: { alignSelf: 'stretch', gap: 16, paddingVertical: 8 },
 	error: { textAlign: 'center', marginTop: 8, minHeight: 16 },
 	biometric: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-	cancel: { paddingVertical: 10, marginTop: 4 },
+	cancel: { paddingVertical: 12, marginTop: 4 },
 })
 
 export default WalletAuthModal

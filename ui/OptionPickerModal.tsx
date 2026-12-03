@@ -1,19 +1,19 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Modal, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../theme/themeUtils'
+import { tint, useTextStyles } from '../theme/themeUtils'
 
 // UI
-import QPModalCard from './QPModalCard'
+import QPDialog from './QPDialog'
 import QPInput from './particles/QPInput'
 import QPPressable from './particles/QPPressable'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 /** Opción del selector: el código que viaja + la etiqueta visible. */
 export type PickerOption = { value: string, label: string }
@@ -35,8 +35,8 @@ const optionKey = (o: PickerOption) => o.value
 const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /**
- * Modal centrado de opciones (patrón de la casa: overlay + card, fade,
- * statusBarTranslucent, dismiss al tocar fuera) con búsqueda opcional, sin acentos ni
+ * Modal centrado de opciones (`QPDialog`: velo, fade, statusBarTranslucent, dismiss al
+ * tocar fuera) con búsqueda opcional, sin acentos ni
  * mayúsculas. Lo usan el país de constitución y los estados de EE. UU. del registro de
  * empresa, el estado de la dirección de la ficha CIP en Datos personales y la provincia y
  * el municipio de una dirección de envío en Cuba.
@@ -54,7 +54,6 @@ const OptionPickerModal = ({ visible, title, options, selected, onSelect, onClos
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
-	const containerStyles = useContainerStyles(theme)
 	const [search, setSearch] = useState('')
 	const query = fold(search.trim())
 	const filtered = useMemo(() => (query
@@ -66,43 +65,37 @@ const OptionPickerModal = ({ visible, title, options, selected, onSelect, onClos
 
 	const renderItem = useCallback(({ item: option }: { item: PickerOption }) => (
 		<QPPressable
-			style={[styles.option, option.value === selected && { backgroundColor: theme.colors.primary + '1F' }]}
+			style={[styles.option, option.value === selected && { backgroundColor: tint(theme, 'primary') }]}
 			onPress={() => { setSearch(''); onSelect(option.value) }}
 			accessibilityRole="button"
 			accessibilityState={{ selected: option.value === selected }}
 		>
-			<Text style={[textStyles.h4, { color: option.value === selected ? theme.colors.primary : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular }]}>
+			<Text style={[textStyles.h4, { color: option.value === selected ? theme.colors.primaryInk : theme.colors.primaryText, fontFamily: option.value === selected ? theme.typography.fontFamily.medium : theme.typography.fontFamily.regular }]}>
 				{option.label}
 			</Text>
-			{option.value === selected && <FontAwesome6 name="check" size={14} color={theme.colors.primary} iconStyle="solid" />}
+			{option.value === selected && <QPIcon name="check" size={16} color={theme.colors.primaryInk} />}
 		</QPPressable>
 	), [selected, theme, textStyles, onSelect])
 
 	return (
-		<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
-			<QPPressable style={containerStyles.modalOverlay} onPress={close}>
-				<QPModalCard style={styles.card}>
-					<Text style={[textStyles.h3, { color: theme.colors.primaryText, marginBottom: 10 }]}>{title}</Text>
-					{searchable && (
-						<QPInput value={search} onChangeText={setSearch} placeholder={t('ui.optionPicker.searchPlaceholder')} prefixIconName="magnifying-glass" style={styles.search} />
-					)}
-					{/* Alto FIJO: FlashList no se mide por su contenido y sin alto no pinta filas (ver QPAssetSheet) */}
-					<View style={styles.list}>
-						<FlashList
-							data={filtered}
-							keyExtractor={optionKey}
-							renderItem={renderItem}
-							keyboardShouldPersistTaps="handled"
-						/>
-					</View>
-				</QPModalCard>
-			</QPPressable>
-		</Modal>
+		<QPDialog visible={visible} onClose={close} title={title} align="left">
+			{searchable && (
+				<QPInput value={search} onChangeText={setSearch} placeholder={t('ui.optionPicker.searchPlaceholder')} prefixIconName="magnifying-glass" style={styles.search} />
+			)}
+			{/* Alto FIJO: FlashList no se mide por su contenido y sin alto no pinta filas (ver QPAssetSheet) */}
+			<View style={styles.list}>
+				<FlashList
+					data={filtered}
+					keyExtractor={optionKey}
+					renderItem={renderItem}
+					keyboardShouldPersistTaps="handled"
+				/>
+			</View>
+		</QPDialog>
 	)
 }
 
 const styles = StyleSheet.create({
-	card: { width: '100%' },
 	search: { marginVertical: 0, marginBottom: 8 },
 	list: { height: 380 },
 	option: {
@@ -111,7 +104,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		paddingHorizontal: 12,
 		paddingVertical: 12,
-		borderRadius: 10,
+		borderRadius: 8,
 	},
 })
 

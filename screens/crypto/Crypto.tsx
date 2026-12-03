@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
-import type { ImageStyle, LayoutChangeEvent, RefreshControlProps, ScrollViewInstance, TextStyle, ViewStyle } from 'react-native'
+import type { RefreshControlProps, ScrollViewInstance } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
+import { rowDivider, tint, useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 
 // Data (React Query)
 import { useCryptoDashboard } from './cryptoQueries'
@@ -30,13 +29,16 @@ import useTabScrollToTop from '../../hooks/useTabScrollToTop'
 // Helpers
 
 // UI
-import QPSkeleton from '../../ui/particles/QPSkeleton'
+import QPSkeletonList from '../../ui/particles/QPSkeletonList'
 import QPCoin from '../../ui/particles/QPCoin'
+import QPCard from '../../ui/particles/QPCard'
+import QPSegmented from '../../ui/particles/QPSegmented'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
 import Sparkline from '../../ui/Sparkline'
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Tipos
 import type { CompositeScreenProps } from '@react-navigation/native'
@@ -55,14 +57,6 @@ type CryptoProps = CompositeScreenProps<
 >
 
 /**
- * `StyleSheet.create` es una función IDENTIDAD, pero su tipo solo admite
- * objetos de estilo; estas hojas mezclan estilos estáticos con builders que
- * reciben el theme (`cardBorder(theme)`). El alias tipado deja convivir ambos
- * sin tocar el runtime: se sigue emitiendo `StyleSheet.create({ … })`.
- */
-type StyleMap = Record<string, ViewStyle | TextStyle | ImageStyle | ((theme: Theme) => ViewStyle)>
-
-/**
  * Pestañas de mercado (labels = claves i18n resueltas en render). Pensado para
  * crecer: los activos del mundo real (RWA) entran como una entrada más aquí,
  * con su fuente de datos en `marketItems`.
@@ -72,59 +66,6 @@ const MARKET_TABS: { key: MarketKey, labelKey: string }[] = [
 	{ key: 'crypto', labelKey: 'crypto.dashboard.tabs.crypto' },
 	{ key: 'stocks', labelKey: 'crypto.dashboard.tabs.stocks' },
 ]
-
-const INDICATOR_SPRING = { damping: 20, stiffness: 220, mass: 0.6 }
-
-// --- Sub-components ---
-
-type MarketTabsProps = {
-	value: MarketKey
-	onChange: (key: MarketKey) => void
-	theme: Theme
-}
-
-/**
- * Pestañas de texto con subrayado deslizante (patrón de mercados de
- * Binance/Revolut): escalan a N mercados sin cambiar de forma, a diferencia de
- * un segmented de dos. El subrayado se coloca con lo que mide cada pestaña.
- */
-const MarketTabs = ({ value, onChange, theme }: MarketTabsProps) => {
-	const { t } = useTranslation()
-	const [layouts, setLayouts] = useState<Partial<Record<MarketKey, { x: number, width: number }>>>({})
-	const x = useSharedValue(0)
-	const width = useSharedValue(0)
-
-	const active = layouts[value]
-	useEffect(() => {
-		if (!active) return
-		// Primera medida: sin animación (el subrayado no debe "llegar" volando al abrir)
-		const first = width.value === 0
-		x.value = first ? active.x : withSpring(active.x, INDICATOR_SPRING)
-		width.value = first ? active.width : withSpring(active.width, INDICATOR_SPRING)
-	}, [active?.x, active?.width]) // eslint-disable-line react-hooks/exhaustive-deps
-	const indicatorStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: width.value }))
-
-	const onTabLayout = (key: MarketKey) => (event: LayoutChangeEvent) => {
-		const { x: tabX, width: tabWidth } = event.nativeEvent.layout
-		setLayouts(prev => (prev[key]?.x === tabX && prev[key]?.width === tabWidth ? prev : { ...prev, [key]: { x: tabX, width: tabWidth } }))
-	}
-
-	return (
-		<View style={[styles.tabs, { borderBottomColor: theme.colors.border + '60' }]} accessibilityRole="tablist">
-			{MARKET_TABS.map(tab => {
-				const selected = tab.key === value
-				return (
-					<Pressable key={tab.key} onPress={() => onChange(tab.key)} onLayout={onTabLayout(tab.key)} style={styles.tab} hitSlop={6} accessibilityRole="tab" accessibilityState={{ selected }}>
-						<Text style={{ color: selected ? theme.colors.primaryText : theme.colors.tertiaryText, fontSize: theme.typography.fontSize.md, fontFamily: selected ? theme.typography.fontFamily.semiBold : theme.typography.fontFamily.medium }}>
-							{t(tab.labelKey)}
-						</Text>
-					</Pressable>
-				)
-			})}
-			<Animated.View style={[styles.tabIndicator, { backgroundColor: theme.colors.primary }, indicatorStyle]} />
-		</View>
-	)
-}
 
 /** Fila del explorador: una cripto enriquecida (los campos que pinta). */
 type ExploreRowItem = {
@@ -147,10 +88,10 @@ const ExploreRow = ({ item, theme, textStyles, isLast }: ExploreRowProps) => {
 	const price = Number(item.price || 0)
 	const change = item.change || 0
 	const isPositive = change >= 0
-	const trendColor = isPositive ? theme.colors.successText : theme.colors.danger
-	
+	const trendColor = isPositive ? theme.colors.successText : theme.colors.dangerText
+
 	return (
-		<View style={[styles.itemRow, !isLast && styles.itemBorder(theme)]}>
+		<View style={[styles.itemRow, rowDivider(theme, isLast)]}>
 			<QPCoin coin={item.tick} size={36} />
 			<View style={styles.itemInfo}>
 				<Text style={[textStyles.h4, styles.itemName]}>{item.name}</Text>
@@ -169,8 +110,8 @@ const ExploreRow = ({ item, theme, textStyles, isLast }: ExploreRowProps) => {
 					}
 				</Text>
 				{change !== 0 && (
-					<View style={[styles.changeBadge, { backgroundColor: trendColor + '18' }]}>
-						<FontAwesome6 name={isPositive ? 'caret-up' : 'caret-down'} size={9} color={trendColor} iconStyle="solid" />
+					<View style={[styles.changeBadge, { backgroundColor: tint(theme, isPositive ? 'success' : 'danger'), borderRadius: theme.borderRadius.badge }]}>
+						<QPIcon name={isPositive ? 'caret-up' : 'caret-down'} size={9} color={trendColor} />
 						<Text style={[styles.changeBadgeText, { color: trendColor, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.semiBold }]}>
 							{isPositive ? '+' : ''}{change.toFixed(2)}%
 						</Text>
@@ -212,6 +153,7 @@ const Crypto = ({ navigation }: CryptoProps) => {
 
 	const { coins, isLoading, refreshing, onRefresh } = useCryptoDashboard()
 	const [market, setMarket] = useState<MarketKey>('crypto')
+	const marketOptions = useMemo(() => MARKET_TABS.map(tab => ({ value: tab.key, label: t(tab.labelKey) })), [t])
 
 	// La pestaña Stocks son exactamente las xStocks que ofrecemos (las fijadas en código), en
 	// región o no: fuera se ven, con el aviso, pero comprar y vender quedan deshabilitados
@@ -238,11 +180,11 @@ const Crypto = ({ navigation }: CryptoProps) => {
 				<WalletHome refreshSignal={refreshing} />
 
 				{/* Mercados: Cripto · Stocks (y pronto RWA) */}
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && styles.cardBorder(theme)]}>
-					<MarketTabs value={market} onChange={setMarket} theme={theme} />
+				<QPCard style={styles.card}>
+					<QPSegmented variant="underline" options={marketOptions} value={market} onChange={setMarket} style={styles.tabs} />
 					{showXStocks && (
 						<>
-							{!xstocksAvailable && !xstocksChecking && <View style={styles.regionNotice}><RegionNotice theme={theme} /></View>}
+							{!xstocksAvailable && !xstocksChecking && <RegionNotice style={styles.regionNotice} />}
 							{xstocksList.map((position, i) => (
 								<StockRow
 									key={position.stock.mint}
@@ -254,7 +196,7 @@ const Crypto = ({ navigation }: CryptoProps) => {
 								/>
 							))}
 							<Pressable onPress={() => navigation.navigate(ROUTES.STOCKS_HOME)} style={styles.seeAll} hitSlop={6} accessibilityRole="button">
-								<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.openHome')}</Text>
+								<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.openHome')}</Text>
 							</Pressable>
 						</>
 					)}
@@ -278,43 +220,34 @@ const Crypto = ({ navigation }: CryptoProps) => {
 							</Pressable>
 						)
 					})}
-					{!showXStocks && isLoading && [0, 1, 2].map(i => <QPSkeleton key={i} width="100%" height={44} borderRadius={10} style={styles.exploreSkeleton} />)}
-					{!showXStocks && !isLoading && exploreItems.length === 0 && <Text style={[styles.emptyText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{t('crypto.dashboard.empty')}</Text>}
-				</View>
+					{!showXStocks && isLoading && <QPSkeletonList rows={3} style={styles.exploreSkeleton} />}
+					{!showXStocks && !isLoading && exploreItems.length === 0 && <QPEmptyState icon="chart-line" title={t('crypto.dashboard.empty')} />}
+				</QPCard>
 
 			</ScrollView>
 		</View>
 	)
 }
 
-const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
+const styles = StyleSheet.create({
 	scroll: {
 		flex: 1,
 	},
 	scrollContent: {
 		paddingBottom: 100,
-		gap: 10,
+		gap: 12,
 	},
-	// Cards
 	card: {
-		borderRadius: 14,
-		padding: 12,
+		paddingTop: 4,
+		paddingBottom: 12,
 	},
-	cardBorder: (theme: Theme) => ({
-		borderWidth: 1,
-		borderColor: theme.colors.border,
-	}),
 	// Item rows
 	itemRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		paddingVertical: 10,
-		gap: 10,
+		paddingVertical: 12,
+		gap: 12,
 	},
-	itemBorder: (theme: Theme) => ({
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: theme.colors.border + '60',
-	}),
 	itemInfo: {
 		flex: 1,
 	},
@@ -331,26 +264,12 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		paddingBottom: 4,
 	},
 	regionNotice: {
-		marginTop: 10,
+		marginTop: 12,
 		marginBottom: 4,
 	},
 	// Mercados
 	tabs: {
-		flexDirection: 'row',
-		gap: 22,
-		borderBottomWidth: StyleSheet.hairlineWidth,
 		marginBottom: 4,
-	},
-	tab: {
-		paddingTop: 2,
-		paddingBottom: 10,
-	},
-	tabIndicator: {
-		position: 'absolute',
-		left: 0,
-		bottom: -StyleSheet.hairlineWidth,
-		height: 2,
-		borderRadius: 1,
 	},
 	priceCol: {
 		width: 100,
@@ -365,21 +284,16 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 	changeBadge: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 3,
+		gap: 4,
 		paddingHorizontal: 6,
 		paddingVertical: 2,
-		borderRadius: 6,
-		marginTop: 3,
+		marginTop: 4,
 		alignSelf: 'flex-end',
 	},
 	changeBadgeText: {},
 	// Common
 	exploreSkeleton: {
-		marginVertical: 5,
-	},
-	emptyText: {
-		textAlign: 'center',
-		paddingVertical: 16,
+		marginVertical: 8,
 	},
 })
 

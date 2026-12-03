@@ -9,7 +9,8 @@ import { createTextStyles } from '../../theme/themeUtils'
 import { cardDepositPreview } from '../../helpers/cardFeeMode'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPRadio from '../../ui/particles/QPRadio'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 
 // Tipos
 import type { CardFeeMode } from '../../helpers/cardFeeMode'
@@ -60,10 +61,8 @@ const CardFeeModeSelector = ({ feeRate, amount, value, onChange }: CardFeeModeSe
 	]
 
 	return (
-		<View style={styles.container}>
-			<Text style={[textStyles.h5, { color: theme.colors.tertiaryText, marginBottom: 12 }]}>
-				{t('add.feeMode.title')}
-			</Text>
+		<View style={[styles.container, { marginBottom: theme.spacing.mdl }]}>
+			<QPSectionHeader title={t('add.feeMode.title')} style={{ marginBottom: theme.spacing.smd }} />
 
 			{options.map(({ mode, title, subtitle }) => {
 				const selected = value === mode
@@ -72,14 +71,11 @@ const CardFeeModeSelector = ({ feeRate, amount, value, onChange }: CardFeeModeSe
 					<Pressable
 						key={mode}
 						onPress={() => onChange(mode)}
-						style={[styles.option, { backgroundColor: theme.colors.surface, borderColor: selected ? theme.colors.primary : theme.colors.elevation }]}
+						accessibilityRole="radio"
+						accessibilityState={{ selected }}
+						style={[styles.option, { backgroundColor: theme.colors.surface, borderColor: selected ? theme.colors.primary : theme.colors.line, borderRadius: theme.borderRadius.card, padding: theme.spacing.smd, marginBottom: theme.spacing.sm }]}
 					>
-						<FontAwesome6
-							name={selected ? 'circle-dot' : 'circle'}
-							size={18}
-							color={selected ? theme.colors.primary : theme.colors.secondaryText}
-							iconStyle={selected ? 'solid' : 'regular'}
-						/>
+						<QPRadio selected={selected} />
 						<View style={styles.optionText}>
 							<Text style={[textStyles.subtitle, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]}>
 								{title}
@@ -96,15 +92,11 @@ const CardFeeModeSelector = ({ feeRate, amount, value, onChange }: CardFeeModeSe
 }
 
 const styles = StyleSheet.create({
-	container: { marginBottom: 20 },
+	container: {},
 	option: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		padding: 12,
-		borderRadius: 16,
-		borderCurve: 'continuous',
 		borderWidth: 1,
-		marginBottom: 10,
 	},
 	optionText: { flex: 1, marginLeft: 12 },
 })

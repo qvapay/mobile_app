@@ -2,7 +2,10 @@ import { Text, View, Pressable, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import QPInput from '../../../ui/particles/QPInput'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
+import { tint } from '../../../theme/themeUtils'
 
 // Tipos
 import type { Theme } from '../../../theme/ThemeContext'
@@ -41,18 +44,16 @@ const ContactsListHeader = ({ contactsCount, filteredCount, filterQuery, onChang
 				onChangeText={onChangeFilter}
 				autoCapitalize="none"
 				prefixIconName="magnifying-glass"
-				style={{ marginTop: 12, marginBottom: 0 }}
+				style={{ marginTop: theme.spacing.smd, marginBottom: 0 }}
 			/>
 		)}
 
 		{error && (
-			<View style={[containerStyles.card, { borderColor: theme.colors.danger, borderWidth: 1 }]}>
-				<Text style={[textStyles.h6, { color: theme.colors.danger }]}>{String(error)}</Text>
-			</View>
+			<QPNotice tone="danger" style={{ marginTop: theme.spacing.smd }}>{String(error)}</QPNotice>
 		)}
 
 		{isSyncing && (
-			<View style={[containerStyles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }]}>
+			<View style={[containerStyles.card, { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.smd, marginTop: theme.spacing.smd }]}>
 				<ActivityIndicator size="small" color={theme.colors.primary} />
 				<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('settings.contacts.syncing')}</Text>
 			</View>
@@ -63,22 +64,24 @@ const ContactsListHeader = ({ contactsCount, filteredCount, filterQuery, onChang
 				onPress={isResolvingPermission ? undefined : onSyncPress}
 				disabled={isResolvingPermission}
 				style={[containerStyles.card, {
-					borderColor: theme.colors.primary,
+					borderColor: tint(theme, 'primary', 'ring'),
 					borderWidth: 1,
 					flexDirection: 'row',
 					alignItems: 'center',
-					gap: 12,
-					marginTop: 10,
+					gap: theme.spacing.smd,
+					marginTop: theme.spacing.smd,
 					opacity: isResolvingPermission ? 0.8 : 1,
 				}]}
 			>
 				{isResolvingPermission ? (
 					<ActivityIndicator size="small" color={theme.colors.primary} />
 				) : (
-					<FontAwesome6 name="address-book" size={28} color={theme.colors.primary} iconStyle="solid" />
+					<View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tint(theme, 'primary'), alignItems: 'center', justifyContent: 'center' }}>
+						<QPIcon name="address-book" size={18} color={theme.colors.primaryInk} />
+					</View>
 				)}
 				<View style={{ flex: 1 }}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{isResolvingPermission ? t('settings.contacts.requestingPermission') : t('settings.contacts.syncAgenda')}
 					</Text>
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>
@@ -86,15 +89,13 @@ const ContactsListHeader = ({ contactsCount, filteredCount, filterQuery, onChang
 					</Text>
 				</View>
 				{!isResolvingPermission && (
-					<FontAwesome6 name="chevron-right" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPIcon name="chevron-right" size={14} color={theme.colors.tertiaryText} />
 				)}
 			</Pressable>
 		)}
 
 		{filteredCount > 0 && (
-			<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 10, marginBottom: 8 }]}>
-				{t('settings.contacts.savedCount', { count: filteredCount })}
-			</Text>
+			<QPSectionHeader title={t('settings.contacts.savedCount', { count: filteredCount })} style={{ marginTop: theme.spacing.md, marginBottom: theme.spacing.sm }} />
 		)}
 	</>
 	)

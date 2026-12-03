@@ -1,6 +1,6 @@
 import { View, Pressable, ActivityIndicator, StyleSheet } from 'react-native'
 
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import FaceIDIcon from '../../../ui/particles/FaceIDIcon'
 import type { Theme } from '../../../theme/ThemeContext'
 
@@ -27,11 +27,11 @@ const QuickLoginRow = ({ hasBiometrics, biometryType, isLoading, onBiometricLogi
 				]}
 			>
 				{isLoading ? (
-					<ActivityIndicator size="small" color={theme.colors.primary} />
+					<ActivityIndicator size="small" color={theme.colors.primaryInk} />
 				) : biometryType === 'FaceID' ? (
-					<FaceIDIcon size={30} color={theme.colors.primary} />
+					<FaceIDIcon size={30} color={theme.colors.primaryInk} />
 				) : (
-					<FontAwesome6 name="fingerprint" size={28} color={theme.colors.primary} iconStyle="solid" />
+					<QPIcon name="fingerprint" size={28} color={theme.colors.primaryInk} />
 				)}
 			</Pressable>
 		)}
@@ -43,7 +43,7 @@ const QuickLoginRow = ({ hasBiometrics, biometryType, isLoading, onBiometricLogi
 				{ backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : isLoading ? 0.5 : 1 }
 			]}
 		>
-			<FontAwesome6 name="key" size={24} color={theme.colors.primary} iconStyle="solid" />
+			<QPIcon name="key" size={24} color={theme.colors.primaryInk} />
 		</Pressable>
 	</View>
 )

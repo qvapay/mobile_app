@@ -13,7 +13,8 @@ import { useAuth } from '../../auth/AuthContext'
 
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
+import { tint, toneInk, useContainerStyles } from '../../theme/themeUtils'
+import type { Tone } from '../../theme/themeUtils'
 
 // Home feed data (profile, transactions, quick-pay, blog, watchlist, promo, aviso)
 import useHomeFeed from './useHomeFeed'
@@ -25,6 +26,8 @@ import ActionButtons from '../../ui/ActionButtons'
 import QPAvatar from '../../ui/particles/QPAvatar'
 import BlogPostCard from '../../ui/BlogPostCard'
 import QPSectionHeader from '../../ui/particles/QPSectionHeader'
+import QPCard from '../../ui/particles/QPCard'
+import QPCtaCard from '../../ui/particles/QPCtaCard'
 import WatchlistCard from '../../ui/WatchlistCard'
 import PromoBanner from '../../ui/PromoBanner'
 import AnnouncementBanner from '../../ui/AnnouncementBanner'
@@ -35,7 +38,7 @@ import HomeP2POffers from './HomeP2POffers'
 import HomeMiniApps from './HomeMiniApps'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Routes
 import { ROUTES } from '../../routes'
@@ -60,7 +63,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { MainTabParamList, RootStackParamList } from '../../types/navigation'
 import type { Theme } from '../../theme/ThemeContext'
 import type { EnrichedCoin } from '../../types/domain'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../ui/icons/map'
 
 /**
  * Home vive dentro de los tabs de MainStack pero navega a rutas del stack raíz
@@ -83,92 +86,62 @@ type HomeNavigation = HomeProps['navigation']
 type RootNav = NavigationProp<RootStackParamList>
 
 type ServiceCardProps = {
-	icon: FontAwesome6SolidIconName
+	icon: IconName
 	title: string
-	iconColor: string
+	tone: Tone
 	onPress: () => void
 	theme: Theme
 }
 
-// Service Card Component
-const ServiceCard = ({ icon, title, iconColor, onPress, theme }: ServiceCardProps) => (
-	<Pressable
-		onPress={onPress}
-		style={({ pressed }) => [
-			styles.serviceCard,
-			{
-				backgroundColor: theme.colors.surface,
-				transform: [{ scale: pressed ? 0.97 : 1 }]
-			},
-			!theme.isDark && {
-				borderWidth: 1,
-				borderColor: theme.colors.border,
-			}
-		]}
-	>
-		<View style={[styles.serviceCardIcon, { backgroundColor: iconColor + '20' }]}>
-			<FontAwesome6 name={icon} size={22} color={iconColor} iconStyle="solid" />
+// Acceso a un servicio: tarjeta apoyada con el icono en el tinte de su tono
+const ServiceCard = ({ icon, title, tone, onPress, theme }: ServiceCardProps) => (
+	<QPCard onPress={onPress} accessibilityLabel={title} style={styles.serviceCard}>
+		<View style={[styles.serviceCardIcon, { backgroundColor: tint(theme, tone) }]}>
+			<QPIcon name={icon} size={22} color={toneInk(theme, tone)} />
 		</View>
-		<Text style={[styles.serviceCardTitle, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{title}</Text>
-	</Pressable>
+		<Text style={{ color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>{title}</Text>
+	</QPCard>
 )
 
 type KycPromptBannerProps = {
-	theme: Theme
 	navigation: HomeNavigation
 	prompt: ReturnType<typeof useKycPrompt>
 }
 
-// Empuje sutil a verificar la identidad — mismo layout que el banner de push,
+// Empuje sutil a verificar la identidad — misma tarjeta-invitación que la de push,
 // gobernado por useKycPrompt (descartes + cooldown + gracia post-sesión Didit)
-const KycPromptBanner = ({ theme, navigation, prompt }: KycPromptBannerProps) => {
+const KycPromptBanner = ({ navigation, prompt }: KycPromptBannerProps) => {
 	const { t } = useTranslation()
 	const { shouldShowBanner, dismissBanner } = prompt
 	if (!shouldShowBanner) return null
 	return (
-		<View style={[styles.pushBanner, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
-			<View style={[styles.pushBannerIcon, { backgroundColor: theme.colors.primary + '20' }]}>
-				<FontAwesome6 name="shield-halved" size={16} color={theme.colors.primary} iconStyle="solid" />
-			</View>
-			<View style={{ flex: 1 }}>
-				<Text style={[styles.pushBannerText, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{t('home.banners.kyc.text')}</Text>
-			</View>
-			<Pressable
-				onPress={() => navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.KYC, initial: false })}
-				style={[styles.pushBannerButton, { backgroundColor: theme.colors.primary }]}
-			>
-				<Text style={[styles.pushBannerButtonText, { color: theme.colors.almostWhite, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{t('home.banners.kyc.action')}</Text>
-			</Pressable>
-			<Pressable onPress={dismissBanner} hitSlop={8}>
-				<FontAwesome6 name="xmark" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
-			</Pressable>
-		</View>
+		<QPCtaCard
+			icon="shield-halved"
+			title={t('home.banners.kyc.text')}
+			cta={t('home.banners.kyc.action')}
+			onPress={() => navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.KYC, initial: false })}
+			onDismiss={dismissBanner}
+			dismissLabel={t('common.actions.close')}
+			style={styles.banner}
+		/>
 	)
 }
 
 // Invitación a activar las push — se auto-oculta según usePushPrompt
-const PushPromptBanner = ({ theme }: { theme: Theme }) => {
+const PushPromptBanner = () => {
 	const { t } = useTranslation()
 	const { shouldShowBanner, enablePush, dismissBanner } = usePushPrompt()
 	if (!shouldShowBanner) return null
 	return (
-		<View style={[styles.pushBanner, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
-			<View style={[styles.pushBannerIcon, { backgroundColor: theme.colors.primary + '20' }]}>
-				<FontAwesome6 name="bell" size={16} color={theme.colors.primary} iconStyle="solid" />
-			</View>
-			<View style={{ flex: 1 }}>
-				<Text style={[styles.pushBannerText, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{t('home.banners.push.text')}</Text>
-			</View>
-			<Pressable
-				onPress={() => { enablePush(); dismissBanner() }}
-				style={[styles.pushBannerButton, { backgroundColor: theme.colors.primary }]}
-			>
-				<Text style={[styles.pushBannerButtonText, { color: theme.colors.almostWhite, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{t('home.banners.push.action')}</Text>
-			</Pressable>
-			<Pressable onPress={dismissBanner} hitSlop={8}>
-				<FontAwesome6 name="xmark" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
-			</Pressable>
-		</View>
+		<QPCtaCard
+			icon="bell"
+			title={t('home.banners.push.text')}
+			cta={t('home.banners.push.action')}
+			onPress={() => { enablePush(); dismissBanner() }}
+			onDismiss={dismissBanner}
+			dismissLabel={t('common.actions.close')}
+			style={styles.banner}
+		/>
 	)
 }
 
@@ -190,7 +163,6 @@ const Home = ({ navigation }: HomeProps) => {
 	// Context
 	const { theme } = useTheme()
 	const containerStyles = useContainerStyles(theme)
-	const textStyles = useTextStyles(theme)
 	// La barra inferior emulada flota sobre el contenido: su hueco se suma aquí (0 en iOS 26+)
 	const contentPadding = useContentPadding(20 + useTabBarClearance())
 
@@ -257,16 +229,16 @@ const Home = ({ navigation }: HomeProps) => {
 				<ActionButtons navigation={navigation} pageProgress={balancePageProgress} />
 
 				{kycPrompt.shouldShowBanner
-					? <KycPromptBanner theme={theme} navigation={navigation} prompt={kycPrompt} />
-					: <PushPromptBanner theme={theme} />}
+					? <KycPromptBanner navigation={navigation} prompt={kycPrompt} />
+					: <PushPromptBanner />}
 
 				<View style={styles.section}>
 					<QPSectionHeader title={t('home.sections.quickPay')} subtitle={t('common.actions.seeAll')} iconName="arrow-right" onPress={() => navigation.navigate(ROUTES.SEND)} />
-					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 0 }}>
-						<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-							<Pressable onPress={() => navigation.navigate(ROUTES.SEND)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-								<View style={{ backgroundColor: theme.colors.elevation, height: 56, width: 56, borderRadius: 28, justifyContent: 'center', alignItems: 'center' }}>
-									<FontAwesome6 name="plus" size={24} color={theme.colors.primary} iconStyle="solid" />
+					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.noPadding}>
+						<View style={styles.quickPayRow}>
+							<Pressable onPress={() => navigation.navigate(ROUTES.SEND)} style={styles.quickPayRow}>
+								<View style={[styles.quickPayAdd, { backgroundColor: theme.isDark ? theme.colors.elevation : tint(theme, 'primary') }]}>
+									<QPIcon name="plus" size={24} color={theme.colors.primaryInk} />
 								</View>
 								{latestSentTransfersUsers.length === 0 && (
 									<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }}>{t('home.quickPay.sendFirst')}</Text>
@@ -282,14 +254,14 @@ const Home = ({ navigation }: HomeProps) => {
 				</View>
 
 				<View style={styles.section}>
-					<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-						<Text style={[textStyles.h5, { color: theme.colors.tertiaryText }]}>{t('home.sections.latestTransactions')}</Text>
-						{latestTransactions.length > 0 && (
-							<Pressable onPress={() => navigation.navigate(ROUTES.TRANSACTIONS, { showSearch: true })} hitSlop={8}>
-								<FontAwesome6 name="magnifying-glass" size={16} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPSectionHeader
+						title={t('home.sections.latestTransactions')}
+						action={latestTransactions.length > 0 ? (
+							<Pressable onPress={() => navigation.navigate(ROUTES.TRANSACTIONS, { showSearch: true })} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.actions.search')}>
+								<QPIcon name="magnifying-glass" size={16} color={theme.colors.primaryInk} />
 							</Pressable>
-						)}
-					</View>
+						) : undefined}
+					/>
 					{/* Sin «Ver todas» debajo: la lupa de la cabecera ya abre el histórico */}
 					{latestTransactions.length > 0 ? (
 						<View>
@@ -327,7 +299,7 @@ const Home = ({ navigation }: HomeProps) => {
 						<ServiceCard
 							icon="mobile-screen"
 							title={t('home.services.topups')}
-							iconColor="#10B981"
+							tone="success"
 							onPress={() => navigation.navigate(ROUTES.PHONE_TOPUP_INDEX)}
 							theme={theme}
 						/>
@@ -335,7 +307,7 @@ const Home = ({ navigation }: HomeProps) => {
 							<ServiceCard
 								icon="gift"
 								title={t('home.services.giftCards')}
-								iconColor="#8B5CF6"
+								tone="primary"
 								onPress={() => navigation.navigate(ROUTES.STORE_SCREEN)}
 								theme={theme}
 							/>
@@ -343,21 +315,21 @@ const Home = ({ navigation }: HomeProps) => {
 						<ServiceCard
 							icon="chart-line"
 							title={t('home.services.crypto')}
-							iconColor="#F59E0B"
+							tone="warning"
 							onPress={() => navigation.navigate(ROUTES.CRYPTO_SCREEN)}
 							theme={theme}
 						/>
 						<ServiceCard
 							icon="building-columns"
 							title={t('home.services.p2p')}
-							iconColor={theme.colors.primary}
+							tone="info"
 							onPress={() => navigation.navigate(ROUTES.P2P_SCREEN)}
 							theme={theme}
 						/>
 						<ServiceCard
 							icon="puzzle-piece"
 							title={t('home.services.miniApps')}
-							iconColor="#EC4899"
+							tone="primary"
 							onPress={() => navigation.navigate(ROUTES.MINIAPPS)}
 							theme={theme}
 						/>
@@ -416,27 +388,43 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	section: {
-		marginVertical: 10,
+		marginVertical: 12,
 		gap: 8,
 	},
-	// Service Cards
+	banner: {
+		marginVertical: 8,
+	},
+	noPadding: {
+		paddingHorizontal: 0,
+	},
+	quickPayRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 12,
+	},
+	quickPayAdd: {
+		width: 56,
+		height: 56,
+		borderRadius: 28,
+		justifyContent: 'center',
+		alignItems: 'center',
+	},
 	watchlistGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 10,
+		gap: 12,
 	},
+	// Service Cards
 	serviceCardsContainer: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 10,
+		gap: 12,
 	},
 	serviceCard: {
 		flexBasis: (Platform.OS === 'ios' && Platform.isPad) ? '22%' : '46%',
 		flexGrow: 1,
-		borderRadius: 12,
-		padding: 14,
 		alignItems: 'center',
-		gap: 10,
+		gap: 8,
 	},
 	serviceCardIcon: {
 		width: 48,
@@ -445,35 +433,11 @@ const styles = StyleSheet.create({
 		justifyContent: 'center',
 		alignItems: 'center',
 	},
-	serviceCardTitle: {},
 	blogGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
 		gap: 12,
 	},
-	// Push banner
-	pushBanner: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		borderRadius: 12,
-		padding: 12,
-		marginVertical: 10,
-		gap: 10,
-	},
-	pushBannerIcon: {
-		width: 36,
-		height: 36,
-		borderRadius: 18,
-		justifyContent: 'center',
-		alignItems: 'center',
-	},
-	pushBannerText: {},
-	pushBannerButton: {
-		borderRadius: 8,
-		paddingHorizontal: 12,
-		paddingVertical: 6,
-	},
-	pushBannerButtonText: {},
 })
 
 export default Home

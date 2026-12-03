@@ -1,13 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
+import type { IconName } from '../../../../ui/icons/map'
 
 import { useTheme } from '../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../theme/themeUtils'
+import { surfaceCard, useTextStyles } from '../../../../theme/themeUtils'
 
 type Props = {
 	label: string
-	icon: FontAwesome6SolidIconName
+	icon: IconName
 	/** Disponible ahora mismo. */
 	available: bigint
 	/** Total de la bolsa. 0 = la cuenta no tiene nada de este recurso. */
@@ -31,9 +31,9 @@ const ResourceGauge = ({ label, icon, available, total, totalLabel, tint }: Prop
 	const width = `${Math.max(0, Math.min(100, Math.round(ratio * 100)))}%` as const
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+		<View style={[surfaceCard(theme), styles.card]}>
 			<View style={styles.head}>
-				<FontAwesome6 name={icon} size={13} color={tint} iconStyle="solid" />
+				<QPIcon name={icon} size={14} color={tint} />
 				<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{label}</Text>
 			</View>
 			<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{available.toLocaleString()}</Text>
@@ -46,10 +46,10 @@ const ResourceGauge = ({ label, icon, available, total, totalLabel, tint }: Prop
 }
 
 const styles = StyleSheet.create({
-	card: { flex: 1, borderRadius: 14, borderCurve: 'continuous', padding: 14, gap: 4 },
+	card: { flex: 1, padding: 12, gap: 4 },
 	head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-	track: { height: 5, borderRadius: 3, overflow: 'hidden', marginTop: 8 },
-	fill: { height: 5, borderRadius: 3 },
+	track: { height: 6, borderRadius: 999, overflow: 'hidden', marginTop: 8 },
+	fill: { height: 6, borderRadius: 999 },
 })
 
 export default ResourceGauge

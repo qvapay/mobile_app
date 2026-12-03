@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next'
 import QPPressable from './particles/QPPressable'
 
 import QPInput from './particles/QPInput'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 import { countries } from '../labels/countries'
-import { createContainerStyles } from '../theme/themeUtils'
+import { createContainerStyles, tint } from '../theme/themeUtils'
 
 // Tipos
 import type { Theme } from '../theme/ThemeContext'
@@ -28,8 +28,7 @@ type CountryPickerModalProps = {
 /**
  * Searchable country picker modal used by phone-entry forms (embedded by
  * QPPhoneInput). Filters the static `labels/countries` list by name or ISO
- * code as the user types; the selected row is highlighted in the primary
- * color. Fully controlled — search text and selection live in the caller
+ * code as the user types; the selected row carries the brand tint and a check. Fully controlled — search text and selection live in the caller
  * (QPPhoneInput manages both internally). Slides up over a dimmed backdrop.
  * `theme`/`textStyles` are injected by the caller instead of read from context.
  *
@@ -61,12 +60,15 @@ const CountryPickerModal = ({ visible, country, countrySearch, onChangeSearch, o
 		return (
 			<QPPressable
 				variant="opacity"
-				style={[styles.countryItem, { backgroundColor: selected ? theme.colors.primary : theme.colors.background }]}
+				style={[styles.countryItem, { backgroundColor: selected ? tint(theme, 'primary') : theme.colors.background }]}
 				onPress={() => onSelect(c.code)}
+				accessibilityRole="button"
+				accessibilityState={{ selected }}
 			>
-				<Text style={[styles.countryItemText, { color: selected ? theme.colors.buttonText : theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.regular }]}>
+				<Text style={[styles.countryItemText, { color: selected ? theme.colors.primaryInk : theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: selected ? theme.typography.fontFamily.medium : theme.typography.fontFamily.regular }]}>
 					{c.name} ({c.dial_code})
 				</Text>
+				{selected && <QPIcon name="check" size={16} color={theme.colors.primaryInk} />}
 			</QPPressable>
 		)
 	}, [country, theme, onSelect])
@@ -77,8 +79,8 @@ const CountryPickerModal = ({ visible, country, countrySearch, onChangeSearch, o
 				<QPModalCard style={styles.modalContent}>
 					<View style={styles.modalHeader}>
 						<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('ui.countryPickerModal.title')}</Text>
-						<QPPressable onPress={onClose}>
-							<FontAwesome6 name="circle-xmark" size={24} color={theme.colors.secondaryText} />
+						<QPPressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
+							<QPIcon name="xmark" size={20} color={theme.colors.secondaryText} />
 						</QPPressable>
 					</View>
 					<QPInput
@@ -117,15 +119,20 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		alignItems: 'center',
-		marginBottom: 10,
+		marginBottom: 12,
 	},
 	countryItem: {
-		paddingVertical: 15,
-		paddingHorizontal: 20,
-		borderRadius: 10,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: 8,
+		paddingVertical: 12,
+		paddingHorizontal: 16,
+		borderRadius: 8,
 		marginBottom: 8,
 	},
 	countryItemText: {
+		flexShrink: 1,
 	},
 })
 

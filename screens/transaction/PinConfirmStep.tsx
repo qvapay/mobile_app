@@ -1,9 +1,9 @@
 import { View, Text } from 'react-native'
-import { SurfaceHost } from '../../ui/SurfaceContext'
 import { useTranslation } from 'react-i18next'
 import type { RefObject } from 'react'
 
 import QPSwitch from '../../ui/particles/QPSwitch'
+import QPCard from '../../ui/particles/QPCard'
 import QPCodeInput, { type QPCodeInputHandle } from '../../ui/particles/QPCodeInput'
 
 import type { TwoFactorMethod } from '../../hooks/usePinEntry'
@@ -44,20 +44,19 @@ type PinConfirmStepProps = {
  * @param [props.onBoxFocus] - Box focus callback (e.g. scroll-into-view).
  * @param [props.codeInputRef] - Ref to QPCodeInput ({ focus(index) }).
  */
-const PinConfirmStep = ({ pin, onChangePin, codeLength, twoFactorMethod, hasOTP, sendingPin, onMethodToggle, onRequestPin, onBoxFocus, codeInputRef, theme, textStyles, containerStyles }: PinConfirmStepProps) => {
+const PinConfirmStep = ({ pin, onChangePin, codeLength, twoFactorMethod, hasOTP, sendingPin, onMethodToggle, onRequestPin, onBoxFocus, codeInputRef, theme, textStyles }: PinConfirmStepProps) => {
 
 	const { t } = useTranslation()
 
 	return (
-	<View style={[containerStyles.card, { marginTop: 0 }]}>
-		<SurfaceHost tone="surface">
+	<QPCard style={{ marginBottom: theme.spacing.sm }}>
 
-			<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+			<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.sm }}>
 				<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>
 					{twoFactorMethod === 'pin' ? t('transactions.pinConfirm.enterPin') : t('transactions.pinConfirm.enterOtp')}
 				</Text>
 				{twoFactorMethod === 'pin' && (
-					<Text onPress={onRequestPin} style={[textStyles.h6, { color: theme.colors.primary, opacity: sendingPin ? 0.5 : 1 }]} disabled={sendingPin}>
+					<Text onPress={onRequestPin} style={[textStyles.h6, { color: theme.colors.primaryInk, opacity: sendingPin ? 0.5 : 1 }]} disabled={sendingPin}>
 						{sendingPin ? t('transactions.pinConfirm.sending') : t('transactions.pinConfirm.requestPin')}
 					</Text>
 				)}
@@ -75,7 +74,7 @@ const PinConfirmStep = ({ pin, onChangePin, codeLength, twoFactorMethod, hasOTP,
 				/>
 			)}
 
-			<View style={{ marginVertical: 20 }}>
+			<View style={{ marginVertical: theme.spacing.mdl }}>
 				<QPCodeInput
 					key={twoFactorMethod}
 					ref={codeInputRef}
@@ -86,8 +85,7 @@ const PinConfirmStep = ({ pin, onChangePin, codeLength, twoFactorMethod, hasOTP,
 					onBoxFocus={onBoxFocus}
 				/>
 			</View>
-		</SurfaceHost>
-	</View>
+	</QPCard>
 	)
 }
 

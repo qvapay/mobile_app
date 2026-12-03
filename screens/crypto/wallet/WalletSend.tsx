@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Clipboard from '@react-native-clipboard/clipboard'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { monoFont, scaleType, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { hexToRgba, monoFont, rowDivider, scaleType, tint, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -26,6 +26,7 @@ import { useSettings } from '../../../settings/SettingsContext'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
 import QPKeyboardAvoidingView from '../../../ui/QPKeyboardAvoidingView'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
@@ -180,12 +181,12 @@ const WalletSend = ({ navigation, route }: Props) => {
 		return (
 			<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.pickerContent} showsVerticalScrollIndicator={false}>
 				<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>{t('crypto.wallet.send.pickTitle')}</Text>
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+				<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
 					{sendable.map((item: AssetView, index) => (
 						<QPPressable
 							key={item.id}
 							onPress={() => navigation.setParams({ assetId: item.id })}
-							style={[styles.pickerRow, index < sendable.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}
+							style={[styles.pickerRow, rowDivider(theme, index === sendable.length - 1)]}
 						>
 							<QPAssetIcon logoTick={item.logoTick} networkTick={item.networkTick} size={36} />
 							<View style={styles.pickerInfo}>
@@ -195,7 +196,7 @@ const WalletSend = ({ navigation, route }: Props) => {
 							<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{showBalance ? item.amountLabel : '••••'}</Text>
 						</QPPressable>
 					))}
-				</View>
+				</QPCard>
 			</ScrollView>
 		)
 	}
@@ -204,24 +205,26 @@ const WalletSend = ({ navigation, route }: Props) => {
 		? Number(formatUnits(amountUnits, asset.decimals)) * prices[asset.priceTick]
 		: asset.stable && amountUnits !== null && !amountError ? Number(formatUnits(amountUnits, asset.decimals)) : null
 
+	// Campo sobre la página: superficie, radio de control y contorno `lineStrong` en claro
+	const fieldBox = [{ backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.card }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.colors.lineStrong }]
 	const amountTextStyle = { fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xxl }
 
 	return (
 		<QPKeyboardAvoidingView style={containerStyles.subContainer}>
 			<ScrollView ref={scrollRef} onLayout={revealAmountError} style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-				<QPPressable onPress={() => navigation.setParams({ assetId: undefined })} style={[styles.assetChip, { backgroundColor: theme.colors.surface }]} accessibilityRole="button">
+				<QPPressable onPress={() => navigation.setParams({ assetId: undefined })} style={[styles.assetChip, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.full }]} accessibilityRole="button">
 					<QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={28} />
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{asset.symbol}</Text>
 					<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{asset.chainName}</Text>
-					<FontAwesome6 name="chevron-down" size={11} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="chevron-down" size={11} color={theme.colors.secondaryText} />
 				</QPPressable>
 
 				{tronBlocked && <TronControlWarning controllers={tronControllers} />}
 
 				{/* Destino */}
 				<Text style={[textStyles.h5, styles.label, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.send.toLabel')}</Text>
-				<View style={[styles.field, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+				<View style={[styles.field, fieldBox]}>
 					<TextInput
 						style={[styles.input, textStyles.h5, { color: theme.colors.primaryText, lineHeight: scaleType(theme, 22) }, monoFont(theme, textStyles.h5)]}
 						// Dirección resaltada (6+6 en primary): SIEMPRE Text anidado, nunca `value`;
@@ -229,7 +232,7 @@ const WalletSend = ({ navigation, route }: Props) => {
 						onChangeText={setTo}
 						placeholder={addressPlaceholder(asset.kind)}
 						// Muy tenue (~40 %): es solo una pista de la forma, no compite con lo que se pega
-						placeholderTextColor={theme.colors.placeholder + '66'}
+						placeholderTextColor={hexToRgba(theme.colors.placeholder, 0.4)}
 						autoCapitalize="none"
 						autoCorrect={false}
 						spellCheck={false}
@@ -239,18 +242,18 @@ const WalletSend = ({ navigation, route }: Props) => {
 						submitBehavior="blurAndSubmit"
 						returnKeyType="done"
 					>
-						<Text>{toParts ? <AddressSpans parts={toParts} color={theme.colors.primary} /> : to}</Text>
+						<Text>{toParts ? <AddressSpans parts={toParts} color={theme.colors.primaryInk} /> : to}</Text>
 					</TextInput>
 					<View style={styles.fieldActions}>
 						<Pressable onPress={paste} hitSlop={8} style={styles.fieldAction} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.paste')}>
-							<FontAwesome6 name="paste" size={16} color={theme.colors.primary} iconStyle="solid" />
+							<QPIcon name="paste" size={16} color={theme.colors.primaryInk} />
 						</Pressable>
 						<Pressable onPress={scan} hitSlop={8} style={styles.fieldAction} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.scan')}>
-							<FontAwesome6 name="qrcode" size={16} color={theme.colors.primary} iconStyle="solid" />
+							<QPIcon name="qrcode" size={16} color={theme.colors.primaryInk} />
 						</Pressable>
 					</View>
 				</View>
-				<Text style={[textStyles.h6, styles.fieldError, { color: theme.colors.danger }]}>{toError ?? ' '}</Text>
+				<Text style={[textStyles.h6, styles.fieldError, { color: theme.colors.dangerText }]}>{toError ?? ' '}</Text>
 
 				{/* Cantidad */}
 				<View style={styles.amountHeader}>
@@ -259,7 +262,7 @@ const WalletSend = ({ navigation, route }: Props) => {
 						{t('crypto.wallet.send.available', { amount: showBalance ? asset.amountLabel : '••••', symbol: asset.symbol })}
 					</Text>
 				</View>
-				<View style={[styles.field, styles.amountField, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+				<View style={[styles.field, styles.amountField, fieldBox]}>
 					<View style={styles.amountInput}>
 						{/* Placeholder propio (no el nativo): iOS recorta `attributedPlaceholder` por
 						    arriba con fuentes grandes. Mismo arreglo que QPAmountCard */}
@@ -276,19 +279,19 @@ const WalletSend = ({ navigation, route }: Props) => {
 					</View>
 					{usdToggle ? (
 						// La unidad ES el conmutador: tocar el tick alterna token ⇄ USD
-						<Pressable onPress={toggleMode} hitSlop={8} style={[styles.unitToggle, { backgroundColor: theme.colors.primary + '12' }]} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.switchUnit', { symbol: asset.symbol })} testID="wallet-send-toggle-unit">
+						<Pressable onPress={toggleMode} hitSlop={8} style={[styles.unitToggle, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.switchUnit', { symbol: asset.symbol })} testID="wallet-send-toggle-unit">
 							<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{activeMode === 'usd' ? 'USD' : asset.symbol}</Text>
-							<FontAwesome6 name="arrows-up-down" size={11} color={theme.colors.primary} iconStyle="solid" />
+							<QPIcon name="arrows-up-down" size={12} color={theme.colors.primaryInk} />
 						</Pressable>
 					) : (
 						<Text style={[textStyles.h4, { color: theme.colors.secondaryText }]}>{asset.symbol}</Text>
 					)}
-					<Pressable onPress={setMax} hitSlop={8} style={[styles.max, { backgroundColor: theme.colors.primary + '18' }]} accessibilityRole="button">
-						<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.send.max')}</Text>
+					<Pressable onPress={setMax} hitSlop={8} style={[styles.max, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]} accessibilityRole="button">
+						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.send.max')}</Text>
 					</Pressable>
 				</View>
 				<View style={styles.amountFooter}>
-					<Text style={[textStyles.h6, { color: theme.colors.danger }]}>{amountError ?? ' '}</Text>
+					<Text style={[textStyles.h6, { color: theme.colors.dangerText }]}>{amountError ?? ' '}</Text>
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>
 						{activeMode === 'usd'
 							? `≈ ${amountUnits !== null && !amountError ? displayAmount(formatUnits(amountUnits, asset.decimals)) : '0'} ${asset.symbol}`
@@ -312,18 +315,17 @@ const parseUnitsSafe = (decimal: string, decimals: number): bigint => {
 }
 
 const styles = StyleSheet.create({
-	pickerContent: { gap: 14, paddingBottom: 40 },
-	card: { borderRadius: 14, paddingHorizontal: 12 },
+	pickerContent: { gap: 16, paddingBottom: 40 },
 	pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 	pickerInfo: { flex: 1 },
 	scroll: { flex: 1 },
 	content: { paddingTop: 4, paddingBottom: 16 },
 	footer: { paddingTop: 8, paddingBottom: 24 },
-	assetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, alignSelf: 'center', marginBottom: 18 },
-	label: { marginBottom: 6 },
+	assetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 16, alignSelf: 'center', marginBottom: 20 },
+	label: { marginBottom: 8 },
 	// Fila centrada: con una línea el texto queda a la altura de los iconos, y si la
 	// dirección parte en dos los iconos siguen al centro del bloque
-	field: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, paddingLeft: 14, paddingRight: 6, minHeight: 52, gap: 6 },
+	field: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 8, minHeight: 52, gap: 6 },
 	// Padding explícito: el TextInput multiline de iOS mete su propio inset arriba y
 	// descuadra la primera línea; lineHeight fijo para que una o dos líneas midan lo esperado
 	input: { flex: 1, paddingTop: 14, paddingBottom: 14, textAlignVertical: 'center' },
@@ -334,8 +336,8 @@ const styles = StyleSheet.create({
 	amountField: { alignItems: 'center', paddingVertical: 10, paddingRight: 10 },
 	amountInput: { flex: 1, minWidth: 60, justifyContent: 'center' },
 	amountPlaceholder: { position: 'absolute', left: 0, right: 0 },
-	max: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, marginLeft: 4 },
-	unitToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, borderCurve: 'continuous' },
+	max: { paddingHorizontal: 12, paddingVertical: 6, marginLeft: 4 },
+	unitToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6 },
 	amountFooter: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 18, marginTop: 6 },
 })
 

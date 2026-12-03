@@ -2,7 +2,7 @@
 	"index": {
 		"generateButton": "Generate deposit",
 		"amountPlaceholder": "Amount to deposit",
-		"selectCoinLabel": "Select coin:",
+		"selectCoinLabel": "Select coin",
 		"selectCoinPlaceholder": "Select coin",
 		"loadingCoins": "Loading coins...",
 		"cardPillLabel": "Card",
@@ -39,7 +39,7 @@
 		}
 	},
 	"feeMode": {
-		"title": "Deposit fee:",
+		"title": "Deposit fee",
 		"onTopTitle": "Fee on top",
 		"includedTitle": "Fee included",
 		"preview": "You pay ${{pays}} · you receive ${{credited}}",
@@ -117,7 +117,7 @@
 			"BANDECPREPAGO": "you transfer to the prepaid card the offer indicates",
 			"default": "you pay as the offer indicates"
 		},
-		"requirementsTitle": "Requirements to take these offers:",
+		"requirementsTitle": "Requirements to take these offers",
 		"met": "you meet it",
 		"notMetShort": "you don't meet it",
 		"notMet": "You don't meet yet: {{list}}. You can see them, but not take them for now.",

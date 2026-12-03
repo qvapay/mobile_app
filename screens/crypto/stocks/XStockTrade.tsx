@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 import { useTheme } from '../../../theme/ThemeContext'
 import { useContainerStyles } from '../../../theme/themeUtils'
@@ -12,6 +12,7 @@ import { useWallet } from '../../../wallet/WalletContext'
 import { ROUTES } from '../../../routes'
 import QPButton from '../../../ui/particles/QPButton'
 import QPFitText from '../../../ui/particles/QPFitText'
+import QPChip from '../../../ui/particles/QPChip'
 import { applyKeypadKey } from '../../keypad/keypadAmount'
 import { displayAmount, formatUnits } from '../../../wallet/chains/units'
 import { xStockByMint, XSTOCK_DECIMALS } from '../../../wallet/xstocks'
@@ -156,7 +157,7 @@ const XStockTrade = ({ navigation, route }: Props) => {
 	const canReview = !problem && !!jupiter && !quoteQuery.isFetching
 
 	return (
-		<View style={[containerStyles.subContainer, { paddingBottom: insets.bottom + 12 }]}>
+		<View style={[containerStyles.subContainer, { paddingBottom: insets.bottom + theme.spacing.smd }]}>
 			{/* Cabecera: qué acción y cuánto hay disponible */}
 			<View style={styles.top}>
 				<StockLogo stock={stock} size={36} />
@@ -176,9 +177,7 @@ const XStockTrade = ({ navigation, route }: Props) => {
 					{problem ?? (regionBlocked ? t('crypto.xstocks.trade.region') : receiveLine ?? estimate ?? ' ')}
 				</Text>
 				{side === 'sell' && (position?.raw ?? 0n) > 0n && (
-					<Pressable onPress={onSellAll} hitSlop={8} style={[styles.chip, { borderColor: sellAll ? theme.colors.primary : theme.colors.border }]}>
-						<Text style={{ color: sellAll ? theme.colors.primary : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.trade.sellAll')}</Text>
-					</Pressable>
+					<QPChip label={t('crypto.xstocks.trade.sellAll')} selected={sellAll} onPress={onSellAll} style={styles.chip} />
 				)}
 			</View>
 
@@ -196,7 +195,7 @@ const XStockTrade = ({ navigation, route }: Props) => {
 						{row.map(key => (
 							<Pressable key={key} onPress={() => onKey(key)} style={({ pressed }) => [styles.key, pressed && { backgroundColor: theme.colors.surface }]} accessibilityRole="button" accessibilityLabel={key === 'backspace' ? t('keypad.a11y.deleteKeyLabel') : key}>
 								{key === 'backspace'
-									? <FontAwesome6 name="delete-left" size={22} color={theme.colors.primaryText} iconStyle="solid" />
+									? <QPIcon name="delete-left" size={22} color={theme.colors.primaryText} />
 									: <Text style={{ color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xxl, fontFamily: theme.typography.fontFamily.medium }}>{key}</Text>}
 							</Pressable>
 						))}
@@ -206,7 +205,7 @@ const XStockTrade = ({ navigation, route }: Props) => {
 
 			<QPButton title={t(side === 'buy' ? 'crypto.xstocks.trade.reviewBuy' : 'crypto.xstocks.trade.reviewSell')} onPress={onReview} disabled={!canReview} loading={quoteQuery.isFetching && usd > 0 && !problem} />
 
-			<RiskSheet visible={riskOpen} onClose={() => setRiskOpen(false)} onAccept={onAcceptRisks} theme={theme} />
+			<RiskSheet visible={riskOpen} onClose={() => setRiskOpen(false)} onAccept={onAcceptRisks} />
 		</View>
 	)
 }
@@ -227,10 +226,7 @@ const styles = StyleSheet.create({
 		textAlign: 'center',
 	},
 	chip: {
-		borderWidth: 1,
-		borderRadius: 999,
-		paddingHorizontal: 12,
-		paddingVertical: 5,
+		alignSelf: 'center',
 		marginTop: 4,
 	},
 	fee: {

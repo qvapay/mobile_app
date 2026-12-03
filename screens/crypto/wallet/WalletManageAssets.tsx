@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 // ScrollView de Gesture Handler: coordina su scroll con el pan de las asas de orden
 import { ScrollView } from 'react-native-gesture-handler'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { rowDivider, surfaceCard, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { isAssetVisible, isHouseToken } from '../../../wallet/assets'
@@ -19,6 +19,7 @@ import { useSettings } from '../../../settings/SettingsContext'
 
 // UI
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
+import QPCard from '../../../ui/particles/QPCard'
 import AssetOrderList, { ASSET_ORDER_ROW_HEIGHT } from './components/AssetOrderList'
 
 /**
@@ -58,30 +59,30 @@ const WalletManageAssets = () => {
 			<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.manage.subtitle')}</Text>
 
 			{/* Dust: entradas de menos de $0.01 (spam / address poisoning) fuera de la actividad */}
-			<View style={[styles.card, styles.dustCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+			<QPCard style={styles.dustCard}>
 				<View style={styles.info}>
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('crypto.wallet.manage.hideDust')}</Text>
 					<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{t('crypto.wallet.manage.hideDustHint')}</Text>
 				</View>
 				<Switch value={hideDust} onValueChange={value => { updateSetting('crypto', 'hideDust', value) }} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.primary }} />
-			</View>
+			</QPCard>
 
 			{/* Orden de la home de la wallet */}
 			{orderable.length > 1 && (
 				<View style={styles.group}>
 					<View style={styles.orderHeader}>
-						<Text style={[styles.groupTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>
-							{t('crypto.wallet.manage.orderTitle').toUpperCase()}
+						<Text style={[textStyles.kicker, styles.groupTitle, { color: theme.colors.secondaryText }]}>
+							{t('crypto.wallet.manage.orderTitle')}
 						</Text>
 						{order.length > 0 ? (
 							<Pressable onPress={() => setAssetOrder([])} hitSlop={8} accessibilityRole="button" testID="wallet-manage-order-reset">
-								<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.manage.orderReset')}</Text>
+								<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.manage.orderReset')}</Text>
 							</Pressable>
 						) : (
 							<Text style={{ color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.manage.orderAuto')}</Text>
 						)}
 					</View>
-					<View style={[styles.orderCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+					<View style={surfaceCard(theme)}>
 						{!!house && (
 							<View style={styles.pinnedRow} accessible accessibilityLabel={`${house.symbol} · ${t('crypto.wallet.manage.orderPinned')}`}>
 								<QPAssetIcon logoTick={house.logoTick} networkTick={house.networkTick} size={34} />
@@ -90,7 +91,7 @@ const WalletManageAssets = () => {
 									<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.manage.orderPinned')}</Text>
 								</View>
 								<View style={styles.pin}>
-									<FontAwesome6 name="thumbtack" size={13} color={theme.colors.tertiaryText} iconStyle="solid" />
+									<QPIcon name="thumbtack" size={14} color={theme.colors.tertiaryText} />
 								</View>
 							</View>
 						)}
@@ -104,12 +105,12 @@ const WalletManageAssets = () => {
 
 			{groups.map(group => (
 				<View key={group[0].chainKey} style={styles.group}>
-					<Text style={[styles.groupTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>
-						{group[0].chainName.toUpperCase()}
+					<Text style={[textStyles.kicker, styles.groupTitle, { color: theme.colors.secondaryText }]}>
+						{group[0].chainName}
 					</Text>
-					<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+					<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
 						{group.map((asset, index) => (
-							<View key={asset.id} style={[styles.row, index < group.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
+							<View key={asset.id} style={[styles.row, rowDivider(theme, index === group.length - 1)]}>
 								<QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={34} />
 								<View style={styles.info}>
 									<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{asset.symbol}</Text>
@@ -125,7 +126,7 @@ const WalletManageAssets = () => {
 								/>
 							</View>
 						))}
-					</View>
+					</QPCard>
 				</View>
 			))}
 		</ScrollView>
@@ -134,14 +135,12 @@ const WalletManageAssets = () => {
 
 const styles = StyleSheet.create({
 	content: { gap: 16, paddingBottom: 40 },
-	group: { gap: 6 },
-	groupTitle: { letterSpacing: 0.6, marginLeft: 4 },
-	card: { borderRadius: 14, paddingHorizontal: 12 },
-	dustCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+	group: { gap: 8 },
+	groupTitle: { marginLeft: 4 },
+	dustCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 	info: { flex: 1 },
 	orderHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: 4 },
-	orderCard: { borderRadius: 14, borderCurve: 'continuous' },
 	pinnedRow: { height: ASSET_ORDER_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 },
 	pin: { width: 40, alignItems: 'center' },
 	orderHint: { marginLeft: 4 },

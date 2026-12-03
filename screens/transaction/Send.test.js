@@ -32,7 +32,6 @@ jest.mock('../../api/userApi', () => ({
 jest.mock('../../api/transferApi', () => ({
 	transferApi: { getLatestSentTransfers: jest.fn() },
 }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 
 import React from 'react'

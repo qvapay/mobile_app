@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import { StyleSheet, View } from 'react-native'
+import QPIcon from '../../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../../theme/ThemeContext'
@@ -7,6 +7,7 @@ import { useTextStyles } from '../../../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../../../ui/particles/QPButton'
+import QPNotice from '../../../../../ui/particles/QPNotice'
 import QPFitText from '../../../../../ui/particles/QPFitText'
 import SwapDetails from './SwapDetails'
 import type { SwapDetailRow } from './SwapDetails'
@@ -60,18 +61,15 @@ const SwapReviewSheet = ({ visible, title, from, to, rate, badge, rows, notice, 
 		<SwapSheet visible={visible} title={title} onClose={onClose} dismissable={!busy} avoidKeyboard>
 			<QPSheetScroll contentContainerStyle={styles.content}>
 				{side(from)}
-				<View style={[styles.arrow, { backgroundColor: theme.colors.surface }]}>
-					<FontAwesome6 name="arrow-down" size={13} color={theme.colors.secondaryText} iconStyle="solid" />
+				<View style={[styles.arrow, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.control }]}>
+					<QPIcon name="arrow-down" size={13} color={theme.colors.secondaryText} />
 				</View>
 				{side(to)}
 
-				<View style={[styles.divider, { backgroundColor: theme.colors.border + '60' }]} />
+				<View style={[styles.divider, { backgroundColor: theme.colors.line }]} />
 				<SwapDetails rate={rate} badge={badge} rows={rows} collapsible={false} />
 
-				<View style={[styles.notice, { backgroundColor: theme.colors.primary + '12' }]}>
-					<FontAwesome6 name="shield-halved" size={13} color={theme.colors.primary} iconStyle="solid" style={styles.noticeIcon} />
-					<Text style={[styles.noticeText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]}>{notice}</Text>
-				</View>
+				<QPNotice tone="info" icon="shield-halved">{notice}</QPNotice>
 
 				{children}
 
@@ -84,16 +82,13 @@ const SwapReviewSheet = ({ visible, title, from, to, rate, badge, rows, notice, 
 }
 
 const styles = StyleSheet.create({
-	content: { gap: 10, paddingBottom: 4 },
+	content: { gap: 12, paddingBottom: 4 },
 	side: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
 	sideAmount: { flexShrink: 1 },
 	// `alignSelf` explícito: con ancho fijo en una columna, el elemento se va al borde
-	arrow: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+	arrow: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
 	divider: { height: StyleSheet.hairlineWidth, marginVertical: 4 },
-	notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	noticeIcon: { marginTop: 2 },
-	noticeText: { flex: 1 },
-	actions: { marginTop: 6 },
+	actions: { marginTop: 4 },
 })
 
 export default SwapReviewSheet

@@ -105,21 +105,20 @@ const SendSuccess = ({ navigation, route }: Props) => {
 			<View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
 				<LottieView source={require('../../assets/lotties/completed.json')} autoPlay loop={false} style={{ width: 500, height: 350 }} />
 				<Text style={textStyles.h2}>{t('transactions.sendSuccess.title')}</Text>
-				<Text style={[textStyles.h6, { textAlign: 'center', paddingHorizontal: 20, color: theme.colors.secondaryText }]}>
+				<Text style={[textStyles.h6, { textAlign: 'center', paddingHorizontal: theme.spacing.mdl, color: theme.colors.secondaryText }]}>
 					{duplicate ? duplicateNotice() : t('transactions.sendSuccess.subtitle')}
 				</Text>
 				{parsedDescription.type === 'sticker' && (
-					<View style={{ marginTop: 20 }}>
+					<View style={{ marginTop: theme.spacing.mdl }}>
 						<TransactionSticker name={parsedDescription.sticker} size={96} />
 					</View>
 				)}
 			</View>
 
-			<View style={[containerStyles.bottomButtonContainer, { paddingBottom: insets.bottom + 16 }]}>
+			<View style={[containerStyles.bottomButtonContainer, { paddingBottom: insets.bottom + theme.spacing.md }]}>
 				<QPButton
 					title={t('transactions.sendSuccess.backHome')}
 					onPress={() => navigation.navigate(ROUTES.MAIN_STACK)}
-					textStyle={{ color: theme.colors.buttonText }}
 				/>
 			</View>
 

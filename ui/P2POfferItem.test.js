@@ -14,7 +14,6 @@ jest.mock('../hooks/OnlineStatusContext', () => ({
 jest.mock('./particles/QPCoin', () => 'QPCoin')
 jest.mock('./particles/QPButton', () => 'QPButton')
 jest.mock('./ProfileContainerHorizontal', () => 'ProfileContainerHorizontal')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPSkeleton', () => 'QPSkeleton')
 jest.mock('sonner-native', () => ({ toast: jest.fn() }))
 
@@ -144,12 +143,12 @@ describe('rendered content', () => {
 		act(() => { row.props.onPress() })
 		expect(msg().props.numberOfLines).toBeUndefined()
 		const bare = renderItem(makeOffer())
-		expect(bare.root.findAllByType('FontAwesome6').some(i => i.props.name === 'message')).toBe(false)
+		expect(bare.root.findAllByType('QPIcon').some(i => i.props.name === 'message')).toBe(false)
 	})
 
 	test('banco solo cuando llega el campo', () => {
 		expect(plainText(renderItem(makeOffer({ bank: 'BANDEC' })))).toContain('BANDEC')
-		expect(renderItem(makeOffer()).root.findAllByType('FontAwesome6').some(i => i.props.name === 'building-columns')).toBe(false)
+		expect(renderItem(makeOffer()).root.findAllByType('QPIcon').some(i => i.props.name === 'building-columns')).toBe(false)
 	})
 })
 
@@ -161,7 +160,7 @@ describe('ofertas por rango', () => {
 		const out = plainText(tree)
 		expect(out).toContain('DisponibleLímites$744.00$20.00 – $200.00')
 		expect(out).not.toContain('Por rango')
-		expect(tree.root.findAllByType('FontAwesome6').some(i => i.props.name === 'chart-pie')).toBe(false)
+		expect(tree.root.findAllByType('QPIcon').some(i => i.props.name === 'chart-pie')).toBe(false)
 		expect(out).toContain('1,030.00') // la tasa sigue siendo receive / amount
 		const bar = tree.root.find(n => n.props.accessibilityRole === 'progressbar')
 		expect(bar.props.accessibilityLabel).toBe('Queda el 62 % de $1,200.00')
@@ -297,7 +296,7 @@ describe('desviación frente al promedio', () => {
 
 	test('venta cara: signo positivo, en rojo', () => {
 		const tree = renderItem(makeOffer({ type: 'sell', amount: '1', receive: '110' }), { marketAverage: AVG })
-		expect(colorOf(tree, '+10.0%')).toBe('#FF6B7D')
+		expect(colorOf(tree, '+10.0%')).toBe('#FF7A8C')
 	})
 
 	test('compra alta conviene a quien vende: verde', () => {

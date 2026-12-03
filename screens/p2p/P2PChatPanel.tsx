@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, ScrollView, TouchableWithoutFeedback, TouchableOpacity, Keyboard, TextInput, Pressable, Animated, Modal, Linking, type ScrollViewInstance } from "react-native"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import FastImage from "@d11/react-native-fast-image"
 import { useTranslation } from "react-i18next"
 
@@ -105,7 +105,7 @@ const P2PChatPanel = ({
 
 			{chatError && (
 				<View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
-					<Text style={[textStyles.h7, { color: theme.colors.danger }]}>{String(chatError)}</Text>
+					<Text style={[textStyles.h7, { color: theme.colors.dangerText }]}>{String(chatError)}</Text>
 				</View>
 			)}
 
@@ -131,7 +131,7 @@ const P2PChatPanel = ({
 			>
 				{messages.length === 0 && !chatLoading ? (
 					<View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, gap: 8 }}>
-						<FontAwesome6 name="shield-halved" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="shield-halved" size={20} color={theme.colors.secondaryText} />
 						<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: "center" }]}>
 							{t('p2p.chat.safetyNotice')}
 						</Text>
@@ -209,12 +209,12 @@ const P2PChatPanel = ({
 									style={[styles.messageBubble, {
 										backgroundColor: mine ? theme.colors.primary : theme.colors.background,
 										maxWidth: "75%",
-										borderRadius: 18,
+										borderRadius: BUBBLE_RADIUS,
 										// Lado apilado aplanado en ambos remitentes; el rabito (4) solo al final del grupo
-										borderTopRightRadius: mine ? (isFirstInGroup ? 18 : 6) : 18,
-										borderBottomRightRadius: mine ? (isLastInGroup ? 4 : 6) : 18,
-										borderTopLeftRadius: mine ? 18 : (isFirstInGroup ? 18 : 6),
-										borderBottomLeftRadius: mine ? 18 : (isLastInGroup ? 4 : 6),
+										borderTopRightRadius: mine ? (isFirstInGroup ? BUBBLE_RADIUS : 6) : BUBBLE_RADIUS,
+										borderBottomRightRadius: mine ? (isLastInGroup ? 4 : 6) : BUBBLE_RADIUS,
+										borderTopLeftRadius: mine ? BUBBLE_RADIUS : (isFirstInGroup ? BUBBLE_RADIUS : 6),
+										borderBottomLeftRadius: mine ? BUBBLE_RADIUS : (isLastInGroup ? 4 : 6),
 										overflow: 'hidden',
 									}]}>
 
@@ -223,7 +223,7 @@ const P2PChatPanel = ({
 										<Pressable onPress={() => Linking.openURL(`${CHAT_MEDIA_BASE_URL}${m.image}`)}>
 											<FastImage
 												source={{ uri: `${CHAT_MEDIA_BASE_URL}${m.image}` }}
-												style={{ width: 200, height: 150, borderRadius: 12, marginBottom: messageText ? 6 : 0 }}
+												style={{ width: 200, height: 150, borderRadius: theme.borderRadius.card, marginBottom: messageText ? 8 : 0 }}
 												resizeMode={FastImage.resizeMode.cover}
 											/>
 										</Pressable>
@@ -234,7 +234,7 @@ const P2PChatPanel = ({
 										<ChatMessageText
 											text={messageText}
 											textStyle={[textStyles.h6, { color: mine ? theme.colors.almostWhite : theme.colors.primaryText, lineHeight: scaleType(theme, 20), textAlign: mine ? "right" : "left" }]}
-											highlightColor={mine ? theme.colors.almostWhite : theme.colors.primary}
+											highlightColor={mine ? theme.colors.almostWhite : theme.colors.primaryInk}
 										/>
 									) : null}
 
@@ -255,26 +255,26 @@ const P2PChatPanel = ({
 
 			{/* Image Preview */}
 			{selectedImage && (
-				<View style={[styles.imagePreviewContainer, { borderTopColor: theme.colors.border }]}>
+				<View style={[styles.imagePreviewContainer, { borderTopColor: theme.colors.line }]}>
 					<FastImage source={{ uri: selectedImage.uri }} style={styles.imagePreview} resizeMode={FastImage.resizeMode.cover} />
 					<Pressable onPress={() => setSelectedImage(null)} style={[styles.imagePreviewClose, { backgroundColor: theme.colors.danger }]}>
-						<FontAwesome6 name="xmark" size={12} color="#fff" iconStyle="solid" />
+						<QPIcon name="xmark" size={12} color="#fff" />
 					</Pressable>
 				</View>
 			)}
 
 			{/* Chat Input - Fixed at bottom */}
 			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-				<View style={[styles.chatInputContainer, !theme.isDark && { borderTopColor: theme.colors.border, borderTopWidth: 0.5 }]}>
+				<View style={[styles.chatInputContainer, !theme.isDark && { borderTopColor: theme.colors.line, borderTopWidth: StyleSheet.hairlineWidth }]}>
 
 					{/* Image picker button */}
 					<Pressable onPress={handlePickImage} style={[styles.mediaButton, { backgroundColor: theme.colors.background }]}>
-						<FontAwesome6 name="image" size={16} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="image" size={16} color={theme.colors.secondaryText} />
 					</Pressable>
 
 					{/* Sticker button */}
 					<Pressable onPress={() => setShowStickerPanel(true)} style={[styles.mediaButton, { backgroundColor: theme.colors.background }]}>
-						<FontAwesome6 name="face-smile" size={16} color={theme.colors.secondaryText} iconStyle="regular" />
+						<QPIcon name="face-smile" size={16} color={theme.colors.secondaryText} />
 					</Pressable>
 
 					<TextInput
@@ -282,7 +282,7 @@ const P2PChatPanel = ({
 						onChangeText={setChatText}
 						placeholder={t('p2p.chat.inputPlaceholder')}
 						placeholderTextColor={theme.colors.placeholder}
-						style={[textStyles.h6, { flex: 1, backgroundColor: theme.colors.background, borderRadius: 14, borderCurve: 'continuous', paddingHorizontal: 16, paddingVertical: 12, maxHeight: 100 }]}
+						style={[textStyles.h6, { flex: 1, backgroundColor: theme.colors.background, borderRadius: theme.borderRadius.card, borderCurve: 'continuous', paddingHorizontal: 16, paddingVertical: 12, maxHeight: 100 }]}
 						multiline
 						textAlignVertical="center"
 					/>
@@ -290,11 +290,11 @@ const P2PChatPanel = ({
 					{/* Send button: image or text */}
 					{selectedImage ? (
 						<Pressable onPress={handleSendImage} disabled={sendingImage} style={[styles.sendButton, { backgroundColor: theme.colors.primary, opacity: sendingImage ? 0.5 : 1 }]}>
-							<FontAwesome6 name="paper-plane" size={16} color={theme.colors.almostBlack} iconStyle="solid" />
+							<QPIcon name="paper-plane" size={16} color={theme.colors.buttonText} />
 						</Pressable>
 					) : (
 						<Pressable onPress={handleSendChat} disabled={(chatText || "").trim().length === 0} style={[styles.sendButton, { backgroundColor: (chatText || "").trim().length === 0 ? theme.colors.background : theme.colors.primary }]}>
-							<FontAwesome6 name="paper-plane" size={16} color={(chatText || "").trim().length === 0 ? theme.colors.secondaryText : theme.colors.almostBlack} iconStyle="solid" />
+							<QPIcon name="paper-plane" size={16} color={(chatText || "").trim().length === 0 ? theme.colors.secondaryText : theme.colors.buttonText} />
 						</Pressable>
 					)}
 				</View>
@@ -307,7 +307,7 @@ const P2PChatPanel = ({
 						<View style={styles.stickerPanelHeader}>
 							<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('p2p.chat.stickersTitle')}</Text>
 							<Pressable onPress={() => setShowStickerPanel(false)}>
-								<FontAwesome6 name="xmark" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
+								<QPIcon name="xmark" size={20} color={theme.colors.secondaryText} />
 							</Pressable>
 						</View>
 
@@ -329,7 +329,7 @@ const P2PChatPanel = ({
 							</ScrollView>
 						) : (
 							<View style={styles.stickerLockedContainer}>
-								<FontAwesome6 name="crown" size={40} color={theme.colors.gold} iconStyle="solid" />
+								<QPIcon name="crown" size={28} color={theme.colors.gold} />
 								<Text style={[textStyles.h5, { color: theme.colors.primaryText, marginTop: 12 }]}>{t('p2p.chat.stickersExclusive')}</Text>
 								<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: "center", marginTop: 4 }]}>
 									{t('p2p.chat.stickersGold')}
@@ -344,6 +344,9 @@ const P2PChatPanel = ({
 	)
 }
 
+// Burbuja del chat: radio de modal (16); el lado apilado se aplana a 6 y el rabito a 4
+const BUBBLE_RADIUS = 16
+
 const styles = StyleSheet.create({
 	messageContainer: {
 		flexDirection: 'row',
@@ -351,13 +354,8 @@ const styles = StyleSheet.create({
 		overflow: 'hidden'
 	},
 	messageBubble: {
-		paddingHorizontal: 14,
+		paddingHorizontal: 12,
 		paddingVertical: 8,
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.1,
-		shadowRadius: 2,
-		elevation: 2,
 	},
 	chatInputContainer: {
 		flexDirection: 'row',
@@ -369,7 +367,7 @@ const styles = StyleSheet.create({
 	sendButton: {
 		width: 40,
 		height: 40,
-		borderRadius: 14,
+		borderRadius: 12,
 		borderCurve: 'continuous',
 		alignItems: 'center',
 		justifyContent: 'center',
@@ -383,7 +381,7 @@ const styles = StyleSheet.create({
 	},
 	imagePreviewContainer: {
 		padding: 8,
-		borderTopWidth: 0.5,
+		borderTopWidth: StyleSheet.hairlineWidth,
 		flexDirection: 'row',
 		alignItems: 'center',
 	},
@@ -408,17 +406,17 @@ const styles = StyleSheet.create({
 		backgroundColor: 'rgba(0,0,0,0.4)',
 	},
 	stickerPanel: {
-		borderTopLeftRadius: 20,
-		borderTopRightRadius: 20,
+		borderTopLeftRadius: 16,
+		borderTopRightRadius: 16,
 		paddingHorizontal: 16,
-		paddingBottom: 30,
+		paddingBottom: 32,
 		maxHeight: '50%',
 	},
 	stickerPanelHeader: {
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		alignItems: 'center',
-		paddingVertical: 14,
+		paddingVertical: 12,
 	},
 	stickerGrid: {
 		flexDirection: 'row',

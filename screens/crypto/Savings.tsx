@@ -1,11 +1,11 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { View, Text, StyleSheet, ScrollView, Linking } from 'react-native'
-import type { ImageStyle, TextStyle, ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { scaleType, useContainerStyles, useTextStyles } from '../../theme/themeUtils'
+import { rowDivider, scaleType, tint, toneInk, useContainerStyles } from '../../theme/themeUtils'
+import type { Tone } from '../../theme/themeUtils'
 
 // API (deposit/withdraw — las lecturas viven en React Query)
 import { savingApi } from '../../api/savingApi'
@@ -19,12 +19,16 @@ import { useSavingsMovementsQuery } from './cryptoQueries'
 import QPButton from '../../ui/particles/QPButton'
 import QPLoader from '../../ui/particles/QPLoader'
 import QPBalance from '../../ui/particles/QPBalance'
+import QPCard from '../../ui/particles/QPCard'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import SavingsOperationModal from './SavingsOperationModal'
 import type { SavingsOperation } from './SavingsOperationModal'
 import { getSavingsTotals } from './savingsTotals'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // User context
 import { useAuth } from '../../auth/AuthContext'
@@ -48,17 +52,9 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '../../types/navigation'
 import type { Theme } from '../../theme/ThemeContext'
 import type { SavingsMovement, SavingsSummary } from '../../types/domain'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../ui/icons/map'
 
 type SavingsProps = NativeStackScreenProps<RootStackParamList, 'Savings'>
-
-/**
- * `StyleSheet.create` es una función IDENTIDAD, pero su tipo solo admite
- * objetos de estilo; esta hoja mezcla estáticos con builders que reciben el
- * theme (`cardBorder(theme)`). El alias tipado los deja convivir sin tocar el
- * runtime: se sigue emitiendo `StyleSheet.create({ … })`.
- */
-type StyleMap = Record<string, ViewStyle | TextStyle | ImageStyle | ((theme: Theme) => ViewStyle)>
 
 type ModalType = SavingsOperation
 
@@ -101,7 +97,6 @@ const Savings = ({ route }: SavingsProps) => {
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const containerStyles = useContainerStyles(theme)
-	const textStyles = useTextStyles(theme)
 	const { user } = useAuth()
 
 	// Resumen (query compartida con BalanceCard/Invest) + movimientos. El
@@ -204,8 +199,8 @@ const Savings = ({ route }: SavingsProps) => {
 			>
 				{/* Hero */}
 				<View style={styles.hero}>
-					<View style={[styles.heroIcon, { backgroundColor: theme.colors.primary + '15' }]}>
-						<FontAwesome6 name="vault" size={28} color={theme.colors.primary} iconStyle="solid" />
+					<View style={[styles.heroIcon, { backgroundColor: tint(theme, 'primary') }]}>
+						<QPIcon name="vault" size={24} color={theme.colors.primaryInk} />
 					</View>
 					{/* Mismo particle que el BalanceCard del Home: símbolo gris menor,
 					    cifras en negro/blanco (o danger si hay deuda — QPBalance lo
@@ -224,60 +219,53 @@ const Savings = ({ route }: SavingsProps) => {
 						title={t('crypto.common.deposit')}
 						icon="arrow-down"
 						onPress={() => openModal('deposit')}
-						style={[styles.actionButton, { backgroundColor: theme.colors.successFill }]}
-						textStyle={{ color: theme.colors.successFillText }}
-						iconColor={theme.colors.successFillText}
+						variant="success"
+						style={styles.actionButton}
 					/>
 					<QPButton
 						title={t('crypto.common.withdraw')}
 						icon="arrow-up"
 						onPress={() => openModal('withdraw')}
-						style={[styles.actionButton, { backgroundColor: theme.colors.successFill }]}
-						textStyle={{ color: theme.colors.successFillText }}
-						iconColor={theme.colors.successFillText}
+						variant="success"
+						style={styles.actionButton}
 					/>
 				</View>
 
 				{/* Stats */}
 				{hasHistory && (
-					<View style={[styles.statsCard, { backgroundColor: theme.colors.surface }, !theme.isDark && styles.cardBorder(theme)]}>
-						<StatRow label={t('crypto.savings.totalDeposited')} value={`$${totalDeposited}`} theme={theme} />
-						<StatRow label={t('crypto.savings.totalWithdrawn')} value={`$${totalWithdrawn}`} theme={theme} />
-						<StatRow label={t('crypto.savings.earnings')} value={`$${totalEarned}`} theme={theme} valueColor={theme.colors.successText} isLast />
-					</View>
+					<QPCard style={styles.statsCard}>
+						<QPKeyValueRow label={t('crypto.savings.totalDeposited')} value={`$${totalDeposited}`} numeric />
+						<QPKeyValueRow label={t('crypto.savings.totalWithdrawn')} value={`$${totalWithdrawn}`} numeric />
+						<QPKeyValueRow label={t('crypto.savings.earnings')} value={`$${totalEarned}`} tone="success" numeric last />
+					</QPCard>
 				)}
 
 				{/* Separator */}
-				<View style={[styles.separator, { borderBottomColor: theme.colors.border + '40' }]} />
+				<View style={[styles.separator, { borderBottomColor: theme.colors.line }]} />
 
 				{/* Activity */}
-				<Text style={[textStyles.h3, styles.sectionTitle]}>{t('crypto.savings.activity')}</Text>
+				<QPSectionHeader title={t('crypto.savings.activity')} style={styles.sectionTitle} />
 				{transactions.length > 0 ? (
-					<View style={[styles.activityCard, { backgroundColor: theme.colors.surface }, !theme.isDark && styles.cardBorder(theme)]}>
+					<QPCard style={styles.activityCard}>
 						{transactions.map((tx, index) => (
 							<ActivityRow key={tx.id} tx={tx} theme={theme} isLast={index === transactions.length - 1} />
 						))}
-					</View>
+					</QPCard>
 				) : (
-					<View style={styles.emptyActivity}>
-						<FontAwesome6 name="clock-rotate-left" size={32} color={theme.colors.secondaryText + '60'} iconStyle="solid" />
-						<Text style={[styles.emptyText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>
-							{t('crypto.savings.emptyActivity')}
-						</Text>
-					</View>
+					<QPEmptyState icon="clock-rotate-left" title={t('crypto.savings.emptyActivity')} />
 				)}
 
 				{/* Separator */}
-				<View style={[styles.separator, { borderBottomColor: theme.colors.border + '40' }]} />
+				<View style={[styles.separator, { borderBottomColor: theme.colors.line }]} />
 
 				{/* Disclaimer */}
 				<View style={styles.disclaimer}>
-					<FontAwesome6 name="shield-halved" size={20} color={theme.colors.secondaryText + '80'} iconStyle="solid" />
+					<QPIcon name="shield-halved" size={20} color={theme.colors.tertiaryText} />
 					<Text style={[styles.disclaimerText, { color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.xs, lineHeight: scaleType(theme, 18), fontFamily: theme.typography.fontFamily.regular }]}>
 						{t('crypto.savings.disclaimer')}
 					</Text>
 					<Text
-						style={[styles.disclaimerLink, { color: theme.colors.primary, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}
+						style={[styles.disclaimerLink, { color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}
 						onPress={() => Linking.openURL(ROUTES.TERMS_AND_CONDITIONS)}
 					>
 						{t('crypto.savings.termsOfService')}
@@ -302,18 +290,11 @@ const Savings = ({ route }: SavingsProps) => {
 	)
 }
 
-const StatRow = ({ label, value, theme, valueColor, isLast }: { label: string, value: string, theme: Theme, valueColor?: string, isLast?: boolean }) => (
-	<View style={[styles.statRow, !isLast && styles.statBorder(theme)]}>
-		<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{label}</Text>
-		<Text style={[styles.statValue, { color: valueColor || theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }]}>{value}</Text>
-	</View>
-)
-
 // Las etiquetas son claves i18n resueltas en render (constante de módulo)
-const txConfig: Record<string, { icon: FontAwesome6SolidIconName, color: string, labelKey: string }> = {
-	deposit: { icon: 'arrow-down', color: '#10B981', labelKey: 'crypto.savings.txTypes.deposit' },
-	withdrawal: { icon: 'arrow-up', color: '#F59E0B', labelKey: 'crypto.savings.txTypes.withdrawal' },
-	earning: { icon: 'coins', color: '#8B5CF6', labelKey: 'crypto.savings.txTypes.earning' },
+const txConfig: Record<string, { icon: IconName, tone: Tone, labelKey: string }> = {
+	deposit: { icon: 'arrow-down', tone: 'success', labelKey: 'crypto.savings.txTypes.deposit' },
+	withdrawal: { icon: 'arrow-up', tone: 'warning', labelKey: 'crypto.savings.txTypes.withdrawal' },
+	earning: { icon: 'coins', tone: 'primary', labelKey: 'crypto.savings.txTypes.earning' },
 }
 
 const ActivityRow = ({ tx, theme, isLast }: { tx: SavingsMovement, theme: Theme, isLast: boolean }) => {
@@ -323,9 +304,9 @@ const ActivityRow = ({ tx, theme, isLast }: { tx: SavingsMovement, theme: Theme,
 	const sign = isPositive ? '+' : '-'
 
 	return (
-		<View style={[styles.activityRow, !isLast && styles.statBorder(theme)]}>
-			<View style={[styles.activityIcon, { backgroundColor: config.color + '18' }]}>
-				<FontAwesome6 name={config.icon} size={14} color={config.color} iconStyle="solid" />
+		<View style={[styles.activityRow, rowDivider(theme, isLast)]}>
+			<View style={[styles.activityIcon, { backgroundColor: tint(theme, config.tone) }]}>
+				<QPIcon name={config.icon} size={14} color={toneInk(theme, config.tone)} />
 			</View>
 			<View style={styles.activityInfo}>
 				<Text style={[styles.activityLabel, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{tx.description || t(config.labelKey)}</Text>
@@ -338,7 +319,7 @@ const ActivityRow = ({ tx, theme, isLast }: { tx: SavingsMovement, theme: Theme,
 	)
 }
 
-const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
+const styles = StyleSheet.create({
 	scroll: {
 		flex: 1,
 	},
@@ -352,9 +333,9 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		paddingBottom: 24,
 	},
 	heroIcon: {
-		width: 60,
-		height: 60,
-		borderRadius: 30,
+		width: 48,
+		height: 48,
+		borderRadius: 24,
 		justifyContent: 'center',
 		alignItems: 'center',
 		marginBottom: 16,
@@ -368,39 +349,19 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 	// Buttons
 	buttonsRow: {
 		flexDirection: 'row',
-		gap: 10,
+		gap: 12,
 		marginBottom: 20,
 	},
-	// Squircle igual que la botonera del Home (QPButton por defecto es píldora)
+	// QPButton xl = squircle de 56 (la botonera del Home)
 	actionButton: {
 		flex: 1,
-		height: 56,
-		borderRadius: 16,
-		borderCurve: 'continuous',
 		marginVertical: 0,
 	},
 	// Stats
 	statsCard: {
-		borderRadius: 14,
-		padding: 12,
+		paddingVertical: 4,
 		marginBottom: 8,
 	},
-	cardBorder: (theme: Theme) => ({
-		borderWidth: 1,
-		borderColor: theme.colors.border,
-	}),
-	statRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-		paddingVertical: 10,
-	},
-	statBorder: (theme: Theme) => ({
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: theme.colors.border + '60',
-	}),
-	statLabel: {},
-	statValue: {},
 	// Separator
 	separator: {
 		borderBottomWidth: StyleSheet.hairlineWidth,
@@ -411,16 +372,14 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		marginBottom: 16,
 	},
 	activityCard: {
-		borderRadius: 14,
-		padding: 4,
-		paddingHorizontal: 12,
+		paddingVertical: 4,
 		marginBottom: 8,
 	},
 	activityRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		paddingVertical: 10,
-		gap: 10,
+		paddingVertical: 12,
+		gap: 12,
 	},
 	activityIcon: {
 		width: 34,
@@ -436,14 +395,6 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 	activityLabel: {},
 	activityDate: {},
 	activityAmount: {},
-	emptyActivity: {
-		alignItems: 'center',
-		paddingVertical: 32,
-		gap: 12,
-	},
-	emptyText: {
-		textAlign: 'center',
-	},
 	// Disclaimer
 	disclaimer: {
 		alignItems: 'center',
@@ -455,7 +406,6 @@ const styles = (StyleSheet.create as <T extends StyleMap>(o: T) => T)({
 		paddingHorizontal: 16,
 	},
 	disclaimerLink: {},
-	// Modal
 })
 
 export default Savings

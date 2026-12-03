@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
@@ -127,14 +127,14 @@ const AddressAutocomplete = ({ onSelect }: Props) => {
 				autoCorrect={false}
 			/>
 			{results.length > 0 && (
-				<View style={[styles.resultsCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}>
+				<View style={[styles.resultsCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.line }]}>
 					{results.map((suggestion, index) => (
 						<Pressable
 							key={suggestion.place_id}
-							style={[styles.resultRow, index > 0 && { borderTopWidth: 1, borderTopColor: `${theme.colors.secondaryText}22` }]}
+							style={[styles.resultRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.line }]}
 							onPress={() => choose(suggestion)}
 						>
-							<FontAwesome6 name="location-dot" size={13} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name="location-dot" size={14} color={theme.colors.secondaryText} />
 							<Text style={[textStyles.caption, { color: theme.colors.primaryText, flex: 1 }]} numberOfLines={2}>
 								{suggestion.text}
 							</Text>
@@ -152,18 +152,17 @@ const AddressAutocomplete = ({ onSelect }: Props) => {
 const styles = StyleSheet.create({
 	resultsCard: {
 		borderRadius: 12,
-		marginTop: 6,
-		overflow: 'hidden',
+		marginTop: 4,
 	},
 	resultRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 10,
+		gap: 8,
 		paddingHorizontal: 12,
-		paddingVertical: 11,
+		paddingVertical: 12,
 	},
 	hint: {
-		marginTop: 6,
+		marginTop: 4,
 	},
 })
 

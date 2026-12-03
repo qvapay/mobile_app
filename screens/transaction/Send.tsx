@@ -14,6 +14,8 @@ import QPInput from '../../ui/particles/QPInput'
 import QPAvatar from '../../ui/particles/QPAvatar'
 import QPButton from '../../ui/particles/QPButton'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPIconButton from '../../ui/particles/QPIconButton'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import ProfileContainerHorizontal from '../../ui/ProfileContainerHorizontal'
 import QPKeyboardView from '../../ui/QPKeyboardView'
 import TransactionSticker from '../../ui/particles/TransactionSticker'
@@ -43,7 +45,7 @@ import type { SendCarouselUser } from './sendQueries'
 import { toast } from 'sonner-native'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Online Status
 import { useOnlineStatus } from '../../hooks/OnlineStatusContext'
@@ -182,7 +184,6 @@ const Send = ({ navigation, route }: Props) => {
 						onPress={handleSendConfirm}
 						disabled={!sendEnabled}
 						loading={isLoading}
-						textStyle={{ color: theme.colors.buttonText }}
 					/>
 				}
 			>
@@ -200,34 +201,22 @@ const Send = ({ navigation, route }: Props) => {
 				/>
 
 				{/** Latest sent transfers users */}
-				<View style={{ marginVertical: 20, gap: 10 }}>
+				<View style={{ marginVertical: theme.spacing.mdl, gap: theme.spacing.sm }}>
 
-					<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-						<Text style={[textStyles.h5, { color: theme.colors.tertiaryText }]}>{t('transactions.send.sendTo')}</Text>
-						<Pressable onPress={() => navigation.navigate(ROUTES.CONTACTS)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-							<Text style={[textStyles.h6, { color: theme.colors.primary }]}>{t('transactions.send.seeAllContacts')}</Text>
-							<FontAwesome6 name="arrow-right" size={10} color={theme.colors.primary} iconStyle="solid" />
-						</Pressable>
-					</View>
+					<QPSectionHeader title={t('transactions.send.sendTo')} subtitle={t('transactions.send.seeAllContacts')} onPress={() => navigation.navigate(ROUTES.CONTACTS)} />
 
 					{userFound ? (
-						<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 }}>
-							<View style={{ flex: 1, marginRight: 10 }}>
+						<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: theme.spacing.sm }}>
+							<View style={{ flex: 1, marginRight: theme.spacing.sm }}>
 								<ProfileContainerHorizontal user={userFound} isOnline={isUserOnline(userFound?.uuid)} />
 							</View>
-							<QPPressable
-								onPress={() => setUserFound(null)}
-								style={{ backgroundColor: theme.colors.elevation, borderRadius: 16, width: 32, height: 32, justifyContent: 'center', alignItems: 'center' }}
-								accessibilityLabel={t('transactions.send.removeRecipientA11y')}
-							>
-								<FontAwesome6 name="xmark" size={18} color={theme.colors.primaryText} iconStyle="solid" />
-							</QPPressable>
+							<QPIconButton icon="xmark" label={t('transactions.send.removeRecipientA11y')} onPress={() => setUserFound(null)} variant="soft" size={32} round color={theme.colors.primaryText} />
 						</View>
 					) : (
-						<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 0 }} style={{ marginVertical: 5 }} >
-							<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-								<QPPressable style={{ backgroundColor: theme.colors.elevation, height: 56, width: 56, borderRadius: 28, justifyContent: 'center', alignItems: 'center' }} onPress={() => setIsSearchModalVisible(true)}>
-									<FontAwesome6 name="magnifying-glass" size={24} color={theme.colors.primary} iconStyle="solid" />
+						<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 0 }} style={{ marginVertical: theme.spacing.xs }} >
+							<View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+								<QPPressable style={{ backgroundColor: theme.colors.elevation, height: 56, width: 56, borderRadius: 28, justifyContent: 'center', alignItems: 'center' }} onPress={() => setIsSearchModalVisible(true)} accessibilityRole="button" accessibilityLabel={t('common.actions.search')}>
+									<QPIcon name="magnifying-glass" size={24} color={theme.colors.primaryInk} />
 								</QPPressable>
 								{carouselUsers.map((carouselUser) => (
 									<Pressable key={carouselUser.uuid} onPress={() => setIncomingUserUuid(carouselUser.uuid)}>
@@ -241,16 +230,14 @@ const Send = ({ navigation, route }: Props) => {
 
 				{userFound && (
 					isStickerSelected ? (
-						<View style={[containerStyles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }]}>
+						<View style={[containerStyles.card, { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.smd, paddingVertical: theme.spacing.smd }]}>
 							<TransactionSticker name={parsedDescription.sticker} size={56} />
 							<View style={{ flex: 1 }}>
-								<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{t('transactions.send.stickerSelected')}</Text>
+								<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('transactions.send.stickerSelected')}</Text>
 								{/* `type === 'sticker'` implica `sticker` no nulo (el tipo no lo discrimina) */}
 								<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{parsedDescription.sticker!.replace('.webm', '')}</Text>
 							</View>
-							<QPPressable onPress={() => setDescription('')} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.elevation, justifyContent: 'center', alignItems: 'center' }} accessibilityLabel={t('transactions.send.removeStickerA11y')}>
-								<FontAwesome6 name="xmark" size={16} color={theme.colors.primaryText} iconStyle="solid" />
-							</QPPressable>
+							<QPIconButton icon="xmark" label={t('transactions.send.removeStickerA11y')} onPress={() => setDescription('')} variant="soft" size={32} round color={theme.colors.primaryText} />
 						</View>
 					) : (
 						<View style={{ position: 'relative' }}>

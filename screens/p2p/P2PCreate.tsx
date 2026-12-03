@@ -324,10 +324,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 						onPress={handlePublish}
 						disabled={selectedCoin === null || amount === "" || receive === "" || isSending || cipGate.blocking}
 						loading={isSending}
-						style={{ backgroundColor: type === "buy" ? theme.colors.successFill : theme.colors.danger }}
-						textStyle={{ color: type === "buy" ? theme.colors.successFillText : theme.colors.almostWhite }}
-						iconColor={type === "buy" ? theme.colors.successFillText : theme.colors.almostWhite}
-						loadingColor={type === "buy" ? theme.colors.successFillText : theme.colors.almostWhite}
+						variant={type === "buy" ? "success" : "danger"}
 					/>
 				}
 			>

@@ -5,7 +5,6 @@
  * (see P2PCreate.test.js for the theme-mock pattern).
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
@@ -15,10 +14,11 @@ import React from 'react'
 import { act, create } from 'react-test-renderer'
 import P2PHeaderTimer from './P2PHeaderTimer'
 
-// Dark palette urgency colors (createTheme(true))
-const GREEN = '#7BFFB1'
-const ORANGE = '#ff9f43'
-const RED = '#DB253E'
+// Dark palette urgency colors (createTheme(true)): la TINTA de cada tono, que es lo que se lee
+const { colors } = jest.requireActual('../../theme/themeTokens').createTheme(true)
+const GREEN = colors.successText
+const ORANGE = colors.warningText
+const RED = colors.dangerText
 
 const renderTimer = (minutesLeft) => {
 	let tree

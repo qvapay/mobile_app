@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
+import type { IconName } from '../../../../ui/icons/map'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
 import type { Theme } from '../../../../theme/ThemeContext'
-import { scaleType, useTextStyles } from '../../../../theme/themeUtils'
+import { scaleType, tint, useTextStyles } from '../../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../../ui/particles/QPButton'
+import QPCheckbox from '../../../../ui/particles/QPCheckbox'
 
 import type { StakingKind } from '../../../../wallet/staking/types'
 
@@ -21,9 +22,9 @@ type Props = {
 	onClose: () => void
 }
 
-const Point = ({ icon, text, theme }: { icon: FontAwesome6SolidIconName, text: string, theme: Theme }) => (
+const Point = ({ icon, text, theme }: { icon: IconName, text: string, theme: Theme }) => (
 	<View style={styles.point}>
-		<FontAwesome6 name={icon} size={14} color={theme.colors.primary} iconStyle="solid" style={styles.pointIcon} />
+		<QPIcon name={icon} size={16} color={theme.colors.primaryInk} style={styles.pointIcon} />
 		<Text style={[styles.pointText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }]}>{text}</Text>
 	</View>
 )
@@ -52,7 +53,9 @@ const StakingDisclosureModal = ({ visible, kind, onAccept, onClose }: Props) => 
 			<Pressable style={themeStyles.container.modalOverlay} onPress={onClose} accessible={false}>
 				{/* El Pressable interior corta el tap para que tocar la tarjeta no la cierre */}
 				<Pressable testID="staking-disclosure" style={[themeStyles.container.modalCard, styles.card]} onPress={() => {}} accessible={false}>
-					<FontAwesome6 name="seedling" size={34} color={theme.colors.primary} iconStyle="solid" style={styles.icon} />
+					<View style={[styles.icon, { backgroundColor: tint(theme, 'primary') }]}>
+						<QPIcon name="seedling" size={22} color={theme.colors.primaryInk} />
+					</View>
 					<Text style={[textStyles.h3, styles.title, { color: theme.colors.primaryText }]}>{t('crypto.staking.disclosure.title')}</Text>
 
 					<Point icon="shield-halved" theme={theme} text={t('crypto.staking.disclosure.custody')} />
@@ -66,16 +69,14 @@ const StakingDisclosureModal = ({ visible, kind, onAccept, onClose }: Props) => 
 						accessibilityState={{ checked }}
 						testID="staking-disclosure-check"
 					>
-						<View style={[styles.box, { borderColor: checked ? theme.colors.primary : theme.colors.border }, checked && { backgroundColor: theme.colors.primary }]}>
-							{checked && <FontAwesome6 name="check" size={11} color={theme.colors.buttonText} iconStyle="solid" />}
-						</View>
+						<QPCheckbox checked={checked} size={20} />
 						<Text style={[styles.checkText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]}>
 							{t('crypto.staking.disclosure.accept')}
 						</Text>
 					</Pressable>
 
 					<QPButton title={t('crypto.staking.disclosure.continue')} onPress={onAccept} disabled={!checked} testID="staking-disclosure-continue" />
-					<QPButton title={t('crypto.staking.disclosure.cancel')} onPress={onClose} outlined style={styles.cancel} />
+					<QPButton title={t('crypto.staking.disclosure.cancel')} onPress={onClose} variant="secondary" style={styles.cancel} />
 				</Pressable>
 			</Pressable>
 		</Modal>
@@ -84,13 +85,12 @@ const StakingDisclosureModal = ({ visible, kind, onAccept, onClose }: Props) => 
 
 const styles = StyleSheet.create({
 	card: { gap: 12 },
-	icon: { alignSelf: 'center' },
+	icon: { alignSelf: 'center', width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 	title: { textAlign: 'center', marginBottom: 4 },
 	point: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-	pointIcon: { marginTop: 3, width: 16, textAlign: 'center' },
+	pointIcon: { marginTop: 2 },
 	pointText: { flex: 1 },
-	check: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
-	box: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+	check: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
 	checkText: { flex: 1 },
 	cancel: { marginTop: -4 },
 })

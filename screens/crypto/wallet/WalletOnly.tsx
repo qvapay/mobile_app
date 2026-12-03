@@ -64,7 +64,7 @@ const WalletOnly = ({ navigation }: Props) => {
 			<View style={styles.header}>
 				<Image source={logo} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
 				<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN)} testID="wallet-only-signin" style={styles.signIn} accessibilityRole="button">
-					<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
+					<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
 						{t('crypto.wallet.guest.signIn')}
 					</Text>
 				</QPPressable>

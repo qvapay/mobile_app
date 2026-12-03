@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 import type { SharedValue } from 'react-native-reanimated'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
@@ -193,7 +193,7 @@ const OrderRow = ({ asset, index, count, positions, activeId, onCommit, onDraggi
 			<RowText asset={asset} theme={theme} />
 			<GestureDetector gesture={pan}>
 				<View style={styles.handle} hitSlop={8} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-					<FontAwesome6 name="grip-lines" size={16} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPIcon name="grip-lines" size={16} color={theme.colors.tertiaryText} />
 				</View>
 			</GestureDetector>
 		</Animated.View>

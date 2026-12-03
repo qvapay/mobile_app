@@ -8,7 +8,6 @@ jest.mock('../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPAvatar', () => 'QPAvatar')
 
 import React from 'react'
@@ -53,7 +52,7 @@ test('the box height is the same with and without the text', () => {
 })
 
 test('renders the crown only for gold users', () => {
-	const crowns = (tree) => tree.root.findAllByType('FontAwesome6').filter(i => i.props.name === 'crown')
+	const crowns = (tree) => tree.root.findAllByType('QPIcon').filter(i => i.props.name === 'crown')
 	expect(crowns(render())).toHaveLength(0)
 	expect(crowns(render({ user: { ...USER, golden_check: 1 } }))).toHaveLength(1)
 })

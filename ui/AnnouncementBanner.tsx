@@ -5,9 +5,10 @@ import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from '
 
 // Theme Context
 import { useTheme } from '../theme/ThemeContext'
+import { surfaceCard, tint } from '../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Routes
 import { ROUTES } from '../routes'
@@ -85,12 +86,11 @@ const AnnouncementBanner = ({ announcement, navigation }: AnnouncementBannerProp
 			style={[
 				styles.container,
 				animatedStyle,
-				{ backgroundColor: theme.colors.surface },
-				!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border },
+				surfaceCard(theme),
 			]}
 		>
-			<View style={[styles.icon, { backgroundColor: theme.colors.primary + '20' }]}>
-				<FontAwesome6 name="bullhorn" size={14} color={theme.colors.primary} iconStyle="solid" />
+			<View style={[styles.icon, { backgroundColor: tint(theme, 'primary') }]}>
+				<QPIcon name="bullhorn" size={14} color={theme.colors.primaryInk} />
 			</View>
 
 			<View style={styles.body}>
@@ -104,14 +104,14 @@ const AnnouncementBanner = ({ announcement, navigation }: AnnouncementBannerProp
 				) : null}
 				{hasCta ? (
 					<Pressable onPress={handleCta} style={({ pressed }) => [styles.cta, { backgroundColor: theme.colors.primary, opacity: pressed ? 0.85 : 1 }]}>
-						<Text style={[styles.ctaText, { color: theme.colors.almostWhite, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}>{ctaLabel}</Text>
-						<FontAwesome6 name="arrow-right" size={10} color={theme.colors.almostWhite} iconStyle="solid" />
+						<Text style={[styles.ctaText, { color: theme.colors.buttonText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.semiBold }]}>{ctaLabel}</Text>
+						<QPIcon name="arrow-right" size={12} color={theme.colors.buttonText} />
 					</Pressable>
 				) : null}
 			</View>
 
 			<Pressable onPress={dismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('home.banners.announcement.dismiss')}>
-				<FontAwesome6 name="xmark" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
+				<QPIcon name="xmark" size={14} color={theme.colors.tertiaryText} />
 			</Pressable>
 		</Animated.View>
 	)
@@ -122,10 +122,8 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 12,
-		borderRadius: 16,
-		borderCurve: 'continuous',
 		padding: 12,
-		marginBottom: 6,
+		marginBottom: 8,
 	},
 	icon: {
 		width: 28,
@@ -144,11 +142,11 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		alignSelf: 'flex-start',
-		gap: 6,
+		gap: 4,
 		marginTop: 8,
 		paddingHorizontal: 12,
-		paddingVertical: 6,
-		borderRadius: 12,
+		height: 28,
+		borderRadius: 10,
 		borderCurve: 'continuous',
 	},
 	ctaText: {},

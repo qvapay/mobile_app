@@ -1,11 +1,12 @@
 import { useRef, useState } from "react"
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native"
 import QPModalCard from "../../ui/QPModalCard"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
 
 import QPAvatar from "../../ui/particles/QPAvatar"
 import QPButton from "../../ui/particles/QPButton"
+import QPChip from "../../ui/particles/QPChip"
 import QPInput from "../../ui/particles/QPInput"
 import QPPressable from "../../ui/particles/QPPressable"
 import QPRate from "../../ui/particles/QPRate"
@@ -92,7 +93,7 @@ const RateSheetCard = ({ target, gate, loading, onClose, onSubmit, theme, textSt
 						<ScrollView keyboardShouldPersistTaps="handled" bounces={false} showsVerticalScrollIndicator={false}>
 
 							<View style={styles.titleRow}>
-								<FontAwesome6 name={isEdit ? "star" : "circle-check"} size={18} color={isEdit ? theme.colors.gold : theme.colors.successText} iconStyle="solid" />
+								<QPIcon name={isEdit ? "star-solid" : "circle-check"} size={20} color={isEdit ? theme.colors.warning : theme.colors.successText} />
 								<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{isEdit ? t('p2p.rating.edit.title') : t('p2p.rating.title')}</Text>
 							</View>
 							<Text style={[textStyles.h6, styles.subtitle, { color: theme.colors.secondaryText }]}>
@@ -117,19 +118,15 @@ const RateSheetCard = ({ target, gate, loading, onClose, onSubmit, theme, textSt
 								{RATING_TAGS.map(tag => {
 									const active = tags.includes(tag)
 									return (
-										<QPPressable
+										<QPChip
 											key={tag}
+											size="md"
+											icon={TAG_ICONS[tag]}
+											selected={active}
 											onPress={() => toggleTag(tag)}
 											disabled={loading}
-											accessibilityRole="button"
-											accessibilityState={{ selected: active }}
-											style={[styles.tag, active
-												? { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }
-												: [styles.tagIdle, { borderColor: theme.colors.border }]]}
-										>
-											<FontAwesome6 name={TAG_ICONS[tag]} size={12} color={active ? theme.colors.almostWhite : theme.colors.secondaryText} iconStyle="solid" />
-											<Text style={[textStyles.h7, { color: active ? theme.colors.almostWhite : theme.colors.secondaryText }]}>{t(`p2p.rating.tags.${tag}`)}</Text>
-										</QPPressable>
+											label={t(`p2p.rating.tags.${tag}`)}
+										/>
 									)
 								})}
 							</View>
@@ -175,8 +172,6 @@ const styles = StyleSheet.create({
 	deal: { marginTop: 2 },
 	stars: { alignItems: "center", marginBottom: 16 },
 	tags: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, marginBottom: 16 },
-	tag: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
-	tagIdle: { backgroundColor: "transparent" },
 	counter: { textAlign: "right", marginTop: 4 },
 	submit: { marginTop: 16 },
 	skip: { alignSelf: "center", paddingVertical: 12, paddingHorizontal: 16, marginTop: 4 },

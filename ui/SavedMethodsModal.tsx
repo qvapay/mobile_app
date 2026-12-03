@@ -1,9 +1,11 @@
 import { View, Text, ScrollView, Pressable, Modal, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 import QPAddress from './particles/QPAddress'
+import QPEmptyState from './particles/QPEmptyState'
+import { surfaceCard } from '../theme/themeUtils'
 import { isWalletFieldName } from '../helpers/addressHighlight'
 import { normalizeMethodDetails } from '../screens/withdraw/paymentMethodDetails'
 import type { SavedPaymentMethod } from '../screens/withdraw/paymentMethodDetails'
@@ -37,10 +39,10 @@ const SavedMethodsModal = ({ visible, onClose, loading, methods, onSelect, onMan
 	return (
 		<Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
 			<SafeAreaView style={[styles.modalContainer, { backgroundColor: theme.colors.background }]}>
-				<View style={[styles.modalHeader, { borderBottomColor: theme.colors.elevation }]}>
+				<View style={[styles.modalHeader, { borderBottomColor: theme.colors.line }]}>
 					<Text style={textStyles.h4}>{t('ui.savedMethods.title')}</Text>
-					<Pressable onPress={onClose} style={styles.closeButton}>
-						<FontAwesome6 name="xmark" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+					<Pressable onPress={onClose} style={styles.closeButton} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
+						<QPIcon name="xmark" size={24} color={theme.colors.primaryText} />
 					</Pressable>
 				</View>
 
@@ -55,17 +57,17 @@ const SavedMethodsModal = ({ visible, onClose, loading, methods, onSelect, onMan
 							const name = method?.name || (method?.coin as { name?: string } | undefined)?.name || t('ui.savedMethods.fallbackName')
 							const methodDetails = normalizeMethodDetails(method?.details ?? method?.Details)
 							return (
-								<Pressable key={method.id || method.uuid || JSON.stringify(method)} style={[styles.coinItem, { backgroundColor: theme.colors.surface, borderColor: theme.colors.primary }]} onPress={() => onSelect(method)}>
+								<Pressable key={method.id || method.uuid || JSON.stringify(method)} style={[styles.coinItem, surfaceCard(theme)]} onPress={() => onSelect(method)}>
 									<View style={{ flex: 1 }}>
 										<Text style={textStyles.h4}>{name}</Text>
 										{methodDetails.length > 0 && (
-											<View style={{ marginTop: 6, gap: 4 }}>
+											<View style={{ marginTop: 8, gap: 4 }}>
 												{methodDetails.slice(0, 4).map((d) => (
 													<View key={d.name} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
 														<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{d.name}</Text>
 														{isWalletFieldName(d.name)
-															? <QPAddress address={d.value} visible={{ head: 8, tail: 8 }} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle" />
-															: <Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle">{d.value}</Text>}
+															? <QPAddress address={d.value} visible={{ head: 8, tail: 8 }} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle" />
+															: <Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle">{d.value}</Text>}
 													</View>
 												))}
 											</View>
@@ -75,14 +77,15 @@ const SavedMethodsModal = ({ visible, onClose, loading, methods, onSelect, onMan
 							)
 						})
 					) : (
-						<View style={styles.loadingContainer}>
-							<Text style={[textStyles.subtitle, { color: theme.colors.secondaryText, textAlign: 'center' }]}>{t('ui.savedMethods.empty')}</Text>
-							{onManage && (
-								<Pressable onPress={onManage} hitSlop={8} accessibilityRole="button" testID="saved-methods-manage" style={{ marginTop: 12 }}>
-									<Text style={[textStyles.h6, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('ui.savedMethods.manage')}</Text>
+						<QPEmptyState
+							icon="wallet"
+							title={t('ui.savedMethods.empty')}
+							action={onManage ? (
+								<Pressable onPress={onManage} hitSlop={8} accessibilityRole="button" testID="saved-methods-manage">
+									<Text style={[textStyles.h6, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('ui.savedMethods.manage')}</Text>
 								</Pressable>
-							)}
-						</View>
+							) : undefined}
+						/>
 					)}
 				</ScrollView>
 			</SafeAreaView>
@@ -97,19 +100,17 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		alignItems: 'center',
 		paddingHorizontal: 20,
-		paddingVertical: 15,
-		borderBottomWidth: 0.5,
+		paddingVertical: 16,
+		borderBottomWidth: StyleSheet.hairlineWidth,
 	},
-	closeButton: { padding: 5 },
+	closeButton: { padding: 4 },
 	coinList: { flex: 1 },
-	coinListContent: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 40 },
+	coinListContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
 	coinItem: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		padding: 12,
-		borderRadius: 12,
-		marginBottom: 4,
-		borderWidth: 1,
+		marginBottom: 8,
 	},
 	loadingContainer: {
 		alignItems: 'center',

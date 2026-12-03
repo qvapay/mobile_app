@@ -6,12 +6,11 @@
 jest.mock('./QPModalCard', () => 'QPModalCard')
 jest.mock('./particles/QPPressable', () => 'QPPressable')
 jest.mock('./particles/QPInput', () => 'QPInput')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
 import { createTheme } from '../theme/themeTokens'
-import { createTextStyles } from '../theme/themeUtils'
+import { createTextStyles, tint } from '../theme/themeUtils'
 import { countries } from '../labels/countries'
 import CountryPickerModal from './CountryPickerModal'
 
@@ -59,10 +58,11 @@ test('a nonsense query yields an empty list', () => {
 	expect(rowsOf(renderPicker({ countrySearch: 'zzzzz' }))).toHaveLength(0)
 })
 
-test('the selected country row is highlighted in primary', () => {
+test('the selected country row carries the brand tint', () => {
 	const tree = renderPicker({ countrySearch: 'cuba' })
-	const selected = rowsOf(tree).find(r => JSON.stringify(r.props.style).includes('#6759EF'))
+	const selected = rowsOf(tree).find(r => JSON.stringify(r.props.style).includes(tint(theme, 'primary')))
 	expect(selected).toBeDefined()
+	expect(selected.props.accessibilityState).toEqual({ selected: true })
 })
 
 test('tapping a row reports its ISO code', () => {

@@ -37,3 +37,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 	}
 	return { __esModule: true, default: api, ...api }
 })
+
+// QPIcon (Lineicons por react-native-svg) como nodo host plano: las suites buscan iconos por
+// `findAllByType('QPIcon')` y su `name`, sin montar SVG. Su propia suite lo desmockea.
+jest.mock('./ui/particles/QPIcon', () => 'QPIcon')

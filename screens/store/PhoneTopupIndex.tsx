@@ -5,13 +5,15 @@ import type { RefreshControlProps } from 'react-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import useContentPadding from '../../hooks/useContentPadding'
 import { FlashList } from '@shopify/flash-list'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
-import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
+import { createContainerStyles, createTextStyles, surfaceCard } from '../../theme/themeUtils'
 
 import QPInput from '../../ui/particles/QPInput'
 import QPLoader from '../../ui/particles/QPLoader'
+import QPCard from '../../ui/particles/QPCard'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
 import CountryPicker from '../../ui/store/CountryPicker'
 import OperatorAvatar from '../../ui/store/OperatorAvatar'
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
@@ -127,22 +129,18 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 		return (
 			<Pressable
 				onPress={() => goToBrand(item)}
-				style={[
-					styles.brandCard,
-					{ backgroundColor: theme.colors.surface },
-					!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
-				]}
+				style={[surfaceCard(theme), styles.brandCard]}
 			>
 				<OperatorAvatar brand={item.brand} logoUrl={item.logo_url} size="md" />
 				<View style={{ flex: 1, marginLeft: 12 }}>
-					<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+					<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{item.brand}
 					</Text>
 					<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
 						{price || t('store.common.plans', { count: item.offer_count || 0 })}
 					</Text>
 				</View>
-				<FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+				<QPIcon name="chevron-right" size={14} color={theme.colors.tertiaryText} />
 			</Pressable>
 		)
 	}
@@ -174,8 +172,8 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 				refreshControl={createHiddenRefreshControl(refreshing, onRefresh) as ReactElement<RefreshControlProps>}
 			>
 				{/* Hero card: country picker */}
-				<View style={[styles.heroCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+				<QPCard style={styles.heroCard}>
+					<Text style={[textStyles.kicker, { marginBottom: theme.spacing.sm }]}>
 						{t('store.topupIndex.recipientCountry')}
 					</Text>
 					<CountryPicker
@@ -184,20 +182,20 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 						onChange={(c) => dispatchFilters({ type: 'set', field: 'selectedCountry', value: c })}
 						placeholder={t('store.common.selectCountry')}
 					/>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 8 }]}>
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: theme.spacing.sm }]}>
 						{selectedCountry?.code === 'CU'
 							? t('store.topupIndex.cubaHint')
 							: t('store.common.latamHint')}
 					</Text>
-				</View>
+				</QPCard>
 
 				{/* Featured */}
 				{featured.length > 0 && !search && (
 					<View style={styles.section}>
-						<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 10 }]}>
+						<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginBottom: theme.spacing.smd }]}>
 							{t('store.topupIndex.featuredTitle')}
 						</Text>
-						<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 12, gap: 10 }}>
+						<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: theme.spacing.smd, gap: theme.spacing.smd }}>
 							{featured.map(f => (
 								<Pressable
 									key={`${f.country}-${f.brand}`}
@@ -206,10 +204,10 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 										countryCode: f.country,
 										brandSlug: f.slug || f.brand,
 									})}
-									style={[styles.featuredItem, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
+									style={[surfaceCard(theme), styles.featuredItem]}
 								>
 									<OperatorAvatar brand={f.brand} logoUrl={f.logo_url} size="md" />
-									<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 6, maxWidth: 90, textAlign: 'center' }]}>
+									<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: theme.spacing.sm, maxWidth: 90, textAlign: 'center' }]}>
 										{f.brand}
 									</Text>
 									<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.xxs }]}>
@@ -223,7 +221,7 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 
 				{/* Search */}
 				{brands.length > 6 && (
-					<View style={{ marginBottom: 12 }}>
+					<View style={{ marginBottom: theme.spacing.smd }}>
 						<QPInput
 							value={search}
 							onChangeText={(v) => dispatchFilters({ type: 'set', field: 'search', value: v })}
@@ -237,7 +235,7 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 				{/* Brands grid */}
 				<View style={styles.section}>
 					<View style={styles.sectionHeader}>
-						<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+						<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 							{selectedCountry?.flag} {t('store.topupIndex.operatorsIn', { country: selectedCountry?.name || '' })}
 						</Text>
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
@@ -250,11 +248,11 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 							<QPLoader />
 						</View>
 					) : filteredBrands.length === 0 ? (
-						<View style={[styles.empty, { backgroundColor: theme.colors.surface }]}>
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, textAlign: 'center' }]}>
-								{search ? t('store.common.noResultsFor', { query: search }) : t('store.common.noOperators')}
-							</Text>
-						</View>
+						<QPEmptyState
+							variant="card"
+							icon={search ? 'magnifying-glass' : 'mobile-screen'}
+							title={search ? t('store.common.noResultsFor', { query: search }) : t('store.common.noOperators')}
+						/>
 					) : (
 						<FlashList
 							data={filteredBrands}
@@ -262,7 +260,7 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 							renderItem={renderBrand}
 							numColumns={1}
 							scrollEnabled={false}
-							ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+							ItemSeparatorComponent={() => <View style={{ height: theme.spacing.sm }} />}
 							key={numColumns}
 						/>
 					)}
@@ -275,34 +273,25 @@ const PhoneTopupIndex = ({ navigation, route }: NativeStackScreenProps<RootStack
 const styles = StyleSheet.create({
 	scrollView: { flex: 1 },
 	heroCard: {
-		padding: 14,
-		borderRadius: 16,
-		marginBottom: 18,
+		marginBottom: 20,
 	},
-	section: { marginBottom: 22 },
+	section: { marginBottom: 24 },
 	sectionHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		marginBottom: 10,
+		marginBottom: 12,
 	},
 	featuredItem: {
 		alignItems: 'center',
 		justifyContent: 'center',
 		padding: 12,
-		borderRadius: 14,
 		width: 110,
 	},
 	brandCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		padding: 14,
-		borderRadius: 14,
-	},
-	empty: {
-		padding: 40,
-		borderRadius: 14,
-		alignItems: 'center',
+		padding: 16,
 	},
 })
 

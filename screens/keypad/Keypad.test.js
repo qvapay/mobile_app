@@ -18,7 +18,6 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('../../hooks/useTabBarClearance', () => ({ __esModule: true, default: () => 0 }))
 jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPBalance', () => 'QPBalance')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() } }))
 

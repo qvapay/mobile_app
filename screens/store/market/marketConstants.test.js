@@ -3,8 +3,9 @@
  */
 import {
 	MARKET_CATEGORIES,
-	MARKET_CATEGORY_EMOJIS,
+	MARKET_CATEGORY_ICONS,
 	MARKET_ORDER_STATUS,
+	marketOrderToneStatus,
 	MARKET_SOCIAL_NETWORKS,
 	MARKET_SOCIAL_ICONS,
 	KIND_LABELS,
@@ -16,18 +17,24 @@ import {
 
 describe('marketConstants', () => {
 
-	it('mirrors the 11 backend SHOP_CATEGORIES with emojis for each', () => {
+	it('mirrors the 11 backend SHOP_CATEGORIES with a line icon for each', () => {
 		const expected = ['electronics', 'fashion', 'home', 'beauty', 'food', 'sports', 'gaming', 'books', 'digital', 'services', 'other']
 		expect(Object.keys(MARKET_CATEGORIES)).toEqual(expected)
-		expect(Object.keys(MARKET_CATEGORY_EMOJIS).sort()).toEqual([...expected].sort())
+		expect(Object.keys(MARKET_CATEGORY_ICONS).sort()).toEqual([...expected].sort())
+		const { ICON_MAP } = require('../../../ui/icons/map')
+		Object.values(MARKET_CATEGORY_ICONS).forEach((icon) => expect(ICON_MAP[icon]).toBeDefined())
 	})
 
-	it('covers the 4 order statuses with label and theme color', () => {
+	it('covers the 4 order statuses with a label and a status-tone mapping', () => {
 		expect(Object.keys(MARKET_ORDER_STATUS).sort()).toEqual(['cancelled', 'fulfilled', 'paid', 'refunded'])
 		Object.values(MARKET_ORDER_STATUS).forEach((s) => {
 			expect(s.label).toBeTruthy()
-			expect(s.color).toBeTruthy()
 		})
+		const { statusTone } = require('../../../helpers/statusTone')
+		expect(statusTone(marketOrderToneStatus('paid'))).toBe('info')
+		expect(statusTone(marketOrderToneStatus('fulfilled'))).toBe('success')
+		expect(statusTone(marketOrderToneStatus('cancelled'))).toBe('danger')
+		expect(statusTone(marketOrderToneStatus('refunded'))).toBe('neutral')
 		expect(Object.keys(KIND_LABELS).sort()).toEqual(['digital', 'giftcard', 'physical', 'service'])
 	})
 
@@ -35,7 +42,7 @@ describe('marketConstants', () => {
 		expect(Object.keys(MARKET_SOCIAL_ICONS).sort()).toEqual(Object.keys(MARKET_SOCIAL_NETWORKS).sort())
 		Object.values(MARKET_SOCIAL_ICONS).forEach((s) => {
 			expect(s.icon).toBeTruthy()
-			expect(['brand', 'solid']).toContain(s.iconStyle)
+			expect(require('../../../ui/icons/map').ICON_MAP[s.icon]).toBeDefined()
 		})
 	})
 

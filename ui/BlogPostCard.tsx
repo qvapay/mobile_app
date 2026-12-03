@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, Pressable, Linking, useWindowDimensions } from 
 
 // Theme Context
 import { useTheme } from '../theme/ThemeContext'
-import { useTextStyles } from '../theme/themeUtils'
+import { surfaceCard, useTextStyles } from '../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // i18n (locale de fechas acorde al idioma activo)
 import { getDateLocale } from '../i18n'
@@ -62,7 +62,7 @@ const BlogPostCard = ({ post, index, totalItems, iPad }: BlogPostCardProps) => {
 	}
 
 	return (
-		<Pressable style={[styles.card, { backgroundColor: theme.colors.elevation, borderColor: theme.colors.border, marginBottom: iPad ? 0 : (index < totalItems - 1 ? 12 : 0), width: cardWidth }]} onPress={handlePress} >
+		<Pressable style={[styles.card, surfaceCard(theme), { marginBottom: iPad ? 0 : (index < totalItems - 1 ? 12 : 0), width: cardWidth }]} onPress={handlePress} accessibilityRole="link">
 			<View style={styles.imageContainer}>
 				<FastImage source={{ uri: post.featuredImage, cache: FastImage.cacheControl.immutable }} style={themeStyles.container.fill} resizeMode={FastImage.resizeMode.cover} />
 			</View>
@@ -84,7 +84,7 @@ const BlogPostCard = ({ post, index, totalItems, iPad }: BlogPostCardProps) => {
 				<Text style={[textStyles.h6, { color: theme.colors.primaryText, marginTop: 8 }]} numberOfLines={2}>{post.title}</Text>
 				<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginTop: 4 }]} numberOfLines={3}>{stripHtml(post.excerpt)}</Text>
 				<View style={styles.arrowContainer}>
-					<FontAwesome6 name="arrow-up-right-from-square" size={12} color={theme.colors.primary} iconStyle="solid" />
+					<QPIcon name="arrow-up-right-from-square" size={14} color={theme.colors.primaryInk} />
 				</View>
 			</View>
 		</Pressable>
@@ -93,7 +93,6 @@ const BlogPostCard = ({ post, index, totalItems, iPad }: BlogPostCardProps) => {
 
 const styles = StyleSheet.create({
 	card: {
-		borderRadius: 12,
 		overflow: 'hidden',
 	},
 	imageContainer: {

@@ -2,11 +2,11 @@ import { Fragment } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import type { NavigationProp } from '@react-navigation/native'
 
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles } from '../../theme/themeUtils'
+import { hexToRgba, useTextStyles } from '../../theme/themeUtils'
 import { ROUTES } from '../../routes'
 import P2POfferItem from '../../ui/P2POfferItem'
 import QPPressable from '../../ui/particles/QPPressable'
@@ -38,7 +38,7 @@ const OfferList = ({ offers, navigation, averages, theme }: OfferListProps) => (
 	<View>
 		{offers.map((offer, index) => (
 			<Fragment key={offer.uuid}>
-				{index > 0 && <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />}
+				{index > 0 && <View style={[styles.divider, { backgroundColor: theme.colors.line }]} />}
 				<P2POfferItem offer={offer} navigation={navigation} marketAverage={averages?.[offer.coin]} style={styles.item} promoted />
 			</Fragment>
 		))}
@@ -72,14 +72,14 @@ const HomeP2POffers = ({ navigation, style }: HomeP2POffersProps) => {
 			<View style={styles.promoted}>
 				<View style={styles.labelRow}>
 					<View style={styles.label}>
-						<FontAwesome6 name="star" size={11} color={gold} iconStyle="solid" />
+						<QPIcon name="star" size={11} color={gold} />
 						<Text style={[textStyles.caption, { color: gold, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('home.p2p.promoted')}</Text>
 					</View>
 					<QPPressable onPress={() => navigation.navigate(ROUTES.P2P_PROMOTE)} hitSlop={8} variant="opacity" testID="home-p2p-promote">
 						<Text style={[textStyles.caption, styles.link, { color: theme.colors.secondaryText }]}>{t('home.p2p.promote')}</Text>
 					</QPPressable>
 				</View>
-				<View style={[styles.promotedCard, { borderColor: theme.colors.gold + (theme.isDark ? '4D' : '80') }]}>
+				<View style={[styles.promotedCard, { borderColor: hexToRgba(theme.colors.gold, theme.isDark ? 0.3 : 0.5) }]}>
 					<OfferList offers={promoted} navigation={navigation} averages={averages} theme={theme} />
 				</View>
 			</View>
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
 	labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6, paddingHorizontal: 4 },
 	label: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 	link: { textDecorationLine: 'underline' },
-	promotedCard: { borderWidth: 1, borderRadius: 12, borderCurve: 'continuous', overflow: 'hidden' },
+	promotedCard: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
 	item: { borderRadius: 0, marginBottom: 0 },
 	divider: { height: StyleSheet.hairlineWidth },
 })

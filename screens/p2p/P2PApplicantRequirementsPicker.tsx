@@ -1,9 +1,10 @@
 import { View, Text, StyleSheet } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 
 import QPPressable from '../../ui/particles/QPPressable'
+import QPChip from '../../ui/particles/QPChip'
+import QPNotice from '../../ui/particles/QPNotice'
 import { REQUIREMENT_KEYS, REQUIREMENT_OPTIONS, EMPTY_REQUIREMENTS, activeRequirementsCount } from './p2pApplicantRequirements'
 import type { ApplicantRequirements, ApplicantRequirementKey } from './p2pApplicantRequirements'
 import type { Theme } from '../../theme/ThemeContext'
@@ -30,12 +31,6 @@ const P2PApplicantRequirementsPicker = ({ value, onChange, theme, textStyles }: 
 	const { t } = useTranslation()
 	const active = activeRequirementsCount(value)
 
-	const chipStyle = (selected: boolean) => selected
-		? { backgroundColor: theme.colors.primary }
-		: theme.isDark
-			? { backgroundColor: theme.colors.background }
-			: { backgroundColor: 'transparent', borderWidth: 1, borderColor: theme.colors.border }
-
 	return (
 		<View style={{ gap: 12 }}>
 			<View>
@@ -48,7 +43,7 @@ const P2PApplicantRequirementsPicker = ({ value, onChange, theme, textStyles }: 
 				const options: (number | null)[] = [null, ...REQUIREMENT_OPTIONS[key]]
 				return (
 					<View key={key}>
-						<Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginBottom: 6 }]}>{t(`p2p.create.requirements.labels.${key}`)}</Text>
+						<Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginBottom: 8 }]}>{t(`p2p.create.requirements.labels.${key}`)}</Text>
 						{/* Los chips SALTAN de línea, sin carrusel: un scroll horizontal dentro del
 						    formulario se quedaba con los arrastres en diagonal (cuatro filas seguidas
 						    cortaban el scroll de la pantalla) y escondía opciones fuera del borde */}
@@ -56,16 +51,13 @@ const P2PApplicantRequirementsPicker = ({ value, onChange, theme, textStyles }: 
 							{options.map((option) => {
 								const selected = current === option
 								return (
-									<QPPressable
+									<QPChip
 										key={option ?? 'none'}
+										size="md"
+										selected={selected}
 										onPress={() => onChange({ ...value, [key]: option })}
-										style={[styles.chip, chipStyle(selected)]}
-										accessibilityState={{ selected }}
-									>
-										<Text style={[textStyles.caption, { fontWeight: '500', color: selected ? theme.colors.almostWhite : theme.colors.primaryText }]}>
-											{option === null ? t('p2p.create.requirements.none') : formatValue(t, key, option)}
-										</Text>
-									</QPPressable>
+										label={option === null ? t('p2p.create.requirements.none') : formatValue(t, key, option)}
+									/>
 								)
 							})}
 						</View>
@@ -74,10 +66,7 @@ const P2PApplicantRequirementsPicker = ({ value, onChange, theme, textStyles }: 
 			})}
 
 			{value.min_trustscore != null && (
-				<View style={styles.warningRow}>
-					<FontAwesome6 name="triangle-exclamation" size={12} color={theme.colors.warning} iconStyle="solid" style={{ marginTop: 2 }} />
-					<Text style={[textStyles.h7, { color: theme.colors.warning, flex: 1 }]}>{t('p2p.create.requirements.trustscoreWarning')}</Text>
-				</View>
+				<QPNotice tone="warning" size="sm">{t('p2p.create.requirements.trustscoreWarning')}</QPNotice>
 			)}
 
 			{active > 0 && (
@@ -90,9 +79,7 @@ const P2PApplicantRequirementsPicker = ({ value, onChange, theme, textStyles }: 
 }
 
 const styles = StyleSheet.create({
-	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-	chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 },
-	warningRow: { flexDirection: 'row', gap: 6 },
+	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })
 
 export default P2PApplicantRequirementsPicker

@@ -14,7 +14,7 @@ import { useTheme } from '../../theme/ThemeContext'
  * @param props
  * @param props.width - Block width.
  * @param props.height - Block height.
- * @param props.borderRadius - Corner radius.
+ * @param props.borderRadius - Corner radius (por defecto `borderRadius.control`, 8).
  */
 type Props = {
 	width: DimensionValue
@@ -23,7 +23,7 @@ type Props = {
 	style?: StyleProp<ViewStyle>
 }
 
-const QPSkeleton = ({ width, height, borderRadius = 8, style }: Props) => {
+const QPSkeleton = ({ width, height, borderRadius, style }: Props) => {
 
 	// Context
 	const { theme } = useTheme()
@@ -37,7 +37,7 @@ const QPSkeleton = ({ width, height, borderRadius = 8, style }: Props) => {
 
 	const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }))
 
-	return (<Animated.View style={[{ width, height, borderRadius, backgroundColor: theme.colors.elevationLight }, animatedStyle, style]} />)
+	return (<Animated.View style={[{ width, height, borderRadius: borderRadius ?? theme.borderRadius.control, backgroundColor: theme.colors.elevationLight }, animatedStyle, style]} />)
 }
 
 export default QPSkeleton

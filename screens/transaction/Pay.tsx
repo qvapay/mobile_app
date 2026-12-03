@@ -12,7 +12,7 @@ import i18n from '../../i18n'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles } from '../../theme/themeUtils'
+import { surfaceCard, useTextStyles } from '../../theme/themeUtils'
 
 // Auth
 import { useAuth } from '../../auth/AuthContext'
@@ -28,9 +28,15 @@ import { ROUTES } from '../../routes'
 import QPButton from '../../ui/particles/QPButton'
 import QPAvatar from '../../ui/particles/QPAvatar'
 import QPAppLogo from '../../ui/particles/QPAppLogo'
+import QPCard from '../../ui/particles/QPCard'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../ui/particles/QPNotice'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPIconButton from '../../ui/particles/QPIconButton'
+import { QPStatusBadge } from '../../ui/particles/QPBadge'
 
 // Helpers
-import { getShortDateTime, getFirstChunk, statusText, copyTextToClipboard } from '../../helpers'
+import { getShortDateTime, getFirstChunk, statusText } from '../../helpers'
 import { payInvoiceState } from './payModel'
 
 // Toast & haptics
@@ -38,8 +44,8 @@ import { toast } from 'sonner-native'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
+import type { IconName } from '../../ui/icons/map'
 
 
 // Lottie for success animation
@@ -53,7 +59,7 @@ import type { TextStyles } from '../../theme/themeUtils'
 import type { RootStackParamList } from '../../types/navigation'
 
 /** Reacción opcional que acompaña al pago de la factura. */
-type Mood = { value: string, icon: FontAwesome6SolidIconName, labelKey: string, color: string }
+type Mood = { value: string, icon: IconName, labelKey: string, color: string }
 
 // i18n keys resolved in render — a module constant would freeze the boot language
 const MOODS: Mood[] = [
@@ -71,16 +77,6 @@ const normalize = (tx: TransactionModel): TransactionModel => ({
 	paid_by: tx.paid_by ?? tx.PaidBy ?? null,
 	app: tx.app ?? tx.App ?? null,
 })
-
-// Status colors helper
-const getStatusColor = (status: string, theme: Theme): string => {
-	switch (status) {
-		case 'paid': case 'completed': case 'received': return theme.colors.success
-		case 'pending': case 'open': case 'processing': return theme.colors.warning
-		case 'cancelled': case 'failed': return theme.colors.danger
-		default: return theme.colors.secondaryText
-	}
-}
 
 /** Acción del setter genérico: escribe `value` en `field` del slice. */
 type FieldAction<S> = { type: 'set', field: keyof S, value: S[keyof S] }
@@ -200,9 +196,9 @@ const Pay = ({ route, navigation }: Props) => {
 			<View style={[styles.backdrop, { backgroundColor: theme.colors.background }]}>
 				<View style={[styles.sheet, { backgroundColor: theme.colors.surface, paddingBottom: insets.bottom + 16 }]}>
 					<View style={styles.handle} />
-					<View style={{ padding: 40, alignItems: 'center' }}>
-						<FontAwesome6 name="spinner" size={28} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginTop: 14 }]}>{t('transactions.pay.loadingInvoice')}</Text>
+					<View style={{ padding: theme.spacing.xl, alignItems: 'center' }}>
+						<QPIcon name="spinner" size={28} color={theme.colors.primary} />
+						<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginTop: theme.spacing.smd }]}>{t('transactions.pay.loadingInvoice')}</Text>
 					</View>
 				</View>
 			</View>
@@ -215,13 +211,9 @@ const Pay = ({ route, navigation }: Props) => {
 			<View style={[styles.backdrop, { backgroundColor: theme.colors.background }]}>
 				<View style={[styles.sheet, { backgroundColor: theme.colors.surface, paddingBottom: insets.bottom + 16 }]}>
 					<View style={styles.handle} />
-					<View style={{ padding: 24, alignItems: 'center' }}>
-						<FontAwesome6 name="circle-exclamation" size={40} color={theme.colors.danger} iconStyle="solid" />
-						<Text style={[textStyles.h3, { marginTop: 16, textAlign: 'center' }]}>{t('transactions.pay.invoiceUnavailable')}</Text>
-						<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 8, textAlign: 'center' }]}>
-							{loadError || t('transactions.pay.invoiceNotFound')}
-						</Text>
-						<QPButton title={t('common.actions.close')} onPress={handleClose} style={{ marginTop: 20 }} textStyle={{ color: theme.colors.buttonText }} />
+					<QPEmptyState icon="circle-exclamation" title={t('transactions.pay.invoiceUnavailable')} body={loadError || t('transactions.pay.invoiceNotFound')} />
+					<View style={{ paddingHorizontal: theme.spacing.md }}>
+						<QPButton title={t('common.actions.close')} onPress={handleClose} />
 					</View>
 				</View>
 			</View>
@@ -236,48 +228,26 @@ const Pay = ({ route, navigation }: Props) => {
 
 				<View style={styles.handle} />
 
-				<Pressable style={[styles.closeBtn, { backgroundColor: theme.colors.surface }]} onPress={handleClose} hitSlop={8}>
-					<FontAwesome6 name="xmark" size={16} color={theme.colors.primaryText} iconStyle="solid" />
-				</Pressable>
+				<QPIconButton icon="xmark" label={t('common.actions.close')} onPress={handleClose} size={32} round style={[styles.closeBtn, { backgroundColor: theme.colors.surface }]} color={theme.colors.primaryText} />
 
 				<ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingTop: 20 }}>
 
 					<PayMerchantHeader theme={theme} textStyles={textStyles} transaction={transaction} />
 
 					{/* Amount */}
-					<View style={styles.amountWrap}>
+					<View style={[styles.amountWrap, { gap: theme.spacing.sm }]}>
 						<QPFitText style={[textStyles.amount, { fontSize: theme.typography.fontSize.display }]}>${amountFixed}</QPFitText>
-						<View style={[styles.statusBadge, { backgroundColor: getStatusColor(transaction.status, theme) }]}>
-							<Text style={[textStyles.h7, { color: theme.colors.almostBlack, fontWeight: '600' }]}>{statusText(transaction.status)}</Text>
-						</View>
+						<QPStatusBadge status={transaction.status} label={statusText(transaction.status)} style={styles.centerSelf} />
 					</View>
 
 					{/* Summary card */}
-					<View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
-
-						<View style={styles.row}>
-							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('transactions.pay.id')}</Text>
-							<Pressable onPress={() => copyTextToClipboard(transaction.uuid)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-								<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>{getFirstChunk(transaction.uuid)}</Text>
-								<FontAwesome6 name="copy" size={13} color={theme.colors.primary} iconStyle="solid" />
-							</Pressable>
-						</View>
-
+					<QPCard style={{ marginTop: theme.spacing.sm, paddingVertical: theme.spacing.xs }}>
+						<QPKeyValueRow label={t('transactions.pay.id')} value={getFirstChunk(transaction.uuid)} copy={transaction.uuid} />
 						{transaction.description ? (
-							<View style={[styles.row, { alignItems: 'flex-start' }]}>
-								<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('transactions.pay.concept')}</Text>
-								<Text style={[textStyles.h6, { color: theme.colors.primaryText, flex: 1, textAlign: 'right', marginLeft: 16 }]} numberOfLines={3}>
-									{transaction.description}
-								</Text>
-							</View>
+							<QPKeyValueRow label={t('transactions.pay.concept')} value={transaction.description} />
 						) : null}
-
-						<View style={[styles.row, styles.rowLast]}>
-							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('transactions.pay.date')}</Text>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>{getShortDateTime(transaction.created_at)}</Text>
-						</View>
-
-					</View>
+						<QPKeyValueRow label={t('transactions.pay.date')} value={getShortDateTime(transaction.created_at)} last />
+					</QPCard>
 
 					<PayBalanceHint theme={theme} textStyles={textStyles} visible={!alreadyPaid && !isOwn} hasEnough={hasEnough} balanceFixed={balanceFixed} />
 
@@ -304,25 +274,21 @@ const Pay = ({ route, navigation }: Props) => {
 							<QPButton
 								title={t('transactions.pay.payButton', { amount: amountFixed })}
 								icon="lock"
-								iconColor={theme.colors.buttonText}
 								onPress={handlePay}
 								loading={paying}
 								disabled={paying}
-								textStyle={{ color: theme.colors.buttonText }}
 							/>
 							<QPButton
 								title={t('common.actions.cancel')}
 								onPress={handleClose}
-								style={{ backgroundColor: 'transparent' }}
-								textStyle={{ color: theme.colors.secondaryText }}
+								variant="ghost"
 							/>
 						</>
 					) : (
 						<QPButton
 							title={t('common.actions.close')}
 							onPress={handleClose}
-							style={{ backgroundColor: theme.colors.surface }}
-							textStyle={{ color: theme.colors.primaryText }}
+							variant="secondary"
 						/>
 					)}
 				</View>
@@ -362,14 +328,14 @@ const PayBalanceHint = ({ theme, textStyles, visible, hasEnough, balanceFixed }:
 	const { t } = useTranslation()
 	if (!visible) return null
 
-	const tone = hasEnough ? theme.colors.secondaryText : theme.colors.danger
+	if (!hasEnough) {
+		return <QPNotice tone="danger" icon="triangle-exclamation" style={{ marginTop: theme.spacing.smd }}>{t('transactions.pay.insufficientBalance', { amount: balanceFixed })}</QPNotice>
+	}
 
 	return (
-		<View style={[styles.balanceHint, { backgroundColor: hasEnough ? theme.colors.surface : theme.colors.danger + '20' }]}>
-			<FontAwesome6 name={hasEnough ? 'wallet' : 'triangle-exclamation'} size={14} color={tone} iconStyle="solid" />
-			<Text style={[textStyles.h6, { color: tone, marginLeft: 8 }]}>
-				{hasEnough ? t('transactions.pay.balanceAvailable', { amount: balanceFixed }) : t('transactions.pay.insufficientBalance', { amount: balanceFixed })}
-			</Text>
+		<View style={[surfaceCard(theme), styles.balanceHint, { padding: theme.spacing.smd, marginTop: theme.spacing.smd, gap: theme.spacing.sm }]}>
+			<QPIcon name="wallet" size={14} color={theme.colors.secondaryText} />
+			<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('transactions.pay.balanceAvailable', { amount: balanceFixed })}</Text>
 		</View>
 	)
 }
@@ -380,14 +346,14 @@ const PayMoodPicker = ({ theme, textStyles, selected, onSelect }: { theme: Theme
 	const { t } = useTranslation()
 
 	return (
-		<View style={{ marginTop: 20 }}>
-			<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginBottom: 10 }]}>{t('transactions.pay.moodQuestion')}</Text>
+		<View style={{ marginTop: theme.spacing.mdl }}>
+			<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>{t('transactions.pay.moodQuestion')}</Text>
 			<View style={styles.moodsRow}>
 				{MOODS.map((mood) => {
 					const isSelected = selected === mood.value
 					return (
-						<Pressable key={mood.value || 'none'} onPress={() => onSelect(mood.value)} style={[styles.moodChip, { backgroundColor: isSelected ? mood.color : theme.colors.surface, borderColor: isSelected ? mood.color : theme.colors.border }]} >
-							<FontAwesome6 name={mood.icon} size={16} color={isSelected ? '#fff' : mood.color} iconStyle="solid" />
+						<Pressable key={mood.value || 'none'} onPress={() => onSelect(mood.value)} style={[styles.moodChip, { backgroundColor: isSelected ? mood.color : theme.colors.surface, borderColor: isSelected ? mood.color : theme.colors.lineStrong }]} >
+							<QPIcon name={mood.icon} size={16} color={isSelected ? '#fff' : mood.color} />
 							<Text style={[textStyles.h7, { color: isSelected ? '#fff' : theme.colors.primaryText, marginLeft: 6 }]}>{t(mood.labelKey)}</Text>
 						</Pressable>
 					)
@@ -437,8 +403,8 @@ const styles = StyleSheet.create({
 		top: 0, left: 0, right: 0, bottom: 0,
 	},
 	sheet: {
-		borderTopLeftRadius: 24,
-		borderTopRightRadius: 24,
+		borderTopLeftRadius: 16,
+		borderTopRightRadius: 16,
 		// La misma proporción que el resto de hojas, de su única fuente
 		maxHeight: `${SHEET_MAX_RATIO * 100}%`,
 		paddingTop: 10,
@@ -447,7 +413,7 @@ const styles = StyleSheet.create({
 		alignSelf: 'center',
 		width: 44,
 		height: 5,
-		borderRadius: 3,
+		borderRadius: 2.5,
 		backgroundColor: 'rgba(128,128,128,0.4)',
 		marginBottom: 6,
 	},
@@ -455,11 +421,6 @@ const styles = StyleSheet.create({
 		position: 'absolute',
 		top: 14,
 		right: 16,
-		width: 32,
-		height: 32,
-		borderRadius: 16,
-		alignItems: 'center',
-		justifyContent: 'center',
 		zIndex: 10,
 	},
 	merchantHeader: {
@@ -469,37 +430,14 @@ const styles = StyleSheet.create({
 	},
 	amountWrap: {
 		alignItems: 'center',
-		marginVertical: 14,
-		gap: 8,
+		marginVertical: 12,
 	},
-	statusBadge: {
-		paddingHorizontal: 12,
-		paddingVertical: 4,
-		borderRadius: 12,
-	},
-	card: {
-		borderRadius: 16,
-		paddingHorizontal: 16,
-		paddingVertical: 6,
-		marginTop: 8,
-	},
-	row: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-		paddingVertical: 12,
-		borderBottomWidth: 0.5,
-		borderBottomColor: 'rgba(255,255,255,0.08)',
-	},
-	rowLast: {
-		borderBottomWidth: 0,
+	centerSelf: {
+		alignSelf: 'center',
 	},
 	balanceHint: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		padding: 12,
-		borderRadius: 12,
-		marginTop: 12,
 	},
 	moodsRow: {
 		flexDirection: 'row',
@@ -511,7 +449,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		paddingHorizontal: 12,
 		paddingVertical: 8,
-		borderRadius: 20,
+		borderRadius: 999,
 		borderWidth: 1,
 	},
 	successWrap: {

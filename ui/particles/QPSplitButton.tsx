@@ -15,7 +15,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import QPPressable from './QPPressable'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
 
 /**
  * QPSplitButton — botonera de wizard estilo split-button (patrón de
@@ -132,7 +132,7 @@ const QPSplitButton = ({ title, onPress, showBack = false, onBack, backLabel, ch
 				{loading ? (<ActivityIndicator size="small" color={theme.colors.almostWhite} />) : (
 					<>
 						<Animated.View style={[styles.checkSlot, checkStyle]}>
-							<FontAwesome6 name="circle-check" size={16} color={theme.colors.buttonText} iconStyle="solid" />
+							<QPIcon name="circle-check" size={16} color={theme.colors.buttonText} />
 						</Animated.View>
 						<Animated.Text key={title} entering={FadeIn.duration(200)} style={labelStyle}>
 							{title}

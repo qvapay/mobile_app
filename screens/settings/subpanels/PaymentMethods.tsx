@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, surfaceCard } from '../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
@@ -14,12 +14,14 @@ import QPInput from '../../../ui/particles/QPInput'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPCoin from '../../../ui/particles/QPCoin'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import QPCoinPicker from '../../../ui/QPCoinPicker'
 import WithdrawAccountFields from '../../withdraw/WithdrawAccountFields'
 import CashZoneFields from '../../withdraw/CashZoneFields'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -166,7 +168,7 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 		navigation.setOptions({
 			headerRight: () => (
 				<Pressable onPress={openCreate} hitSlop={8}>
-					<FontAwesome6 name="plus" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+					<QPIcon name="plus" size={24} color={theme.colors.primaryText} />
 				</Pressable>
 			)
 		})
@@ -412,10 +414,10 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 			zoneSlot = {
 				keys,
 				node: (
-					<View testID="cash-zones-error" style={[styles.zonesCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
+					<View testID="cash-zones-error" style={[styles.zonesCard, surfaceCard(theme)]}>
 						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('settings.paymentMethods.modal.zonesLoadError')}</Text>
 						<Pressable onPress={() => retryCashZones()} hitSlop={8} accessibilityRole="button" style={styles.zonesRetry}>
-							<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('common.actions.retry')}</Text>
+							<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('common.actions.retry')}</Text>
 						</Pressable>
 					</View>
 				),
@@ -431,17 +433,13 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('settings.paymentMethods.subtitle')}</Text>
 
 				{error && (
-					<View style={[containerStyles.card, { borderColor: theme.colors.danger, borderWidth: 1 }]}>
-						<Text style={[textStyles.h6, { color: theme.colors.danger }]}>{String(error)}</Text>
-					</View>
+					<QPNotice tone="danger" style={{ marginTop: theme.spacing.smd }}>{String(error)}</QPNotice>
 				)}
 
 				{/* Methods list */}
-				<View style={{ marginTop: 10, marginBottom: 20 }}>
+				<View style={{ marginTop: theme.spacing.smd, marginBottom: theme.spacing.mdl }}>
 					{methods.length === 0 ? (
-						<View style={[containerStyles.card, { alignItems: 'center' }]}>
-							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('settings.paymentMethods.empty')}</Text>
-						</View>
+						<QPEmptyState variant="card" icon="credit-card" title={t('settings.paymentMethods.empty')} />
 					) : (
 						methods.map((method: PaymentMethod) => {
 							const name = method?.name || method?.coin?.name || t('settings.paymentMethods.fallbackName')
@@ -457,7 +455,7 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 											<Text style={textStyles.h4}>{name}</Text>
 										</View>
 										<Pressable onPress={() => handleDelete(method)} style={{ padding: 6 }}>
-											<FontAwesome6 name="trash" size={16} color={theme.colors.danger} iconStyle="solid" />
+											<QPIcon name="trash" size={16} color={theme.colors.dangerText} />
 										</Pressable>
 									</View>
 									{details.length > 0 && (
@@ -466,9 +464,9 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 												<View key={d.name} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
 													<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{d.name}</Text>
 													{d.name === "Wallet" ? (
-														<QPAddress address={d.value} visible={{ head: 8, tail: 8 }} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle" />
+														<QPAddress address={d.value} visible={{ head: 8, tail: 8 }} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle" />
 													) : (
-														<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle">{d.value}</Text>
+														<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginLeft: 8 }]} numberOfLines={1} ellipsizeMode="middle">{d.value}</Text>
 													)}
 												</View>
 											))}
@@ -486,14 +484,14 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 				<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
 					<View style={[styles.modalContainer, { backgroundColor: theme.colors.background }]}>
 
-						<View style={[styles.modalHeader, { borderBottomColor: theme.colors.elevation }]}>
-							<Text style={textStyles.h4}>{t(editing ? 'settings.paymentMethods.modal.editTitle' : 'settings.paymentMethods.modal.title')}</Text>
-							<Pressable onPress={closeCreate} style={styles.closeButton}>
-								<FontAwesome6 name="xmark" size={24} color={theme.colors.primaryText} iconStyle="solid" />
+						<View style={[styles.modalHeader, { borderBottomColor: theme.colors.line }]}>
+							<Text style={[textStyles.h4, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t(editing ? 'settings.paymentMethods.modal.editTitle' : 'settings.paymentMethods.modal.title')}</Text>
+							<Pressable onPress={closeCreate} style={styles.closeButton} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
+								<QPIcon name="xmark" size={20} color={theme.colors.primaryText} />
 							</Pressable>
 						</View>
 
-						<ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 40 }}>
+						<ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: theme.spacing.mdl, paddingTop: theme.spacing.smd, paddingBottom: theme.spacing.xl }}>
 
 							{/* Name */}
 							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginBottom: 6 }]}>{t('settings.paymentMethods.modal.nameLabel')}</Text>
@@ -502,21 +500,21 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 							{/* Coin selector */}
 							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginBottom: 6 }]}>{t('settings.paymentMethods.modal.coinLabel')}</Text>
 							{/* En edición la moneda queda fija (otra moneda es otro método); si ya no está en el catálogo, solo el nombre */}
-							<Pressable style={[styles.selector, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }, !!editing && styles.selectorLocked]} onPress={() => dispatchCreate({ type: 'showCoinPicker', value: true })} disabled={!!editing} testID="method-coin-selector">
+							<Pressable style={[styles.selector, { backgroundColor: theme.colors.surface, borderColor: theme.colors.lineStrong }, !!editing && styles.selectorLocked]} onPress={() => dispatchCreate({ type: 'showCoinPicker', value: true })} disabled={!!editing} testID="method-coin-selector">
 								{activeCoin ? (
 									<View style={styles.coinRow}>
 										<QPCoin coin={activeCoin.logo} size={20} />
-										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{displayTick(activeCoin.tick)}</Text>
+										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{displayTick(activeCoin.tick)}</Text>
 									</View>
 								) : editing ? (
 									<View style={styles.coinRow}>
-										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>{editing.coin?.name || displayTick(editing.coin?.tick) || t('settings.paymentMethods.fallbackName')}</Text>
+										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{editing.coin?.name || displayTick(editing.coin?.tick) || t('settings.paymentMethods.fallbackName')}</Text>
 										{editCoinStatus === 'loading' && <ActivityIndicator size="small" color={theme.colors.primary} testID="method-coin-loading" />}
 									</View>
 								) : (
 									<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]}>{t('settings.paymentMethods.modal.selectCoin')}</Text>
 								)}
-								{!editing && <FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />}
+								{!editing && <QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />}
 							</Pressable>
 							{editCoinStatus === 'gone' && (
 								<Text style={[textStyles.caption, styles.hint, { color: theme.colors.secondaryText }]} testID="method-coin-unavailable">{t('settings.paymentMethods.modal.coinUnavailable')}</Text>
@@ -541,13 +539,12 @@ const PaymentMethods = ({ navigation }: NativeStackScreenProps<SettingsStackPara
 						</ScrollView>
 
 						{/* Actions */}
-						<View style={[containerStyles.bottomButtonContainer, { paddingHorizontal: 20 }]}>
+						<View style={[containerStyles.bottomButtonContainer, { paddingHorizontal: theme.spacing.mdl }]}>
 							<QPButton
 								title={t(editing ? 'settings.paymentMethods.modal.saveChanges' : 'settings.paymentMethods.modal.saveButton')}
 								onPress={editing ? handleUpdate : handleCreate}
 								loading={creating}
 								disabled={creating || cashZonesPending || (!editing && !selectedCoin) || editCoinStatus === 'loading'}
-								textStyle={{ color: theme.colors.buttonText }}
 							/>
 						</View>
 
@@ -578,21 +575,21 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		alignItems: 'center',
 		paddingHorizontal: 20,
-		paddingVertical: 15,
-		borderBottomWidth: 0.5,
+		paddingVertical: 16,
+		borderBottomWidth: StyleSheet.hairlineWidth,
 	},
-	closeButton: { padding: 5 },
+	closeButton: { padding: 4 },
 	selectorLocked: { opacity: 0.6 },
 	coinRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 	hint: { marginTop: 6 },
 	zonesLoading: { marginVertical: 16 },
-	zonesCard: { marginVertical: 6, padding: 12, borderRadius: 12 },
+	zonesCard: { marginVertical: 8, padding: 12 },
 	zonesRetry: { alignSelf: 'flex-start', marginTop: 8 },
 	selector: {
 		paddingHorizontal: 16,
 		paddingVertical: 12,
-		borderRadius: 12,
-		borderWidth: 0.5,
+		borderRadius: 8,
+		borderWidth: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',

@@ -1,11 +1,12 @@
 import { useState } from "react"
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native"
 import QPModalCard from "../../ui/QPModalCard"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
 
 import QPAvatar from "../../ui/particles/QPAvatar"
 import QPButton from "../../ui/particles/QPButton"
+import QPChip from "../../ui/particles/QPChip"
 import QPInput from "../../ui/particles/QPInput"
 import QPPressable from "../../ui/particles/QPPressable"
 import QPKeyboardAvoidingView from "../../ui/QPKeyboardAvoidingView"
@@ -14,9 +15,9 @@ import type { ModalGate } from "../../ui/useModalGate"
 import { displayName } from "../../helpers/displayName"
 import { REPORT_DESCRIPTION_MAX, REPORT_REASONS } from "./userModeration"
 
-import type { FontAwesome6SolidIconName } from "@react-native-vector-icons/fontawesome6"
+import type { IconName } from '../../ui/icons/map'
 import type { Theme } from "../../theme/ThemeContext"
-import { scaleType } from "../../theme/themeUtils"
+import { scaleType, tint, toneInk } from "../../theme/themeUtils"
 import type { TextStyles, ContainerStyles } from "../../theme/themeUtils"
 import type { ReportForm, ReportReason } from "./userModeration"
 import type { ModerationTarget, ModerationView } from "./useUserModeration"
@@ -73,7 +74,7 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 
 						{view === "menu" && (
 							<>
-								<View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
+								<View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
 									<QPAvatar user={peer} size={40} />
 									<View style={styles.headerText}>
 										<Text style={[textStyles.h5, { color: theme.colors.primaryText }]} numberOfLines={1}>{displayName(peer)}</Text>
@@ -90,7 +91,7 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 						{view === "report" && (
 							<ScrollView keyboardShouldPersistTaps="handled" bounces={false} showsVerticalScrollIndicator={false}>
 								<View style={styles.titleRow}>
-									<FontAwesome6 name="flag" size={18} color={theme.colors.warning} iconStyle="solid" />
+									<QPIcon name="flag" size={20} color={theme.colors.warningText} />
 									<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{t('p2p.moderation.reportSheet.title', { username })}</Text>
 								</View>
 								<Text style={[textStyles.h6, styles.subtitle, { color: theme.colors.secondaryText }]}>{t('p2p.moderation.reportSheet.subtitle')}</Text>
@@ -100,19 +101,15 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 									{REPORT_REASONS.map(key => {
 										const active = reason === key
 										return (
-											<QPPressable
+											<QPChip
 												key={key}
+												size="md"
+												selected={active}
 												onPress={() => setReason(key)}
 												disabled={busy}
-												accessibilityRole="button"
-												accessibilityState={{ selected: active }}
 												testID={`moderation-reason-${key}`}
-												style={[styles.reason, active
-													? { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }
-													: [styles.reasonIdle, { borderColor: theme.colors.border }]]}
-											>
-												<Text style={[textStyles.h7, { color: active ? theme.colors.almostWhite : theme.colors.secondaryText }]}>{t(`p2p.moderation.reportSheet.reasons.${key}`)}</Text>
-											</QPPressable>
+												label={t(`p2p.moderation.reportSheet.reasons.${key}`)}
+											/>
 										)
 									})}
 								</View>
@@ -142,19 +139,20 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 
 						{(view === "block" || view === "unblock") && (
 							<View>
-								<FontAwesome6
-									name={view === "block" ? "user-slash" : "user-check"}
-									size={40}
-									color={view === "block" ? theme.colors.danger : theme.colors.primary}
-									iconStyle="solid"
-									style={styles.icon}
-								/>
+								<View style={[styles.icon, { backgroundColor: tint(theme, view === "block" ? "danger" : "primary"), borderRadius: theme.borderRadius.card }]}>
+									<QPIcon
+										name={view === "block" ? "user-slash" : "user-check"}
+										size={24}
+										color={toneInk(theme, view === "block" ? "danger" : "primary")}
+									/>
+								</View>
 								<Text style={[textStyles.h3, styles.confirmTitle, { color: theme.colors.primaryText }]}>{t(`p2p.moderation.${view}Sheet.title`, { username })}</Text>
 								<Text style={[textStyles.body, styles.confirmBody, { color: theme.colors.secondaryText, lineHeight: scaleType(theme, 22) }]}>{t(`p2p.moderation.${view}Sheet.body`)}</Text>
 								<QPButton
 									title={t(`p2p.moderation.${view}Sheet.confirm`)}
 									onPress={view === "block" ? onBlock : onUnblock}
-									style={[styles.submit, view === "block" && { backgroundColor: theme.colors.danger }]}
+									variant={view === "block" ? "danger" : "primary"}
+									style={styles.submit}
 									loading={busy}
 									disabled={busy}
 								/>
@@ -170,7 +168,7 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 }
 
 type MenuRowProps = {
-	icon: FontAwesome6SolidIconName
+	icon: IconName
 	label: string
 	onPress: () => void
 	danger?: boolean
@@ -179,12 +177,15 @@ type MenuRowProps = {
 	testID?: string
 }
 
+/** Fila del menú: caja de icono tintada (roja si destruye) y la etiqueta. */
 const MenuRow = ({ icon, label, onPress, danger = false, theme, textStyles, testID }: MenuRowProps) => {
-	const color = danger ? theme.colors.danger : theme.colors.primaryText
+	const tone = danger ? "danger" : "neutral"
 	return (
 		<Pressable onPress={onPress} style={styles.row} accessibilityRole="button" testID={testID}>
-			<FontAwesome6 name={icon} size={16} color={color} iconStyle="solid" style={styles.rowIcon} />
-			<Text style={[textStyles.h5, { color }]}>{label}</Text>
+			<View style={[styles.rowIcon, { backgroundColor: tint(theme, tone), borderRadius: theme.borderRadius.control }]}>
+				<QPIcon name={icon} size={16} color={danger ? toneInk(theme, tone) : theme.colors.primaryText} />
+			</View>
+			<Text style={[textStyles.h6, { color: danger ? theme.colors.dangerText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]}>{label}</Text>
 		</Pressable>
 	)
 }
@@ -203,16 +204,14 @@ const styles = StyleSheet.create({
 	card: { maxHeight: "85%" },
 	header: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12, marginBottom: 4, borderBottomWidth: StyleSheet.hairlineWidth },
 	headerText: { flex: 1 },
-	row: { flexDirection: "row", alignItems: "center", paddingVertical: 14 },
-	rowIcon: { width: 28 },
+	row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
+	rowIcon: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
 	titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
 	subtitle: { textAlign: "center", marginBottom: 16 },
 	label: { marginBottom: 8 },
 	reasons: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-	reason: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
-	reasonIdle: { backgroundColor: "transparent" },
 	counter: { textAlign: "right", marginTop: 4 },
-	icon: { alignSelf: "center", marginBottom: 16 },
+	icon: { alignSelf: "center", width: 48, height: 48, alignItems: "center", justifyContent: "center", marginBottom: 16 },
 	confirmTitle: { textAlign: "center", marginBottom: 8 },
 	confirmBody: { textAlign: "center", marginBottom: 8 },
 	submit: { marginTop: 16 },

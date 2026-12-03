@@ -11,10 +11,12 @@ import { toast } from 'sonner-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createContainerStyles, createTextStyles } from '../../../theme/themeUtils'
+import { createContainerStyles, createTextStyles, rowDivider } from '../../../theme/themeUtils'
 
 // UI
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
 
 // API
 import { useAssistedOrderQuery } from './assistedQueries'
@@ -68,11 +70,6 @@ const AssistedOrderDetail = ({ route }: Props) => {
 	if (!order) { return <View style={containerStyles.subContainer} /> }
 
 	const address = order.shipping_address
-	const cardStyle = [
-		styles.card,
-		{ backgroundColor: theme.colors.surface },
-		!theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight },
-	]
 
 	return (
 		<View style={containerStyles.subContainer}>
@@ -87,8 +84,8 @@ const AssistedOrderDetail = ({ route }: Props) => {
 				{/* Header */}
 				<View style={themeStyles.container.rowBetween}>
 					<View>
-						<Text style={[textStyles.h4, { fontWeight: '600' }]}>{t('assisted.common.orderNumber', { id: order.id })}</Text>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 2 }]}>
+						<Text style={[textStyles.h4, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('assisted.common.orderNumber', { id: order.id })}</Text>
+						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.xs }]}>
 							{getShortDateTime(order.created_at)}
 						</Text>
 					</View>
@@ -96,63 +93,45 @@ const AssistedOrderDetail = ({ route }: Props) => {
 				</View>
 
 				{/* Items */}
-				<View style={[...cardStyle, { marginTop: 16 }]}>
+				<QPCard style={[styles.card, styles.itemsCard]}>
 					{/* `items` se lee sin guard (a diferencia de la lista, que usa `?.`): el
 					    detalle asume que el endpoint siempre lo trae — aserción, no cambio */}
 					{order.items!.map((item, index) => (
-						<View key={item.uuid} style={[styles.itemRow, index > 0 && { borderTopWidth: 1, borderTopColor: `${theme.colors.secondaryText}22` }]}>
+						<View key={item.uuid} style={[styles.itemRow, index < order.items!.length - 1 && rowDivider(theme)]}>
 							<View style={styles.itemImageWrap}>
 								{item.main_image ? (
 									<FastImage source={{ uri: item.main_image }} style={themeStyles.container.fill} resizeMode={FastImage.resizeMode.contain} />
 								) : null}
 							</View>
-							<View style={{ flex: 1, gap: 2 }}>
+							<View style={styles.grow}>
 								<Text style={[textStyles.caption, { color: theme.colors.primaryText }]} numberOfLines={2}>{item.title}</Text>
-								<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.secondaryText }}>
+								<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>
 									{t('assisted.orderDetail.itemMeta', { store: providerLabel(item.provider), count: item.count, amount: money(item.qp_price) })}
 								</Text>
 							</View>
-							<Text style={[textStyles.h6, { fontWeight: '600' }]}>{money(item.qp_price * item.count)}</Text>
+							<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>{money(item.qp_price * item.count)}</Text>
 						</View>
 					))}
-				</View>
+				</QPCard>
 
 				{/* Totals */}
-				<View style={[...cardStyle, { marginTop: 12 }]}>
-					<Text style={[textStyles.h6, { fontWeight: '600', marginBottom: 10 }]}>{t('assisted.common.summary')}</Text>
-					<View style={styles.summaryRow}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.common.subtotal')}</Text>
-						<Text style={[textStyles.h6, { fontWeight: '500' }]}>{money(order.subtotal)}</Text>
-					</View>
-					<View style={styles.summaryRow}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.orderDetail.tax')}</Text>
-						<Text style={[textStyles.h6, { fontWeight: '500' }]}>{money(order.tax)}</Text>
-					</View>
-					<View style={[styles.summaryRow, styles.totalRow, { borderTopColor: `${theme.colors.secondaryText}33` }]}>
-						<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('assisted.orderDetail.totalPaid')}</Text>
-						<Text style={[textStyles.h5, { fontWeight: '600', color: theme.colors.primary }]}>{money(order.total)}</Text>
-					</View>
-				</View>
+				<QPCard title={t('assisted.common.summary')} style={styles.card}>
+					<QPKeyValueRow label={t('assisted.common.subtotal')} value={money(order.subtotal)} numeric />
+					<QPKeyValueRow label={t('assisted.orderDetail.tax')} value={money(order.tax)} numeric />
+					<QPKeyValueRow label={t('assisted.orderDetail.totalPaid')} value={money(order.total)} total last />
+				</QPCard>
 
 				{/* Fulfillment */}
-				<View style={[...cardStyle, { marginTop: 12 }]}>
-					<Text style={[textStyles.h6, { fontWeight: '600', marginBottom: 10 }]}>{t('assisted.orderDetail.fulfillment')}</Text>
-					<View style={styles.summaryRow}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.orderDetail.storeOrder')}</Text>
-						<Text style={[textStyles.h6, { fontWeight: '500' }]}>{order.store_id || '—'}</Text>
-					</View>
-					<View style={styles.summaryRow}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.orderDetail.trackingLabel')}</Text>
-						<Text style={[textStyles.h6, { fontWeight: '500' }]} numberOfLines={1}>{order.tracking_code || '—'}</Text>
-					</View>
-				</View>
+				<QPCard title={t('assisted.orderDetail.fulfillment')} style={styles.card}>
+					<QPKeyValueRow label={t('assisted.orderDetail.storeOrder')} value={order.store_id || '—'} />
+					<QPKeyValueRow label={t('assisted.orderDetail.trackingLabel')} value={order.tracking_code || '—'} last />
+				</QPCard>
 
 				{/* Shipping address */}
-				<View style={[...cardStyle, { marginTop: 12 }]}>
-					<Text style={[textStyles.h6, { fontWeight: '600', marginBottom: 10 }]}>{t('assisted.common.shippingAddress')}</Text>
+				<QPCard title={t('assisted.common.shippingAddress')} style={styles.card}>
 					{address ? (
-						<View style={{ gap: 2 }}>
-							{!!address.recipient_name && <Text style={[textStyles.h6, { fontWeight: '500' }]}>{address.recipient_name}</Text>}
+						<View style={styles.address}>
+							{!!address.recipient_name && <Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.medium }]}>{address.recipient_name}</Text>}
 							<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
 								{address.line1}{address.line2 ? `, ${address.line2}` : ''}
 							</Text>
@@ -164,7 +143,7 @@ const AssistedOrderDetail = ({ route }: Props) => {
 					) : (
 						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('assisted.orderDetail.noAddress')}</Text>
 					)}
-				</View>
+				</QPCard>
 
 			</ScrollView>
 		</View>
@@ -173,36 +152,30 @@ const AssistedOrderDetail = ({ route }: Props) => {
 
 const styles = StyleSheet.create({
 	card: {
-		padding: 14,
-		borderRadius: 14,
+		marginTop: 12,
+	},
+	itemsCard: {
+		marginTop: 16,
+		paddingVertical: 4,
 	},
 	itemRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 12,
-		paddingVertical: 10,
+		paddingVertical: 12,
 	},
 	itemImageWrap: {
 		width: 52,
 		height: 52,
-		borderRadius: 10,
+		borderRadius: 8,
+		// Fondo blanco fijo a propósito: las fotos de Amazon/eBay vienen sobre blanco
 		backgroundColor: '#FFFFFF',
 		overflow: 'hidden',
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
-	summaryRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginBottom: 6,
-	},
-	totalRow: {
-		borderTopWidth: 1,
-		paddingTop: 8,
-		marginTop: 4,
-		marginBottom: 0,
-	},
+	grow: { flex: 1, gap: 4 },
+	address: { gap: 4 },
 })
 
 export default AssistedOrderDetail

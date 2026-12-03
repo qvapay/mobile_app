@@ -7,11 +7,11 @@ import QPPressable from './QPPressable'
 import { useTheme } from '../../theme/ThemeContext'
 
 // UI
-import { createTextStyles, createContainerStyles } from '../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, hexToRgba } from '../../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
+import type { IconName } from '../icons/map'
 
 // Tipos
 import type { TextStyle, ViewStyle } from 'react-native'
@@ -27,7 +27,7 @@ import type { SettingsStackParamList } from '../../types/navigation'
  *
  * @param props
  * @param props.title - Row label.
- * @param props.icon - FontAwesome6 solid icon for the leading tile.
+ * @param props.icon - QPIcon (line) for the leading tile.
  * @param props.color - Tile tint (hex); icon color + tile background at low alpha.
  * @param props.screen - Route name pushed on press.
  * @param props.index - Position within the group (corner rounding).
@@ -40,7 +40,7 @@ type SettingsScreenName = keyof SettingsStackParamList
 
 type Props = {
     title: string
-    icon?: FontAwesome6SolidIconName
+    icon?: IconName
     color?: string
     screen: SettingsScreenName
     index: number
@@ -78,15 +78,17 @@ const SettingsItem = ({ title, icon, color, screen, index, totalItems, navigatio
         paddingVertical: 11
     }
 
+    // Tinte fijo por fila (catálogo de Ajustes): el color propio al 12 % de fondo
     const tint = color || theme.colors.primary
+    const tintFill = hexToRgba(tint, 0.12)
 
     return (
         <QPPressable disabled={disabled} style={[containerStyles.box, containerStyle]} onPress={() => navigation.navigate(screen)}>
 
             <View style={styles.leading}>
                 {icon && (
-                    <View style={[styles.iconTile, { backgroundColor: tint + '1F' }]}>
-                        <FontAwesome6 name={icon} size={14} color={tint} iconStyle="solid" />
+                    <View style={[styles.iconTile, { backgroundColor: tintFill }]}>
+                        <QPIcon name={icon} size={14} color={tint} />
                     </View>
                 )}
                 <Text numberOfLines={1} style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, flexShrink: 1 }]}>{title}</Text>
@@ -94,13 +96,13 @@ const SettingsItem = ({ title, icon, color, screen, index, totalItems, navigatio
 
             <View style={styles.trailing}>
                 {pill && (
-                    <View style={[styles.pill, { backgroundColor: tint + '1F' }]}>
+                    <View style={[styles.pill, { backgroundColor: tintFill }]}>
                         <Text style={[textStyles.h7, { color: tint }]}>{pill}</Text>
                     </View>
                 )}
-                {verified && <FontAwesome6 name="circle-check" size={14} color={theme.colors.successText} iconStyle="solid" />}
+                {verified && <QPIcon name="circle-check" size={14} color={theme.colors.successText} />}
                 {showBadge && <View style={[styles.dot, { backgroundColor: theme.colors.danger }]} />}
-                <FontAwesome6 name="angle-right" size={16} style={{ color: theme.colors.secondaryText }} iconStyle="solid" />
+                <QPIcon name="angle-right" size={16} style={{ color: theme.colors.secondaryText }} />
             </View>
 
         </QPPressable>
@@ -118,8 +120,7 @@ const styles = StyleSheet.create({
     iconTile: {
         width: 30,
         height: 30,
-        borderRadius: 9,
-        borderCurve: 'continuous',
+        borderRadius: 8,
         alignItems: 'center',
         justifyContent: 'center',
     },

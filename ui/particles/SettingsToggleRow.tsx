@@ -3,17 +3,17 @@ import type { ViewStyle } from 'react-native'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, hexToRgba } from '../../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
+import type { IconName } from '../icons/map'
 
 type Props = {
 	title: string
 	/** Línea secundaria bajo el título (p. ej. "Beta"). */
 	subtitle?: string
-	icon?: FontAwesome6SolidIconName
+	icon?: IconName
 	color?: string
 	value: boolean
 	onValueChange: (value: boolean) => void
@@ -51,8 +51,8 @@ const SettingsToggleRow = ({ title, subtitle, icon, color, value, onValueChange,
 		<View style={[containerStyles.box, styles.row, cornerStyle, disabled && styles.disabled, style]}>
 			<View style={styles.leading}>
 				{icon && (
-					<View style={[styles.iconTile, { backgroundColor: tint + '1F' }]}>
-						<FontAwesome6 name={icon} size={14} color={tint} iconStyle="solid" />
+					<View style={[styles.iconTile, { backgroundColor: hexToRgba(tint, 0.12) }]}>
+						<QPIcon name={icon} size={14} color={tint} />
 					</View>
 				)}
 				<View style={styles.texts}>
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
 	iconTile: {
 		width: 30,
 		height: 30,
-		borderRadius: 9,
+		borderRadius: 8,
 		borderCurve: 'continuous',
 		alignItems: 'center',
 		justifyContent: 'center',

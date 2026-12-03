@@ -1,5 +1,8 @@
 import { memo } from 'react'
-import Svg, { Polyline, Defs, LinearGradient, Stop, Polygon } from 'react-native-svg'
+import Svg, { Polyline, Polygon } from 'react-native-svg'
+
+/** Relleno plano bajo la línea: el sistema no admite degradados decorativos (máx. 8 %). */
+const FILL_OPACITY = 0.08
 
 /**
  * Punto de una serie de precios tal y como lo entregan los históricos de
@@ -15,7 +18,7 @@ type SparklineProps = {
 }
 
 /**
- * Tiny SVG price sparkline with a gradient fill under the line, used by
+ * Tiny SVG price sparkline with a flat 8 % fill under the line (no gradient), used by
  * WatchlistCard and the Crypto tab explorer. Values are normalized to
  * the series' own min/max, so it shows shape, not scale. Memoized (many render
  * at once in the watchlist grid) and renders nothing with fewer than 2 points.
@@ -50,13 +53,7 @@ const Sparkline = memo(({ data, width = 80, height = 32, color = '#7BFFB1' }: Sp
 
 	return (
 		<Svg width={width} height={height}>
-			<Defs>
-				<LinearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-					<Stop offset="0" stopColor={color} stopOpacity="0.25" />
-					<Stop offset="1" stopColor={color} stopOpacity="0" />
-				</LinearGradient>
-			</Defs>
-			<Polygon points={fillPoints} fill="url(#sparkFill)" />
+			<Polygon points={fillPoints} fill={color} fillOpacity={FILL_OPACITY} />
 			<Polyline points={points} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
 		</Svg>
 	)

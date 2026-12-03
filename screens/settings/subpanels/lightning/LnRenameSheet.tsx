@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import QPModalCard from '../../../../ui/QPModalCard'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
@@ -10,6 +10,7 @@ import { useContainerStyles, useTextStyles } from '../../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../../ui/particles/QPButton'
+import QPNotice from '../../../../ui/particles/QPNotice'
 import { useModalGate } from '../../../../ui/useModalGate'
 import type { ModalGate } from '../../../../ui/useModalGate'
 
@@ -67,19 +68,16 @@ const SheetCard = ({ gate, onClose, currentName, domain, renamesLeft, onRename }
 			<Pressable style={containerStyles.modalOverlay} onPress={busy ? undefined : onClose}>
 				<QPModalCard style={styles.card}>
 					<View style={styles.header}>
-						<FontAwesome6 name="pen" size={16} color={theme.colors.primary} iconStyle="solid" />
+						<QPIcon name="pen" size={16} color={theme.colors.primaryInk} />
 						<Text style={[textStyles.h3, { flex: 1 }]}>{t('settings.lightningAddress.rename.title')}</Text>
 					</View>
 					<Text style={[textStyles.body, { color: theme.colors.secondaryText }]}>
 						{t('settings.lightningAddress.rename.left', { count: renamesLeft })}
 					</Text>
-					<View style={[styles.warning, { backgroundColor: theme.colors.warning + '14' }]}>
-						<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.warning} iconStyle="solid" style={{ marginTop: 2 }} />
-						<Text style={[textStyles.body, { color: theme.colors.primaryText, flex: 1 }]}>{t('settings.lightningAddress.rename.warning')}</Text>
-					</View>
+					<QPNotice tone="warning" size="sm">{t('settings.lightningAddress.rename.warning')}</QPNotice>
 					<LnNameField value={name} onChange={(v) => { setName(v); setServerError(null) }} domain={domain} label={t('settings.lightningAddress.rename.newName')} serverError={serverError} autoFocus />
 					<View style={styles.buttons}>
-						<View style={styles.button}><QPButton title={t('common.actions.cancel')} onPress={onClose} outlined disabled={busy} /></View>
+						<View style={styles.button}><QPButton title={t('common.actions.cancel')} onPress={onClose} variant="secondary" disabled={busy} /></View>
 						<View style={styles.button}><QPButton title={t('settings.lightningAddress.rename.confirm')} onPress={confirm} loading={busy} disabled={busy || invalid} /></View>
 					</View>
 				</QPModalCard>
@@ -89,10 +87,9 @@ const SheetCard = ({ gate, onClose, currentName, domain, renamesLeft, onRename }
 }
 
 const styles = StyleSheet.create({
-	card: { gap: 14 },
-	header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-	warning: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12 },
-	buttons: { flexDirection: 'row', gap: 10 },
+	card: { gap: 12 },
+	header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+	buttons: { flexDirection: 'row', gap: 8 },
 	button: { flex: 1 },
 })
 

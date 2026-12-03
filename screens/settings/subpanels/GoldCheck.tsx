@@ -9,7 +9,7 @@ import LottieView from 'lottie-react-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles, scaleType } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, hexToRgba, scaleType } from '../../../theme/themeUtils'
 
 // UI Components
 import GoldUpsell from './gold/GoldUpsell'
@@ -20,7 +20,7 @@ import useProfileRefresh from '../../../hooks/useProfileRefresh'
 import usePullRefresh from '../../../hooks/usePullRefresh'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Tipos
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -55,6 +55,9 @@ const GoldCheck = ({ navigation: _navigation }: NativeStackScreenProps<SettingsS
 
 	// Una compra en la web llega al releer: la suscripción y el perfil, del que salen los
 	// badges GOLD del resto de la app
+	// Tinta del dorado: el #FFD700 de marca no se lee sobre fondo claro
+	const goldInk = theme.colors.goldText
+
 	const refreshProfile = useProfileRefresh()
 	const refreshControl = usePullRefresh(() => Promise.all([refreshStatus(), refreshProfile()]))
 
@@ -64,8 +67,10 @@ const GoldCheck = ({ navigation: _navigation }: NativeStackScreenProps<SettingsS
 			<View style={containerStyles.scrollContainer}>
 
 				{goldCheckStatus ? (
-					<View style={containerStyles.center}>
-						<FontAwesome6 name="crown" size={120} color={theme.colors.gold} iconStyle="solid" />
+					<View style={[containerStyles.center, { paddingVertical: theme.spacing.lg }]}>
+						<View style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: hexToRgba(theme.colors.gold, 0.16) }}>
+							<QPIcon name="crown" size={28} color={goldInk} />
+						</View>
 					</View>
 				) : (
 					<View style={containerStyles.center}>
@@ -80,16 +85,16 @@ const GoldCheck = ({ navigation: _navigation }: NativeStackScreenProps<SettingsS
 				{/* Gold Status Display */}
 				{goldCheckStatus && (
 					<View style={{
-						backgroundColor: theme.colors.gold + '20',
-						borderRadius: theme.borderRadius.lg,
-						padding: theme.spacing.lg,
+						backgroundColor: hexToRgba(theme.colors.gold, 0.12),
+						borderRadius: theme.borderRadius.card,
+						padding: theme.spacing.md,
 						marginBottom: theme.spacing.lg,
 						borderWidth: 1,
-						borderColor: theme.colors.gold + '40'
+						borderColor: hexToRgba(theme.colors.gold, 0.3)
 					}}>
 						<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-							<FontAwesome6 name="crown" size={18} color={theme.colors.gold} iconStyle="solid" style={{ marginRight: theme.spacing.sm }} />
-							<Text style={[textStyles.h3, { textAlign: 'center', color: theme.colors.gold }]}>
+							<QPIcon name="crown" size={18} color={goldInk} style={{ marginRight: theme.spacing.sm }} />
+							<Text style={[textStyles.h4, { textAlign: 'center', color: goldInk }]}>
 								{t('settings.goldCheck.activeSubscription')}
 							</Text>
 						</View>

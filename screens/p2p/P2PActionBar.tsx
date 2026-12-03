@@ -5,7 +5,7 @@ import type { EdgeInsets } from "react-native-safe-area-context"
 import QPButton from "../../ui/particles/QPButton"
 import QPPressable from "../../ui/particles/QPPressable"
 import QPRate from "../../ui/particles/QPRate"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 import type { Theme } from "../../theme/ThemeContext"
 import type { TextStyles, ContainerStyles } from "../../theme/themeUtils"
@@ -88,11 +88,8 @@ const P2PActionBar = ({
 				<QPButton
 					title={t('p2p.actionBar.apply')}
 					onPress={onApply}
-					style={[{ backgroundColor: theme.colors.primary }, styles.actionButton]}
-					textStyle={{ color: theme.colors.buttonText }}
+					style={styles.actionButton}
 					icon="check"
-					iconColor={theme.colors.buttonText}
-					iconStyle="solid"
 					loading={loading.apply}
 					disabled={loading.apply}
 				/>
@@ -102,11 +99,10 @@ const P2PActionBar = ({
 				<QPButton
 					title=""
 					onPress={onCancel}
-					style={{ width: 56, minHeight: 56, borderRadius: 16, borderCurve: 'continuous', paddingHorizontal: 0, marginRight: 10, backgroundColor: theme.colors.danger }}
-					textStyle={{ color: theme.colors.primaryText }}
+					variant="danger"
+					accessibilityLabel={t('common.actions.cancel')}
+					style={[styles.iconButton, { marginRight: 8 }]}
 					icon="xmark"
-					iconColor={theme.colors.primaryText}
-					iconStyle="solid"
 					loading={loading.cancel}
 					disabled={loading.cancel}
 				/>
@@ -114,14 +110,14 @@ const P2PActionBar = ({
 
 			{flexibleLocked && (
 				<View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 56 }}>
-					<FontAwesome6 name="gem" size={14} color={theme.colors.gold} iconStyle="solid" />
+					<QPIcon name="gem" size={14} color={theme.colors.gold} />
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: 'center', flexShrink: 1 }]}>{t('p2p.flexible.kycOnlyBody')}</Text>
 				</View>
 			)}
 
 			{!flexibleLocked && requirementsLocked && (
 				<View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 56 }} testID="requirements-locked">
-					<FontAwesome6 name="lock" size={14} color={theme.colors.warning} iconStyle="solid" />
+					<QPIcon name="lock" size={14} color={theme.colors.warningText} />
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: 'center', flexShrink: 1 }]}>
 						{t('p2p.actionBar.requirementsNotMet', { list: requirementsMissing.map(m => t(`ui.offerItem.requirement.${m.key}`, { value: m.key === 'min_rating' ? Number(m.required).toFixed(1) : m.required })).join(' · ') })}
 					</Text>
@@ -130,7 +126,7 @@ const P2PActionBar = ({
 
 			{pausedLocked && (
 				<View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 56 }} testID="paused-locked">
-					<FontAwesome6 name="pause" size={14} color={theme.colors.warning} iconStyle="solid" />
+					<QPIcon name="pause" size={14} color={theme.colors.warningText} />
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: 'center', flexShrink: 1 }]}>{t('p2p.actionBar.pausedLocked')}</Text>
 				</View>
 			)}
@@ -139,11 +135,11 @@ const P2PActionBar = ({
 				<QPButton
 					title={t('p2p.flexible.openDispute')}
 					onPress={onDispute!}
-					style={[{ backgroundColor: theme.colors.surface }, styles.actionButton]}
-					textStyle={{ color: theme.colors.warning }}
+					variant="secondary"
+					style={styles.actionButton}
+					textStyle={{ color: theme.colors.warningText }}
 					icon="scale-balanced"
-					iconColor={theme.colors.warning}
-					iconStyle="solid"
+					iconColor={theme.colors.warningText}
 					loading={loading.cancel}
 					disabled={loading.cancel}
 				/>
@@ -153,11 +149,9 @@ const P2PActionBar = ({
 				<QPButton
 					title={t('p2p.actionBar.markPaid')}
 					onPress={onMarkPaid}
-					style={[{ backgroundColor: theme.colors.successFill }, styles.actionButton]}
-					textStyle={{ color: theme.colors.successFillText }}
+					variant="success"
+					style={styles.actionButton}
 					icon="check"
-					iconColor={theme.colors.successFillText}
-					iconStyle="solid"
 					loading={loading.markPaid}
 					disabled={loading.markPaid || !markPaidReady}
 				/>
@@ -167,11 +161,8 @@ const P2PActionBar = ({
 				<QPButton
 					title={t('p2p.actionBar.paymentReceived')}
 					onPress={onConfirmReceived}
-					style={[{ backgroundColor: theme.colors.primary }, styles.actionButton]}
-					textStyle={{ color: theme.colors.almostWhite }}
+					style={styles.actionButton}
 					icon="money-bill-1-wave"
-					iconColor={theme.colors.almostWhite}
-					iconStyle="solid"
 					loading={loading.received}
 				/>
 			)}
@@ -182,31 +173,28 @@ const P2PActionBar = ({
 					<QPButton
 						title={paused ? t('p2p.actionBar.resume') : t('p2p.actionBar.pause')}
 						onPress={onTogglePause}
-						style={[{ backgroundColor: paused ? theme.colors.primary : theme.colors.surface, paddingHorizontal: 8 }, styles.actionButton]}
-						textStyle={{ color: paused ? theme.colors.almostWhite : theme.colors.primaryText }}
+						variant={paused ? "primary" : "secondary"}
+						style={[{ paddingHorizontal: 8 }, styles.actionButton]}
 						icon={paused ? "play" : "pause"}
-						iconColor={paused ? theme.colors.almostWhite : theme.colors.primaryText}
-						iconStyle="solid"
 						loading={loading.pause}
-						loadingColor={paused ? theme.colors.almostWhite : theme.colors.primaryText}
 						fitTitle
 						testID="p2p-pause-toggle"
 					/>
 					<QPButton
 						title=""
 						onPress={onEdit}
-						style={{ width: 56, minHeight: 56, borderRadius: 16, borderCurve: 'continuous', paddingHorizontal: 0, backgroundColor: theme.colors.surface }}
+						variant="secondary"
+						accessibilityLabel={t('p2p.editModal.title')}
+						style={styles.iconButton}
 						icon="pen-to-square"
-						iconColor={theme.colors.primaryText}
-						iconStyle="solid"
 					/>
 					<QPButton
 						title=""
 						onPress={onShare}
-						style={{ width: 56, minHeight: 56, borderRadius: 16, borderCurve: 'continuous', paddingHorizontal: 0, backgroundColor: theme.colors.primary }}
+						variant="soft"
+						accessibilityLabel={t('common.actions.share')}
+						style={styles.iconButton}
 						icon="share"
-						iconColor={theme.colors.almostWhite}
-						iconStyle="solid"
 					/>
 				</>
 			)}
@@ -221,11 +209,8 @@ const P2PActionBar = ({
 				<QPButton
 					title={t('p2p.flexible.backToOffer')}
 					onPress={onBackToOffer!}
-					style={[{ backgroundColor: theme.colors.primary }, styles.actionButton]}
-					textStyle={{ color: theme.colors.almostWhite }}
+					style={styles.actionButton}
 					icon="arrow-left"
-					iconColor={theme.colors.almostWhite}
-					iconStyle="solid"
 				/>
 			)}
 
@@ -263,10 +248,11 @@ const styles = StyleSheet.create({
 	myRating: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 56 },
 	actionButton: {
 		flex: 1,
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		minHeight: 56,
+	},
+	// Botón de solo icono: cuadrado de 56 (squircle del tamaño xl)
+	iconButton: {
+		width: 56,
+		paddingHorizontal: 0,
 	},
 })
 

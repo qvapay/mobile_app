@@ -11,7 +11,6 @@ jest.mock('../theme/ThemeContext', () => {
 	const theme = createTheme(true)
 	return { useTheme: () => ({ theme, styles: { text: createTextStyles(theme), container: createContainerStyles(theme) } }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPButton', () => 'QPButton')
 jest.mock('./particles/QPInput', () => 'QPInput')
 jest.mock('./particles/QPPressable', () => 'QPPressable')

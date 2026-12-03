@@ -192,8 +192,8 @@ const LockScreen = () => {
 
 	const biometryLabel = t(getBiometryLabelKey(biometryType))
 	const biometricKey = useMemo<KeypadExtraKey>(() => biometricsAvailable
-		? { icon: <LockHeroIcon biometryType={biometryType} biometricsAvailable color={theme.colors.primary} size={26} />, label: biometryLabel, onPress: handleBiometricUnlock }
-		: null, [biometricsAvailable, biometryType, biometryLabel, handleBiometricUnlock, theme.colors.primary])
+		? { icon: <LockHeroIcon biometryType={biometryType} biometricsAvailable color={theme.colors.primaryInk} size={26} />, label: biometryLabel, onPress: handleBiometricUnlock }
+		: null, [biometricsAvailable, biometryType, biometryLabel, handleBiometricUnlock, theme.colors.primaryInk])
 
 	const gate = useModalGate(isLocked || isCovered)
 
@@ -235,7 +235,7 @@ const LockScreen = () => {
 						{/* Con foto, de quién es el PIN; si no, el candado */}
 						{user?.image
 							? <QPAvatar user={user} size={compact ? 56 : 76} />
-							: <LockHeroIcon biometryType={null} biometricsAvailable={false} color={theme.colors.primary} size={compact ? 40 : 48} />}
+							: <LockHeroIcon biometryType={null} biometricsAvailable={false} color={theme.colors.primaryInk} size={compact ? 40 : 48} />}
 
 						{/* Una sola línea de texto */}
 						<Text style={[styles.hint, compact && styles.hintCompact, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.light, fontSize: theme.typography.fontSize.md }]} numberOfLines={1}>

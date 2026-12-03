@@ -6,7 +6,7 @@
  * DEL PROPIO usuario (derivada de su dirección con `qp-stake-<n>`, o leída como posición),
  * así que la app puede reconocerlo y contarlo como lo que es.
  */
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../ui/icons/map'
 import type { WalletTx } from '../../types/domain'
 
 /**
@@ -35,7 +35,7 @@ export const stakeActivityOf = (tx: Pick<WalletTx, 'kind' | 'direction' | 'from'
 }
 
 /** Icono de cada movimiento de staking en la actividad y en su detalle. */
-export const STAKE_ACTIVITY_ICON: Record<StakeActivity, FontAwesome6SolidIconName> = {
+export const STAKE_ACTIVITY_ICON: Record<StakeActivity, IconName> = {
 	stake: 'seedling',
 	withdraw: 'arrow-down',
 	unstake: 'hourglass-half',

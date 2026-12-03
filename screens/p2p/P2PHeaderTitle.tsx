@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, useWindowDimensions } from "react-native"
 import { useTranslation } from "react-i18next"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useTheme } from "../../theme/ThemeContext"
 import { createTextStyles } from "../../theme/themeUtils"
@@ -60,7 +60,7 @@ const P2PHeaderTitle = ({ side, amount, coinLogo, coinName, status, expiresAt, p
 			<View style={styles.glyph}>
 				<QPCoin coin={coinLogo} size={32} />
 				<View style={[styles.seal, { backgroundColor: buying ? theme.colors.danger : theme.colors.successFill, borderColor: theme.colors.background }]}>
-					<FontAwesome6 name={buying ? "arrow-down" : "arrow-up"} size={8} color={buying ? theme.colors.almostWhite : theme.colors.successFillText} iconStyle="solid" />
+					<QPIcon name={buying ? "arrow-down" : "arrow-up"} size={8} color={buying ? theme.colors.almostWhite : theme.colors.successFillText} />
 				</View>
 			</View>
 
@@ -76,7 +76,7 @@ const P2PHeaderTitle = ({ side, amount, coinLogo, coinName, status, expiresAt, p
 					<Text style={[textStyles.h7, { color: theme.colors.tertiaryText }]}>·</Text>
 					{expiresAt
 						? <P2PHeaderTimer expiresAt={expiresAt} />
-						: <Text style={[textStyles.h7, { color: paused ? theme.colors.warning : theme.colors.secondaryText }]} numberOfLines={1}>{stateLabel}</Text>}
+						: <Text style={[textStyles.h7, { color: paused ? theme.colors.warningText : theme.colors.secondaryText }]} numberOfLines={1}>{stateLabel}</Text>}
 				</View>
 			</View>
 		</View>

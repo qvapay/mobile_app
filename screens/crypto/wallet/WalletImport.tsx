@@ -105,7 +105,7 @@ const WalletImport = ({ navigation }: Props) => {
 				<View style={styles.hintRow}>
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{wordCount > 0 ? `${wordCount}/12` : ''}</Text>
 					{wordCount >= 12 && !valid && (
-						<Text style={[textStyles.h6, { color: theme.colors.danger }]}>{t('crypto.wallet.import.invalid')}</Text>
+						<Text style={[textStyles.h6, { color: theme.colors.dangerText }]}>{t('crypto.wallet.import.invalid')}</Text>
 					)}
 				</View>
 
@@ -116,11 +116,11 @@ const WalletImport = ({ navigation }: Props) => {
 }
 
 const inputBorder = (theme: ReturnType<typeof useTheme>['theme']) =>
-	!theme.isDark ? { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border } : null
+	!theme.isDark ? { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.colors.lineStrong } : null
 
 const styles = StyleSheet.create({
 	content: { gap: 12, paddingBottom: 30 },
-	input: { minHeight: 110, borderRadius: 12, padding: 14, textAlignVertical: 'top' },
+	input: { minHeight: 110, borderRadius: 12, padding: 16, textAlignVertical: 'top' },
 	hintRow: { flexDirection: 'row', justifyContent: 'space-between', minHeight: 16 },
 })
 

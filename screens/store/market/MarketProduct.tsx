@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable, useWindowDimensions } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ScrollViewInstance } from 'react-native'
@@ -12,6 +12,9 @@ import { createContainerStyles, createTextStyles } from '../../../theme/themeUti
 
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPChip from '../../../ui/particles/QPChip'
+import QPIcon from '../../../ui/particles/QPIcon'
 import OperatorAvatar from '../../../ui/store/OperatorAvatar'
 
 import { marketApi } from '../../../api/marketApi'
@@ -87,7 +90,7 @@ const VariantPicker = ({ optionAxes, variants, onChange, theme, textStyles }: Va
 		<View style={{ gap: 12 }}>
 			{optionAxes.map((axis) => (
 				<View key={axis}>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 6, fontWeight: '500' }]}>
+					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 8, fontFamily: theme.typography.fontFamily.medium }]}>
 						{axis}{selection[axis] ? `: ${selection[axis]}` : ''}
 					</Text>
 					<View style={pickerStyles.row}>
@@ -95,28 +98,15 @@ const VariantPicker = ({ optionAxes, variants, onChange, theme, textStyles }: Va
 							const selected = selection[axis] === value
 							const available = isValueAvailable(axis, value)
 							return (
-								<Pressable
+								<QPChip
 									key={value}
+									label={value}
+									selected={selected}
 									disabled={!available && !selected}
+									unavailable={!available}
 									onPress={() => pick(axis, value)}
-									style={[
-										pickerStyles.pill,
-										selected
-											? { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }
-											: { borderColor: !theme.isDark ? theme.colors.border : theme.colors.elevationLight },
-										!available && !selected && { opacity: 0.35 },
-									]}
-								>
-									<Text
-										style={[
-											textStyles.caption,
-											{ fontWeight: '600', color: selected ? theme.colors.almostWhite : theme.colors.primaryText },
-											!available && !selected && { textDecorationLine: 'line-through' },
-										]}
-									>
-										{value}
-									</Text>
-								</Pressable>
+									size="md"
+								/>
 							)
 						})}
 					</View>
@@ -131,12 +121,6 @@ const pickerStyles = StyleSheet.create({
 		flexDirection: 'row',
 		flexWrap: 'wrap',
 		gap: 8,
-	},
-	pill: {
-		paddingHorizontal: 14,
-		paddingVertical: 7,
-		borderRadius: 999,
-		borderWidth: 1,
 	},
 })
 
@@ -300,14 +284,14 @@ const MarketProduct = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 				</View>
 
 				{/* Título + precio */}
-				<View style={{ marginTop: 14 }}>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
+				<View style={{ marginTop: theme.spacing.md }}>
+					<Text style={textStyles.kicker}>
 						{KIND_LABELS[product.kind as string] ? t(KIND_LABELS[product.kind as string]) : product.kind}
 					</Text>
-					<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 4 }]}>
+					<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: 4 }]}>
 						{product.title}
 					</Text>
-					<Text style={[textStyles.h3, { color: theme.colors.primary, fontWeight: '600', marginTop: 6 }]}>
+					<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.bold, marginTop: theme.spacing.sm }]}>
 						{!variantReady ? t('market.product.from', { price: priceLabel }) : priceLabel}
 					</Text>
 					{stock !== null && stock !== undefined && stock > 0 && (
@@ -316,7 +300,7 @@ const MarketProduct = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 						</Text>
 					)}
 					{soldOut && (
-						<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 4, fontWeight: '600' }]}>
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: 4, fontFamily: theme.typography.fontFamily.semiBold }]}>
 							{t('market.common.soldOut')}
 						</Text>
 					)}
@@ -337,14 +321,11 @@ const MarketProduct = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 				{/* Envío */}
 				{shipping && (
-					<View style={[styles.infoCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-							{t('market.product.shipsTo')}
-						</Text>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 4 }]}>
+					<QPCard icon="route" title={t('market.product.shipsTo')} style={styles.infoCard}>
+						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>
 							{shipping}
 						</Text>
-					</View>
+					</QPCard>
 				)}
 
 				{/* Descripción */}
@@ -356,35 +337,36 @@ const MarketProduct = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 				{/* Vendido por */}
 				{shop && (
-					<Pressable
+					<QPCard
 						onPress={() => navigation.navigate(ROUTES.MARKET_STORE, { slug: shop.slug as string })}
-						style={[styles.shopCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
+						style={styles.shopCard}
 					>
 						<OperatorAvatar brand={shop.name} logoUrl={shop.logo} size="md" featured={!!shop.featured} />
-						<View style={{ flex: 1, marginLeft: 10 }}>
+						<View style={styles.shopTexts}>
 							<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{t('market.common.soldBy')}</Text>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]} numberOfLines={1}>
+							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>
 								{shop.name}
 							</Text>
 						</View>
 						{shop.rating_avg != null && Number(shop.rating_avg) > 0 && (
-							<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>★ {Number(shop.rating_avg).toFixed(1)}</Text>
+							<View style={styles.rating}>
+								<QPIcon name="star-solid" size={12} color={theme.colors.warning} />
+								<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{Number(shop.rating_avg).toFixed(1)}</Text>
+							</View>
 						)}
-						<Text style={[textStyles.h5, { color: theme.colors.primary, fontWeight: '600', marginLeft: 8 }]}>›</Text>
-					</Pressable>
+						<QPIcon name="chevron-right" size={14} color={theme.colors.tertiaryText} style={styles.chevron} />
+					</QPCard>
 				)}
 			</ScrollView>
 
 			{/* CTAs fijos al pie */}
-			<View style={[styles.ctaBar, { paddingBottom: insets.bottom + 10, backgroundColor: theme.colors.background }]}>
+			<View style={[styles.ctaBar, { paddingBottom: insets.bottom + theme.spacing.sm, backgroundColor: theme.colors.background }]}>
 				<View style={{ flex: 1 }}>
-					{/* Variante outline primary (QPButton solo trae outline para danger) */}
 					<QPButton
 						title={soldOut ? t('market.common.soldOut') : variantReady ? t('market.product.addToCart') : t('market.product.chooseAxes', { axes: product.option_axes?.join(t('market.product.axesJoiner')) || t('market.product.oneOption') })}
 						onPress={() => addToCart(false)}
 						disabled={soldOut || !variantReady}
-						style={{ backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.colors.primary }}
-						textStyle={{ color: theme.colors.primary }}
+						variant="secondary"
 					/>
 				</View>
 				<View style={{ flex: 1 }}>
@@ -401,7 +383,7 @@ const MarketProduct = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 const styles = StyleSheet.create({
 	gallery: {
-		borderRadius: 16,
+		borderRadius: 12,
 		overflow: 'hidden',
 	},
 	dots: {
@@ -411,34 +393,34 @@ const styles = StyleSheet.create({
 		right: 0,
 		flexDirection: 'row',
 		justifyContent: 'center',
-		gap: 6,
+		gap: 8,
 	},
 	dot: {
-		width: 7,
-		height: 7,
-		borderRadius: 4,
+		width: 6,
+		height: 6,
+		borderRadius: 3,
 	},
 	infoCard: {
 		marginTop: 16,
-		padding: 12,
-		borderRadius: 14,
 	},
 	shopCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		marginTop: 16,
 		padding: 12,
-		borderRadius: 14,
 	},
+	shopTexts: { flex: 1, marginLeft: 12 },
+	rating: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+	chevron: { marginLeft: 8 },
 	ctaBar: {
 		position: 'absolute',
 		left: 0,
 		right: 0,
 		bottom: 0,
 		flexDirection: 'row',
-		gap: 10,
+		gap: 12,
 		paddingHorizontal: 20,
-		paddingTop: 10,
+		paddingTop: 8,
 	},
 })
 

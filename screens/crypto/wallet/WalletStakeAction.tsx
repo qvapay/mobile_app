@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import type { Theme } from '../../../theme/ThemeContext'
-import { monoFont, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { monoFont, tint, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -35,6 +33,9 @@ import { useSettings } from '../../../settings/SettingsContext'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../../ui/particles/QPNotice'
 import QPKeyboardAvoidingView from '../../../ui/QPKeyboardAvoidingView'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
@@ -51,20 +52,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WalletStakeAction'>
 const parseUnitsSafe = (decimal: string, decimals: number): bigint => {
 	try { return parseUnits(decimal, decimals) } catch { return 0n }
 }
-
-const Row = ({ label, value, theme, last }: { label: string, value: string, theme: Theme, last?: boolean }) => (
-	<View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
-		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-		<Text selectable style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]}>{value}</Text>
-	</View>
-)
-
-const Notice = ({ theme, icon, color, text }: { theme: Theme, icon: 'shield-halved' | 'triangle-exclamation', color: string, text: string }) => (
-	<View style={[styles.notice, { backgroundColor: color + '12' }]}>
-		<FontAwesome6 name={icon} size={14} color={color} iconStyle="solid" style={styles.noticeIcon} />
-		<Text style={[styles.noticeText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]}>{text}</Text>
-	</View>
-)
 
 const CONFIRM_LABEL: Partial<Record<TxPhase, string>> = {
 	signing: 'crypto.staking.confirm.signing',
@@ -240,6 +227,8 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 	const nativeFee = (value: bigint) => `${displayAmount(formatUnits(value, chain.native.decimals))} ${chain.native.symbol}`
 
 	if (step === 'form') {
+		// Campo sobre la página: superficie, radio de tarjeta y contorno `lineStrong` en claro
+		const fieldBox = [{ backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.card }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.colors.lineStrong }]
 		const sourceLabel = displayAmount(formatUnits(sourceUnits, asset.decimals))
 		return (
 			<QPKeyboardAvoidingView style={containerStyles.subContainer}>
@@ -247,7 +236,7 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 				    al final para que la línea de mínimo/error, que explica un Continuar apagado, siga a la vista */}
 				<ScrollView ref={formScrollRef} onLayout={() => formScrollRef.current?.scrollToEnd({ animated: true })} style={styles.scroll} contentContainerStyle={styles.formContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-					<View style={[styles.assetChip, { backgroundColor: theme.colors.surface }]}>
+					<View style={[styles.assetChip, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.full }]}>
 						<QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={28} />
 						<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{asset.symbol}</Text>
 						<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{asset.chainName}</Text>
@@ -259,7 +248,7 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 							<QPPressable
 								onPress={() => setPickerOpen(true)}
 								testID="stake-target-open"
-								style={[styles.field, styles.targetField, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}
+								style={[styles.field, styles.targetField, fieldBox]}
 								accessibilityRole="button"
 							>
 								<View style={styles.targetInfo}>
@@ -272,7 +261,7 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 										</Text>
 									)}
 								</View>
-								<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{t('crypto.staking.form.pickTarget')}</Text>
+								<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{t('crypto.staking.form.pickTarget')}</Text>
 							</QPPressable>
 						</>
 					)}
@@ -285,7 +274,7 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 									{t(action === 'unstake' ? 'crypto.staking.form.stakedAvailable' : 'crypto.staking.form.available', { amount: showBalance ? sourceLabel : '••••', symbol: asset.symbol })}
 								</Text>
 							</View>
-							<View style={[styles.field, styles.amountField, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+							<View style={[styles.field, styles.amountField, fieldBox]}>
 								<TextInput
 									style={[styles.amountInput, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xxl }]}
 									value={amountText}
@@ -296,13 +285,13 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 									testID="stake-amount"
 								/>
 								<Text style={[textStyles.h4, { color: theme.colors.secondaryText }]}>{asset.symbol}</Text>
-								<Pressable onPress={() => setAmountText(formatUnits(maxStakeUnits(sourceUnits, reserve), asset.decimals))} hitSlop={8} style={[styles.max, { backgroundColor: theme.colors.primary + '18' }]} accessibilityRole="button">
-									<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{t('crypto.staking.form.max')}</Text>
+								<Pressable onPress={() => setAmountText(formatUnits(maxStakeUnits(sourceUnits, reserve), asset.decimals))} hitSlop={8} style={[styles.max, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]} accessibilityRole="button">
+									<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{t('crypto.staking.form.max')}</Text>
 								</Pressable>
 							</View>
 						</>
 					)}
-					<Text testID={form.error ? 'stake-form-error' : 'stake-form-hint'} style={[textStyles.h6, styles.fieldError, { color: form.error ? theme.colors.danger : theme.colors.secondaryText }]}>
+					<Text testID={form.error ? 'stake-form-error' : 'stake-form-hint'} style={[textStyles.h6, styles.fieldError, { color: form.error ? theme.colors.dangerText : theme.colors.secondaryText }]}>
 						{formErrorText(form.error) ?? (needsAmount && minUnits > 1n ? t('crypto.staking.form.minimum', { amount: displayAmount(formatUnits(minUnits, asset.decimals)), symbol: asset.symbol }) : ' ')}
 					</Text>
 				</ScrollView>
@@ -354,15 +343,15 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.send.viaNetwork', { network: asset.chainName })}</Text>
 			</View>
 
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-				{rows.map((row, index) => <Row key={row.label} theme={theme} label={row.label} value={row.value} last={index === rows.length - 1} />)}
-			</View>
+			<QPCard style={{ paddingVertical: theme.spacing.xs }}>
+				{rows.map((row, index) => <QPKeyValueRow key={row.label} label={row.label} value={row.value} last={index === rows.length - 1} />)}
+			</QPCard>
 
 			{summary?.notices?.map(notice => (
-				<Notice key={notice} theme={theme} icon="triangle-exclamation" color={theme.colors.warning} text={t(`crypto.staking.confirm.notices.${notice}`, { target: summary.target?.name ?? targetKind })} />
+				<QPNotice key={notice} tone="warning">{t(`crypto.staking.confirm.notices.${notice}`, { target: summary.target?.name ?? targetKind })}</QPNotice>
 			))}
-			{phase === 'error' && !!error && <Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={error} />}
-			<Notice theme={theme} icon="shield-halved" color={theme.colors.secondaryText} text={t('crypto.staking.confirm.nonCustodial')} />
+			{phase === 'error' && !!error && <QPNotice tone="danger" icon="triangle-exclamation">{error}</QPNotice>}
+			<QPNotice tone="neutral" icon="shield-halved">{t('crypto.staking.confirm.nonCustodial')}</QPNotice>
 
 			<View style={styles.spacer} />
 
@@ -381,7 +370,7 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 				<QPButton
 					title={t('crypto.staking.confirm.back')}
 					onPress={() => (needsAmount || needsTarget ? backToForm() : navigation.goBack())}
-					outlined
+					variant="secondary"
 					disabled={busy}
 				/>
 			</View>
@@ -396,28 +385,22 @@ const styles = StyleSheet.create({
 	scroll: { flex: 1 },
 	formContent: { paddingTop: 4, paddingBottom: 16 },
 	footer: { paddingTop: 8, paddingBottom: 24 },
-	assetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, alignSelf: 'center', marginBottom: 18 },
-	label: { marginBottom: 6 },
-	field: { flexDirection: 'row', borderRadius: 12, paddingLeft: 14, paddingRight: 10, gap: 6 },
+	assetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 16, alignSelf: 'center', marginBottom: 20 },
+	label: { marginBottom: 8 },
+	field: { flexDirection: 'row', paddingLeft: 16, paddingRight: 12, gap: 6 },
 	targetField: { alignItems: 'center', paddingVertical: 12, marginBottom: 16 },
 	targetInfo: { flex: 1, minWidth: 0, gap: 2 },
 	amountHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
 	amountField: { alignItems: 'center', paddingVertical: 10 },
 	amountInput: { flex: 1, minWidth: 60, paddingVertical: 6 },
-	max: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, marginLeft: 4 },
+	max: { paddingHorizontal: 12, paddingVertical: 6, marginLeft: 4 },
 	fieldError: { minHeight: 18, marginTop: 6 },
 	// flexGrow + el spacer empujan las acciones al fondo cuando el contenido no llena la pantalla
 	confirmContent: { gap: 12, paddingTop: 8, paddingBottom: 24, flexGrow: 1 },
 	spacer: { flex: 1 },
 	hero: { alignItems: 'center', gap: 6, paddingBottom: 8 },
 	heroAmount: { marginTop: 8, textAlign: 'center' },
-	card: { borderRadius: 14, paddingHorizontal: 14 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 12 },
-	rowValue: { flex: 1, textAlign: 'right' },
-	notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	noticeIcon: { marginTop: 2 },
-	noticeText: { flex: 1 },
-	actions: { gap: 10, marginTop: 8 },
+	actions: { gap: 8, marginTop: 8 },
 })
 
 export default WalletStakeAction

@@ -2,11 +2,11 @@ import { useState, useMemo } from 'react'
 import { Modal, View, Text, ScrollView, Pressable, StyleSheet, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native'
 import QPModalCard from './QPModalCard'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { createTextStyles, scaleType } from '../theme/themeUtils'
+import { createTextStyles, scaleType, tint } from '../theme/themeUtils'
 
 // UI
 import QPButton from './particles/QPButton'
@@ -81,8 +81,8 @@ const OfacAttestationModal = ({ visible, scope, context, tick, onConfirm, onClos
 		if (payload) onConfirm(payload)
 	}
 
-	const surfaceBorder = !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }
-	const unselectedBorder = theme.isDark ? 'transparent' : theme.colors.border
+	const surfaceBorder = !theme.isDark && { borderWidth: 1, borderColor: theme.colors.line }
+	const unselectedBorder = theme.isDark ? 'transparent' : theme.colors.lineStrong
 
 	return (
 		<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
@@ -92,14 +92,14 @@ const OfacAttestationModal = ({ visible, scope, context, tick, onConfirm, onClos
 
 						{/* Cabecera: escudo + título + selector de idioma del texto legal */}
 						<View style={styles.header}>
-							<View style={[styles.headerIcon, { backgroundColor: theme.colors.warning + '26' }]}>
-								<FontAwesome6 name="shield-halved" size={18} color={theme.colors.warning} iconStyle="solid" />
+							<View style={[styles.headerIcon, { backgroundColor: tint(theme, 'warning') }]}>
+								<QPIcon name="shield-halved" size={20} color={theme.colors.warningText} />
 							</View>
 							<View style={styles.headerText}>
 								<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{copy.title}</Text>
 								<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{copy.kicker}</Text>
 							</View>
-							<View style={[styles.langToggle, { borderColor: theme.colors.border }]} accessibilityRole="radiogroup" accessibilityLabel={t('ui.ofac.languageLabel')}>
+							<View style={[styles.langToggle, { borderColor: theme.colors.lineStrong }]} accessibilityRole="radiogroup" accessibilityLabel={t('ui.ofac.languageLabel')}>
 								{OFAC_LANGUAGES.map(l => (
 									<Pressable
 										key={l}
@@ -108,7 +108,7 @@ const OfacAttestationModal = ({ visible, scope, context, tick, onConfirm, onClos
 										accessibilityState={{ selected: language === l }}
 										style={[styles.langOption, language === l && { backgroundColor: theme.colors.primary }]}
 									>
-										<Text style={[textStyles.caption, { color: language === l ? theme.colors.almostWhite : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium }]}>{l.toUpperCase()}</Text>
+										<Text style={[textStyles.caption, { color: language === l ? theme.colors.buttonText : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium }]}>{l.toUpperCase()}</Text>
 									</Pressable>
 								))}
 							</View>
@@ -180,23 +180,24 @@ const OfacAttestationModal = ({ visible, scope, context, tick, onConfirm, onClos
 								multiline
 							/>
 
-							<Text style={[textStyles.caption, styles.footer, { color: theme.colors.secondaryText, borderTopColor: theme.colors.warning + '33', lineHeight: scaleType(theme, 17) }]}>{copy.footer}</Text>
+							<Text style={[textStyles.caption, styles.footer, { color: theme.colors.secondaryText, borderTopColor: tint(theme, 'warning', 'ring'), lineHeight: scaleType(theme, 17) }]}>{copy.footer}</Text>
 						</ScrollView>
 
 						<View style={styles.buttonsRow}>
 							<QPButton
 								title={t('ui.ofac.cancel')}
 								onPress={onClose}
-								style={[styles.button, styles.cancelButton, { borderColor: theme.colors.border }]}
-								textStyle={{ color: theme.colors.primaryText }}
+								variant="secondary"
+								size="lg"
+								style={styles.button}
 							/>
 							<QPButton
 								title={t('ui.ofac.confirm')}
 								onPress={handleConfirm}
 								disabled={!complete}
 								testID="ofac-attestation-confirm"
-								style={[styles.button, { backgroundColor: theme.colors.primary }]}
-								textStyle={{ color: theme.colors.almostWhite }}
+								size="lg"
+								style={styles.button}
 							/>
 						</View>
 
@@ -212,24 +213,23 @@ const styles = StyleSheet.create({
 	flex: { flex: 1 },
 	card: { padding: 20 },
 	header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-	headerIcon: { width: 38, height: 38, borderRadius: 11, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+	headerIcon: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 	headerText: { flex: 1, gap: 2 },
-	langToggle: { flexDirection: 'row', borderWidth: 1, borderRadius: 8, borderCurve: 'continuous', overflow: 'hidden' },
-	langOption: { paddingHorizontal: 9, paddingVertical: 4 },
+	langToggle: { flexDirection: 'row', borderWidth: 1, borderRadius: 8, overflow: 'hidden' },
+	langOption: { paddingHorizontal: 8, paddingVertical: 4 },
 	scroll: { flexGrow: 0, flexShrink: 1 },
 	scrollContent: { paddingBottom: 4 },
 	sectionLabel: { marginTop: 16, marginBottom: 8 },
 	purposes: { gap: 8, marginTop: 8 },
-	purpose: { borderRadius: 12, borderCurve: 'continuous', borderWidth: 1.5, paddingHorizontal: 12, paddingVertical: 10 },
+	purpose: { borderRadius: 12, borderWidth: 1.5, paddingHorizontal: 12, paddingVertical: 12 },
 	purposeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 	purposeSummary: { marginTop: 4, fontStyle: 'italic' },
 	certifyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-	attestation: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 12, borderCurve: 'continuous', padding: 12, marginBottom: 8 },
+	attestation: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderRadius: 12, padding: 12, marginBottom: 8 },
 	checkbox: { marginTop: 1 },
 	footer: { marginTop: 16, paddingTop: 12, borderTopWidth: 1 },
-	buttonsRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
+	buttonsRow: { flexDirection: 'row', gap: 8, marginTop: 16 },
 	button: { flex: 1 },
-	cancelButton: { backgroundColor: 'transparent', borderWidth: 1.5 },
 })
 
 export default OfacAttestationModal

@@ -56,7 +56,7 @@ const LnNameField = ({ value, onChange, domain, label, serverError, autoFocus }:
 				returnKeyType="done"
 			/>
 			{!!error && (
-				<Text style={{ color: theme.colors.danger, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>
+				<Text style={{ color: theme.colors.dangerText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>
 					{error}
 				</Text>
 			)}
@@ -65,7 +65,7 @@ const LnNameField = ({ value, onChange, domain, label, serverError, autoFocus }:
 }
 
 const styles = StyleSheet.create({
-	wrap: { gap: 6 },
+	wrap: { gap: 4 },
 })
 
 export default LnNameField

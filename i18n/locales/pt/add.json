@@ -2,7 +2,7 @@
 	"index": {
 		"generateButton": "Gerar depósito",
 		"amountPlaceholder": "Valor a depositar",
-		"selectCoinLabel": "Selecionar moeda:",
+		"selectCoinLabel": "Selecionar moeda",
 		"selectCoinPlaceholder": "Selecionar moeda",
 		"loadingCoins": "Carregando moedas...",
 		"cardPillLabel": "Cartão",
@@ -39,7 +39,7 @@
 		}
 	},
 	"feeMode": {
-		"title": "Tarifa do depósito:",
+		"title": "Tarifa do depósito",
 		"onTopTitle": "Tarifa à parte",
 		"includedTitle": "Tarifa incluída",
 		"preview": "Você paga ${{pays}} · recebe ${{credited}}",
@@ -117,7 +117,7 @@
 			"BANDECPREPAGO": "você transfere para o cartão pré-pago indicado na oferta",
 			"default": "você paga como indica a oferta"
 		},
-		"requirementsTitle": "Requisitos para aceitar estas ofertas:",
+		"requirementsTitle": "Requisitos para aceitar estas ofertas",
 		"met": "você cumpre",
 		"notMetShort": "você não cumpre",
 		"notMet": "Ainda não cumpre: {{list}}. Pode vê-las, mas ainda não aceitá-las.",

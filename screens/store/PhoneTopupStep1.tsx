@@ -1,13 +1,16 @@
 import { useMemo } from 'react'
 import { View, Text, Pressable, TextInput, StyleSheet } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
+import QPBadge from '../../ui/particles/QPBadge'
+import QPSegmented from '../../ui/particles/QPSegmented'
+import { surfaceCard, tint } from '../../theme/themeUtils'
 import { useTranslation } from 'react-i18next'
 
 import QPPhoneInput from '../../ui/QPPhoneInput'
 import { sanitizeAmountInput } from '../../helpers/amountInput'
 
 import type { Theme } from '../../theme/ThemeContext'
-import type { TextStyles } from '../../theme/themeUtils'
+import type { TextStyles, Tone } from '../../theme/themeUtils'
 import type { StoreCountry, StoreOffer } from './storeQueries'
 
 // Constantes de módulo con CLAVES de i18n (no copy): se resuelven con t() en
@@ -19,12 +22,12 @@ const SUB_TYPE_LABEL_KEY: Record<string, string> = {
 	EXTERIOR: 'store.topupStep1.subTypes.EXTERIOR',
 	P2P: 'store.topupStep1.subTypes.P2P',
 }
-const SUB_TYPE_COLOR: Record<string, string> = {
-	MOBILE: '#3b82f6',
-	DATA: '#10b981',
-	BUNDLE: '#8b5cf6',
-	EXTERIOR: '#f59e0b',
-	P2P: '#06b6d4',
+const SUB_TYPE_TONE: Record<string, Tone> = {
+	MOBILE: 'info',
+	DATA: 'success',
+	BUNDLE: 'primary',
+	EXTERIOR: 'warning',
+	P2P: 'info',
 }
 const SUBTYPE_TABS = [
 	{ key: 'ALL', labelKey: 'store.topupStep1.subTypes.ALL' },
@@ -59,7 +62,7 @@ const OfferRow = ({ offer, selected, isGold, onSelect, theme, textStyles }: Offe
 	const isPhonePackage = offer.source === 'cuba'
 	const subTypeKey = (offer.sub_type || 'MOBILE').toUpperCase()
 	const subTypeLabel = SUB_TYPE_LABEL_KEY[subTypeKey] ? t(SUB_TYPE_LABEL_KEY[subTypeKey]) : subTypeKey
-	const subTypeColor = SUB_TYPE_COLOR[subTypeKey] || SUB_TYPE_COLOR.MOBILE
+	const subTypeTone = SUB_TYPE_TONE[subTypeKey] || SUB_TYPE_TONE.MOBILE
 
 	const headline = isPhonePackage ? offer.name : extractHeadline(offer.notes || offer.name)
 	const description = !isPhonePackage && offer.notes && offer.notes !== headline ? offer.notes : null
@@ -86,20 +89,17 @@ const OfferRow = ({ offer, selected, isGold, onSelect, theme, textStyles }: Offe
 		<Pressable
 			onPress={onSelect}
 			style={[
+				surfaceCard(theme),
 				styles.offerRow,
-				selected
-					? { backgroundColor: theme.colors.primary + '12', borderWidth: 1, borderColor: theme.colors.primary }
-					: { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }) },
+				selected && { backgroundColor: tint(theme, 'primary'), borderWidth: 1, borderColor: theme.colors.primary },
 			]}
 		>
 			<View style={{ flex: 1 }}>
 				<View style={{ flexDirection: 'row', alignItems: 'center' }}>
-					<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', flexShrink: 1 }]}>
+					<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, flexShrink: 1 }]}>
 						{headline || '—'}
 					</Text>
-					<Text style={[textStyles.caption, { color: subTypeColor, marginLeft: 8, fontWeight: '600' }]}>
-						{subTypeLabel}
-					</Text>
+					<QPBadge label={subTypeLabel} tone={subTypeTone} size="sm" style={styles.subType} />
 				</View>
 				{description && (
 					<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 2 }]}>
@@ -107,17 +107,17 @@ const OfferRow = ({ offer, selected, isGold, onSelect, theme, textStyles }: Offe
 					</Text>
 				)}
 				{(benefits.length > 0 || offer.period || (isPhonePackage && offer.external)) && (
-					<View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, gap: 8 }}>
+					<View style={styles.benefits}>
 						{offer.period && <Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{offer.period}</Text>}
-						{isPhonePackage && offer.external && <Text style={[textStyles.caption, { color: '#f59e0b' }]}>{t('store.topupStep1.subTypes.EXTERIOR')}</Text>}
+						{isPhonePackage && offer.external && <Text style={[textStyles.caption, { color: theme.colors.warningText }]}>{t('store.topupStep1.subTypes.EXTERIOR')}</Text>}
 						{benefits.map((b) => (
 							<Text key={b} style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{b}</Text>
 						))}
 					</View>
 				)}
 			</View>
-			<View style={{ alignItems: 'flex-end', marginLeft: 10 }}>
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>{priceMain}</Text>
+			<View style={styles.price}>
+				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>{priceMain}</Text>
 				{priceSub && (
 					<Text style={[textStyles.caption, {
 						color: theme.colors.tertiaryText,
@@ -166,9 +166,12 @@ const PhoneTopupStep1 = ({ country, phoneNumber, phoneValid, onChangePhone, offe
 		<>
 			{/* Phone input — país bloqueado al del brand, sin selector */}
 			<View style={styles.section}>
-				<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 8 }]}>
-					<FontAwesome6 name="phone" size={12} color={theme.colors.primaryText} iconStyle="solid" />  {t('store.topupStep1.recipientNumber')}
-				</Text>
+				<View style={styles.label}>
+					<QPIcon name="phone" size={14} color={theme.colors.primaryText} />
+					<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
+						{t('store.topupStep1.recipientNumber')}
+					</Text>
+				</View>
 
 				<QPPhoneInput
 					// `flag`/`dial` del catálogo pueden ser null y QPPhoneInput los declara
@@ -182,15 +185,15 @@ const PhoneTopupStep1 = ({ country, phoneNumber, phoneValid, onChangePhone, offe
 
 				{!phoneValid && phoneNumber.length > 0 ? (
 					<View style={styles.hintRow}>
-						<FontAwesome6 name="circle-exclamation" size={11} color={theme.colors.danger} iconStyle="solid" />
-						<Text style={[textStyles.caption, { color: theme.colors.danger, marginLeft: 6 }]}>
+						<QPIcon name="circle-exclamation" size={12} color={theme.colors.dangerText} />
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginLeft: theme.spacing.sm }]}>
 							{t('store.topupStep1.invalidNumberFor', { country: country?.name || '' })}
 						</Text>
 					</View>
 				) : (
 					<View style={styles.hintRow}>
-						<FontAwesome6 name="circle-info" size={11} color={theme.colors.tertiaryText} iconStyle="solid" />
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginLeft: 6 }]}>
+						<QPIcon name="circle-info" size={12} color={theme.colors.tertiaryText} />
+						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginLeft: theme.spacing.sm }]}>
 							{t('store.topupStep1.onlyNumbersFrom', { flag: country?.flag || '', country: country?.name || '' })}
 						</Text>
 					</View>
@@ -199,33 +202,26 @@ const PhoneTopupStep1 = ({ country, phoneNumber, phoneValid, onChangePhone, offe
 
 			{/* SubType tabs */}
 			{availableSubTypes.length > 2 && (
-				<View style={[styles.tabs, !theme.isDark && { borderBottomWidth: 0.5, borderBottomColor: theme.colors.border }]}>
-					{availableSubTypes.map(tab => {
-						const active = activeTab === tab.key
+				<QPSegmented
+					variant="underline"
+					value={activeTab}
+					onChange={onSelectTab}
+					style={styles.tabs}
+					options={availableSubTypes.map(tab => {
 						const cnt = tab.key === 'ALL'
 							? offers.length
 							: offers.filter(o => (o.sub_type || 'MOBILE').toUpperCase() === tab.key).length
-						return (
-							<Pressable
-								key={tab.key}
-								onPress={() => onSelectTab(tab.key)}
-								style={[styles.tab, { borderBottomColor: active ? theme.colors.primary : 'transparent' }]}
-							>
-								<Text style={[textStyles.h6, { color: active ? theme.colors.primary : theme.colors.tertiaryText, fontWeight: '600' }]}>
-									{t(tab.labelKey)} <Text style={{ color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.xs }}>{cnt}</Text>
-								</Text>
-							</Pressable>
-						)
+						return { value: tab.key, label: `${t(tab.labelKey)} ${cnt}` }
 					})}
-				</View>
+				/>
 			)}
 
 			{/* Offer list */}
 			<View style={styles.section}>
-				<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 10 }]}>
+				<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginBottom: theme.spacing.smd }]}>
 					{t('store.topupStep1.selectPlan')}
 				</Text>
-				<View style={{ gap: 8 }}>
+				<View style={{ gap: theme.spacing.sm }}>
 					{visibleOffers.map((offer: StoreOffer, idx: number) => (
 						<OfferRow
 							key={offer.offer_id || offer.phone_package_id || idx}
@@ -240,8 +236,8 @@ const PhoneTopupStep1 = ({ country, phoneNumber, phoneValid, onChangePhone, offe
 				</View>
 
 				{selectedOffer?.price_type === 'RANGE' && (
-					<View style={[styles.rangeBox, { borderWidth: 1, borderColor: theme.colors.primary + '40', backgroundColor: theme.colors.primary + '08' }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 6 }]}>
+					<View style={[styles.rangeBox, { borderWidth: 1, borderColor: tint(theme, 'primary', 'ring'), backgroundColor: tint(theme, 'primary') }]}>
+						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>
 							{t('store.common.amountUsdBetween', { min: `$${selectedOffer.price_min}`, max: `$${selectedOffer.price_max}` })}
 						</Text>
 						<TextInput
@@ -250,7 +246,7 @@ const PhoneTopupStep1 = ({ country, phoneNumber, phoneValid, onChangePhone, offe
 							keyboardType="decimal-pad"
 							placeholder={`${selectedOffer.price_min}`}
 							placeholderTextColor={theme.colors.placeholder}
-							style={[styles.rangeInput, { color: theme.colors.primaryText, backgroundColor: theme.colors.surface, fontSize: theme.typography.fontSize.md }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
+							style={[styles.rangeInput, { color: theme.colors.primaryText, backgroundColor: theme.colors.surface, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold, borderRadius: theme.borderRadius.control }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.lineStrong }]}
 						/>
 					</View>
 				)}
@@ -260,7 +256,13 @@ const PhoneTopupStep1 = ({ country, phoneNumber, phoneValid, onChangePhone, offe
 }
 
 const styles = StyleSheet.create({
-	section: { marginBottom: 18 },
+	section: { marginBottom: 16 },
+	label: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		marginBottom: 8,
+	},
 	hintRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -268,30 +270,23 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 4,
 	},
 	tabs: {
-		flexDirection: 'row',
 		marginBottom: 16,
-	},
-	tab: {
-		paddingHorizontal: 12,
-		paddingVertical: 10,
-		marginRight: 4,
-		borderBottomWidth: 2,
 	},
 	offerRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		padding: 14,
-		borderRadius: 12,
+		padding: 16,
 	},
+	subType: { marginLeft: 8, alignSelf: 'center' },
+	benefits: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, gap: 8 },
+	price: { alignItems: 'flex-end', marginLeft: 12 },
 	rangeBox: {
-		marginTop: 10,
+		marginTop: 12,
 		padding: 12,
-		borderRadius: 10,
+		borderRadius: 8,
 	},
 	rangeInput: {
-		padding: 10,
-		borderRadius: 8,
-		fontWeight: '600',
+		padding: 12,
 	},
 })
 

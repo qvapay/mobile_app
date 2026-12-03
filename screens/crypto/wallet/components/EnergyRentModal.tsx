@@ -1,13 +1,13 @@
-import { useCallback, useMemo } from 'react'
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useMemo } from 'react'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import QPAddress from '../../../../ui/particles/QPAddress'
 import type { Theme } from '../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../theme/themeUtils'
+import { tint, toneInk, useTextStyles } from '../../../../theme/themeUtils'
+import type { Tone } from '../../../../theme/themeUtils'
 
 // Auth (el alquiler sale del saldo QvaPay)
 import { useAuth } from '../../../../auth/AuthContext'
@@ -19,6 +19,9 @@ import { formatUsd } from '../walletFormat'
 
 // UI
 import QPButton from '../../../../ui/particles/QPButton'
+import QPKeyValueRow from '../../../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../../../ui/particles/QPNotice'
+import QPDialog from '../../../../ui/QPDialog'
 
 import type { EnergyDuration, EnergyOrder } from '../../../../types/domain'
 
@@ -44,7 +47,7 @@ type Props = {
 const BUSY: RentPhase[] = ['quoting', 'renting', 'polling']
 
 /**
- * Confirmar y ejecutar un alquiler de energía TRON. Tarjeta centrada, sin PIN
+ * Confirmar y ejecutar un alquiler de energía TRON. `QPDialog` (pasa por `useModalGate`), sin PIN
  * —el backend tampoco lo pide para esto—: la fricción es ver el precio, el
  * destino y el saldo que queda.
  *
@@ -57,7 +60,7 @@ const BUSY: RentPhase[] = ['quoting', 'renting', 'polling']
 const EnergyRentModal = ({ visible, targetAddress, volume, duration, estimatedUsd, freezePrice = false, onClose, onRented, onCharged, onSeeOrders }: Props) => {
 
 	const { t } = useTranslation()
-	const { theme, styles: themeStyles } = useTheme()
+	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	const { user } = useAuth()
 
@@ -66,7 +69,6 @@ const EnergyRentModal = ({ visible, targetAddress, volume, duration, estimatedUs
 	})
 
 	const busy = BUSY.includes(state.phase)
-	const dismiss = useCallback(() => { if (!busy) { onClose() } }, [busy, onClose])
 
 	const balanceAfter = useMemo(() => {
 		const balance = Number(user?.balance || 0)
@@ -80,82 +82,83 @@ const EnergyRentModal = ({ visible, targetAddress, volume, duration, estimatedUs
 	const durationLabel = t(`crypto.energy.buy.durations.${shown.duration}`)
 
 	return (
-		<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={dismiss}>
-			<Pressable style={themeStyles.container.modalOverlay} onPress={dismiss}>
-				<Pressable style={themeStyles.container.modalCard} onPress={() => { }}>
+		<QPDialog
+			visible={visible}
+			onClose={onClose}
+			dismissable={!busy}
+			actions={(
+				<>
+					{state.phase === 'done' && <QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} size="lg" />}
 
-					<Head phase={state.phase} theme={theme} />
-
-					<Text style={[textStyles.h4, styles.title]}>{t(TITLE[state.phase] ?? 'crypto.energy.confirm.title')}</Text>
-
-					{state.phase === 'done' && (
-						<Text style={[textStyles.body, styles.hint, { color: theme.colors.secondaryText }]}>
-							{t('crypto.energy.confirm.doneHint', { volume: volumeLabel, duration: durationLabel })}
-						</Text>
-					)}
-					{state.phase === 'polling' && (
-						<Text style={[textStyles.body, styles.hint, { color: theme.colors.secondaryText }]}>{t('crypto.energy.confirm.waitingHint')}</Text>
-					)}
 					{state.phase === 'slow' && (
-						<Text style={[textStyles.body, styles.hint, { color: theme.colors.secondaryText }]}>{t('crypto.energy.confirm.slowHint')}</Text>
-					)}
-
-					{state.phase !== 'slow' && (
-						<View style={styles.rows}>
-							<Row theme={theme} label={t('crypto.energy.confirm.volume')} value={volumeLabel} />
-							<Row theme={theme} label={t('crypto.energy.confirm.duration')} value={durationLabel} />
-							<Row theme={theme} label={t('crypto.energy.confirm.target')} value={shown.target_address} address />
-							<Row theme={theme} label={t('crypto.energy.confirm.price')} value={state.phase === 'quoting' ? '…' : typeof priceUsd === 'number' ? formatUsd(priceUsd) : '—'} />
-							{state.phase !== 'done' && <Row theme={theme} label={t('crypto.energy.confirm.balanceAfter')} value={formatUsd(balanceAfter)} last />}
-						</View>
-					)}
-
-					{state.phase === 'confirming' && quoteSecondsLeft !== null && (
-						<Text style={[textStyles.caption, styles.hint, { color: theme.colors.tertiaryText }]}>
-							{t('crypto.energy.confirm.priceHeld', { seconds: quoteSecondsLeft })}
-						</Text>
+						<>
+							{!!onSeeOrders && <QPButton title={t('crypto.energy.confirm.seeOrders')} onPress={onSeeOrders} size="lg" />}
+							<QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} variant="secondary" size="lg" />
+						</>
 					)}
 
 					{state.phase === 'failed' && (
-						<View style={[styles.error, { backgroundColor: theme.colors.danger + '12' }]}>
-							<Text style={[textStyles.body, { color: theme.colors.primaryText }]}>{errorCopy(state.errorCode, state.errorMessage, !!user?.kyc, t)}</Text>
-							{/* La compra se quedó sin respuesta: pudo cobrarse. Reintentar es seguro, y hay que decirlo */}
-							{state.doubt && <Text style={[textStyles.caption, styles.doubt, { color: theme.colors.secondaryText }]}>{t('crypto.energy.errors.doubt')}</Text>}
-						</View>
+						<>
+							<QPButton title={t('crypto.energy.confirm.retry')} onPress={retry} size="lg" />
+							<QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} variant="secondary" size="lg" />
+						</>
 					)}
 
-					<View style={styles.actions}>
-						{state.phase === 'done' && <QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} />}
+					{(state.phase === 'idle' || state.phase === 'quoting' || state.phase === 'confirming' || state.phase === 'renting' || state.phase === 'polling') && (
+						<>
+							<QPButton
+								title={t(CTA[state.phase] ?? 'crypto.energy.confirm.cta')}
+								onPress={confirm}
+								disabled={state.phase !== 'confirming' || typeof priceUsd !== 'number'}
+								loading={busy}
+								size="lg"
+							/>
+							<QPButton title={t('crypto.energy.confirm.cancel')} onPress={onClose} variant="secondary" disabled={busy} size="lg" />
+						</>
+					)}
+				</>
+			)}
+		>
+			<Head phase={state.phase} theme={theme} />
 
-						{state.phase === 'slow' && (
-							<>
-								{!!onSeeOrders && <QPButton title={t('crypto.energy.confirm.seeOrders')} onPress={onSeeOrders} />}
-								<QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} outlined />
-							</>
-						)}
+			<Text style={[textStyles.h4, styles.title, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t(TITLE[state.phase] ?? 'crypto.energy.confirm.title')}</Text>
 
-						{state.phase === 'failed' && (
-							<>
-								<QPButton title={t('crypto.energy.confirm.retry')} onPress={retry} />
-								<QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} outlined />
-							</>
-						)}
+			{state.phase === 'done' && (
+				<Text style={[textStyles.body, styles.hint, { color: theme.colors.secondaryText }]}>
+					{t('crypto.energy.confirm.doneHint', { volume: volumeLabel, duration: durationLabel })}
+				</Text>
+			)}
+			{state.phase === 'polling' && (
+				<Text style={[textStyles.body, styles.hint, { color: theme.colors.secondaryText }]}>{t('crypto.energy.confirm.waitingHint')}</Text>
+			)}
+			{state.phase === 'slow' && (
+				<Text style={[textStyles.body, styles.hint, { color: theme.colors.secondaryText }]}>{t('crypto.energy.confirm.slowHint')}</Text>
+			)}
 
-						{(state.phase === 'idle' || state.phase === 'quoting' || state.phase === 'confirming' || state.phase === 'renting' || state.phase === 'polling') && (
-							<>
-								<QPButton
-									title={t(CTA[state.phase] ?? 'crypto.energy.confirm.cta')}
-									onPress={confirm}
-									disabled={state.phase !== 'confirming' || typeof priceUsd !== 'number'}
-									loading={busy}
-								/>
-								<QPButton title={t('crypto.energy.confirm.cancel')} onPress={onClose} outlined disabled={busy} />
-							</>
-						)}
-					</View>
-				</Pressable>
-			</Pressable>
-		</Modal>
+			{state.phase !== 'slow' && (
+				<View style={styles.rows}>
+					<QPKeyValueRow label={t('crypto.energy.confirm.volume')} value={volumeLabel} numeric />
+					<QPKeyValueRow label={t('crypto.energy.confirm.duration')} value={durationLabel} />
+					<QPKeyValueRow label={t('crypto.energy.confirm.target')} value={shown.target_address} address />
+					<QPKeyValueRow label={t('crypto.energy.confirm.price')} value={state.phase === 'quoting' ? '…' : typeof priceUsd === 'number' ? formatUsd(priceUsd) : '—'} numeric last={state.phase === 'done'} />
+					{state.phase !== 'done' && <QPKeyValueRow label={t('crypto.energy.confirm.balanceAfter')} value={formatUsd(balanceAfter)} numeric last />}
+				</View>
+			)}
+
+			{state.phase === 'confirming' && quoteSecondsLeft !== null && (
+				<Text style={[textStyles.caption, styles.hint, { color: theme.colors.tertiaryText }]}>
+					{t('crypto.energy.confirm.priceHeld', { seconds: quoteSecondsLeft })}
+				</Text>
+			)}
+
+			{state.phase === 'failed' && (
+				<QPNotice tone="danger" style={styles.error}>
+					<Text style={[textStyles.body, { color: toneInk(theme, 'danger') }]}>{errorCopy(state.errorCode, state.errorMessage, !!user?.kyc, t)}</Text>
+					{/* La compra se quedó sin respuesta: pudo cobrarse. Reintentar es seguro, y hay que decirlo */}
+					{state.doubt && <Text style={[textStyles.caption, styles.doubt, { color: theme.colors.secondaryText }]}>{t('crypto.energy.errors.doubt')}</Text>}
+				</QPNotice>
+			)}
+		</QPDialog>
 	)
 }
 
@@ -172,23 +175,17 @@ const CTA: Partial<Record<RentPhase, string>> = {
 	polling: 'crypto.energy.confirm.waiting',
 }
 
-/** Ícono de cabecera según en qué punto está la compra. */
+/**
+ * Icono de cabecera según en qué punto está la compra: el círculo de 48 del `QPDialog`, con
+ * el spinner dentro mientras algo está en vuelo (el `icon` del diálogo no admite uno).
+ */
 const Head = ({ phase, theme }: { phase: RentPhase, theme: Theme }) => {
-	if (phase === 'renting' || phase === 'polling' || phase === 'quoting') {
-		return <ActivityIndicator color={theme.colors.primary} style={styles.head} />
-	}
+	const busy = phase === 'renting' || phase === 'polling' || phase === 'quoting'
+	const tone: Tone = phase === 'done' ? 'success' : phase === 'failed' ? 'danger' : 'primary'
 	const icon = phase === 'done' ? 'circle-check' : phase === 'failed' ? 'triangle-exclamation' : phase === 'slow' ? 'clock' : 'bolt'
-	const color = phase === 'done' ? theme.colors.successText : phase === 'failed' ? theme.colors.danger : theme.colors.primary
-	return <FontAwesome6 name={icon} size={34} color={color} iconStyle="solid" style={styles.head} />
-}
-
-/** Fila etiqueta/valor; con `address`, el valor es una dirección recortada 6…6 con los extremos resaltados. */
-const Row = ({ theme, label, value, address, last }: { theme: Theme, label: string, value: string, address?: boolean, last?: boolean }) => {
-	const valueStyle = { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }
 	return (
-		<View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
-			<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-			{address ? <QPAddress address={value} visible={{ head: 6, tail: 6 }} style={valueStyle} /> : <Text style={valueStyle}>{value}</Text>}
+		<View style={[styles.head, { backgroundColor: tint(theme, tone) }]}>
+			{busy ? <ActivityIndicator color={toneInk(theme, tone)} /> : <QPIcon name={icon} size={22} color={toneInk(theme, tone)} />}
 		</View>
 	)
 }
@@ -212,14 +209,12 @@ const KNOWN_CODES = [
 ]
 
 const styles = StyleSheet.create({
-	head: { alignSelf: 'center', marginBottom: 12, height: 34 },
+	head: { width: 48, height: 48, borderRadius: 24, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
 	title: { textAlign: 'center' },
 	hint: { textAlign: 'center', marginTop: 8 },
-	rows: { marginTop: 16 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 11 },
-	error: { marginTop: 14, padding: 12, borderRadius: 12 },
-	doubt: { marginTop: 6 },
-	actions: { marginTop: 20, gap: 10 },
+	rows: { marginTop: 8 },
+	error: { marginTop: 12 },
+	doubt: { marginTop: 4 },
 })
 
 export default EnergyRentModal

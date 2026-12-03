@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import useContentPadding from '../../../hooks/useContentPadding'
@@ -10,6 +10,10 @@ import { createContainerStyles, createTextStyles } from '../../../theme/themeUti
 
 // UI
 import OperatorAvatar from '../../../ui/store/OperatorAvatar'
+import QPCard from '../../../ui/particles/QPCard'
+import QPIcon from '../../../ui/particles/QPIcon'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import { QPStatusBadge } from '../../../ui/particles/QPBadge'
 
 // Routes
 import { ROUTES } from '../../../routes'
@@ -17,24 +21,12 @@ import { ROUTES } from '../../../routes'
 // Helpers
 import { getShortDateTime, copyTextToClipboard } from '../../../helpers'
 import { mediaUrl } from '../../../helpers/mediaUrl'
-import { MARKET_ORDER_STATUS, KIND_LABELS } from './marketConstants'
+import { MARKET_ORDER_STATUS, KIND_LABELS, marketOrderToneStatus } from './marketConstants'
 
-
-import type { Theme } from '../../../theme/ThemeContext'
-import type { TextStyles } from '../../../theme/themeUtils'
 import type { RootStackParamList } from '../../../types/navigation'
 import type { MarketOrder } from './marketQueries'
 
 const money = (v: number | string | null | undefined) => `$${Number(v || 0).toFixed(2)}`
-
-type RowProps = { label: string, value: string, theme: Theme, textStyles: TextStyles }
-
-const Row = ({ label, value, theme, textStyles }: RowProps) => (
-	<View style={styles.row}>
-		<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{label}</Text>
-		<Text style={[textStyles.h6, { fontWeight: '500' }]} numberOfLines={1}>{value}</Text>
-	</View>
-)
 
 /**
  * Marketplace order detail. No fetch: the full order travels in
@@ -55,7 +47,7 @@ const MarketOrderDetail = ({ navigation, route }: NativeStackScreenProps<RootSta
 
 	if (!order) return <View style={containerStyles.subContainer} />
 
-	const status = MARKET_ORDER_STATUS[order.status as string] || { label: order.status as string, color: 'placeholder' }
+	const status = MARKET_ORDER_STATUS[order.status as string] || { label: order.status as string }
 	const image = mediaUrl(order.product?.main_image)
 	const variantLabel = order.variant?.options
 		? Object.entries(order.variant.options).map(([k, v]) => `${k}: ${v}`).join(' · ')
@@ -70,74 +62,67 @@ const MarketOrderDetail = ({ navigation, route }: NativeStackScreenProps<RootSta
 			<ScrollView contentContainerStyle={contentPadding} showsVerticalScrollIndicator={false}>
 
 				{/* Producto */}
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
+				<QPCard style={styles.card}>
 					<View style={styles.productRow}>
 						<View style={[styles.image, { backgroundColor: theme.colors.elevationLight }]}>
 							{image && <FastImage source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode={FastImage.resizeMode.cover} />}
 						</View>
 						<View style={{ flex: 1 }}>
-							<Text style={[textStyles.h5, { fontWeight: '600' }]} numberOfLines={2}>{order.product?.title || t('market.common.productFallback')}</Text>
+							<Text style={[textStyles.h5, { fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={2}>{order.product?.title || t('market.common.productFallback')}</Text>
 							{!!variantLabel && (
 								<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>{variantLabel}</Text>
 							)}
-							<Text style={[textStyles.caption, { color: (theme.colors as Record<string, string>)[status.color] || theme.colors.secondaryText, marginTop: 4, fontWeight: '600' }]}>
-								{t(status.label)}
-							</Text>
+							<QPStatusBadge status={marketOrderToneStatus(order.status as string)} label={t(status.label)} size="sm" style={styles.badge} />
 						</View>
 					</View>
-				</View>
+				</QPCard>
 
 				{/* Desglose */}
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
-					<Row label={t('market.orderDetail.quantity')} value={`${order.quantity}`} theme={theme} textStyles={textStyles} />
-					<Row label={t('market.orderDetail.unitPrice')} value={money(order.unit_price)} theme={theme} textStyles={textStyles} />
+				<QPCard style={styles.card}>
+					<QPKeyValueRow label={t('market.orderDetail.quantity')} value={`${order.quantity}`} numeric />
+					<QPKeyValueRow label={t('market.orderDetail.unitPrice')} value={money(order.unit_price)} numeric />
 					{Number(order.gift_card_amount) > 0 && (
-						<Row label={t('market.orderDetail.giftCardApplied')} value={`-${money(order.gift_card_amount)}`} theme={theme} textStyles={textStyles} />
+						<QPKeyValueRow label={t('market.orderDetail.giftCardApplied')} value={`-${money(order.gift_card_amount)}`} numeric tone="success" />
 					)}
-					<View style={[styles.row, styles.totalRow, { borderTopColor: `${theme.colors.secondaryText}33` }]}>
-						<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('market.common.total')}</Text>
-						<Text style={[textStyles.h5, { fontWeight: '600', color: theme.colors.primary }]}>{money(order.total)}</Text>
-					</View>
 					{!!order.product?.kind && (
-						<Row label={t('market.orderDetail.type')} value={KIND_LABELS[order.product.kind] ? t(KIND_LABELS[order.product.kind]) : order.product.kind} theme={theme} textStyles={textStyles} />
+						<QPKeyValueRow label={t('market.orderDetail.type')} value={KIND_LABELS[order.product.kind] ? t(KIND_LABELS[order.product.kind]) : order.product.kind} />
 					)}
-					<Row label={t('market.orderDetail.date')} value={getShortDateTime(order.created_at as string)} theme={theme} textStyles={textStyles} />
+					<QPKeyValueRow label={t('market.orderDetail.date')} value={getShortDateTime(order.created_at as string)} />
 					{!!order.delivered_at && (
-						<Row label={t('market.orderDetail.delivered')} value={getShortDateTime(order.delivered_at as string)} theme={theme} textStyles={textStyles} />
+						<QPKeyValueRow label={t('market.orderDetail.delivered')} value={getShortDateTime(order.delivered_at as string)} />
 					)}
-					{!!order.note && <Row label={t('market.orderDetail.note')} value={order.note} theme={theme} textStyles={textStyles} />}
-				</View>
+					{!!order.note && <QPKeyValueRow label={t('market.orderDetail.note')} value={order.note} />}
+					<QPKeyValueRow label={t('market.common.total')} value={money(order.total)} total last />
+				</QPCard>
 
 				{/* Rastreo */}
 				{!!order.tracking_code && (
-					<Pressable
-						onPress={copyTracking}
-						style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
-					>
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-							{t('market.orderDetail.trackingLabel')}
-						</Text>
-						<Text style={[textStyles.h6, { fontWeight: '600', marginTop: 4 }]}>{order.tracking_code}</Text>
-					</Pressable>
+					<QPCard onPress={copyTracking} style={[styles.card, styles.trackingCard]}>
+						<View style={styles.grow}>
+							<Text style={textStyles.kicker}>{t('market.orderDetail.trackingLabel')}</Text>
+							<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold, marginTop: theme.spacing.xs }]} selectable>{order.tracking_code}</Text>
+						</View>
+						<QPIcon name="copy" size={16} color={theme.colors.tertiaryText} />
+					</QPCard>
 				)}
 
 				{/* Vendedor */}
 				{!!order.shop && (
-					<Pressable
+					<QPCard
 						onPress={() => navigation.navigate(ROUTES.MARKET_STORE, { slug: order.shop!.slug as string })}
-						style={[styles.card, styles.shopCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
+						style={[styles.card, styles.shopCard]}
 					>
 						<OperatorAvatar brand={order.shop.name} logoUrl={order.shop.logo} size="md" />
-						<View style={{ flex: 1, marginLeft: 10 }}>
+						<View style={styles.shopTexts}>
 							<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{t('market.common.soldBy')}</Text>
-							<Text style={[textStyles.h6, { fontWeight: '600' }]} numberOfLines={1}>{order.shop.name}</Text>
+							<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>{order.shop.name}</Text>
 						</View>
-						<Text style={[textStyles.h5, { color: theme.colors.primary, fontWeight: '600' }]}>›</Text>
-					</Pressable>
+						<QPIcon name="chevron-right" size={14} color={theme.colors.tertiaryText} />
+					</QPCard>
 				)}
 
 				{/* Referencia */}
-				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center', marginTop: 14 }]}>
+				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center', marginTop: theme.spacing.md }]}>
 					{t('market.orderDetail.orderRef', { uuid: order.uuid })}
 				</Text>
 			</ScrollView>
@@ -147,8 +132,6 @@ const MarketOrderDetail = ({ navigation, route }: NativeStackScreenProps<RootSta
 
 const styles = StyleSheet.create({
 	card: {
-		padding: 14,
-		borderRadius: 14,
 		marginBottom: 12,
 	},
 	productRow: {
@@ -162,21 +145,18 @@ const styles = StyleSheet.create({
 		borderRadius: 12,
 		overflow: 'hidden',
 	},
-	row: {
+	badge: { marginTop: 8 },
+	grow: { flex: 1 },
+	trackingCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginBottom: 8,
-	},
-	totalRow: {
-		borderTopWidth: 1,
-		paddingTop: 10,
-		marginTop: 2,
+		gap: 12,
 	},
 	shopCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
 	},
+	shopTexts: { flex: 1, marginLeft: 12 },
 })
 
 export default MarketOrderDetail

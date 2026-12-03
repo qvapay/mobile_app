@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { getDateLocale } from '../../i18n'
@@ -10,10 +10,13 @@ import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 import { useAuth } from '../../auth/AuthContext'
 import useCoins from '../../hooks/useCoins'
 import QPCoin from '../../ui/particles/QPCoin'
-import QPPressable from '../../ui/particles/QPPressable'
+import QPCard from '../../ui/particles/QPCard'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPNotice from '../../ui/particles/QPNotice'
+import { QPBulletList } from '../../ui/particles/QPList'
 import QPCoinPicker from '../../ui/QPCoinPicker'
 import QPKeyboardAvoidingView from '../../ui/QPKeyboardAvoidingView'
-import P2PConfirmModal from './P2PConfirmModal'
+import QPConfirmDialog from '../../ui/QPConfirmDialog'
 import P2PPromoSlotCard from './P2PPromoSlotCard'
 import useP2PPromote from './useP2PPromote'
 import { PROMO_OFFER_TYPES, defaultPromoCoin, promoTypeOf, promoUsd, slotFor } from './p2pPromo'
@@ -83,10 +86,11 @@ const P2PPromote = ({ route }: P2PPromoteProps) => {
 
 				<Text style={[textStyles.body, { color: theme.colors.secondaryText }]}>{t('p2p.promo.intro', { days })}</Text>
 
-				<QPPressable
+				<QPCard
 					testID="promo-coin"
 					onPress={() => setPickerOpen(true)}
-					style={[styles.coinRow, { backgroundColor: theme.colors.surface }, !theme.isDark && [styles.border, { borderColor: theme.colors.border }]]}
+					accessibilityLabel={t('p2p.promo.coinLabel')}
+					style={styles.coinRow}
 				>
 					{coin ? <QPCoin coin={coinInfo?.logo || coin} size={28} /> : null}
 					<View style={styles.fill}>
@@ -95,32 +99,25 @@ const P2PPromote = ({ route }: P2PPromoteProps) => {
 							{coin ? `${coinInfo?.name || coin} (${coin})` : t('p2p.promo.pickCoin')}
 						</Text>
 					</View>
-					<FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
-				</QPPressable>
+					<QPIcon name="chevron-down" size={14} color={theme.colors.secondaryText} />
+				</QPCard>
 
 				{query.isLoading && <ActivityIndicator style={styles.loader} color={theme.colors.primary} />}
 
 				{query.isError && !payload && (
-					<View style={[styles.notice, { backgroundColor: theme.colors.surface }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('p2p.promo.loadError')}</Text>
-						<QPPressable onPress={() => query.refetch()} variant="opacity" style={styles.retry}>
-							<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('common.actions.retry')}</Text>
-						</QPPressable>
-					</View>
+					<QPEmptyState variant="card" icon="circle-exclamation" title={t('p2p.promo.loadError')} onRetry={() => query.refetch()} />
 				)}
 
 				{payload && !payload.enabled && (
-					<View style={[styles.notice, { backgroundColor: theme.colors.surface }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('p2p.promo.disabled')}</Text>
-					</View>
+					<QPEmptyState variant="card" icon="star" title={t('p2p.promo.disabled')} />
 				)}
 
 				{payload?.enabled && (
 					<>
 						{!canP2P ? (
-							<Text style={[textStyles.caption, { color: theme.colors.warning }]}>{t('p2p.promo.needsP2P')}</Text>
+							<QPNotice tone="warning" size="sm">{t('p2p.promo.needsP2P')}</QPNotice>
 						) : missing.length > 0 && (
-							<Text testID="promo-missing" style={[textStyles.caption, { color: theme.colors.warning }]}>{t('p2p.promo.needsReputation', { list: missing.join(', ') })}</Text>
+							<QPNotice tone="warning" size="sm" testID="promo-missing">{t('p2p.promo.needsReputation', { list: missing.join(', ') })}</QPNotice>
 						)}
 
 						{PROMO_OFFER_TYPES.map(type => {
@@ -146,8 +143,8 @@ const P2PPromote = ({ route }: P2PPromoteProps) => {
 						})}
 
 						<View style={styles.how}>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>{t('p2p.promo.how.title')}</Text>
-							{[
+							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('p2p.promo.how.title')}</Text>
+							<QPBulletList icon="circle-info" tone="neutral" items={[
 								t('p2p.promo.how.free', { days }),
 								t('p2p.promo.how.bid'),
 								t('p2p.promo.how.refund'),
@@ -155,34 +152,24 @@ const P2PPromote = ({ route }: P2PPromoteProps) => {
 								t('p2p.promo.how.offer'),
 								...(reputation ? [t('p2p.promo.how.reputation', { list: reputation })] : []),
 								...(payload.rules?.max_rate_gap_pct != null ? [t('p2p.promo.how.rate', { pct: payload.rules.max_rate_gap_pct, hours: payload.rules.market_window_hours })] : []),
-							].map(line => (
-								<View key={line} style={styles.bullet}>
-									<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>•</Text>
-									<Text style={[textStyles.caption, styles.fill, { color: theme.colors.secondaryText }]}>{line}</Text>
-								</View>
-							))}
+							]} />
 						</View>
 					</>
 				)}
 			</ScrollView>
 
-			<P2PConfirmModal
+			<QPConfirmDialog
 				visible={!!confirmSlot}
 				onClose={promo.closeConfirm}
 				onConfirm={promo.submit}
 				loading={!!promo.submitting}
 				icon="star"
-				iconColor={theme.colors.gold}
+				tone="warning"
 				title={confirmBuy ? t('p2p.promo.confirm.buyTitle') : t('p2p.promo.confirm.bidTitle')}
 				body={confirmBuy
 					? t('p2p.promo.confirm.buyBody', { amount: confirmAmount, coin, side: confirmSide, days })
 					: t('p2p.promo.confirm.bidBody', { amount: confirmAmount, date: confirmStart })}
 				confirmLabel={t('p2p.promo.confirm.label', { amount: confirmAmount })}
-				confirmBg={theme.colors.primary}
-				confirmTextColor={theme.colors.almostWhite}
-				theme={theme}
-				textStyles={textStyles}
-				containerStyles={containerStyles}
 			/>
 
 			<QPCoinPicker
@@ -199,15 +186,11 @@ const P2PPromote = ({ route }: P2PPromoteProps) => {
 }
 
 const styles = StyleSheet.create({
-	content: { paddingTop: 8, paddingBottom: 32, gap: 14 },
+	content: { paddingTop: 8, paddingBottom: 32, gap: 16 },
 	fill: { flex: 1 },
-	border: { borderWidth: 1 },
-	coinRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderCurve: 'continuous' },
+	coinRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 	loader: { marginVertical: 24 },
-	notice: { padding: 14, borderRadius: 12, gap: 8 },
-	retry: { alignSelf: 'flex-start' },
-	how: { marginTop: 8, gap: 6 },
-	bullet: { flexDirection: 'row', gap: 8 },
+	how: { marginTop: 8, gap: 12 },
 })
 
 export default P2PPromote

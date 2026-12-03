@@ -83,7 +83,6 @@ const EmailChangeForm = ({ email, onEmail, holdHours, onStarted, refreshControl 
 					onPress={handleStart}
 					loading={busy}
 					disabled={busy || !looksLikeEmail(email) || !password}
-					textStyle={{ color: theme.colors.almostWhite }}
 					testID="email-change-continue"
 				/>
 			}
@@ -92,7 +91,7 @@ const EmailChangeForm = ({ email, onEmail, holdHours, onStarted, refreshControl 
 			<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('settings.emailChange.subtitle')}</Text>
 
 			<View style={[containerStyles.card, { marginTop: 20 }]}>
-				<EmailChangeInfoRow icon="shield-halved" tint={theme.colors.warning} text={t('settings.emailChange.notice', { hours: holdHours })} />
+				<EmailChangeInfoRow icon="shield-halved" tone="warning" text={t('settings.emailChange.notice', { hours: holdHours })} />
 			</View>
 
 			<View style={{ marginTop: 12 }}>
@@ -205,15 +204,13 @@ const EmailChangeVerify = ({ maskedEmail, methods, onMethods, onRestart, refresh
 						onPress={handleConfirm}
 						loading={busy === 'confirm'}
 						disabled={!!busy || !ready}
-						textStyle={{ color: theme.colors.almostWhite }}
 						testID="email-change-confirm"
 					/>
 					<QPButton
 						title={t('settings.emailChange.verify.backButton')}
 						onPress={onRestart}
 						disabled={!!busy}
-						style={{ backgroundColor: theme.colors.surface }}
-						textStyle={{ color: theme.colors.primaryText }}
+						variant="secondary"
 						testID="email-change-restart"
 					/>
 				</>
@@ -222,7 +219,7 @@ const EmailChangeVerify = ({ maskedEmail, methods, onMethods, onRestart, refresh
 		>
 			<Text style={textStyles.h1}>{t('settings.emailChange.verify.title')}</Text>
 
-			<Text style={[textStyles.h5, { color: marked === 'newEmailCode' ? theme.colors.danger : theme.colors.secondaryText, marginTop: 20, marginBottom: 8 }]}>
+			<Text style={[textStyles.h5, { color: marked === 'newEmailCode' ? theme.colors.dangerText : theme.colors.secondaryText, marginTop: 20, marginBottom: 8 }]}>
 				{t('settings.emailChange.verify.newEmailCodeLabel', { email: maskedEmail })}
 			</Text>
 			<QPCodeInput

@@ -1,113 +1,128 @@
 import { Text, ActivityIndicator } from 'react-native'
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
-import type { ComponentType } from 'react'
 
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
+import type { Theme } from '../../theme/ThemeContext'
+import { tint } from '../../theme/themeUtils'
 
 // Press animation wrapper (Reanimated)
 import QPPressable from './QPPressable'
 
 // Icons
-import FontAwesome6Icon from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './QPIcon'
+import type { IconName } from './QPIcon'
 
-// Los tipos de FontAwesome6 exigen uniones literales de nombres por iconStyle;
-// aquí el nombre llega como prop libre desde ~50 pantallas, así que se relaja
-// el tipo del componente en local (cast de tipos, cero cambio de runtime).
-const FontAwesome6 = FontAwesome6Icon as ComponentType<{
-	name: string
-	size?: number
-	color?: string
-	iconStyle?: 'solid' | 'regular' | 'brand'
-	style?: StyleProp<TextStyle>
-}>
+/**
+ * Variantes de la web (`components/ui/Button`): una sola `primary` por pantalla; el resto
+ * `secondary` (contorno), `soft` (tinte de marca), `ghost` (solo texto), `danger`,
+ * `dangerOutline` y `success` (confirmar dinero recibido).
+ */
+export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'dangerOutline' | 'success'
+
+/** Alturas de control (`theme.controlHeight`): `xl` 56 = botón de pie de pantalla. */
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
 type QPButtonProps = {
 	title?: string
 	onPress?: () => void
 	style?: StyleProp<ViewStyle>
 	textStyle?: StyleProp<TextStyle>
-	icon?: string
-	iconStyle?: 'solid' | 'regular' | 'brand'
+	icon?: IconName
 	iconColor?: string
 	disabled?: boolean
 	loading?: boolean
 	loadingColor?: string
-	danger?: boolean
-	outlined?: boolean
+	variant?: ButtonVariant
+	size?: ButtonSize
 	/** Título en UNA línea, encogiéndose si no cabe (botones en un hueco estrecho). */
 	fitTitle?: boolean
 	/** Identificador para E2E (Maestro): accessibilityIdentifier en iOS, resource-id en Android. */
 	testID?: string
+	accessibilityLabel?: string
+}
+
+// Squircle proporcional a la altura (la regla de la web: el squircle es SOLO de botones)
+const RADIUS: Record<ButtonSize, number> = { sm: 10, md: 12, lg: 14, xl: 16 }
+const ICON: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 18, xl: 18 }
+
+type Paint = { bg: string, ink: string, border: string }
+
+const paintFor = (variant: ButtonVariant, theme: Theme): Paint => {
+	const c = theme.colors
+	switch (variant) {
+		// En claro, tinte y anillo de marca con tinta de marca: el contorno gris sobre la página
+		// casi blanca no se veía (QA 2026-12-03). Sigue por debajo del primario sólido
+		case 'secondary': return theme.isDark
+			? { bg: 'transparent', ink: c.primaryText, border: c.lineStrong }
+			: { bg: tint(theme, 'primary'), ink: c.primaryInk, border: tint(theme, 'primary', 'ring') }
+		case 'soft': return { bg: tint(theme, 'primary'), ink: c.primaryInk, border: 'transparent' }
+		case 'ghost': return { bg: 'transparent', ink: c.primaryInk, border: 'transparent' }
+		case 'danger': return { bg: c.danger, ink: c.buttonText, border: 'transparent' }
+		case 'dangerOutline': return { bg: 'transparent', ink: c.dangerText, border: c.danger }
+		case 'success': return { bg: c.successFill, ink: c.successFillText, border: 'transparent' }
+		default: return { bg: c.primary, ink: c.buttonText, border: 'transparent' }
+	}
 }
 
 /**
- * The app's primary action button, used across ~50 screens. Builds on QPPressable
- * for Fabric-safe press-scale feedback. Variants derive from flags: default
- * (primary bg), `danger` (red bg), `danger + outlined` (transparent bg, red
- * border/text). `loading` swaps the content for an ActivityIndicator and blocks
- * presses; `disabled` also dims the button to 50% opacity.
+ * EL botón de la app. Squircle (`borderCurve: continuous`) con radio proporcional a la altura,
+ * semiBold, icono opcional del mismo color que el texto. `loading` cambia el contenido por un
+ * spinner y bloquea; `disabled` atenúa al 50 %.
  *
- * @param props
- * @param props.title - Button label.
- * @param props.onPress - Press handler.
- * @param [props.icon] - FontAwesome6 icon name rendered before the title.
- * @param [props.loading=false] - Shows a spinner and disables presses.
- * @param [props.danger=false] - Destructive styling.
- * @param [props.outlined=false] - With `danger`, renders the outlined variant.
+ * @param props.variant - Ver `ButtonVariant`. Por defecto `primary`.
+ * @param props.size - `xl` (56, por defecto: pie de pantalla) · `lg` 48 · `md` 40 · `sm` 32.
  */
-const QPButton = ({ title, onPress, style, textStyle, icon, iconStyle = 'solid', iconColor, disabled = false, loading = false, loadingColor, danger = false, outlined = false, fitTitle = false, testID }: QPButtonProps) => {
+const QPButton = ({ title, onPress, style, textStyle, icon, iconColor, disabled = false, loading = false, loadingColor, variant, size = 'xl', fitTitle = false, testID, accessibilityLabel }: QPButtonProps) => {
 
-    // Contexts
-    const { theme } = useTheme()
+	const { theme } = useTheme()
 
-    const isDangerOutlined = danger && outlined
+	const kind: ButtonVariant = variant ?? 'primary'
+	const paint = paintFor(kind, theme)
+	const filled = paint.bg !== 'transparent' && kind !== 'soft'
+	const fontSize = size === 'sm' ? theme.typography.fontSize.sm : theme.typography.fontSize.md
 
-    const bgColor = isDangerOutlined ? 'transparent' : (disabled ? theme.colors.secondaryText : (danger ? theme.colors.danger : theme.colors.primary))
-
-    const borderWidth = isDangerOutlined ? 1.5 : 0
-    const borderColor = isDangerOutlined ? (disabled ? theme.colors.secondaryText : theme.colors.danger) : 'transparent'
-
-    const textColor = isDangerOutlined ? (disabled ? theme.colors.secondaryText : theme.colors.danger) : theme.colors.buttonText
-
-    return (
-        <QPPressable
-            onPress={onPress}
-            testID={testID}
-            disabled={disabled || loading}
-            style={[
-                styles.container,
-                { backgroundColor: bgColor },
-                { borderWidth, borderColor },
-                { opacity: disabled ? 0.5 : 1 },
-                style
-            ]}>
-            {loading ? (<ActivityIndicator size="small" color={loadingColor || (isDangerOutlined ? theme.colors.danger : theme.colors.almostWhite)} />) : (
-                <>
-                    {/* El icono va del MISMO color que el texto (buttonText): primaryText es casi negro en claro y pintaba iconos negros sobre texto blanco */}
-                    {icon && <FontAwesome6 name={icon} size={18} color={iconColor || textColor} iconStyle={iconStyle} />}
-                    {title && <Text {...(fitTitle ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } : null)} style={[{ fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold, color: textColor }, textStyle, { marginLeft: icon ? 8 : 0 }, fitTitle && { flexShrink: 1 }]}>{title}</Text>}
-                </>
-            )}
-        </QPPressable>
-    )
+	return (
+		<QPPressable
+			onPress={onPress}
+			testID={testID}
+			disabled={disabled || loading}
+			accessibilityRole="button"
+			accessibilityLabel={accessibilityLabel}
+			accessibilityState={{ disabled: disabled || loading, busy: loading }}
+			style={[
+				styles.container,
+				{
+					height: theme.controlHeight[size],
+					borderRadius: RADIUS[size],
+					paddingHorizontal: size === 'sm' ? theme.spacing.smd : theme.spacing.md,
+					backgroundColor: disabled && filled ? theme.colors.secondaryText : paint.bg,
+					borderWidth: paint.border === 'transparent' ? 0 : 1,
+					borderColor: paint.border,
+					opacity: disabled ? 0.5 : 1,
+				},
+				style,
+			]}>
+			{loading ? (<ActivityIndicator size="small" color={loadingColor || paint.ink} />) : (
+				<>
+					{icon && <QPIcon name={icon} size={ICON[size]} color={iconColor || paint.ink} />}
+					{title && <Text {...(fitTitle ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.7 } : null)} style={[{ fontSize, fontFamily: theme.typography.fontFamily.semiBold, color: paint.ink }, textStyle, { marginLeft: icon ? 8 : 0 }, fitTitle && { flexShrink: 1 }]}>{title}</Text>}
+				</>
+			)}
+		</QPPressable>
+	)
 }
 
 // Anotado (no StyleSheet.create) para que los literales no se ensanchen a string
 const styles: { container: ViewStyle } = {
-    container: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        // Squircle en vez de píldora: es el lenguaje de botón de la app
-        // (borderCurve continuous da la curva real en iOS)
-        borderRadius: 16,
-        borderCurve: 'continuous',
-        height: 56,
-        width: '100%',
-        marginVertical: 5,
-        paddingVertical: 10,
-    },
+	container: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderCurve: 'continuous',
+		width: '100%',
+		marginVertical: 5,
+	},
 }
 
 export default QPButton

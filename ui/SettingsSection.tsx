@@ -11,7 +11,7 @@ import SettingsItem from './particles/SettingsItem'
 import SettingsToggleRow from './particles/SettingsToggleRow'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from './icons/map'
 import type { SettingsStackParamList } from '../types/navigation'
 
 /** Rutas navegables desde una fila de Ajustes (mismo contrato que SettingsItem). */
@@ -20,7 +20,7 @@ type SettingsScreenName = keyof SettingsStackParamList
 /** Fila que navega a una pantalla (screens/settings/settings.ts). */
 export type SettingsNavItem = {
 	title: string
-	icon?: FontAwesome6SolidIconName
+	icon?: IconName
 	color?: string
 	screen: SettingsScreenName
 	enabled?: boolean
@@ -33,7 +33,7 @@ export type SettingsNavItem = {
 export type SettingsToggleItem = {
 	title: string
 	subtitle?: string
-	icon?: FontAwesome6SolidIconName
+	icon?: IconName
 	color?: string
 	enabled?: boolean
 	toggle: {
@@ -87,7 +87,7 @@ const SettingsSection = ({ title, items, navigation }: SettingsSectionProps) => 
 				<View key={isToggleItem(item) ? item.title : item.screen || item.title}>
 					{index > 0 && (
 						<View style={{ backgroundColor: theme.colors.elevation }}>
-							<View style={[styles.separator, { backgroundColor: theme.colors.border }]} />
+							<View style={[styles.separator, { backgroundColor: theme.colors.line }]} />
 						</View>
 					)}
 					{isToggleItem(item) ? (
@@ -134,7 +134,6 @@ const styles = StyleSheet.create({
 	separator: {
 		height: StyleSheet.hairlineWidth,
 		marginLeft: SEPARATOR_INSET,
-		opacity: 0.5,
 	},
 })
 

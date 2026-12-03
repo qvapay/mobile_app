@@ -22,7 +22,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/ThemeContext'
-import { scaleType } from '../../theme/themeUtils'
+import { hexToRgba, scaleType } from '../../theme/themeUtils'
 import type { RootStackParamList } from '../../types/navigation'
 
 // Marca: isotipo + nombre plano con halo respirando detrás
@@ -47,10 +47,10 @@ type MarqueeColumnConfig = { duration: number, reverse: boolean, items: MarqueeI
 // del arranque).
 const WORD_INTERVAL_MS = 2400
 const kineticWords = (theme: Theme, t: TFunction) => [
-	{ text: t('welcome.kinetic.verb1'), color: theme.colors.primary },
+	{ text: t('welcome.kinetic.verb1'), color: theme.colors.primaryInk },
 	{ text: t('welcome.kinetic.verb2'), color: theme.colors.successText },
 	{ text: t('welcome.kinetic.verb3'), color: theme.colors.gold },
-	{ text: t('welcome.kinetic.verb4'), color: theme.colors.warning },
+	{ text: t('welcome.kinetic.verb4'), color: theme.colors.warningText },
 ]
 
 // Contenido de las tres columnas de marquesina: pills de monedas y features.
@@ -82,7 +82,7 @@ const Pill = ({ Icon, label, theme }: MarqueeItem & { theme: Theme }) => (
 	<View style={[
 		styles.pill,
 		{ backgroundColor: theme.colors.surface },
-		!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border },
+		!theme.isDark && { borderWidth: 1, borderColor: theme.colors.line },
 	]}>
 		{Icon && <Icon width={18} height={18} />}
 		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
@@ -190,7 +190,7 @@ const WelcomeKinetic = ({ onSecretLongPress, actions }: WelcomeKineticProps) => 
 
 			{/* Scrim: hunde las marquesinas para que el headline mande */}
 			<LinearGradient
-				colors={[bg + 'F2', bg + '55', bg + '30', bg + 'F7']}
+				colors={[hexToRgba(bg, 0.95), hexToRgba(bg, 0.33), hexToRgba(bg, 0.19), hexToRgba(bg, 0.97)]}
 				locations={[0, 0.35, 0.55, 0.85]}
 				style={StyleSheet.absoluteFill}
 				pointerEvents="none"
@@ -264,8 +264,8 @@ const styles = StyleSheet.create({
 		gap: 8,
 		paddingHorizontal: 16,
 		paddingVertical: 12,
-		borderRadius: 22,
-		marginVertical: 7,
+		borderRadius: 999,
+		marginVertical: 8,
 	},
 	brandRow: {
 		paddingHorizontal: 24,

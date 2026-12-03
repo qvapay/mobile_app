@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
+import type { IconName } from '../../ui/icons/map'
 import { useQueryClient } from '@tanstack/react-query'
 
 import QPSheet from '../../ui/QPSheet'
+import QPCard from '../../ui/particles/QPCard'
 import QPButton from '../../ui/particles/QPButton'
 import { useTheme } from '../../theme/ThemeContext'
 import { useTextStyles } from '../../theme/themeUtils'
@@ -19,7 +20,7 @@ import { MINIAPPS_ROOT } from './miniappsQueries'
 import type { MiniApp, MiniAppAuthorization, MiniAppScope } from '../../types/domain'
 
 /** Qué comparte cada scope: el icono y la clave del texto que lo explica. */
-const SCOPE_ROWS: Record<MiniAppScope, { icon: FontAwesome6SolidIconName, key: string }> = {
+const SCOPE_ROWS: Record<MiniAppScope, { icon: IconName, key: string }> = {
 	profile: { icon: 'user', key: 'miniapps.consent.scopes.profile' },
 	kyc: { icon: 'shield-halved', key: 'miniapps.consent.scopes.kyc' },
 }
@@ -71,23 +72,23 @@ const MiniAppConsentSheet = ({ app, scopes, onAllow, onDeny }: Props) => {
 				<Text style={[textStyles.h6, styles.center, { color: theme.colors.secondaryText, marginTop: 4 }]}>{t('miniapps.consent.subtitle')}</Text>
 			</View>
 
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
+			<QPCard style={styles.card}>
 				{scopes.map(scope => (
 					<View key={scope} style={styles.row}>
-						<FontAwesome6 name={SCOPE_ROWS[scope].icon} size={16} color={theme.colors.primary} iconStyle="solid" style={styles.rowIcon} />
+						<QPIcon name={SCOPE_ROWS[scope].icon} size={16} color={theme.colors.primaryInk} style={styles.rowIcon} />
 						<Text style={[textStyles.h6, { color: theme.colors.primaryText, flex: 1 }]}>{t(SCOPE_ROWS[scope].key)}</Text>
 					</View>
 				))}
-			</View>
+			</QPCard>
 
 			<View style={styles.notice}>
-				<FontAwesome6 name="lock" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+				<QPIcon name="lock" size={12} color={theme.colors.secondaryText} />
 				<Text style={[textStyles.h7, { color: theme.colors.secondaryText, flex: 1, marginLeft: 8 }]}>{t('miniapps.consent.never')}</Text>
 			</View>
 
 			<View style={styles.actions}>
 				<QPButton title={t('miniapps.consent.allow')} onPress={allow} loading={loading} disabled={loading} textStyle={{ color: theme.colors.buttonText }} />
-				<QPButton title={t('miniapps.consent.deny')} onPress={() => onDeny()} disabled={loading} style={{ backgroundColor: 'transparent' }} textStyle={{ color: theme.colors.secondaryText }} />
+				<QPButton title={t('miniapps.consent.deny')} onPress={() => onDeny()} disabled={loading} variant="ghost" />
 			</View>
 		</QPSheet>
 	)
@@ -96,11 +97,11 @@ const MiniAppConsentSheet = ({ app, scopes, onAllow, onDeny }: Props) => {
 const styles = StyleSheet.create({
 	header: { alignItems: 'center', paddingTop: 8 },
 	center: { textAlign: 'center' },
-	card: { borderRadius: 14, borderCurve: 'continuous', paddingHorizontal: 14, paddingVertical: 6, marginTop: 20 },
-	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
+	card: { paddingVertical: 4, marginTop: 20 },
+	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
 	rowIcon: { width: 28 },
-	notice: { flexDirection: 'row', alignItems: 'center', marginTop: 14, paddingHorizontal: 4 },
-	actions: { marginTop: 18, gap: 4 },
+	notice: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 4 },
+	actions: { marginTop: 16, gap: 4 },
 })
 
 export default MiniAppConsentSheet

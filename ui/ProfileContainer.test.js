@@ -19,7 +19,6 @@ jest.mock('@d11/react-native-fast-image', () => {
 	return FastImage
 })
 jest.mock('react-native-linear-gradient', () => 'LinearGradient')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPAvatar', () => 'QPAvatar')
 
 import React from 'react'
@@ -44,7 +43,7 @@ const renderProfile = (user = USER, props = {}) => {
 }
 
 const penIcons = (tree) =>
-	tree.root.findAllByType('FontAwesome6').filter(i => i.props.name === 'pen')
+	tree.root.findAllByType('QPIcon').filter(i => i.props.name === 'pen')
 
 test('shows the name, @username and the P2P stats card', () => {
 	const out = JSON.stringify(renderProfile().toJSON())
@@ -76,13 +75,13 @@ test('renders the cover via FastImage only when a cover photo exists', () => {
 test('view-only without cover collapses the whole cover area (no gradient, no placeholder)', () => {
 	const tree = renderProfile()
 	expect(tree.root.findAllByType('LinearGradient')).toHaveLength(0)
-	expect(tree.root.findAllByType('FontAwesome6').some(i => i.props.name === 'image')).toBe(false)
+	expect(tree.root.findAllByType('QPIcon').some(i => i.props.name === 'image')).toBe(false)
 })
 
 test('without cover the placeholder stays when onEditCover is passed (Settings)', () => {
 	const tree = renderProfile(USER, { onEditCover: jest.fn() })
 	expect(tree.root.findAllByType('LinearGradient')).toHaveLength(1)
-	expect(tree.root.findAllByType('FontAwesome6').some(i => i.props.name === 'image')).toBe(true)
+	expect(tree.root.findAllByType('QPIcon').some(i => i.props.name === 'image')).toBe(true)
 })
 
 test('edit pencils only render when their callbacks are passed', () => {
@@ -99,9 +98,9 @@ test('edit pencils only render when their callbacks are passed', () => {
 test('KYC, gold and admin badges appear next to the name when earned', () => {
 	const plain = renderProfile()
 	expect(plain.root.findAllByType(Image)).toHaveLength(0)
-	expect(plain.root.findAllByType('FontAwesome6').some(i => i.props.name === 'crown')).toBe(false)
+	expect(plain.root.findAllByType('QPIcon').some(i => i.props.name === 'crown')).toBe(false)
 
 	const decorated = renderProfile({ ...USER, kyc: 1, golden_check: 1, role: 'admin' })
 	expect(decorated.root.findAllByType(Image)).toHaveLength(2) // blue badge + qvapay logo
-	expect(decorated.root.findAllByType('FontAwesome6').some(i => i.props.name === 'crown')).toBe(true)
+	expect(decorated.root.findAllByType('QPIcon').some(i => i.props.name === 'crown')).toBe(true)
 })

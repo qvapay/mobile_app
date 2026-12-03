@@ -2,7 +2,7 @@
 	"index": {
 		"generateButton": "Generar Depósito",
 		"amountPlaceholder": "Monto a depositar",
-		"selectCoinLabel": "Seleccionar moneda:",
+		"selectCoinLabel": "Seleccionar moneda",
 		"selectCoinPlaceholder": "Seleccionar moneda",
 		"loadingCoins": "Cargando monedas...",
 		"cardPillLabel": "Tarjeta",
@@ -39,7 +39,7 @@
 		}
 	},
 	"feeMode": {
-		"title": "Comisión del depósito:",
+		"title": "Comisión del depósito",
 		"onTopTitle": "Fee aparte",
 		"includedTitle": "Fee incluido",
 		"preview": "Pagas ${{pays}} · recibes ${{credited}}",
@@ -117,7 +117,7 @@
 			"BANDECPREPAGO": "transfieres a la tarjeta prepago que indica la oferta",
 			"default": "pagas como indica la oferta"
 		},
-		"requirementsTitle": "Requisitos para tomar estas ofertas:",
+		"requirementsTitle": "Requisitos para tomar estas ofertas",
 		"met": "lo cumples",
 		"notMetShort": "no lo cumples",
 		"notMet": "Aún no cumples: {{list}}. Puedes verlas, pero no tomarlas todavía.",

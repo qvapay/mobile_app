@@ -1,9 +1,10 @@
 import { View, Text, StyleSheet } from 'react-native'
-import { SurfaceHost } from '../../ui/SurfaceContext'
 import { useTranslation } from 'react-i18next'
 
 import { getDateLocale } from '../../i18n'
 import QPButton from '../../ui/particles/QPButton'
+import QPCard from '../../ui/particles/QPCard'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
 import QPInput from '../../ui/particles/QPInput'
 import { sanitizeAmountInput } from '../../helpers/amountInput'
 import { promoUsd, slotStatus } from './p2pPromo'
@@ -64,77 +65,61 @@ const P2PPromoSlotCard = ({ slot, userUuid, focused, bidText, onChangeBid, block
 	]
 
 	return (
-		<View
+		<QPCard
 			testID={`promo-slot-${slot.offer_type}`}
-			style={[
-				styles.card,
-				{ backgroundColor: theme.colors.surface },
-				focused ? [styles.focused, { borderColor: theme.colors.gold }] : !theme.isDark && [styles.border, { borderColor: theme.colors.border }],
-			]}
+			title={t('p2p.promo.slot.title', { coin: displayTick(slot.coin), side })}
+			subtitle={t(slot.offer_type === 'sell' ? 'p2p.promo.slot.hintSell' : 'p2p.promo.slot.hintBuy')}
+			style={focused && [styles.focused, { borderColor: theme.colors.gold }]}
 		>
-			<SurfaceHost tone="surface">
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('p2p.promo.slot.title', { coin: displayTick(slot.coin), side })}</Text>
-				<Text style={[textStyles.caption, styles.hint, { color: theme.colors.secondaryText }]}>{t(slot.offer_type === 'sell' ? 'p2p.promo.slot.hintSell' : 'p2p.promo.slot.hintBuy')}</Text>
+			<View>
+				{rows.map((row, i) => (
+					<QPKeyValueRow key={row.label} label={row.label} value={row.value} last={i === rows.length - 1} />
+				))}
+			</View>
 
-				<View style={styles.rows}>
-					{rows.map(row => (
-						<View key={row.label} style={styles.row}>
-							<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{row.label}</Text>
-							<Text style={[textStyles.caption, styles.rowValue, { color: theme.colors.primaryText }]}>{row.value}</Text>
-						</View>
-					))}
-				</View>
+			{status === 'mine' && (
+				<Text style={[textStyles.caption, styles.note, { color: theme.colors.secondaryText }]}>{t('p2p.promo.slot.mineNote')}</Text>
+			)}
 
-				{status === 'mine' && (
-					<Text style={[textStyles.caption, styles.note, { color: theme.colors.secondaryText }]}>{t('p2p.promo.slot.mineNote')}</Text>
-				)}
+			{leadingMine && !isFree && (
+				<Text style={[textStyles.caption, styles.note, { color: theme.colors.successText }]}>{t('p2p.promo.slot.leadingNote')}</Text>
+			)}
 
-				{leadingMine && !isFree && (
-					<Text style={[textStyles.caption, styles.note, { color: theme.colors.successText }]}>{t('p2p.promo.slot.leadingNote')}</Text>
-				)}
-
-				{canAct && (
-					<View style={styles.action}>
-						{!isFree && (
-							<QPInput
-								testID={`promo-bid-${slot.offer_type}`}
-								prelabel={t('p2p.promo.slot.bidLabel', { min: promoUsd(slot.min_bid) })}
-								value={bidText}
-								onChangeText={(text) => onChangeBid(sanitizeAmountInput(text, 2))}
-								keyboardType="decimal-pad"
-								editable={!loading}
-							/>
-						)}
-						<QPButton
-							testID={`promo-submit-${slot.offer_type}`}
-							title={isFree ? t('p2p.promo.slot.buy', { amount: promoUsd(slot.start_price) }) : t('p2p.promo.slot.bid')}
-							onPress={onPress}
-							disabled={!!block || loading}
-							loading={loading}
+			{canAct && (
+				<View style={styles.action}>
+					{!isFree && (
+						<QPInput
+							testID={`promo-bid-${slot.offer_type}`}
+							prelabel={t('p2p.promo.slot.bidLabel', { min: promoUsd(slot.min_bid) })}
+							value={bidText}
+							onChangeText={(text) => onChangeBid(sanitizeAmountInput(text, 2))}
+							keyboardType="decimal-pad"
+							editable={!loading}
 						/>
-						{block === 'balance' && (
-							<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>{t('p2p.promo.slot.insufficient', { balance: balance.toFixed(2) })}</Text>
-						)}
-						{block === 'invalidBid' && !isFree && (
-							<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>{t('p2p.promo.slot.invalidBid', { min: promoUsd(slot.min_bid) })}</Text>
-						)}
-					</View>
-				)}
-			</SurfaceHost>
-		</View>
+					)}
+					<QPButton
+						testID={`promo-submit-${slot.offer_type}`}
+						title={isFree ? t('p2p.promo.slot.buy', { amount: promoUsd(slot.start_price) }) : t('p2p.promo.slot.bid')}
+						onPress={onPress}
+						disabled={!!block || loading}
+						loading={loading}
+					/>
+					{block === 'balance' && (
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>{t('p2p.promo.slot.insufficient', { balance: balance.toFixed(2) })}</Text>
+					)}
+					{block === 'invalidBid' && !isFree && (
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>{t('p2p.promo.slot.invalidBid', { min: promoUsd(slot.min_bid) })}</Text>
+					)}
+				</View>
+			)}
+		</QPCard>
 	)
 }
 
 const styles = StyleSheet.create({
-	card: { borderRadius: 16, borderCurve: 'continuous', padding: 16, gap: 2 },
 	focused: { borderWidth: 1.5 },
-	border: { borderWidth: 1 },
-	hint: { marginTop: 2 },
-	rows: { marginTop: 12, gap: 6 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-	rowValue: { flexShrink: 1, textAlign: 'right' },
-	note: { marginTop: 10 },
-	action: { marginTop: 14, gap: 8 },
+	note: { marginTop: 8 },
+	action: { marginTop: 16, gap: 8 },
 })
 
 export default P2PPromoSlotCard

@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
@@ -77,7 +77,7 @@ const PeerBubble = ({ peer, position, onPress }: PeerBubbleProps) => {
 						{displayName(profile) || profile.username}
 					</Text>
 					{!!profile.golden_check && (
-						<FontAwesome6 name="circle-check" size={11} color={theme.colors.gold} iconStyle="solid" style={styles.goldBadge} />
+						<QPIcon name="circle-check" size={11} color={theme.colors.gold} style={styles.goldBadge} />
 					)}
 				</View>
 
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
 		marginTop: 3,
 		paddingHorizontal: 8,
 		paddingVertical: 2,
-		borderRadius: 10,
+		borderRadius: 999,
 	},
 	chargeText: {
 		color: '#ffffff',

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint } from '../../../theme/themeUtils'
 
 // Settings
 import { useSettings } from '../../../settings/SettingsContext'
@@ -13,20 +13,23 @@ import { useSettings } from '../../../settings/SettingsContext'
 import { savingApi } from '../../../api/savingApi'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
+import QPCard from '../../../ui/particles/QPCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import { QPBadge } from '../../../ui/particles/QPBadge'
 
 // Toast
 import { toast } from 'sonner-native'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 
 /** Fila del panel de redondeo (las que aún no existen llegan disabled/comingSoon). */
 type RoundupOption = {
 	key: string
 	label: string
 	description: string
-	icon: FontAwesome6SolidIconName
+	icon: IconName
 	value: boolean
 	onToggle?: (value: boolean) => void
 	disabled?: boolean
@@ -112,16 +115,13 @@ const Roundup = () => {
 					{t('settings.roundup.subtitle')}
 				</Text>
 
-				<View style={{ marginTop: 20, gap: 10 }}>
+				<View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
 					{options.map((option) => (
-						<View
+						<QPCard
 							key={option.key}
 							style={{
 								flexDirection: 'row',
 								alignItems: 'center',
-								backgroundColor: theme.colors.surface,
-								borderRadius: 12,
-								padding: 16,
 								opacity: option.disabled ? 0.5 : 1,
 							}}
 						>
@@ -131,14 +131,13 @@ const Roundup = () => {
 								borderRadius: 20,
 								alignItems: 'center',
 								justifyContent: 'center',
-								backgroundColor: option.value ? theme.colors.primary + '20' : theme.colors.background,
-								marginRight: 12,
+								backgroundColor: tint(theme, option.value ? 'primary' : 'neutral'),
+								marginRight: theme.spacing.smd,
 							}}>
-								<FontAwesome6
+								<QPIcon
 									name={option.icon}
 									size={18}
-									color={option.value ? theme.colors.primary : theme.colors.tertiaryText}
-									iconStyle="solid"
+									color={option.value ? theme.colors.primaryInk : theme.colors.tertiaryText}
 								/>
 							</View>
 
@@ -146,16 +145,7 @@ const Roundup = () => {
 								<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
 									<Text style={[textStyles.h4, { marginBottom: 0 }]}>{option.label}</Text>
 									{option.comingSoon && (
-										<View style={{
-											paddingHorizontal: 8,
-											paddingVertical: 2,
-											borderRadius: 10,
-											backgroundColor: theme.colors.background,
-										}}>
-											<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.xs }]}>
-												{t('settings.roundup.comingSoon')}
-											</Text>
-										</View>
+										<QPBadge label={t('settings.roundup.comingSoon')} size="sm" />
 									)}
 								</View>
 								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 2 }]}>
@@ -169,19 +159,12 @@ const Roundup = () => {
 								disabled={option.disabled}
 								trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.primary }}
 							/>
-						</View>
+						</QPCard>
 					))}
 				</View>
 
 				{/* Info card */}
-				<View style={[containerStyles.card, { marginTop: 20 }]}>
-					<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-						<FontAwesome6 name="circle-info" size={16} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-							{t('settings.roundup.info')}
-						</Text>
-					</View>
-				</View>
+				<QPNotice tone="info" style={{ marginTop: theme.spacing.mdl }}>{t('settings.roundup.info')}</QPNotice>
 
 			</ScrollView>
 		</View>

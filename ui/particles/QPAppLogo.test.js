@@ -16,7 +16,6 @@ jest.mock('@d11/react-native-fast-image', () => {
 	MockFastImage.resizeMode = { contain: 'contain', cover: 'cover', stretch: 'stretch', center: 'center' }
 	return { __esModule: true, default: MockFastImage }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import QPAppLogo from './QPAppLogo'
 
@@ -42,8 +41,8 @@ test('normaliza la barra inicial y deja pasar una URL absoluta', () => {
 test('sin logo pinta el glifo de tienda y ninguna imagen', () => {
 	const tree = render({ app: { name: 'Sin logo' } })
 	expect(tree.root.findAllByType(MockFastImage)).toHaveLength(0)
-	expect(tree.root.findByType('FontAwesome6').props.name).toBe('store')
-	expect(render({ app: null }).root.findByType('FontAwesome6').props.name).toBe('store')
+	expect(tree.root.findByType('QPIcon').props.name).toBe('store')
+	expect(render({ app: null }).root.findByType('QPIcon').props.name).toBe('store')
 })
 
 test('es un squircle proporcional al tamaño', () => {

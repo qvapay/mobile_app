@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint } from '../../../theme/themeUtils'
 
 // API
 import { userApi } from '../../../api/userApi'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Notifications
 import { toast } from 'sonner-native'
@@ -20,11 +20,14 @@ import { requestPushPermission } from '../../../push'
 
 // UI
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import { QPBadge } from '../../../ui/particles/QPBadge'
 
 // Channel config — el copy vive en claves i18n (settings.notifications.channels.<id>)
 // resueltas en render, así el panel cambia de idioma en vivo
 // Tipos
-import type { FontAwesome6SolidIconName, FontAwesome6BrandIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 
 /** Flags de canal que devuelve/acepta el backend. */
 type NotificationChannels = {
@@ -41,8 +44,7 @@ type NotificationChannel = {
 	/** Sufijo de las claves i18n settings.notifications.channels.<id>.* */
 	id: string
 	key: NotificationChannelKey
-	icon: FontAwesome6SolidIconName | FontAwesome6BrandIconName
-	iconStyle?: 'solid' | 'brand'
+	icon: IconName
 	comingSoon?: boolean
 }
 
@@ -56,7 +58,6 @@ const CHANNELS: NotificationChannel[] = [
 		id: 'telegram',
 		key: 'telegram_enabled',
 		icon: 'telegram',
-		iconStyle: 'brand',
 	},
 	{
 		id: 'push',
@@ -139,16 +140,13 @@ const Notifications = () => {
 					{t('settings.notifications.subtitle')}
 				</Text>
 
-				<View style={{ marginTop: 20, gap: 10 }}>
+				<View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
 					{CHANNELS.map((channel) => (
-						<View
+						<QPCard
 							key={channel.key}
 							style={{
 								flexDirection: 'row',
 								alignItems: 'center',
-								backgroundColor: theme.colors.surface,
-								borderRadius: 12,
-								padding: 16,
 								opacity: channel.comingSoon ? 0.5 : 1,
 							}}
 						>
@@ -158,16 +156,13 @@ const Notifications = () => {
 								borderRadius: 20,
 								alignItems: 'center',
 								justifyContent: 'center',
-								backgroundColor: settings[channel.key] && !channel.comingSoon ? theme.colors.primary + '20' : theme.colors.background,
-								marginRight: 12,
+								backgroundColor: tint(theme, settings[channel.key] && !channel.comingSoon ? 'primary' : 'neutral'),
+								marginRight: theme.spacing.smd,
 							}}>
-								{/* name/iconStyle son dinámicos: los casts fijan la rama 'solid' de la
-								    unión discriminada de FontAwesome6 (el valor real puede ser brand). */}
-								<FontAwesome6
-									name={channel.icon as FontAwesome6SolidIconName}
+								<QPIcon
+									name={channel.icon}
 									size={18}
-									color={settings[channel.key] && !channel.comingSoon ? theme.colors.primary : theme.colors.tertiaryText}
-									iconStyle={(channel.iconStyle || 'solid') as 'solid'}
+									color={settings[channel.key] && !channel.comingSoon ? theme.colors.primaryInk : theme.colors.tertiaryText}
 								/>
 							</View>
 
@@ -175,9 +170,7 @@ const Notifications = () => {
 								<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
 									<Text style={[textStyles.h4, { marginBottom: 0 }]}>{t(`settings.notifications.channels.${channel.id}.label`)}</Text>
 									{channel.comingSoon && (
-										<View style={{ backgroundColor: theme.colors.warning + '30', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-											<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.warning, fontWeight: '600' }}>{t('settings.notifications.comingSoon')}</Text>
-										</View>
+										<QPBadge label={t('settings.notifications.comingSoon')} tone="warning" size="sm" />
 									)}
 								</View>
 								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 2 }]}>
@@ -191,19 +184,12 @@ const Notifications = () => {
 								disabled={channel.comingSoon}
 								trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.primary }}
 							/>
-						</View>
+						</QPCard>
 					))}
 				</View>
 
 				{/* Info card */}
-				<View style={[containerStyles.card, { marginTop: 20 }]}>
-					<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-						<FontAwesome6 name="circle-info" size={16} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-							{t('settings.notifications.info')}
-						</Text>
-					</View>
-				</View>
+				<QPNotice tone="info" style={{ marginTop: theme.spacing.mdl }}>{t('settings.notifications.info')}</QPNotice>
 
 			</ScrollView>
 		</View>

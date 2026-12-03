@@ -15,8 +15,8 @@ const app = (slug, extra = {}) => ({
 
 describe('miniappsCatalog', () => {
 
-	test('toda categoría conocida tiene icono y color', () => {
-		for (const c of MINIAPP_CATEGORIES) expect(CATEGORY_META[c]).toEqual({ icon: expect.any(String), color: expect.stringMatching(/^#[0-9A-F]{6}$/i) })
+	test('toda categoría conocida tiene icono y tono del tema', () => {
+		for (const c of MINIAPP_CATEGORIES) expect(CATEGORY_META[c]).toEqual({ icon: expect.any(String), tone: expect.stringMatching(/^(primary|info|success|warning|danger|neutral)$/) })
 	})
 
 	test('una categoría desconocida cae en other', () => {

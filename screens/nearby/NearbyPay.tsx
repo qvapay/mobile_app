@@ -7,11 +7,11 @@ import LottieView from 'lottie-react-native'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Contexts
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles } from '../../theme/themeUtils'
+import { surfaceCard, useTextStyles } from '../../theme/themeUtils'
 import { useAuth } from '../../auth/AuthContext'
 
 // UI
@@ -134,7 +134,7 @@ const NearbyPay = ({ navigation, route }: NearbyPayProps) => {
 			{/* Header */}
 			<View style={styles.header}>
 				<QPPressable variant="opacity" onPress={() => navigation.goBack()} style={styles.closeButton}>
-					<FontAwesome6 name="xmark" size={20} color={theme.colors.primaryText} iconStyle="solid" />
+					<QPIcon name="xmark" size={20} color={theme.colors.primaryText} />
 				</QPPressable>
 				<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('misc.nearby.title')}</Text>
 				<View style={styles.closeButton} />
@@ -173,13 +173,13 @@ const NearbyPay = ({ navigation, route }: NearbyPayProps) => {
 					{/* Charge mode: banner or CTA */}
 					<View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
 						{chargeMode.active ? (
-							<View style={[styles.chargeBanner, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
-								<FontAwesome6 name="bolt" size={16} color={theme.colors.primary} iconStyle="solid" />
-								<Text style={[textStyles.body, { color: theme.colors.primaryText, flex: 1, marginLeft: 10, fontFamily: theme.typography.fontFamily.medium }]}>
+							<View style={[surfaceCard(theme), styles.chargeBanner]}>
+								<QPIcon name="bolt" size={16} color={theme.colors.primaryInk} />
+								<Text style={[textStyles.body, { color: theme.colors.primaryText, flex: 1, marginLeft: 12, fontFamily: theme.typography.fontFamily.medium }]}>
 									{t('misc.nearby.charging', { amount: chargeMode.amount })}
 								</Text>
 								<QPPressable variant="opacity" onPress={stopCharging}>
-									<Text style={[textStyles.body, { color: theme.colors.danger }]}>{t('common.actions.cancel')}</Text>
+									<Text style={[textStyles.body, { color: theme.colors.dangerText }]}>{t('common.actions.cancel')}</Text>
 								</QPPressable>
 							</View>
 						) : (
@@ -187,7 +187,6 @@ const NearbyPay = ({ navigation, route }: NearbyPayProps) => {
 								title={t('misc.nearby.chargeNearby')}
 								onPress={() => setShowChargeSheet(true)}
 								icon="bolt"
-								iconStyle="solid"
 							/>
 						)}
 					</View>
@@ -257,9 +256,8 @@ const styles = StyleSheet.create({
 	chargeBanner: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		borderRadius: 16,
 		paddingHorizontal: 16,
-		paddingVertical: 14,
+		paddingVertical: 12,
 	},
 	receivedOverlay: {
 		...StyleSheet.absoluteFill,

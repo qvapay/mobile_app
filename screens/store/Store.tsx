@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Platform, Pressable, useWindowDimensions } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, Platform, useWindowDimensions } from 'react-native'
 import { useRef } from 'react'
 import type { ReactElement } from 'react'
 import type { RefreshControlProps, ScrollViewInstance } from 'react-native'
@@ -8,8 +8,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import useContentPadding from '../../hooks/useContentPadding'
 import useTabBarClearance from '../../hooks/useTabBarClearance'
 import useTabScrollToTop from '../../hooks/useTabScrollToTop'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPCtaCard from '../../ui/particles/QPCtaCard'
 import { useTranslation } from 'react-i18next'
 
 import { useTheme } from '../../theme/ThemeContext'
@@ -26,8 +25,6 @@ import { useStoreCatalog, SHOW_GIFT_CARDS } from './storeQueries'
 
 import { ROUTES } from '../../routes'
 
-import type { Theme } from '../../theme/ThemeContext'
-import type { TextStyles } from '../../theme/themeUtils'
 import type { MainTabParamList, RootStackParamList } from '../../types/navigation'
 
 /** Store vive en las tabs de MainStack pero navega a rutas del stack raíz. */
@@ -90,7 +87,7 @@ const Store = ({ navigation }: StoreProps) => {
 				{/* Hero */}
 				<View style={styles.heroRow}>
 					<View style={{ flex: 1 }}>
-						<Text style={[textStyles.h2, { color: theme.colors.primaryText, fontWeight: '600' }]}>{t('store.landing.title')}</Text>
+						<Text style={[textStyles.h2, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('store.landing.title')}</Text>
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>
 							{SHOW_GIFT_CARDS ? t('store.landing.subtitleGiftCards') : t('store.landing.subtitleTopupsOnly')}
 						</Text>
@@ -99,57 +96,46 @@ const Store = ({ navigation }: StoreProps) => {
 
 				{/* Departamentos — entradas a cada vertical, como en la web */}
 				<View style={styles.departmentsBlock}>
-					<DepartmentCard
+					<QPCtaCard
 						icon="shop"
-						color="#F59E0B"
+						tone="warning"
 						title={t('store.landing.departments.stores.title')}
-						subtitle={t('store.landing.departments.stores.subtitle')}
-						theme={theme}
-						textStyles={textStyles}
+						body={t('store.landing.departments.stores.subtitle')}
 						onPress={() => navigation.navigate(ROUTES.MARKET_STORES)}
 					/>
-					<DepartmentCard
+					<QPCtaCard
 						icon="basket-shopping"
-						color="#10B981"
+						tone="success"
 						title={t('store.landing.departments.assisted.title')}
-						subtitle={t('store.landing.departments.assisted.subtitle')}
-						theme={theme}
-						textStyles={textStyles}
+						body={t('store.landing.departments.assisted.subtitle')}
 						onPress={() => navigation.navigate(ROUTES.ASSISTED_SHOPPING)}
 					/>
 					{/* Recargas por Google Play Billing — consumibles, solo Android por ahora */}
 					{Platform.OS === 'android' && (
-						<DepartmentCard
+						<QPCtaCard
 							icon="google-play"
-							iconStyle="brand"
-							color="#34A853"
+							tone="success"
 							title={t('store.landing.departments.googlePlay.title')}
-							subtitle={t('store.landing.departments.googlePlay.subtitle')}
-							theme={theme}
-							textStyles={textStyles}
+							body={t('store.landing.departments.googlePlay.subtitle')}
 							onPress={() => navigation.navigate(ROUTES.TOPUP_SCREEN)}
 						/>
 					)}
 					<View style={styles.departmentsRow}>
-						<DepartmentCard
+						<QPCtaCard
 							icon="mobile-screen-button"
-							color={theme.colors.primary}
+							tone="primary"
 							title={t('store.landing.departments.topups.title')}
-							subtitle={t('store.landing.departments.topups.subtitle')}
-							compact
-							theme={theme}
-							textStyles={textStyles}
+							body={t('store.landing.departments.topups.subtitle')}
+							style={styles.half}
 							onPress={() => navigation.navigate(ROUTES.PHONE_TOPUP_INDEX)}
 						/>
 						{SHOW_GIFT_CARDS && (
-							<DepartmentCard
+							<QPCtaCard
 								icon="gift"
-								color="#8B5CF6"
+								tone="primary"
 								title={t('store.landing.departments.giftCards.title')}
-								subtitle={t('store.landing.departments.giftCards.subtitle')}
-								compact
-								theme={theme}
-								textStyles={textStyles}
+								body={t('store.landing.departments.giftCards.subtitle')}
+								style={styles.half}
 								onPress={() => navigation.navigate(ROUTES.GIFT_CARDS)}
 							/>
 						)}
@@ -159,8 +145,6 @@ const Store = ({ navigation }: StoreProps) => {
 				{/* Tiendas del marketplace — oculta mientras no haya aprobadas */}
 				<StoreMarketSection
 					marketStores={marketStores}
-					theme={theme}
-					textStyles={textStyles}
 					navigation={navigation}
 				/>
 
@@ -193,82 +177,22 @@ const Store = ({ navigation }: StoreProps) => {
 	)
 }
 
-/**
- * Entry card for a Store vertical (recargas, gift cards, compras asistidas) —
- * mobile version of the web shop hub's DepartmentCard. `compact` renders the
- * half-width variant used in the second row.
- */
-type DepartmentCardProps = {
-	icon: string
-	iconStyle?: 'solid' | 'brand'
-	color: string
-	title: string
-	subtitle: string
-	compact?: boolean
-	theme: Theme
-	textStyles: TextStyles
-	onPress: () => void
-}
-
-const DepartmentCard = ({ icon, iconStyle = 'solid', color, title, subtitle, compact = false, theme, textStyles, onPress }: DepartmentCardProps) => (
-	<Pressable
-		style={[
-			styles.departmentCard,
-			compact && styles.departmentCardCompact,
-			{ backgroundColor: theme.colors.surface },
-			!theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight },
-		]}
-		onPress={onPress}
-	>
-		<View style={[styles.departmentIcon, { backgroundColor: `${color}1A` }]}>
-			{/* `icon` llega como dato desde las tarjetas: FA6 tipa `name` como unión POR estilo */}
-			<FontAwesome6 name={icon as FontAwesome6SolidIconName} size={16} color={color} iconStyle={iconStyle as 'solid'} />
-		</View>
-		<View style={styles.departmentContent}>
-			<Text style={[textStyles.h6, { fontWeight: '600' }]} numberOfLines={1}>{title}</Text>
-			<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 2 }]} numberOfLines={2}>
-				{subtitle}
-			</Text>
-		</View>
-		<FontAwesome6 name="chevron-right" size={11} color={theme.colors.tertiaryText} iconStyle="solid" />
-	</Pressable>
-)
-
 const styles = StyleSheet.create({
 	heroRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		marginBottom: 22,
+		marginBottom: 24,
 	},
 	departmentsBlock: {
-		gap: 10,
-		marginBottom: 26,
+		gap: 12,
+		marginBottom: 24,
 	},
 	departmentsRow: {
 		flexDirection: 'row',
-		gap: 10,
-	},
-	departmentCard: {
-		flexDirection: 'row',
-		alignItems: 'center',
 		gap: 12,
-		padding: 14,
-		borderRadius: 14,
 	},
-	departmentCardCompact: {
+	half: {
 		flex: 1,
-		gap: 10,
-		padding: 12,
-	},
-	departmentContent: {
-		flex: 1,
-	},
-	departmentIcon: {
-		width: 38,
-		height: 38,
-		borderRadius: 11,
-		alignItems: 'center',
-		justifyContent: 'center',
 	},
 })
 

@@ -1,7 +1,7 @@
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
@@ -41,19 +41,19 @@ const ContributorsSheet = ({ visible, onClose }: { visible: boolean, onClose: ()
 
 				<View style={styles.list}>
 					{contributors.map((c, index) => (
-						<QPPressable key={c.login} onPress={() => Linking.openURL(c.html_url)} style={[styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.border }]}>
+						<QPPressable key={c.login} onPress={() => Linking.openURL(c.html_url)} style={[styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.line }]}>
 							<FastImage source={{ uri: avatarUrl(c, AVATAR * 3), cache: FastImage.cacheControl.web }} style={[styles.avatar, { backgroundColor: theme.colors.surface }]} resizeMode={FastImage.resizeMode.cover} />
 							<View style={styles.identity}>
 								<Text style={[textStyles.h5, { color: theme.colors.primaryText }]} numberOfLines={1}>@{c.login}</Text>
 								<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]} numberOfLines={1}>{t('settings.contributors.count', { count: c.contributions })}</Text>
 							</View>
-							<FontAwesome6 name="arrow-up-right-from-square" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name="arrow-up-right-from-square" size={14} color={theme.colors.secondaryText} />
 						</QPPressable>
 					))}
 				</View>
 
 				<QPPressable onPress={() => Linking.openURL(CONTRIBUTORS_REPO_URL)} style={styles.footer}>
-					<FontAwesome6 name="github" size={14} color={theme.colors.secondaryText} iconStyle="brand" />
+					<QPIcon name="github" size={14} color={theme.colors.secondaryText} />
 					<Text style={[textStyles.h7, styles.footerText, { color: theme.colors.secondaryText }]}>{t('settings.contributors.footer')}</Text>
 				</QPPressable>
 			</ScrollView>

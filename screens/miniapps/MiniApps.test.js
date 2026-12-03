@@ -8,7 +8,6 @@ jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true), isDark: true }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('react-native-linear-gradient', () => 'LinearGradient')
 jest.mock('@d11/react-native-fast-image', () => 'FastImage')
 jest.mock('react-native-haptic-feedback', () => ({ trigger: jest.fn() }))

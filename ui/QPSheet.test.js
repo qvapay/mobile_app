@@ -17,7 +17,6 @@ jest.mock('react-native-reanimated', () => {
 	return { __esModule: true, default: { View } }
 })
 jest.mock('./sheetConfig', () => ({ SHEET_ENTERING: undefined, SHEET_MAX_RATIO: 0.92 }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { Keyboard, KeyboardAvoidingView, LayoutAnimation, Platform, Text, View } from 'react-native'
@@ -87,13 +86,17 @@ describe('Android', () => {
 
 describe('iOS', () => {
 	test('con avoidKeyboard reserva lo que tapa el teclado, medido en la ventana', () => {
+		jest.useFakeTimers()
 		render({ avoidKeyboard: true })
 		const avoider = tree.root.findAllByType(View).find(view => flat(view.props.style).backgroundColor === VEIL)
 		avoider.instance.measureInWindow = jest.fn(cb => cb(0, 0, 440, 956))
 		act(() => { listeners.keyboardWillChangeFrame({ endCoordinates: { height: 336, screenY: 620 }, duration: 250, easing: 'keyboard' }) })
 		expect(bottomPaddings()).toEqual([336, 34])
 		act(() => { listeners.keyboardWillHide({ endCoordinates: { height: 0, screenY: 956 }, duration: 250, easing: 'keyboard' }) })
+		// El hueco se suelta tras una pausa corta: un «se oculta» seguido de «se muestra» no lo mueve
+		act(() => { jest.advanceTimersByTime(100) })
 		expect(bottomPaddings()).toEqual([34])
+		jest.useRealTimers()
 	})
 })
 

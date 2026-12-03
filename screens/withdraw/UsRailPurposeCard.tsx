@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import QPInput from '../../ui/particles/QPInput'
 import QPCheckbox from '../../ui/particles/QPCheckbox'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPCard from '../../ui/particles/QPCard'
+import QPNotice from '../../ui/particles/QPNotice'
 import CountryPickerModal from '../../ui/CountryPickerModal'
 import WithdrawInvoiceField from './WithdrawInvoiceField'
 import { countries } from '../../labels/countries'
-import { scaleType } from '../../theme/themeUtils'
+import { scaleType, tint } from '../../theme/themeUtils'
 import { fillGoodsAttestation, ownBlocked, OTHER_PURPOSE } from './usRail'
 import type { InvoiceFile, UsRailRequirements, UsRailValue } from './usRail'
 
@@ -56,7 +58,7 @@ const Label = ({ text, ctx }: { text: string, ctx: Ctx }) => (
 type ChoiceProps = { selected: boolean, onPress: () => void, title: string, summary?: string, testID?: string, ctx: Ctx }
 const Choice = ({ selected, onPress, title, summary, testID, ctx }: ChoiceProps) => {
 	const { theme, textStyles } = ctx
-	const borderColor = selected ? theme.colors.primary : (theme.isDark ? 'transparent' : theme.colors.border)
+	const borderColor = selected ? theme.colors.primary : (theme.isDark ? 'transparent' : theme.colors.line)
 	return (
 		<QPPressable variant="opacity" onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} testID={testID} style={[styles.choice, { backgroundColor: theme.colors.background, borderColor }]}>
 			<Text style={[textStyles.body, { color: theme.colors.primaryText }]}>{title}</Text>
@@ -71,7 +73,7 @@ const CountryRow = ({ code, onPress, testID, markKey, ctx }: { code: string, onP
 	return (
 		<QPPressable onPress={onPress} accessibilityRole="button" testID={testID} style={[styles.pickerRow, { backgroundColor: theme.colors.background }, ctx.mark(markKey)]}>
 			<Text style={[textStyles.text, { color: code ? theme.colors.primaryText : theme.colors.secondaryText }]}>{code ? countryName(code) : t('withdraw.usRail.countryPlaceholder')}</Text>
-			<FontAwesome6 name="angle-down" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+			<QPIcon name="angle-down" size={14} color={theme.colors.secondaryText} />
 		</QPPressable>
 	)
 }
@@ -81,14 +83,14 @@ const Header = ({ language, onChangeLanguage, ctx }: { language: 'es' | 'en', on
 	const { theme, textStyles } = ctx
 	return (
 		<View style={styles.header}>
-			<View style={[styles.headerIcon, { backgroundColor: theme.colors.warning + '26' }]}>
-				<FontAwesome6 name="shield-halved" size={18} color={theme.colors.warning} iconStyle="solid" />
+			<View style={[styles.headerIcon, { backgroundColor: tint(theme, 'warning'), borderRadius: theme.borderRadius.control }]}>
+				<QPIcon name="shield-halved" size={18} color={theme.colors.warningText} />
 			</View>
 			<View style={styles.flex}>
 				<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('withdraw.usRail.title')}</Text>
 				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, lineHeight: scaleType(theme, 17) }]}>{t('withdraw.usRail.intro')}</Text>
 			</View>
-			<View style={[styles.langToggle, { borderColor: theme.colors.border }]} accessibilityRole="radiogroup" accessibilityLabel={t('withdraw.usRail.languageLabel')}>
+			<View style={[styles.langToggle, { borderColor: theme.colors.lineStrong, borderRadius: theme.borderRadius.control }]} accessibilityRole="radiogroup" accessibilityLabel={t('withdraw.usRail.languageLabel')}>
 				{(['es', 'en'] as const).map(l => (
 					<Pressable key={l} onPress={() => onChangeLanguage(l)} accessibilityRole="radio" accessibilityState={{ selected: language === l }} style={[styles.langOption, language === l && { backgroundColor: theme.colors.primary }]}>
 						<Text style={[textStyles.caption, { color: language === l ? theme.colors.almostWhite : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium }]}>{l.toUpperCase()}</Text>
@@ -115,10 +117,9 @@ const PayeeSection = ({ req, v, onChange, blocked, ctx }: { req: UsRailRequireme
 				))}
 			</View>
 			{blocked && (
-				<View accessibilityRole="alert" testID="us-rail-own-blocked" style={[styles.alert, { borderColor: theme.colors.danger + '4D', backgroundColor: theme.colors.danger + '1A' }]}>
-					<FontAwesome6 name="ban" size={14} color={theme.colors.danger} iconStyle="solid" style={styles.alertIcon} />
-					<Text style={[textStyles.caption, styles.flex, { color: theme.colors.primaryText, lineHeight: scaleType(theme, 17) }]}>{req.messages.own_suspended}</Text>
-				</View>
+				<QPNotice tone="danger" icon="ban" size="sm" testID="us-rail-own-blocked" style={styles.alert}>
+					<Text style={[textStyles.caption, { color: theme.colors.primaryText, lineHeight: scaleType(theme, 17) }]}>{req.messages.own_suspended}</Text>
+				</QPNotice>
 			)}
 		</>
 	)
@@ -133,7 +134,7 @@ const RecipientSection = ({ v, setIn, payeeHint, openCountry, ctx }: { v: UsRail
 			<QPInput value={v.recipient.name} onChangeText={(text: string) => setIn('recipient', { name: text })} placeholder={payeeHint || t('withdraw.usRail.recipientNamePlaceholder')} maxLength={160} prefixIconName="building" testID="us-rail-recipient-name" style={ctx.mark('recipient.name')} />
 			<Label text={t('withdraw.usRail.recipientCountry')} ctx={ctx} />
 			<CountryRow code={v.recipient.country} onPress={() => openCountry('recipient')} testID="us-rail-country-recipient" markKey="recipient.country" ctx={ctx} />
-			{outsideUs && <Text style={[ctx.textStyles.caption, styles.note, { color: ctx.theme.colors.warning }]}>{t('withdraw.usRail.recipientOutsideUs')}</Text>}
+			{outsideUs && <Text style={[ctx.textStyles.caption, styles.note, { color: ctx.theme.colors.warningText }]}>{t('withdraw.usRail.recipientOutsideUs')}</Text>}
 		</>
 	)
 }
@@ -147,7 +148,7 @@ const ServiceSection = ({ req, v, onChange, setIn, ctx }: { req: UsRailRequireme
 			<View style={[styles.chips, ctx.mark('service_kind')]}>
 				{req.service_kinds.map(k => {
 					const selected = v.service_kind === k.code
-					const chipColors = { backgroundColor: selected ? theme.colors.primary : 'transparent', borderColor: selected ? theme.colors.primary : theme.colors.border }
+					const chipColors = { backgroundColor: selected ? theme.colors.primary : 'transparent', borderColor: selected ? theme.colors.primary : theme.colors.lineStrong }
 					return (
 						<QPPressable key={k.code} onPress={() => onChange({ ...v, service_kind: k.code })} accessibilityRole="radio" accessibilityState={{ selected }} style={[styles.chip, chipColors]}>
 							<Text style={[textStyles.h7, { color: selected ? theme.colors.almostWhite : theme.colors.primaryText }]}>{k.label}</Text>
@@ -249,17 +250,15 @@ const UsRailPurposeCard = ({ req, value: v, onChange, language, onChangeLanguage
 	const ctx: Ctx = {
 		theme,
 		textStyles,
-		mark: (key) => (highlight.includes(key) ? { borderWidth: 1.5, borderColor: theme.colors.danger, borderRadius: 12 } : null),
+		mark: (key) => (highlight.includes(key) ? { borderWidth: 1.5, borderColor: theme.colors.danger, borderRadius: theme.borderRadius.card } : null),
 	}
 
 	const blocked = ownBlocked(v, req)
 	const goodsAText = fillGoodsAttestation(req.goods_attestation?.[language] || '', {
 		entity: v.goodsA.entity, amount, payee: v.recipient.name || payeeHint, invoice: v.goodsA.invoice, endUser: v.goodsA.endUser,
 	})
-	const surfaceBorder = !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }
-
 	return (
-		<View testID="us-rail-card" style={[styles.card, { backgroundColor: theme.colors.surface }, surfaceBorder]}>
+		<QPCard testID="us-rail-card" style={styles.card}>
 			<Header language={language} onChangeLanguage={onChangeLanguage} ctx={ctx} />
 			<PayeeSection req={req} v={v} onChange={onChange} blocked={blocked} ctx={ctx} />
 
@@ -302,32 +301,31 @@ const UsRailPurposeCard = ({ req, value: v, onChange, language, onChangeLanguage
 				theme={theme}
 				textStyles={textStyles}
 			/>
-		</View>
+		</QPCard>
 	)
 }
 
 const styles = StyleSheet.create({
-	card: { marginTop: 20, padding: 16, borderRadius: 16, borderCurve: 'continuous' },
+	card: { marginTop: 20 },
 	header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-	headerIcon: { width: 38, height: 38, borderRadius: 11, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+	headerIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 	flex: { flex: 1 },
-	langToggle: { flexDirection: 'row', borderWidth: 1, borderRadius: 8, borderCurve: 'continuous', overflow: 'hidden' },
+	langToggle: { flexDirection: 'row', borderWidth: 1, overflow: 'hidden' },
 	langOption: { paddingHorizontal: 9, paddingVertical: 4 },
 	label: { marginTop: 16, marginBottom: 8 },
 	group: { gap: 8 },
-	choice: { borderRadius: 12, borderCurve: 'continuous', borderWidth: 1.5, paddingHorizontal: 12, paddingVertical: 10 },
+	choice: { borderRadius: 12, borderWidth: 1.5, paddingHorizontal: 12, paddingVertical: 12 },
 	summary: { marginTop: 4 },
-	alert: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, borderWidth: 1, borderRadius: 10, borderCurve: 'continuous', padding: 10, marginTop: 10 },
-	alertIcon: { marginTop: 2 },
-	pickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 12, borderCurve: 'continuous', paddingHorizontal: 14, paddingVertical: 14 },
+	alert: { marginTop: 8 },
+	pickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, minHeight: 48 },
 	note: { marginTop: 6 },
 	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-	chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 1 },
-	subCard: { marginTop: 16, padding: 12, borderRadius: 12, borderCurve: 'continuous' },
+	chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1 },
+	subCard: { marginTop: 16, padding: 12, borderRadius: 12 },
 	legal: { marginTop: 12 },
 	checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
 	checkbox: { marginTop: 1 },
-	declaration: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 12, borderCurve: 'continuous', padding: 12, marginBottom: 8 },
+	declaration: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderRadius: 12, padding: 12, marginBottom: 8 },
 })
 
 export default UsRailPurposeCard

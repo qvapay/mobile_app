@@ -3,7 +3,7 @@ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
@@ -26,6 +26,9 @@ import { ApiError } from '../../../api/unwrap'
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPResultHero from '../../../ui/particles/QPResultHero'
 
 // Navigation
 import { ROUTES } from '../../../routes'
@@ -122,35 +125,35 @@ const WalletSwapStatus = ({ navigation, route }: Props) => {
 	})()
 
 	const icon = status ? ICON[status] : ICON.pending
-	const tone = { primary: theme.colors.primary, success: theme.colors.successText ?? theme.colors.success, danger: theme.colors.danger, warning: theme.colors.warning }[icon.tone]
 	const symbol = qusd?.symbol ?? 'QUSD'
 	const amountLabel = swap ? (swap.direction === 'out' ? `+${swap.amount.toFixed(2)} ${symbol}` : `+${formatUsd(swap.amount)}`) : ''
 
 	return (
 		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-			<View style={styles.hero}>
-				<View style={[styles.iconWrap, { backgroundColor: tone + '18' }]}>
-					<FontAwesome6 name={icon.name} size={30} color={tone} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>{status ? t(`crypto.wallet.swap.status.${status}`) : '…'}</Text>
-				{!!swap && <Text style={[textStyles.amount, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xxxl }]}>{amountLabel}</Text>}
-				<Text style={[textStyles.h5, styles.hint, { color: theme.colors.secondaryText }]}>{hint}</Text>
-			</View>
+			<QPResultHero
+				icon={icon.name}
+				tone={icon.tone}
+				title={status ? t(`crypto.wallet.swap.status.${status}`) : '…'}
+				figure={swap ? <Text style={[textStyles.amount, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xxxl }]}>{amountLabel}</Text> : undefined}
+				body={hint}
+				style={styles.hero}
+			/>
 
 			{!!swap && <Timeline theme={theme} swap={swap} />}
 
 			{!!swap && (
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-					<Row theme={theme} label={t('crypto.wallet.swap.fromLabel')} value={swap.direction === 'out' ? t('crypto.wallet.swap.balanceQvaPay') : swap.from_address} address={swap.direction !== 'out'} />
-					<Row theme={theme} label={t('crypto.wallet.swap.toLabel')} value={swap.direction === 'out' ? swap.to_address : t('crypto.wallet.swap.balanceQvaPay')} address={swap.direction === 'out'} />
+				<QPCard style={styles.rowsCard}>
+					<QPKeyValueRow label={t('crypto.wallet.swap.fromLabel')} value={swap.direction === 'out' ? t('crypto.wallet.swap.balanceQvaPay') : swap.from_address} address={swap.direction !== 'out'} copy={swap.direction !== 'out' || undefined} last={!swap.txid} />
+					<QPKeyValueRow label={t('crypto.wallet.swap.toLabel')} value={swap.direction === 'out' ? swap.to_address : t('crypto.wallet.swap.balanceQvaPay')} address={swap.direction === 'out'} copy={swap.direction === 'out' || undefined} last={!swap.txid} />
 					{!!swap.txid && (
-						<QPPressable onPress={() => { if (swap.explorer) Linking.openURL(swap.explorer) }} style={styles.row} accessibilityRole="link">
-							<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{t('crypto.wallet.swap.status.txLabel')}</Text>
-							<QPAddress address={swap.txid} visible={{ head: 8, tail: 8 }} highlight={false} style={[styles.rowValue, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]} />
-						</QPPressable>
+						<QPKeyValueRow label={t('crypto.wallet.swap.status.txLabel')} last>
+							<QPPressable variant="opacity" onPress={() => { if (swap.explorer) Linking.openURL(swap.explorer) }} style={styles.txLink} accessibilityRole="link">
+								<QPAddress address={swap.txid} visible={{ head: 8, tail: 8 }} highlight={false} style={[styles.rowValue, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]} />
+							</QPPressable>
+						</QPKeyValueRow>
 					)}
-				</View>
+				</QPCard>
 			)}
 
 			<View style={styles.spacer} />
@@ -160,9 +163,9 @@ const WalletSwapStatus = ({ navigation, route }: Props) => {
 					<QPButton title={t('crypto.wallet.swap.status.retry')} onPress={() => navigation.replace(ROUTES.WALLET_SWAP, { direction: 'in' })} />
 				)}
 				{swap?.status === 'pending' && swap.direction === 'out' && (
-					<QPButton title={t('crypto.wallet.swap.status.cancel')} onPress={cancel} outlined loading={cancelling} disabled={cancelling} />
+					<QPButton title={t('crypto.wallet.swap.status.cancel')} onPress={cancel} variant="secondary" loading={cancelling} disabled={cancelling} />
 				)}
-				<QPButton title={t('crypto.wallet.swap.status.done')} onPress={() => navigation.popToTop()} outlined={swap?.status === 'failed' && swap.reason === 'nonce'} />
+				<QPButton title={t('crypto.wallet.swap.status.done')} onPress={() => navigation.popToTop()} variant={swap?.status === 'failed' && swap.reason === 'nonce' ? 'secondary' : 'primary'} />
 			</View>
 		</ScrollView>
 	)
@@ -182,7 +185,7 @@ const Timeline = ({ theme, swap }: { theme: ReturnType<typeof useTheme>['theme']
 	]
 	const bad = swap.status === 'failed' ? theme.colors.danger : theme.colors.warning
 	return (
-		<View style={[styles.card, styles.timeline, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+		<QPCard>
 			{steps.map((label, index) => {
 				const step = index + 1
 				const failed = failedAt !== null && step === 3
@@ -193,48 +196,32 @@ const Timeline = ({ theme, swap }: { theme: ReturnType<typeof useTheme>['theme']
 					<View key={label} style={styles.step}>
 						<View style={styles.stepRail}>
 							<View style={[styles.dot, { borderColor: color, backgroundColor: done || failed ? color : 'transparent' }]}>
-								{done && <FontAwesome6 name="check" size={9} color={theme.colors.background} iconStyle="solid" />}
-								{failed && <FontAwesome6 name="exclamation" size={9} color={theme.colors.background} iconStyle="solid" />}
+								{done && <QPIcon name="check" size={9} color={theme.colors.background} />}
+								{failed && <QPIcon name="exclamation" size={9} color={theme.colors.background} />}
 							</View>
-							{index < steps.length - 1 && <View style={[styles.line, { backgroundColor: done ? color : theme.colors.border }]} />}
+							{index < steps.length - 1 && <View style={[styles.line, { backgroundColor: done ? color : theme.colors.line }]} />}
 						</View>
 						<Text style={[styles.stepLabel, { color: done || current || failed ? theme.colors.primaryText : theme.colors.tertiaryText, fontFamily: current ? theme.typography.fontFamily.semiBold : theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]}>{label}</Text>
 					</View>
 				)
 			})}
-		</View>
-	)
-}
-
-/** Fila etiqueta/valor; con `address`, el valor es una dirección recortada 6…6 con los extremos resaltados. */
-const Row = ({ theme, label, value, address }: { theme: ReturnType<typeof useTheme>['theme'], label: string, value: string | null | undefined, address?: boolean }) => {
-	const valueStyle = [styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]
-	return (
-		<View style={styles.row}>
-			<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-			{address
-				? <QPAddress selectable address={value} visible={{ head: 6, tail: 6 }} style={valueStyle} />
-				: <Text selectable style={valueStyle}>{value}</Text>}
-		</View>
+		</QPCard>
 	)
 }
 
 const styles = StyleSheet.create({
 	content: { gap: 12, paddingTop: 24, paddingBottom: 24, flexGrow: 1 },
 	spacer: { flex: 1 },
-	hero: { alignItems: 'center', gap: 8, paddingBottom: 12 },
-	iconWrap: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-	hint: { textAlign: 'center', paddingHorizontal: 12 },
-	card: { borderRadius: 14, paddingHorizontal: 14 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 12 },
-	rowValue: { flex: 1, textAlign: 'right' },
-	actions: { gap: 10, marginTop: 8 },
-	timeline: { paddingVertical: 14 },
+	hero: { paddingBottom: 12, paddingHorizontal: 12 },
+	rowsCard: { paddingVertical: 4 },
+	txLink: { flex: 1 },
+	rowValue: { textAlign: 'right' },
+	actions: { gap: 8, marginTop: 8 },
 	step: { flexDirection: 'row', gap: 12 },
 	stepRail: { alignItems: 'center', width: 18 },
 	dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 	line: { width: 2, flex: 1, minHeight: 18, marginVertical: 2 },
-	stepLabel: { flex: 1, paddingBottom: 14, marginTop: 0 },
+	stepLabel: { flex: 1, paddingBottom: 12, marginTop: 0 },
 })
 
 export default WalletSwapStatus

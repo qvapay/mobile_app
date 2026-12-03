@@ -165,7 +165,7 @@ export type RouteName = Exclude<(typeof ROUTES)[keyof typeof ROUTES], typeof ROU
 
 /**
  * Bottom-tab definitions consumed by ui/BottomBar: `key` is the tab's route
- * name inside MainStack, `name` its FontAwesome6 (solid) icon.
+ * name inside MainStack, `name` its QPIcon name.
  */
 export const navItems = [
 	{

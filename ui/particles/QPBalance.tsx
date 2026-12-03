@@ -80,7 +80,7 @@ const QPBalanceAmount = ({ amount, animated, fractionDigits, fontSize, theme, st
 	// NumberFlow parte el número en un elemento por dígito, así que el
 	// adjustsFontSizeToFit del camino histórico no aplica: el ancho se controla
 	// encogiendo la fuente por longitud sobre la cadena que se va a pintar
-	const digitStyle = { fontSize: heroFontSize(formatted, fontSize), color: isNegative ? theme.colors.danger : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.black }
+	const digitStyle = { fontSize: heroFontSize(formatted, fontSize), color: isNegative ? theme.colors.dangerText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.black }
 
 	return (
 		// El símbolo y las cifras son elementos separados (y NumberFlow, uno por
@@ -93,7 +93,7 @@ const QPBalanceAmount = ({ amount, animated, fractionDigits, fontSize, theme, st
 			accessible
 			accessibilityRole="text"
 			accessibilityLabel={`Amount: ${isNegative ? '-' : ''}$${formatted}`}>
-			<Text style={[styles.currencySymbol, { color: isNegative ? theme.colors.danger : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold }]}>{isNegative ? '-$' : '$'}</Text>
+			<Text style={[styles.currencySymbol, { color: isNegative ? theme.colors.dangerText : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold }]}>{isNegative ? '-$' : '$'}</Text>
 			{animated ? (
 				<NumberFlow
 					value={absolute}
@@ -140,14 +140,14 @@ const QPBalance = (props: QPBalanceProps) => {
     const displayAmount = isNegative ? String(formattedAmount).slice(1) : formattedAmount
     return (
         <View style={[styles.amountContainer, styles.centered, style]}>
-            <Text style={[styles.currencySymbol, { color: isNegative ? theme.colors.danger : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold }]}>{isNegative ? '-$' : '$'}</Text>
+            <Text style={[styles.currencySymbol, { color: isNegative ? theme.colors.dangerText : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold }]}>{isNegative ? '-$' : '$'}</Text>
             {/* Red de seguridad de ancho: si aún con el shrink por longitud del
                 caller el número no cabe (pantallas estrechas), se auto-escala */}
             <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.4}
-                style={[styles.amountText, { fontSize: fontSize, color: isNegative ? theme.colors.danger : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.black }]}
+                style={[styles.amountText, { fontSize: fontSize, color: isNegative ? theme.colors.dangerText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.black }]}
                 accessibilityRole="text"
                 accessibilityLabel={`Amount: ${isNegative ? '-' : ''}$${displayAmount}`}>
                 {displayAmount}

@@ -8,12 +8,15 @@ import LottieView from 'lottie-react-native'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../../theme/themeUtils'
+import { tint, useContainerStyles, useTextStyles } from '../../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../../ui/particles/QPButton'
 import QPPressable from '../../../../ui/particles/QPPressable'
 import QPModalCard from '../../../../ui/QPModalCard'
+import QPNotice from '../../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../../ui/particles/QPSectionHeader'
+import { QPBadge } from '../../../../ui/particles/QPBadge'
 import { useModalGate } from '../../../../ui/useModalGate'
 
 // API / queries
@@ -31,7 +34,7 @@ import { ROUTES } from '../../../../routes'
 import { toast } from 'sonner-native'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Logic (pure)
 import { applyVerified, blockActionFor, classifySsnVerifyError, deriveSsnView } from './ssnVerification'
@@ -154,7 +157,7 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 			<>
 				{!!view.verifiedAt && <Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('settings.userdata.ssn.verified.date', { date: formatDate(view.verifiedAt) })}</Text>}
 				<Text style={[textStyles.body, { color: theme.colors.primaryText, marginTop: 4 }]}>{t('settings.userdata.ssn.verified.body')}</Text>
-				<QPButton title={t('settings.userdata.ssn.verified.deposit')} onPress={goDeposit} icon="plus" iconStyle="solid" iconColor={theme.colors.almostWhite} style={styles.button} textStyle={{ color: theme.colors.almostWhite }} />
+				<QPButton title={t('settings.userdata.ssn.verified.deposit')} onPress={goDeposit} icon="plus" style={styles.button} />
 			</>
 		)
 	} else if (view.phase === 'blocked') {
@@ -166,13 +169,13 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 			<>
 				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginBottom: 6 }]}>{t('settings.userdata.ssn.hint')}</Text>
 				<View style={styles.blockedRow}>
-					<FontAwesome6 name="circle-info" size={14} color={theme.colors.warning} iconStyle="solid" />
+					<QPIcon name="circle-info" size={14} color={theme.colors.warningText} />
 					<Text style={[textStyles.body, { color: theme.colors.primaryText, flex: 1 }]}>{message}</Text>
 				</View>
 				{action.kind !== 'none' && (
 					<QPPressable onPress={() => runBlockAction(action)} style={styles.link} accessibilityRole="button" testID="ssn-block-action">
-						<Text style={[textStyles.body, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>{t(`settings.userdata.ssn.actions.${action.kind}`)}</Text>
-						<FontAwesome6 name="chevron-right" size={12} color={theme.colors.primary} iconStyle="solid" />
+						<Text style={[textStyles.body, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>{t(`settings.userdata.ssn.actions.${action.kind}`)}</Text>
+						<QPIcon name="chevron-right" size={12} color={theme.colors.primaryInk} />
 					</QPPressable>
 				)}
 			</>
@@ -183,17 +186,11 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 			<>
 				<Text style={[textStyles.body, { color: theme.colors.secondaryText }]}>{t('settings.userdata.ssn.ready.body')}</Text>
 				{view.phase === 'retry' && (
-					<View style={[styles.blockedRow, { marginTop: 10 }]}>
-						<FontAwesome6 name="triangle-exclamation" size={13} color={theme.colors.warning} iconStyle="solid" />
-						<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1 }]}>{t('settings.userdata.ssn.retry.notice')}</Text>
-					</View>
+					<QPNotice tone="warning" size="sm" style={styles.notice}>{t('settings.userdata.ssn.retry.notice')}</QPNotice>
 				)}
 				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 10 }]}>{t('settings.userdata.ssn.attempts', { count: view.attemptsLeft })}</Text>
 				{hasUnsavedChanges && (
-					<View style={[styles.blockedRow, styles.unsavedRow]} testID="ssn-unsaved-hint">
-						<FontAwesome6 name="triangle-exclamation" size={13} color={theme.colors.warning} iconStyle="solid" />
-						<Text style={[textStyles.caption, styles.unsavedText, { color: theme.colors.warning }]}>{t('settings.userdata.ssn.unsaved')}</Text>
-					</View>
+					<QPNotice tone="warning" size="sm" style={styles.notice} testID="ssn-unsaved-hint">{t('settings.userdata.ssn.unsaved')}</QPNotice>
 				)}
 				<QPButton
 					title={verifying ? t('settings.userdata.ssn.verifying') : t('settings.userdata.ssn.button')}
@@ -201,10 +198,7 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 					loading={verifying}
 					disabled={verifying || hasUnsavedChanges}
 					icon="shield-halved"
-					iconStyle="solid"
-					iconColor={theme.colors.almostWhite}
 					style={styles.button}
-					textStyle={{ color: theme.colors.almostWhite }}
 				/>
 			</>
 		)
@@ -212,16 +206,12 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 
 	return (
 		<View style={styles.section} testID={`ssn-block-${view.phase}`}>
-			<View style={styles.header}>
-				<FontAwesome6 name="shield-halved" size={14} color={theme.colors.primary} iconStyle="solid" />
-				<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginLeft: 8, marginBottom: 0, flex: 1 }]}>{t('settings.userdata.ssn.title')}</Text>
-				{view.phase === 'verified' && (
-					<View style={[styles.pill, { backgroundColor: theme.colors.successFill }]} testID="ssn-verified-pill">
-						<FontAwesome6 name="circle-check" size={11} color={theme.colors.successFillText} iconStyle="solid" />
-						<Text style={[textStyles.caption, { color: theme.colors.successFillText, fontFamily: theme.typography.fontFamily.medium }]}>{t('settings.userdata.ssn.verified.pill')}</Text>
-					</View>
-				)}
-			</View>
+			<QPSectionHeader
+				icon="shield-halved"
+				title={t('settings.userdata.ssn.title')}
+				action={view.phase === 'verified' ? <QPBadge label={t('settings.userdata.ssn.verified.pill')} tone="success" variant="solid" size="sm" pill icon="circle-check" testID="ssn-verified-pill" /> : undefined}
+				style={styles.header}
+			/>
 			<View style={containerStyles.card}>{content}</View>
 
 			{/* Los modales no dependen de la fase: verificar la cambia, y desmontar la confirmación a medio cerrar dejaría un zombi en iOS */}
@@ -231,11 +221,13 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 				<Modal visible={confirmGate.visible} onShow={confirmGate.onShow} onDismiss={confirmGate.onDismiss} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setConfirming(false)}>
 					<QPPressable style={containerStyles.modalOverlay} onPress={() => setConfirming(false)}>
 						<QPModalCard key={confirmGate.generation}>
-							<FontAwesome6 name="shield-halved" size={40} color={theme.colors.primary} iconStyle="solid" style={styles.modalIcon} />
-							<Text style={[textStyles.h3, { textAlign: 'center', marginBottom: 8 }]}>{t('settings.userdata.ssn.confirm.title')}</Text>
+							<View style={[styles.modalIcon, { backgroundColor: tint(theme, 'primary') }]}>
+								<QPIcon name="shield-halved" size={28} color={theme.colors.primaryInk} />
+							</View>
+							<Text style={[textStyles.h4, { textAlign: 'center', marginBottom: 8, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('settings.userdata.ssn.confirm.title')}</Text>
 							<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center', marginBottom: 16 }]}>{t('settings.userdata.ssn.confirm.body')}</Text>
-							<QPButton title={t('settings.userdata.ssn.confirm.accept')} onPress={verify} style={{ backgroundColor: theme.colors.primary, marginBottom: 8 }} textStyle={{ color: theme.colors.almostWhite }} testID="ssn-confirm-accept" />
-							<QPButton title={t('common.actions.cancel')} onPress={() => setConfirming(false)} style={{ backgroundColor: 'transparent' }} textStyle={{ color: theme.colors.secondaryText }} />
+							<QPButton title={t('settings.userdata.ssn.confirm.accept')} onPress={verify} style={{ marginBottom: 8 }} testID="ssn-confirm-accept" />
+							<QPButton title={t('common.actions.cancel')} onPress={() => setConfirming(false)} variant="ghost" />
 						</QPModalCard>
 					</QPPressable>
 				</Modal>
@@ -247,9 +239,9 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 					<QPPressable style={containerStyles.modalOverlay} onPress={closeSuccess}>
 						<QPModalCard key={successGate.generation} testID="ssn-success-modal">
 							<LottieView source={require('../../../../assets/lotties/verified.json')} autoPlay loop={false} style={styles.lottie} />
-							<Text style={[textStyles.h3, { textAlign: 'center', marginBottom: 8 }]}>{t('settings.userdata.ssn.success.title')}</Text>
+							<Text style={[textStyles.h4, { textAlign: 'center', marginBottom: 8, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('settings.userdata.ssn.success.title')}</Text>
 							<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center', marginBottom: 16 }]}>{t('settings.userdata.ssn.success.body')}</Text>
-							<QPButton title={t('common.actions.understood')} onPress={closeSuccess} style={{ backgroundColor: theme.colors.primary }} textStyle={{ color: theme.colors.almostWhite }} testID="ssn-success-close" />
+							<QPButton title={t('common.actions.understood')} onPress={closeSuccess} testID="ssn-success-close" />
 						</QPModalCard>
 					</QPPressable>
 				</Modal>
@@ -260,15 +252,13 @@ const SsnVerificationBlock = ({ cip, onHighlight, hasUnsavedChanges = false }: P
 
 const styles = StyleSheet.create({
 	section: { marginTop: 16 },
-	header: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-	pill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
+	header: { marginBottom: 8 },
 	blockedRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-	unsavedRow: { marginTop: 10 },
-	unsavedText: { flex: 1 },
+	notice: { marginTop: 12 },
 	link: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, alignSelf: 'flex-start' },
 	button: { marginTop: 14 },
 	lottie: { width: 120, height: 120, alignSelf: 'center', marginBottom: 8 },
-	modalIcon: { alignSelf: 'center', marginBottom: 16 },
+	modalIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 16 },
 })
 
 export default SsnVerificationBlock

@@ -10,7 +10,6 @@ jest.mock('../theme/ThemeContext', () => {
 	return { useTheme: () => ({ theme: { ...createTheme(mockIsDark), mode: mockIsDark ? 'dark' : 'light' } }) }
 })
 jest.mock('react-native-reanimated')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./KycGateModal', () => 'KycGateModal')
 
 // Usuario verificado por defecto; los tests del gate lo vacían

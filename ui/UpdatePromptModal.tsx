@@ -1,19 +1,16 @@
-import { Modal, View, Text, Pressable, StyleSheet, Platform, useWindowDimensions } from 'react-native'
+import { Text, Platform, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { createTextStyles, scaleType } from '../theme/themeUtils'
-
-// Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import { useTextStyles } from '../theme/themeUtils'
 
 // UI
+import QPDialog from './QPDialog'
 import QPButton from './particles/QPButton'
 
 // Helper
 import { openStore, markPromptShown } from '../helpers/versionCheck'
-import { useModalGate } from './useModalGate'
 
 type UpdatePromptModalProps = {
 	visible: boolean
@@ -25,11 +22,14 @@ type UpdatePromptModalProps = {
 
 /**
  * "New version available" modal driven by `helpers/versionCheck` from
- * AppNavigator/Home. Standard centered-card overlay (transparent + fade +
- * statusBarTranslucent, backdrop tap dismisses; inner Pressable swallows
- * taps). Both paths — update and "Ahora no" — call `markPromptShown()` so the
- * prompt respects its cooldown; updating then deep-links to the App Store or
- * Google Play via `openStore`.
+ * AppNavigator/Home. Es un `QPDialog` (velo, fade, statusBarTranslucent, el
+ * fondo cierra). Both paths — update and "Ahora no" — call `markPromptShown()`
+ * so the prompt respects its cooldown; updating then deep-links to the App
+ * Store or Google Play via `openStore`.
+ *
+ * Pasa por la puerta (`useModalGate`, dentro de QPDialog): cuenta en
+ * `modalPresence` hasta que termina de irse, y las Novedades (modal nativo en
+ * iOS) esperan a eso para presentarse.
  *
  * @param props
  * @param props.visible - Controls modal visibility.
@@ -41,8 +41,8 @@ type UpdatePromptModalProps = {
 const UpdatePromptModal = ({ visible, currentVersion, latestVersion, storeUrl, onDismiss }: UpdatePromptModalProps) => {
 
 	const { t } = useTranslation()
-	const { theme, styles: themeStyles } = useTheme()
-	const textStyles = createTextStyles(theme)
+	const { theme } = useTheme()
+	const textStyles = useTextStyles(theme)
 	const { height: windowHeight } = useWindowDimensions()
 
 	const storeName = Platform.OS === 'ios' ? 'App Store' : 'Google Play'
@@ -60,55 +60,26 @@ const UpdatePromptModal = ({ visible, currentVersion, latestVersion, storeUrl, o
 		onDismiss()
 	}
 
-	// Por la puerta: cuenta en `modalPresence` hasta que termina de irse, y las
-	// Novedades (modal nativo en iOS) esperan a eso para presentarse
-	const gate = useModalGate(visible)
-	if (!gate.mounted) return null
-
 	return (
-		<Modal visible={gate.visible} onShow={gate.onShow} onDismiss={gate.onDismiss} transparent animationType="fade" statusBarTranslucent onRequestClose={handleDismiss}>
-			<Pressable style={themeStyles.container.modalOverlay} onPress={handleDismiss}>
-				<Pressable style={[themeStyles.container.modalCard, { maxHeight: windowHeight * 0.75 }]} onPress={() => { }}>
-					<View style={[styles.iconWrap, { backgroundColor: theme.colors.primary + '20' }]}>
-						<FontAwesome6 name="circle-arrow-up" size={36} color={theme.colors.primary} iconStyle="solid" />
-					</View>
-					<Text style={[textStyles.h3, { textAlign: 'center', marginBottom: 8 }]}>
-						{t('ui.updatePrompt.title')}
-					</Text>
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center', lineHeight: scaleType(theme, 22), marginBottom: 12 }]}>
-						{t('ui.updatePrompt.body', { latestVersion, storeName })}
-					</Text>
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center', fontSize: theme.typography.fontSize.xs, marginBottom: 20 }]}>
-						{t('ui.updatePrompt.currentVersion', { currentVersion })}
-					</Text>
-					<QPButton
-						title={t('ui.updatePrompt.updateNow')}
-						onPress={handleUpdate}
-						style={{ backgroundColor: theme.colors.primary, marginBottom: 8 }}
-						textStyle={{ color: theme.colors.almostWhite }}
-					/>
-					<QPButton
-						title={t('common.actions.notNow')}
-						onPress={handleDismiss}
-						style={{ backgroundColor: 'transparent' }}
-						textStyle={{ color: theme.colors.secondaryText }}
-					/>
-				</Pressable>
-			</Pressable>
-		</Modal>
+		<QPDialog
+			visible={visible}
+			onClose={handleDismiss}
+			icon="circle-arrow-up"
+			title={t('ui.updatePrompt.title')}
+			body={t('ui.updatePrompt.body', { latestVersion, storeName })}
+			style={{ maxHeight: windowHeight * 0.75 }}
+			actions={(
+				<>
+					<QPButton title={t('ui.updatePrompt.updateNow')} onPress={handleUpdate} size="lg" />
+					<QPButton title={t('common.actions.notNow')} onPress={handleDismiss} variant="ghost" size="lg" />
+				</>
+			)}
+		>
+			<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center' }]}>
+				{t('ui.updatePrompt.currentVersion', { currentVersion })}
+			</Text>
+		</QPDialog>
 	)
 }
-
-const styles = StyleSheet.create({
-	iconWrap: {
-		width: 72,
-		height: 72,
-		borderRadius: 36,
-		justifyContent: 'center',
-		alignItems: 'center',
-		alignSelf: 'center',
-		marginBottom: 16,
-	},
-})
 
 export default UpdatePromptModal

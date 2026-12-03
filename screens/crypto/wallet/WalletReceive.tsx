@@ -3,12 +3,11 @@ import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from '
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
 import { copyTextToClipboard } from '../../../helpers'
-import QRCodeStyled from 'react-native-qrcode-styled'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { rowDivider, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -23,6 +22,10 @@ import { formatUnits } from '../../../wallet/chains/units'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPCtaCard from '../../../ui/particles/QPCtaCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPQRCode from '../../../ui/particles/QPQRCode'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 import TronControlWarning from './components/TronControlWarning'
@@ -103,22 +106,22 @@ const WalletReceive = ({ navigation, route }: Props) => {
 		return (
 			<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.pickerContent} showsVerticalScrollIndicator={false}>
 				<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>{t('crypto.wallet.receive.pickTitle')}</Text>
-				<View style={[styles.pickerCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+				<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
 					{pickerAssets.map((item: WalletAsset, index) => (
 						<QPPressable
 							key={item.id}
 							onPress={() => navigation.setParams({ assetId: item.id })}
-							style={[styles.pickerRow, index < pickerAssets.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}
+							style={[styles.pickerRow, { paddingVertical: theme.spacing.smd, gap: theme.spacing.smd }, rowDivider(theme, index === pickerAssets.length - 1)]}
 						>
 							<QPAssetIcon logoTick={item.logoTick} networkTick={item.networkTick} size={36} />
 							<View style={styles.pickerInfo}>
 								<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{item.symbol}</Text>
 								<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{item.chainName}</Text>
 							</View>
-							<FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+							<QPIcon name="chevron-right" size={12} color={theme.colors.tertiaryText} />
 						</QPPressable>
 					))}
-				</View>
+				</QPCard>
 			</ScrollView>
 		)
 	}
@@ -126,74 +129,46 @@ const WalletReceive = ({ navigation, route }: Props) => {
 	return (
 		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-			<QPPressable onPress={() => navigation.setParams({ assetId: undefined })} style={[styles.assetChip, { backgroundColor: theme.colors.surface }]} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.receive.change')}>
+			<QPPressable onPress={() => navigation.setParams({ assetId: undefined })} style={[styles.assetChip, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.full, gap: theme.spacing.sm, paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm }]} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.receive.change')}>
 				<QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={28} />
 				<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{assetLabel}</Text>
 				<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{asset.chainName}</Text>
-				<FontAwesome6 name="chevron-down" size={11} color={theme.colors.secondaryText} iconStyle="solid" />
+				<QPIcon name="chevron-down" size={11} color={theme.colors.secondaryText} />
 			</QPPressable>
 
 			{tronBlocked && <TronControlWarning controllers={tronControllers} variant="receive" />}
 
 			{!hideAddress && (
 				<>
-					<QPPressable onPress={copy} style={styles.qrCard} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.receive.copy')}>
-						<QRCodeStyled
-							data={address}
-							style={styles.qrInner}
-							size={qrSize}
-							padding={8}
-							{...{ pieceSize: 7, errorCorrectionLevel: 'M', backgroundColor: '#FFFFFF' }}
-							isPiecesGlued
-							pieceBorderRadius={2}
-							pieceCornerType={'cut'}
-							color={'#000000'}
-							outerEyesOptions={{ borderRadius: 2, color: theme.colors.primary }}
-						/>
-					</QPPressable>
+					<QPQRCode data={address} size={qrSize} onPress={copy} accessibilityLabel={t('crypto.wallet.receive.copy')} />
 
 					<QPAddress selectable address={address} style={[styles.address, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }]} />
 
-					<View style={[styles.warning, { backgroundColor: theme.colors.warning + '14' }]}>
-						<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.warning} iconStyle="solid" style={styles.warningIcon} />
-						<View style={styles.warningTexts}>
-							<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>
-								{t('crypto.wallet.receive.warning', { asset: assetLabel, network: asset.chainName })}
-							</Text>
-							{asset.kind === 'evm' && (
-								<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.receive.evmNote')}</Text>
-							)}
-						</View>
-					</View>
+					<QPNotice tone="warning" title={t('crypto.wallet.receive.warning', { asset: assetLabel, network: asset.chainName })} style={styles.stretch}>
+						{asset.kind === 'evm' ? t('crypto.wallet.receive.evmNote') : undefined}
+					</QPNotice>
 				</>
 			)}
 
 			{(!!bridgeCoin || isHouseToken(asset)) && !!address && !tronBlocked && (
-				<QPPressable
+				<QPCtaCard
+					icon="building-columns"
+					title={t('crypto.wallet.receive.fromQvaPay')}
+					body={t('crypto.wallet.receive.fromQvaPayHint', { symbol: assetLabel })}
 					// QUSD: el swap (1:1, sin comisión, sin teclear direcciones) sustituye al retiro genérico
 					onPress={() => (isHouseToken(asset) ? navigation.navigate(ROUTES.WALLET_SWAP, { direction: 'out' }) : navigation.navigate(ROUTES.WITHDRAW, { preselectedCoin: bridgeCoin!.tick, prefillAddress: address }))}
-					style={[styles.bridge, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}
-					accessibilityRole="button"
-				>
-					<View style={[styles.bridgeIcon, { backgroundColor: theme.colors.primary + '15' }]}>
-						<FontAwesome6 name="building-columns" size={15} color={theme.colors.primary} iconStyle="solid" />
-					</View>
-					<View style={styles.bridgeTexts}>
-						<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t('crypto.wallet.receive.fromQvaPay')}</Text>
-						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.receive.fromQvaPayHint', { symbol: assetLabel })}</Text>
-					</View>
-					<FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
-				</QPPressable>
+					style={styles.stretch}
+				/>
 			)}
 
 			<View style={styles.spacer} />
 
 			{hideAddress
-				? <QPButton testID="tron-control-reveal" title={t('crypto.wallet.tronControl.reveal')} onPress={() => setRevealed(true)} outlined />
+				? <QPButton testID="tron-control-reveal" title={t('crypto.wallet.tronControl.reveal')} onPress={() => setRevealed(true)} variant="secondary" />
 				: (
-					<View style={styles.buttons}>
+					<View style={[styles.buttons, { gap: theme.spacing.sm }]}>
 						<View style={styles.button}><QPButton title={t('crypto.wallet.receive.copy')} icon="copy" onPress={copy} /></View>
-						<View style={styles.button}><QPButton title={t('crypto.wallet.receive.share')} icon="share-nodes" onPress={share} outlined /></View>
+						<View style={styles.button}><QPButton title={t('crypto.wallet.receive.share')} icon="share-nodes" onPress={share} variant="secondary" /></View>
 					</View>
 				)}
 		</ScrollView>
@@ -201,23 +176,15 @@ const WalletReceive = ({ navigation, route }: Props) => {
 }
 
 const styles = StyleSheet.create({
-	pickerContent: { gap: 14, paddingBottom: 40 },
-	pickerCard: { borderRadius: 14, paddingHorizontal: 12 },
-	pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+	pickerContent: { gap: 16, paddingBottom: 40 },
+	pickerRow: { flexDirection: 'row', alignItems: 'center' },
 	pickerInfo: { flex: 1 },
 	content: { alignItems: 'center', gap: 16, paddingTop: 8, paddingBottom: 24, flexGrow: 1 },
 	spacer: { flex: 1 },
-	assetChip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20 },
-	qrCard: { borderRadius: 16, padding: 10, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-	qrInner: { backgroundColor: '#FFFFFF' },
+	assetChip: { flexDirection: 'row', alignItems: 'center' },
 	address: { textAlign: 'center', paddingHorizontal: 12, letterSpacing: 0.3 },
-	warning: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignSelf: 'stretch' },
-	warningIcon: { marginTop: 3 },
-	warningTexts: { flex: 1, gap: 4 },
-	bridge: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, alignSelf: 'stretch' },
-	bridgeIcon: { width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-	bridgeTexts: { flex: 1, gap: 2 },
-	buttons: { flexDirection: 'row', gap: 10, alignSelf: 'stretch' },
+	stretch: { alignSelf: 'stretch' },
+	buttons: { flexDirection: 'row', alignSelf: 'stretch' },
 	button: { flex: 1 },
 })
 

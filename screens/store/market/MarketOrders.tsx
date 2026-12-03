@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native'
+import { View, Text, StyleSheet, FlatList } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import FastImage from '@d11/react-native-fast-image'
 import { useQueryClient } from '@tanstack/react-query'
@@ -13,6 +13,9 @@ import { createContainerStyles, createTextStyles } from '../../../theme/themeUti
 
 // UI
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import { QPStatusBadge } from '../../../ui/particles/QPBadge'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 
 // Routes & Data
@@ -23,7 +26,7 @@ import { trimToFirstPage } from '../../../api/queryUtils'
 // Helpers
 import { getShortDateTime } from '../../../helpers'
 import { mediaUrl } from '../../../helpers/mediaUrl'
-import { MARKET_ORDER_STATUS } from './marketConstants'
+import { MARKET_ORDER_STATUS, marketOrderToneStatus } from './marketConstants'
 
 import { toast } from 'sonner-native'
 
@@ -76,32 +79,33 @@ const MarketOrders = ({ navigation }: NativeStackScreenProps<RootStackParamList,
 	}, [queryClient, refetch])
 
 	const renderItem = ({ item }: ListRenderItemInfo<MarketOrder>) => {
-		const status = MARKET_ORDER_STATUS[item.status as string] || { label: item.status as string, color: 'placeholder' }
+		const status = MARKET_ORDER_STATUS[item.status as string] || { label: item.status as string }
 		const image = mediaUrl(item.product?.main_image)
 		return (
-			<Pressable
+			<QPCard
 				onPress={() => navigation.navigate(ROUTES.MARKET_ORDER_DETAIL, { order: item })}
-				style={[styles.row, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
+				style={styles.row}
 			>
 				<View style={[styles.image, { backgroundColor: theme.colors.elevationLight }]}>
 					{image && <FastImage source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode={FastImage.resizeMode.cover} />}
 				</View>
 				<View style={{ flex: 1 }}>
-					<Text style={[textStyles.h6, { fontWeight: '500' }]} numberOfLines={1}>{item.product?.title || t('market.common.productFallback')}</Text>
+					<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={1}>{item.product?.title || t('market.common.productFallback')}</Text>
 					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]} numberOfLines={1}>
 						{[item.shop?.name, getShortDateTime(item.created_at as string)].filter(Boolean).join(' · ')}
 					</Text>
-					<Text style={[textStyles.caption, { color: (theme.colors as Record<string, string>)[status.color] || theme.colors.secondaryText, marginTop: 3, fontWeight: '600' }]}>
-						{t(status.label)}{item.tracking_code ? ` · ${item.tracking_code}` : ''}
-					</Text>
+					<View style={styles.statusLine}>
+						<QPStatusBadge status={marketOrderToneStatus(item.status as string)} label={t(status.label)} size="sm" />
+						{item.tracking_code ? <Text style={[textStyles.caption, styles.tracking, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{item.tracking_code}</Text> : null}
+					</View>
 				</View>
 				<View style={styles.right}>
-					<Text style={[textStyles.h6, { fontWeight: '600' }]}>${Number(item.total).toFixed(2)}</Text>
+					<Text style={textStyles.figure}>${Number(item.total).toFixed(2)}</Text>
 					{(item.quantity as number) > 1 && (
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>x{item.quantity}</Text>
 					)}
 				</View>
-			</Pressable>
+			</QPCard>
 		)
 	}
 
@@ -116,12 +120,8 @@ const MarketOrders = ({ navigation }: NativeStackScreenProps<RootStackParamList,
 	return (
 		<View style={containerStyles.subContainer}>
 			{orders.length === 0 ? (
-				<View style={[containerStyles.subContainer, { justifyContent: 'center', alignItems: 'center' }]}>
-					<Text style={{ fontSize: 44 }}>🛍️</Text>
-					<Text style={[textStyles.h5, { fontWeight: '600', marginTop: 12 }]}>{t('market.orders.emptyTitle')}</Text>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 4, textAlign: 'center' }]}>
-						{t('market.orders.emptySubtitle')}
-					</Text>
+				<View style={[containerStyles.subContainer, { justifyContent: 'center' }]}>
+					<QPEmptyState icon="bag-shopping" title={t('market.orders.emptyTitle')} body={t('market.orders.emptySubtitle')} />
 				</View>
 			) : (
 				<FlatList
@@ -146,8 +146,14 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		gap: 12,
 		padding: 12,
-		borderRadius: 14,
 	},
+	statusLine: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		marginTop: 4,
+	},
+	tracking: { flexShrink: 1 },
 	image: {
 		width: 52,
 		height: 52,

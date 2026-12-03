@@ -2,7 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // UI Particles
 import QPAvatar from './particles/QPAvatar'
@@ -74,7 +74,7 @@ const HeaderIdentity = ({ user, onPress, avatarOnly = false, native = false, sty
 					<View style={[styles.nameRow, { gap: native ? 3 : 4 }]}>
 						<Text style={textStyles.h4} numberOfLines={1}>{displayName(user)}</Text>
 						{!!user?.kyc && (<Image source={require('../assets/images/ui/blue-badge.png')} style={{ width: badgeSize, height: badgeSize }} />)}
-						{!!user?.golden_check && (<FontAwesome6 name="crown" size={crownSize} color={theme.colors.gold} iconStyle="solid" />)}
+						{!!user?.golden_check && (<QPIcon name="crown" size={crownSize} color={theme.colors.gold} />)}
 						{user?.role === 'admin' && (<Image source={qvapayLogo} style={{ width: badgeSize, height: badgeSize }} />)}
 					</View>
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: native ? -3 : -5 }]} numberOfLines={1}>@{user?.username}</Text>

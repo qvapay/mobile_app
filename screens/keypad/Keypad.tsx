@@ -197,7 +197,7 @@ export default function Keypad({ navigation }: KeypadProps) {
 
 				{/* Balance Display */}
 				<Pressable
-					style={[styles.balanceContainer, { backgroundColor: theme.colors.elevation }]}
+					style={[styles.balanceContainer, { backgroundColor: theme.colors.elevation, borderColor: theme.colors.line, borderRadius: theme.borderRadius.full }]}
 					onPress={setMaxBalance}
 					accessibilityRole="button"
 					accessibilityLabel={t('keypad.a11y.balanceLabel', { balance: user?.balance || 0 })}
@@ -225,10 +225,8 @@ export default function Keypad({ navigation }: KeypadProps) {
 					onPress={handleReceiveAmount}
 					disabled={isProcessing}
 					icon="arrow-down"
-					style={[styles.actionButton, { backgroundColor: theme.colors.elevation }, isProcessing && styles.actionButtonDisabled]}
-					iconColor={theme.colors.contrast}
-					textStyle={{ color: theme.colors.contrast }}
-					iconStyle="solid"
+					variant="secondary"
+					style={[styles.actionButton, isProcessing && styles.actionButtonDisabled]}
 				/>
 				{/* Nearby radar — iOS only until BleTransport (phase 2) lands on Android */}
 				{Platform.OS === 'ios' && (
@@ -237,9 +235,9 @@ export default function Keypad({ navigation }: KeypadProps) {
 						onPress={handleNearby}
 						disabled={isProcessing}
 						icon="tower-broadcast"
-						style={[styles.nearbyButton, { backgroundColor: theme.colors.elevation }, isProcessing && styles.actionButtonDisabled]}
-						iconColor={theme.colors.contrast}
-						iconStyle="solid"
+						variant="secondary"
+						accessibilityLabel={t('misc.nearby.title')}
+						style={[styles.nearbyButton, isProcessing && styles.actionButtonDisabled]}
 					/>
 				)}
 				<QPButton
@@ -247,10 +245,7 @@ export default function Keypad({ navigation }: KeypadProps) {
 					onPress={handleSendAmount}
 					disabled={isProcessing}
 					icon="arrow-up"
-					style={[styles.actionButton, { backgroundColor: theme.colors.primary }, isProcessing && styles.actionButtonDisabled]}
-					iconColor={theme.colors.almostWhite}
-					textStyle={{ color: theme.colors.almostWhite }}
-					iconStyle="solid"
+					style={[styles.actionButton, isProcessing && styles.actionButtonDisabled]}
 				/>
 			</View>
 		</View>
@@ -272,9 +267,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		paddingTop: 4,
 		paddingBottom: 3,
-		borderRadius: 20,
-		borderWidth: 1,
-		borderColor: 'rgba(255, 255, 255, 0.1)',
+		borderWidth: StyleSheet.hairlineWidth,
 	},
 	balanceText: {},
 	actionSection: {
@@ -284,19 +277,12 @@ const styles = StyleSheet.create({
 	},
 	actionButton: {
 		flex: 1,
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingVertical: 16,
-		minHeight: 56,
 	},
 	actionButtonDisabled: {
 		opacity: 0.6,
 	},
 	nearbyButton: {
 		width: 56,
-		minHeight: 56,
-		alignItems: 'center',
-		justifyContent: 'center',
+		paddingHorizontal: 0,
 	},
 })

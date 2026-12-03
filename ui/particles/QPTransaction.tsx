@@ -73,17 +73,19 @@ const QPTransaction = ({ transaction, navigation, index = 0, totalItems = 0 }: P
     // Determine border radius based on position
     const isFirst = index === 0
     const isLast = index === totalItems - 1
+    // El grupo de filas se lee como UNA tarjeta: radio de tarjeta (12) solo en las esquinas de fuera
+    const radius = theme.borderRadius.card
     const containerStyle = {
-        borderRadius: isFirst ? 10 : isLast ? 10 : 0,
-        borderTopLeftRadius: isFirst ? 10 : 0,
-        borderTopRightRadius: isFirst ? 10 : 0,
-        borderBottomLeftRadius: isLast ? 10 : 0,
-        borderBottomRightRadius: isLast ? 10 : 0,
-        marginBottom: isLast ? 10 : 0,
+        borderRadius: isFirst || isLast ? radius : 0,
+        borderTopLeftRadius: isFirst ? radius : 0,
+        borderTopRightRadius: isFirst ? radius : 0,
+        borderBottomLeftRadius: isLast ? radius : 0,
+        borderBottomRightRadius: isLast ? radius : 0,
+        marginBottom: isLast ? theme.spacing.smd : 0,
         // Medidas calcadas de WalletAssetRow (fila de activo de la wallet): 12 de
         // aire vertical y horizontal por fila. Espejado en TransactionSkeleton.
-        paddingHorizontal: 12,
-        paddingVertical: 12,
+        paddingHorizontal: theme.spacing.smd,
+        paddingVertical: theme.spacing.smd,
     }
 
     // Transaction data
@@ -100,7 +102,7 @@ const QPTransaction = ({ transaction, navigation, index = 0, totalItems = 0 }: P
     const paid_by_uuid = paid_by?.uuid || ''
     const isPaidByMe = user_uuid === paid_by_uuid
     const transactionSign = isPaidByMe ? '-' : '+'
-    const transactionColor = isPaidByMe ? theme.colors.danger : theme.colors.successText
+    const transactionColor = isPaidByMe ? theme.colors.dangerText : theme.colors.successText
 
     // Sticker descriptions (e.g. ":sticker:lol.webm") render as animated chip,
     // not text. Fall back to the smart-text label only when there's no sticker.
@@ -126,7 +128,7 @@ const QPTransaction = ({ transaction, navigation, index = 0, totalItems = 0 }: P
     return (
         <Pressable onPress={navigateToTransaction}>
             <View style={[containerStyles.box, { justifyContent: 'space-between' }, containerStyle]}>
-                <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.smd }}>
                     {/* Orden de la web: moneda (depósito/retiro) → logo del comercio (App o mini-app) → avatar de la contraparte */}
                     {wallet_coin
                         ? <QPCoin coin={wallet_coin} size={40} />
@@ -135,7 +137,7 @@ const QPTransaction = ({ transaction, navigation, index = 0, totalItems = 0 }: P
                             : <QPAvatar user={isPaidByMe ? owner : paid_by} size={40} />}
                     <View style={{ flex: 1, minWidth: 0 }}>
                         {isStickerDescription ? (
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
                                 <TransactionSticker name={parsedDescription.sticker} size={24} />
                                 <Text style={[textStyles.h6, { color: theme.colors.secondaryText, flexShrink: 1 }]} numberOfLines={1}>
                                     {isPaidByMe ? `→ @${owner?.username || ''}` : `← @${paid_by?.username || ''}`}

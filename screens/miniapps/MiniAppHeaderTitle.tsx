@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { useTextStyles } from '../../theme/themeUtils'
@@ -30,7 +30,7 @@ const MiniAppHeaderTitle = ({ name, icon, subtitle, ink, style }: Props) => {
 			<View style={styles.text}>
 				<View style={styles.row}>
 					<Text style={[textStyles.h5, styles.name, { color: ink ?? theme.colors.primaryText }]} numberOfLines={1}>{name}</Text>
-					<FontAwesome6 name="circle-check" size={12} color={ink ?? theme.colors.primary} iconStyle="solid" style={styles.verified} />
+					<QPIcon name="circle-check" size={12} color={ink ?? theme.colors.primaryInk} style={styles.verified} />
 				</View>
 				{subtitle ? (
 					<Text style={[textStyles.h7, ink ? { color: ink, opacity: 0.7 } : { color: theme.colors.secondaryText }]} numberOfLines={1}>{subtitle}</Text>

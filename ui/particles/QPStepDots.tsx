@@ -44,7 +44,7 @@ const Dot = ({ active, theme }: DotProps) => {
 	}, [active, progress])
 	const animatedStyle = useAnimatedStyle(() => ({
 		width: 8 + progress.value * 16,
-		backgroundColor: interpolateColor(progress.value, [0, 1], [theme.colors.border, theme.colors.primary]),
+		backgroundColor: interpolateColor(progress.value, [0, 1], [theme.colors.line, theme.colors.primary]),
 	}))
 	return <Animated.View style={[styles.dot, animatedStyle]} />
 }

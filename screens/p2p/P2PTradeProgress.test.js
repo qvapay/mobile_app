@@ -7,9 +7,11 @@
  * the copy per role and status, in p2pTradeRoom.test.js.
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../ui/particles/QPCoin', () => 'QPCoin')
 jest.mock('../../ui/particles/QPInput', () => 'QPInput')
+// Filas y aviso del sistema de diseño como hosts: leen el tema del contexto (aquí no hay provider)
+jest.mock('../../ui/particles/QPKeyValueRow', () => 'QPKeyValueRow')
+jest.mock('../../ui/particles/QPNotice', () => 'QPNotice')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -112,9 +114,9 @@ describe('timeline', () => {
 
 	test('pending steps show their number and done steps a check', () => {
 		const processing = renderProgress({ status: 'processing', isPayer: true })
-		expect(processing.root.findAllByType('FontAwesome6').filter(icon => icon.props.name === 'check')).toHaveLength(0)
+		expect(processing.root.findAllByType('QPIcon').filter(icon => icon.props.name === 'check')).toHaveLength(0)
 		const completed = renderProgress({ status: 'completed', isPayer: true })
-		expect(completed.root.findAllByType('FontAwesome6').filter(icon => icon.props.name === 'check')).toHaveLength(3)
+		expect(completed.root.findAllByType('QPIcon').filter(icon => icon.props.name === 'check')).toHaveLength(3)
 	})
 })
 

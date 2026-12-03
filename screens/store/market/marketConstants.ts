@@ -8,13 +8,14 @@
  */
 
 import i18n from '../../../i18n'
+import type { IconName } from '../../../ui/icons/map'
 import type { ShipTo } from './cartCore'
 
-/** Icono FontAwesome6 + color de marca de una red social (color null = usar un color del theme). */
-export type MarketSocialIcon = { icon: string, iconStyle: 'brand' | 'solid', color: string | null }
+/** Icono + color de marca de una red social (color null = usar un color del theme). */
+export type MarketSocialIcon = { icon: IconName, color: string | null }
 
-/** Estado de una orden: clave i18n del label + clave de `theme.colors`. */
-export type MarketOrderStatusMeta = { label: string, color: string }
+/** Estado de una orden: clave i18n del label (el color sale de `helpers/statusTone`). */
+export type MarketOrderStatusMeta = { label: string }
 
 /** Categorías de tienda (slug → clave i18n), 1:1 con SHOP_CATEGORIES del backend. */
 export const MARKET_CATEGORIES: Record<string, string> = {
@@ -31,19 +32,19 @@ export const MARKET_CATEGORIES: Record<string, string> = {
 	other: 'market.categories.other',
 }
 
-/** Emoji por categoría para pills y tiles. */
-export const MARKET_CATEGORY_EMOJIS: Record<string, string> = {
-	electronics: '📱',
-	fashion: '👕',
-	home: '🏠',
-	beauty: '💄',
-	food: '🍔',
-	sports: '⚽',
-	gaming: '🎮',
-	books: '📚',
-	digital: '💾',
-	services: '🛠️',
-	other: '🛍️',
+/** Icono de línea por categoría para los chips del índice de tiendas. */
+export const MARKET_CATEGORY_ICONS: Record<string, IconName> = {
+	electronics: 'laptop',
+	fashion: 'tag',
+	home: 'house',
+	beauty: 'palette',
+	food: 'bell-concierge',
+	sports: 'stopwatch',
+	gaming: 'gamepad',
+	books: 'book',
+	digital: 'download',
+	services: 'screwdriver-wrench',
+	other: 'bag-shopping',
 }
 
 /** Redes sociales soportadas en el perfil de una tienda (clave → label). */
@@ -57,29 +58,45 @@ export const MARKET_SOCIAL_NETWORKS: Record<string, string> = {
 }
 
 /**
- * Icono FontAwesome6 y color de marca por red (mismo lenguaje que los botones
+ * Icono y color de marca por red (mismo lenguaje que los botones
  * sociales de Settings/Referidos). `color: null` = usar un color del theme
  * (X en negro y el globo del sitio web no funcionan en dark mode).
  */
 export const MARKET_SOCIAL_ICONS: Record<string, MarketSocialIcon | undefined> = {
-	telegram: { icon: 'telegram', iconStyle: 'brand', color: '#26A5E4' },
-	whatsapp: { icon: 'whatsapp', iconStyle: 'brand', color: '#25D366' },
-	instagram: { icon: 'instagram', iconStyle: 'brand', color: '#E4405F' },
-	facebook: { icon: 'facebook', iconStyle: 'brand', color: '#1877F2' },
-	x: { icon: 'x-twitter', iconStyle: 'brand', color: null },
-	web: { icon: 'globe', iconStyle: 'solid', color: null },
+	telegram: { icon: 'telegram', color: '#26A5E4' },
+	whatsapp: { icon: 'whatsapp', color: '#25D366' },
+	instagram: { icon: 'instagram', color: '#E4405F' },
+	facebook: { icon: 'facebook', color: '#1877F2' },
+	x: { icon: 'x-twitter', color: null },
+	web: { icon: 'globe', color: null },
 }
 
 /**
  * Estados de una orden del marketplace (market_order_status del backend).
- * `label` es una clave de i18n (resuelta con `t()` en el render site) y
- * `color` una clave del theme (`theme.colors[color]`).
+ * `label` es una clave de i18n (resuelta con `t()` en el render site); el
+ * tono lo pone `QPStatusBadge` con `marketOrderTone`.
  */
 export const MARKET_ORDER_STATUS: Record<string, MarketOrderStatusMeta | undefined> = {
-	paid: { label: 'common.status.paid', color: 'primary' },
-	fulfilled: { label: 'market.orderStatus.fulfilled', color: 'success' },
-	cancelled: { label: 'common.status.cancelled', color: 'danger' },
-	refunded: { label: 'market.orderStatus.refunded', color: 'placeholder' },
+	paid: { label: 'common.status.paid' },
+	fulfilled: { label: 'market.orderStatus.fulfilled' },
+	cancelled: { label: 'common.status.cancelled' },
+	refunded: { label: 'market.orderStatus.refunded' },
+}
+
+/**
+ * Estado de la orden tal como lo lee `helpers/statusTone`: en el marketplace `paid` es
+ * «pagada, falta entregar» (en curso, azul) y `fulfilled` es la entregada (verde);
+ * `refunded` queda neutro.
+ *
+ * @param status - market_order_status del backend.
+ * @returns El estado equivalente para `QPStatusBadge`.
+ */
+export const marketOrderToneStatus = (status: string | null | undefined): string => {
+	switch (status) {
+		case 'paid': return 'processing'
+		case 'fulfilled': return 'delivered'
+		default: return status ?? ''
+	}
 }
 
 /** Tipo de producto (market_product_kind del backend, valor → clave i18n). */

@@ -41,7 +41,7 @@ const BalanceHero = ({ amount, showBalance, onPress, loading = false, width, chi
 	return (
 		<Pressable onPress={onPress} style={[styles.page, width !== undefined && { width }]} disabled={!onPress}>
 			{loading ? (
-				<QPSkeleton width={200} height={60} borderRadius={14} />
+				<QPSkeleton width={200} height={60} borderRadius={theme.borderRadius.card} />
 			) : showBalance ? (
 				<View style={styles.content}>
 					<QPBalance amount={amount} fontSize={theme.typography.fontSize.display} theme={theme} />
