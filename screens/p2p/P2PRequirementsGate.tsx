@@ -69,6 +69,9 @@ const P2PRequirementsGate = ({ user, navigation, theme, textStyles, containerSty
 	const tabBarClearance = useTabBarClearance()
 
 	const accountBlocked = serverMissing === 'p2p_enabled' || missingP2PRequirements(user).includes('p2p_enabled')
+	// Con los tres pasos hechos, lo normal es que el acceso aún no se haya activado:
+	// qpweb lo enciende con un cron cada pocos minutos, no al completar el último paso
+	const allStepsDone = requirements.every(req => req.passed)
 
 	return (
 		<View style={containerStyles.subContainer}>
@@ -112,7 +115,7 @@ const P2PRequirementsGate = ({ user, navigation, theme, textStyles, containerSty
 
 				{accountBlocked && (
 					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 14 }]}>
-						{t('p2p.requirements.accountBlocked')}
+						{t(allStepsDone ? 'p2p.requirements.activating' : 'p2p.requirements.accountBlocked')}
 					</Text>
 				)}
 			</ScrollView>

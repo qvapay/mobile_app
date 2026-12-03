@@ -24,7 +24,9 @@
 			"resetsOn": "Available again on {{date}}.",
 			"rateLimited": "Wait a few seconds before creating another deposit.",
 			"eligibility": "We couldn't check which deposit methods are available to you.",
-			"retry": "Retry"
+			"retry": "Retry",
+			"kycRequired": "To deposit with this method you need to verify your identity. Do it in Settings → Identity verification.",
+			"railUnavailable": "This payment method is no longer available for your account. Choose another one."
 		},
 		"ssnTier": {
 			"remaining": "${{remaining}} of ${{cap}} left in 30 days",

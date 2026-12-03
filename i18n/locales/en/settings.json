@@ -541,6 +541,11 @@
 			},
 			"opening": "Opening verification...",
 			"verifyButton": "Verify my identity"
+		},
+		"limit": {
+			"title": "You've used up your verification attempts",
+			"body": "No one is reviewing your case yet. Open a case at support.qvapay.com and we'll enable a new attempt.",
+			"support": "Open a support case"
 		}
 	},
 	"notifications": {
@@ -692,7 +697,9 @@
 			"sendFailed": "Couldn't send the code",
 			"invalidPin": "Enter a valid 6-digit PIN",
 			"verified": "Phone verified successfully",
-			"verifyFailed": "Couldn't verify the phone"
+			"verifyFailed": "Couldn't verify the phone",
+			"pinSentWhatsapp": "Code sent via WhatsApp",
+			"pinReused": "We already sent you a code a few minutes ago and it's still valid: check Telegram"
 		},
 		"verified": {
 			"title": "Phone",

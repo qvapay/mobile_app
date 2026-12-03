@@ -318,3 +318,31 @@ describe('runIdempotent', () => {
 		expect(call.mock.calls[1][0]).not.toBe(call.mock.calls[0][0])
 	})
 })
+
+describe('transferencias (SendConfirm)', () => {
+
+	const transfer = { to: 'uuid-bob', amount: '25', description: '' }
+
+	beforeEach(() => resetIdempotencyKeys())
+
+	test('salir y volver a entrar con el mismo envío sin respuesta reutiliza la clave: el servidor devuelve el de antes', async () => {
+		const call = jest.fn()
+			.mockResolvedValueOnce({ success: false, error: 'timeout', status: undefined })
+			.mockResolvedValueOnce({ success: true, status: 200, data: { transaction: 'tx-1', duplicate: true } })
+
+		await runIdempotent('transfer', transfer, call)
+		const again = await runIdempotent('transfer', { ...transfer }, call)
+
+		expect(call.mock.calls[1][0]).toBe(call.mock.calls[0][0])
+		expect(isDuplicateReplay(again)).toBe(true)
+	})
+
+	test('el mismo envío otra vez tras un éxito es un envío nuevo (dos cafés al mismo amigo)', async () => {
+		const call = jest.fn().mockResolvedValue({ success: true, status: 200, data: { transaction: 'tx-1' } })
+
+		await runIdempotent('transfer', transfer, call)
+		await runIdempotent('transfer', transfer, call)
+
+		expect(call.mock.calls[1][0]).not.toBe(call.mock.calls[0][0])
+	})
+})

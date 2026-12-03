@@ -68,7 +68,15 @@ describe('authApi.login', () => {
 
 		const result = await authApi.login({ email: 'a@b.com', password: 'secret' })
 
-		expect(result).toEqual({ status: 202, success: true, notified: true, has_otp: true })
+		expect(result).toEqual({ status: 202, success: true, notified: true, has_otp: true, email_unverified: false })
+	})
+
+	test('flags a 202 for an account whose email is not confirmed yet', async () => {
+		apiClient.post.mockResolvedValue({ status: 202, data: { info: 'Escribe el código', email_unverified: true, has_otp: false, notified: false } })
+
+		const result = await authApi.login({ email: 'a@b.com', password: 'secret' })
+
+		expect(result.email_unverified).toBe(true)
 	})
 
 	test('defaults has_otp to false on 202 when the backend omits it', async () => {

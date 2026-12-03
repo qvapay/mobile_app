@@ -36,6 +36,25 @@ export function railFor(tick: string | null | undefined): GatedRail | null {
 }
 
 /**
+ * Monedas que `POST /topup` solo acepta con la identidad verificada. Espejo de las listas
+ * `coins` de `scripts/providers/payment/bank.ts` y `tropipay.ts` de qpweb (`app/api/topup`).
+ * Sin KYC el servidor responde el genérico «Método de pago no soportado para este usuario»
+ * tras crear (y cancelar) la orden; la app lo dice antes y con el motivo.
+ */
+export const KYC_REQUIRED_DEPOSIT_TICKS = ['BANK', 'TROPIPAY'] as const
+
+/**
+ * ¿Este depósito lo rechazará el servidor por falta de KYC?
+ *
+ * @param tick - Moneda elegida.
+ * @param kyc - `user.kyc` (boolean o 0/1).
+ */
+export function depositNeedsKyc(tick: string | null | undefined, kyc: unknown): boolean {
+	const key = String(tick ?? '').toUpperCase()
+	return (KYC_REQUIRED_DEPOSIT_TICKS as readonly string[]).includes(key) && !kyc
+}
+
+/**
  * Quita del catálogo las monedas gateadas que el servidor no acepta para esta cuenta.
  * Sin respuesta (carga fallida sin caché) se quitan TODAS las gateadas: pedir un
  * depósito que el backend va a rechazar con un 400 genérico es peor que no ofrecerlo.

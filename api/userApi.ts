@@ -53,6 +53,11 @@ export type KYCStatusPayload = {
 	on_hold?: boolean
 	/** Puede abrir o continuar una sesión ahora mismo. */
 	can_retry?: boolean
+	/**
+	 * Por qué está retenido (solo con `on_hold`): `compliance` lo mira el equipo;
+	 * `limit` agotó los intentos y tiene que abrir un caso en soporte.
+	 */
+	hold_reason?: KYCHoldReason
 }
 
 /** Resultado de `userApi.getKYCStatus`: el éxito trae `raw` (body sin desenvolver) extra. */
