@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import QPConfirmDialog from "../../ui/QPConfirmDialog"
@@ -32,9 +32,11 @@ type ConfirmCopy = Pick<QPConfirmDialogProps, 'icon' | 'tone' | 'title' | 'body'
 const P2POfferConfirm = ({ action, onClose, onConfirm, p2p, counterparty, isOrder = false, loading }: P2POfferConfirmProps) => {
 
 	const { t } = useTranslation()
-	const lastAction = useRef<P2PConfirmAction>('cancel')
-	if (action) { lastAction.current = action }
-	const shown = action ?? lastAction.current
+	// Estado derivado de la prop (patrón de React: setState en render con guarda), no un ref
+	// escrito en render
+	const [lastAction, setLastAction] = useState<P2PConfirmAction>('cancel')
+	if (action && action !== lastAction) { setLastAction(action) }
+	const shown = action ?? lastAction
 
 	const counterpartyName = counterparty?.username ? `@${counterparty.username}` : t('p2p.offer.counterpartyFallback')
 	const railAmount = `${p2p?.receive} ${p2p?.Coin?.name || ""}`.trim()

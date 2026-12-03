@@ -59,7 +59,7 @@ const QPDialog = ({ visible, onClose, onDismissed, icon, iconNode, tone = 'prima
 	const close = () => { if (dismissable) { onClose() } }
 
 	const onDismissedRef = useRef(onDismissed)
-	onDismissedRef.current = onDismissed
+	useEffect(() => { onDismissedRef.current = onDismissed })
 	// Android no tiene `onDismiss`: el Dialog se va en el mismo render que `visible` pasa a false
 	const wasMounted = useRef(gate.mounted)
 	useEffect(() => {

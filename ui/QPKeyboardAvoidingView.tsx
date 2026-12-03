@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Keyboard, LayoutAnimation, Platform, View, type KeyboardEvent, type ViewInstance } from 'react-native'
+import { Dimensions, Keyboard, LayoutAnimation, Platform, View, type KeyboardEvent, type ViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ReactNode } from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
@@ -48,20 +48,29 @@ const IOSAvoider = ({ style, children }: Props) => {
 			followKeyboard(e)
 			setOverlap(next)
 		}
+		// Última medición pedida: una que conteste tarde (de un frame anterior) no pisa a la nueva
+		let measureSeq = 0
+		const releaseLater = (e: KeyboardEvent) => {
+			measureSeq++
+			if (pendingHide.current) clearTimeout(pendingHide.current)
+			pendingHide.current = setTimeout(() => { pendingHide.current = null; apply(0, e) }, 80)
+		}
 		const onFrame = (e: KeyboardEvent) => {
 			const keyboardTop = e.endCoordinates.screenY
+			// Un teclado que se va también llega como cambio de frame (fuera de la pantalla): pasa
+			// por la misma pausa que `keyboardWillHide`
+			if (!e.endCoordinates.height || keyboardTop >= Dimensions.get('screen').height) { releaseLater(e); return }
 			// iOS recarga el teclado (mostrar u ocultar la contraseña, cambiar de campo) con un
 			// «se oculta» y un «se muestra» seguidos: el botón de abajo bajaba y volvía a subir
 			if (pendingHide.current) { clearTimeout(pendingHide.current); pendingHide.current = null }
+			const seq = ++measureSeq
 			ref.current?.measureInWindow((_x, y, _width, height) => {
+				if (seq !== measureSeq) return
 				// El padding va por dentro: no mueve el frame que se acaba de medir
 				apply(Math.max(0, Math.round(y + height - keyboardTop)), e)
 			})
 		}
-		const onHide = (e: KeyboardEvent) => {
-			if (pendingHide.current) clearTimeout(pendingHide.current)
-			pendingHide.current = setTimeout(() => { pendingHide.current = null; apply(0, e) }, 80)
-		}
+		const onHide = (e: KeyboardEvent) => releaseLater(e)
 		const subs = [Keyboard.addListener('keyboardWillChangeFrame', onFrame), Keyboard.addListener('keyboardWillHide', onHide)]
 		return () => {
 			subs.forEach(sub => sub.remove())
