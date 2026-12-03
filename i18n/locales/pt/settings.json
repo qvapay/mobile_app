@@ -541,6 +541,11 @@
 			},
 			"opening": "Abrindo verificação...",
 			"verifyButton": "Verificar minha identidade"
+		},
+		"limit": {
+			"title": "Você esgotou as tentativas de verificação",
+			"body": "Ninguém está analisando o seu caso ainda. Abra um caso em support.qvapay.com e liberamos uma nova tentativa.",
+			"support": "Abrir um caso no suporte"
 		}
 	},
 	"notifications": {
@@ -692,7 +697,9 @@
 			"sendFailed": "Erro ao enviar o código",
 			"invalidPin": "Digite um PIN válido de 6 dígitos",
 			"verified": "Telefone verificado com sucesso",
-			"verifyFailed": "Erro ao verificar o telefone"
+			"verifyFailed": "Erro ao verificar o telefone",
+			"pinSentWhatsapp": "Código enviado pelo WhatsApp",
+			"pinReused": "Já enviamos um código há alguns minutos e ele ainda vale: procure no Telegram"
 		},
 		"verified": {
 			"title": "Celular",

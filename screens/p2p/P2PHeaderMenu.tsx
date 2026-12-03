@@ -7,7 +7,7 @@ import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 /** Entradas del menú ⋯ del mercado P2P. Las mismas en el menú propio y en el UIMenu nativo de iOS. */
 export type P2PMenuKey = 'create' | 'market' | 'filters'
 
-/** Icono FontAwesome6 (solid) de cada entrada; el SF Symbol del UIMenu lo pone P2P.tsx. */
+/** Icono (QPIcon) de cada entrada; el SF Symbol del UIMenu lo pone P2P.tsx. */
 export type P2PMenuItem = { key: P2PMenuKey, label: string, icon: 'plus' | 'chart-simple' | 'sliders', active?: boolean }
 
 type P2PHeaderMenuProps = {

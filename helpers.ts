@@ -5,6 +5,7 @@ import { toast } from 'sonner-native'
 import Clipboard from '@react-native-clipboard/clipboard'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import i18n, { getDateLocale } from './i18n'
+import { serverNow } from './helpers/serverClock'
 import type { Coin } from './types/domain'
 import { isValidSolanaAddress } from './wallet/solana/codec'
 import { isValidBtcAddress } from './wallet/btc/tx'
@@ -35,9 +36,9 @@ export type CopyableMatch = { type: 'email' | 'card' | 'phone', value: string, s
  */
 const timeSince = (date: string | number | Date): string => {
 
-	const now = new Date()
-	const desiredDate = new Date(date)
-	const secondsPast = ((now as unknown as number) - (desiredDate as unknown as number)) / 1000
+	// Hora del servidor (las fechas son suyas) y nunca negativo: con el reloj del
+	// teléfono atrasado se pintaba «-3540 segundos»
+	const secondsPast = Math.max(0, (serverNow() - new Date(date).getTime()) / 1000)
 
 	if (secondsPast < 60) { return i18n.t('common.time.second', { count: parseInt(secondsPast as unknown as string, 10) }) }
 	if (secondsPast < 3600) { return i18n.t('common.time.minute', { count: parseInt((secondsPast / 60) as unknown as string, 10) }) }
@@ -71,7 +72,8 @@ const getShortDateTime = (date: string | number | Date): string => {
  * Localized "time ago" string, largest unit only ("2 días", "1 mes", "3 years").
  */
 const timeAgo = (date: string | number | Date): string => {
-	const seconds = Math.floor(((new Date() as unknown as number) - (new Date(date) as unknown as number)) / 1000)
+	// Mismo criterio que timeSince: reloj del servidor y nunca negativo
+	const seconds = Math.max(0, Math.floor((serverNow() - new Date(date).getTime()) / 1000))
 	let interval = seconds / 31536000
 	if (interval > 1) { return i18n.t('common.time.year', { count: Math.floor(interval) }) }
 	interval = seconds / 2592000

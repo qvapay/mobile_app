@@ -63,7 +63,8 @@
 		"telegram": {
 			"label": "Telegram linked",
 			"description": "Link your Telegram account to receive P2P notifications"
-		}
+		},
+		"activating": "You've completed the steps. We're activating your P2P access: it usually takes a few minutes, pull down to check. If more than an hour goes by, write to us from Help."
 	},
 	"create": {
 		"buyButton": "Buy {{amount}}",

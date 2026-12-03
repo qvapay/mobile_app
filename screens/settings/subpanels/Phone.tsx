@@ -19,6 +19,7 @@ import PhoneVerifiedView from './PhoneVerifiedView'
 
 // API
 import { userApi } from '../../../api/userApi'
+import { phoneCodeChannel } from '../../../helpers/phoneCodeChannel'
 
 // User AuthContext
 import { useAuth } from '../../../auth/AuthContext'
@@ -68,7 +69,7 @@ const Phone = () => {
 	const containerStyles = createContainerStyles(theme)
 
 	// Verification form state (same-named setters keep every call site unchanged)
-	const [form, dispatchForm] = useReducer(setFieldReducer<PhoneForm>, { phone: '', country: 'US', pin: '', showPinInput: false })
+	const [form, dispatchForm] = useReducer(setFieldReducer<PhoneForm>, { phone: '', country: 'CU', pin: '', showPinInput: false })
 	const { phone, country, pin, showPinInput } = form
 	const setPhone = (value: string) => dispatchForm({ type: 'set', field: 'phone', value })
 	const setCountry = (value: string) => dispatchForm({ type: 'set', field: 'country', value })
@@ -162,7 +163,8 @@ const Phone = () => {
 			const result = await userApi.verifyPhone({ phone: phone.trim(), country, verify: false })
 			if (result.success) {
 				setShowPinInput(true)
-				toast.success(t('settings.phone.toasts.pinSent'))
+				const channel = phoneCodeChannel(result.data)
+				toast.success(t(channel === 'whatsapp' ? 'settings.phone.toasts.pinSentWhatsapp' : channel === 'reused' ? 'settings.phone.toasts.pinReused' : 'settings.phone.toasts.pinSent'))
 			} else {
 				// OJO (pre-existente): `ApiFailure.error` ya es un STRING — `.error`/`.message`
 				// sobre él son siempre undefined y el fallback efectivo es `result.error`.

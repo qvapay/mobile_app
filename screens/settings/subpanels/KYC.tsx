@@ -41,6 +41,9 @@ import type { KycView } from './kycPhase'
 // segundos si el flujo fue automático, y la revisión manual se resuelve a mano
 const WAITING_POLL_MS = 12000
 
+// Los casos se atienden con un ticket en el sitio de soporte (igual que el SSN)
+const SUPPORT_URL = 'https://support.qvapay.com'
+
 // Estado de la sesión en el proveedor → clave de traducción. Solo se pinta como
 // etiqueta secundaria en las pantallas de espera: NUNCA decide qué se muestra
 // (el backend lo calcula por precedencia sobre todas las sesiones del usuario,
@@ -133,7 +136,7 @@ const KYC = () => {
 
 		// El banner del Home no debe nagear a quien está retenido, pero sí a quien
 		// puede reintentar tras un rechazo ordinario.
-		syncOnHold(next.phase === 'manual_review')
+		syncOnHold(next.phase === 'manual_review' || next.phase === 'limit')
 	}, [user?.kyc, updateUser, syncOnHold])
 
 	// Estado inicial
@@ -151,7 +154,8 @@ const KYC = () => {
 
 	// Polling mientras se espera a alguien: al proveedor o al equipo
 	useEffect(() => {
-		if (view?.phase !== 'review' && view?.phase !== 'manual_review') return
+		// (también con los intentos agotados: soporte habilita uno nuevo y la pantalla se entera sola)
+		if (view?.phase !== 'review' && view?.phase !== 'manual_review' && view?.phase !== 'limit') return
 		const poll = setInterval(checkStatus, WAITING_POLL_MS)
 		return () => clearInterval(poll)
 	}, [view?.phase, checkStatus])
@@ -192,7 +196,7 @@ const KYC = () => {
 
 			const phase = phaseForRequestError(resp.status, resp.reason)
 
-			if (phase === 'manual_review') {
+			if (phase === 'manual_review' || phase === 'limit') {
 				setView(prev => ({ phase, retryable: false, sessionStatus: prev?.sessionStatus ?? null }))
 				syncOnHold(true)
 				return
@@ -275,6 +279,25 @@ const KYC = () => {
 						</Text>
 					</QPResultHero>
 					{sessionLabel}
+				</View>
+			</View>
+		)
+	}
+
+	// Intentos agotados — nadie lo está revisando: tiene que abrir un caso en soporte,
+	// que le habilita un intento nuevo. Antes caía en «revisión manual» con un
+	// «no necesitas hacer nada más» que lo dejaba esperando para siempre
+	if (view.phase === 'limit') {
+		return (
+			<View style={[containerStyles.subContainer, { justifyContent: 'space-between' }]}>
+				<View style={styles.center}>
+					<QPResultHero icon="lock" tone="warning" title={t('settings.kyc.limit.title')} body={t('settings.kyc.limit.body')} />
+				</View>
+				<View style={containerStyles.bottomButtonContainer}>
+					<QPButton
+						title={t('settings.kyc.limit.support')}
+						onPress={() => Linking.openURL(SUPPORT_URL)}
+					/>
 				</View>
 			</View>
 		)

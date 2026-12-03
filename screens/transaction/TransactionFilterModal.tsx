@@ -6,6 +6,7 @@ import QPInput from '../../ui/particles/QPInput'
 import QPChip from '../../ui/particles/QPChip'
 import QPSplitButton from '../../ui/particles/QPSplitButton'
 import { sanitizeAmountInput } from '../../helpers/amountInput'
+import { todayRange, thisWeekRange, thisMonthRange, lastMonthRange } from './periodRanges'
 
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
@@ -19,47 +20,12 @@ const STATUS_OPTIONS = [
 	{ labelKey: 'transactions.filters.statusOptions.cancelled', value: 'cancelled' },
 ]
 
-// Period preset helpers
-const getStartOfDay = () => {
-	const d = new Date()
-	d.setHours(0, 0, 0, 0)
-	return d.toISOString()
-}
-
-const getStartOfWeek = () => {
-	const d = new Date()
-	d.setDate(d.getDate() - d.getDay() + 1) // Monday
-	d.setHours(0, 0, 0, 0)
-	return d.toISOString()
-}
-
-const getStartOfMonth = () => {
-	const d = new Date()
-	d.setDate(1)
-	d.setHours(0, 0, 0, 0)
-	return d.toISOString()
-}
-
-const getStartOfLastMonth = () => {
-	const d = new Date()
-	d.setMonth(d.getMonth() - 1)
-	d.setDate(1)
-	d.setHours(0, 0, 0, 0)
-	return d.toISOString()
-}
-
-const getEndOfLastMonth = () => {
-	const d = new Date()
-	d.setDate(0) // last day of previous month
-	d.setHours(23, 59, 59, 999)
-	return d.toISOString()
-}
-
+// Period presets: rangos puros en periodRanges.ts (con tests de domingo y día 31)
 const PERIOD_OPTIONS = [
-	{ labelKey: 'common.dates.today', getRange: () => ({ date_from: getStartOfDay(), date_to: new Date().toISOString() }) },
-	{ labelKey: 'transactions.filters.periods.thisWeek', getRange: () => ({ date_from: getStartOfWeek(), date_to: new Date().toISOString() }) },
-	{ labelKey: 'transactions.filters.periods.thisMonth', getRange: () => ({ date_from: getStartOfMonth(), date_to: new Date().toISOString() }) },
-	{ labelKey: 'transactions.filters.periods.lastMonth', getRange: () => ({ date_from: getStartOfLastMonth(), date_to: getEndOfLastMonth() }) },
+	{ labelKey: 'common.dates.today', getRange: () => todayRange() },
+	{ labelKey: 'transactions.filters.periods.thisWeek', getRange: () => thisWeekRange() },
+	{ labelKey: 'transactions.filters.periods.thisMonth', getRange: () => thisMonthRange() },
+	{ labelKey: 'transactions.filters.periods.lastMonth', getRange: () => lastMonthRange() },
 ]
 
 const SORT_FIELD_OPTIONS = [

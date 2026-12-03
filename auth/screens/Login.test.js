@@ -44,6 +44,8 @@ import {
 	removeBiometricCredentials,
 } from '../../api/client'
 import { toast } from 'sonner-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { savePendingRegistration } from '../pendingRegistration'
 import LoginScreen from './Login'
 
 const login = jest.fn()
@@ -53,11 +55,13 @@ const updateSettings = jest.fn()
 const setHasBiometrics = jest.fn()
 const navigation = { navigate: jest.fn() }
 
-const renderLogin = () => {
+const renderLogin = (params) => {
 	let tree
-	act(() => { tree = create(<LoginScreen navigation={navigation} />) })
+	act(() => { tree = create(<LoginScreen navigation={navigation} route={{ params }} />) })
 	return tree
 }
+
+const allText = (tree) => JSON.stringify(tree.toJSON())
 
 const fillCredentials = (tree, email = 'a@b.co', password = 'secret') => {
 	const form = tree.root.findByType('CredentialsForm')
@@ -69,7 +73,8 @@ const accederButton = (tree) => tree.root.findByType('QPButton')
 
 const pressAcceder = (tree) => act(async () => { accederButton(tree).props.onPress() })
 
-beforeEach(() => {
+beforeEach(async () => {
+	await AsyncStorage.clear()
 	jest.clearAllMocks()
 	jest.useFakeTimers()
 	jest.spyOn(Alert, 'alert').mockImplementation(() => {})
@@ -239,5 +244,29 @@ describe('biometric enrollment and quick login', () => {
 		loginWithPasskey.mockResolvedValue({ success: false, error: 'Passkey inválida' })
 		await act(async () => { tree.root.findByType('QuickLoginRow').props.onPasskeyLogin() })
 		expect(toast.error).toHaveBeenCalledWith('Passkey inválida')
+	})
+})
+
+describe('registro a medias (correo sin confirmar)', () => {
+	test('el correo llega precargado por parámetro', () => {
+		const tree = renderLogin({ email: 'ana@mail.com' })
+		expect(tree.root.findByType('CredentialsForm').props.email).toBe('ana@mail.com')
+	})
+
+	test('sin parámetro se precarga el del registro pendiente, con una línea que explica qué hacer', async () => {
+		await savePendingRegistration('ana@mail.com')
+		const tree = renderLogin()
+		await act(async () => {})
+		expect(tree.root.findByType('CredentialsForm').props.email).toBe('ana@mail.com')
+		expect(allText(tree)).toContain('falta confirmar el correo')
+	})
+
+	test('el 202 de una cuenta sin confirmar dice que el código confirma el correo', async () => {
+		login.mockResolvedValue({ success: true, status: 202, has_otp: false, email_unverified: true })
+		const tree = renderLogin({ email: 'ana@mail.com' })
+		act(() => { tree.root.findByType('CredentialsForm').props.onChangePassword('secret') })
+		await pressAcceder(tree)
+		expect(tree.root.findByType('TwoFactorEntry')).toBeDefined()
+		expect(allText(tree)).toContain('para confirmar tu cuenta')
 	})
 })

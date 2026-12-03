@@ -17,7 +17,7 @@ jest.mock('../../hooks/useStepTransitions', () => jest.fn())
 jest.mock('../../hooks/usePushPrompt', () => jest.fn())
 jest.mock('../../hooks/useKycPrompt', () => ({ markKycSessionStarted: jest.fn(), markKycOnHold: jest.fn() }))
 jest.mock('../../helpers/installReferrer', () => ({ getStoredAttribution: jest.fn(), mapSourceToEnum: jest.fn() }))
-jest.mock('../../api/authApi', () => ({ authApi: { login: jest.fn() } }))
+jest.mock('../../api/authApi', () => ({ authApi: { login: jest.fn(), requestPin: jest.fn() } }))
 jest.mock('../../api/userApi', () => ({ userApi: { verifyPhone: jest.fn(), requestKYCSession: jest.fn() } }))
 jest.mock('../../api/client', () => ({ setAuthToken: jest.fn() }))
 jest.mock('../../ui/particles/QPInput', () => 'QPInput')
@@ -35,7 +35,9 @@ jest.mock('../../ui/QPKeyboardView', () => {
 jest.mock('sonner-native', () => ({ toast: { error: jest.fn(), success: jest.fn(), info: jest.fn() } }))
 
 import React from 'react'
-import { Linking } from 'react-native'
+import { Linking, Alert } from 'react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { readPendingRegistration, savePendingRegistration } from '../pendingRegistration'
 import { act, create } from 'react-test-renderer'
 import { usePreventRemove } from '@react-navigation/native'
 import { useAuth } from '../AuthContext'
@@ -56,7 +58,7 @@ const completeSession = jest.fn()
 const startCountdown = jest.fn()
 const enablePush = jest.fn()
 const dismissOnboardPrompt = jest.fn()
-const navigation = { navigate: jest.fn(), setOptions: jest.fn() }
+const navigation = { navigate: jest.fn(), setOptions: jest.fn(), dispatch: jest.fn() }
 
 const renderRegister = () => {
 	let tree
@@ -109,7 +111,15 @@ const goToPhoneCodeStep = async (tree, phone = '55555555') => {
 	await press(tree, 'Enviar código')
 }
 
-beforeEach(() => {
+// El último callback de usePreventRemove, llamado como lo llama React Navigation
+const pressHardwareBack = (action = { type: 'GO_BACK' }) => {
+	const [intercepted, onBack] = usePreventRemove.mock.calls[usePreventRemove.mock.calls.length - 1]
+	if (intercepted) onBack({ data: { action } })
+	return intercepted
+}
+
+beforeEach(async () => {
+	await AsyncStorage.clear()
 	jest.clearAllMocks()
 	// En el alta aún no hay usuario: updateUser no hace nada (useAuthState)
 	useAuth.mockReturnValue({ register, clearError: jest.fn(), completeSession, updateUser: jest.fn(async () => ({ success: false, error: 'no-user' })) })
@@ -151,9 +161,9 @@ describe('name and email steps', () => {
 	test('the hardware back on the email step goes back to the name step instead of leaving', async () => {
 		const tree = renderRegister()
 		await goToEmailStep(tree)
-		const [intercepted, onBack] = usePreventRemove.mock.calls[usePreventRemove.mock.calls.length - 1]
+		let intercepted
+		act(() => { intercepted = pressHardwareBack() })
 		expect(intercepted).toBe(true)
-		act(() => { onBack() })
 		expect(input(tree, 'Nombre')).toBeDefined()
 	})
 })
@@ -221,6 +231,68 @@ describe('password step and account creation', () => {
 		await goToEmailPinStep(tree)
 		expect(toast.error).toHaveBeenCalledWith('El correo ya está registrado')
 		expect(input(tree, 'Contraseña')).toBeDefined()
+	})
+})
+
+describe('registro a medias (la app se cierra en el paso del código)', () => {
+	test('crear la cuenta recuerda el correo (sin la contraseña) y arranca la espera para reenviar', async () => {
+		const tree = renderRegister()
+		await goToEmailPinStep(tree)
+		expect(await readPendingRegistration()).toEqual({ email: 'john@doe.com', at: expect.any(Number) })
+		expect(await AsyncStorage.getItem('@qpregister:pending')).not.toContain('Secret1!')
+		expect(startCountdown).toHaveBeenCalledWith(60)
+	})
+
+	test('verificar el correo lo olvida', async () => {
+		const tree = renderRegister()
+		await goToPhoneStep(tree)
+		await act(async () => {})
+		expect(await readPendingRegistration()).toBeNull()
+	})
+
+	test('«correo ya en uso» ofrece iniciar sesión con ese correo', async () => {
+		register.mockResolvedValue({ success: false, error: 'El correo electrónico ya está en uso' })
+		const tree = renderRegister()
+		await goToEmailPinStep(tree)
+		const [message, options] = toast.error.mock.calls[0]
+		expect(message).toBe('El correo electrónico ya está en uso')
+		expect(options.action.label).toBe('Iniciar sesión')
+		options.action.onClick()
+		expect(navigation.navigate).toHaveBeenCalledWith('Login', { email: 'john@doe.com' })
+	})
+
+	test('con un registro a medias de ese mismo correo también se ofrece, diga lo que diga el servidor', async () => {
+		await savePendingRegistration('john@doe.com')
+		register.mockResolvedValue({ success: false, error: 'Otro texto' })
+		const tree = renderRegister()
+		await goToEmailPinStep(tree)
+		expect(toast.error.mock.calls[0][1].action).toBeDefined()
+	})
+
+	test('el atrás en el paso del código pregunta antes de salir, y solo sale si confirma', async () => {
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		const tree = renderRegister()
+		await goToEmailPinStep(tree)
+		const action = { type: 'GO_BACK' }
+		let intercepted
+		act(() => { intercepted = pressHardwareBack(action) })
+		expect(intercepted).toBe(true)
+		const buttons = alert.mock.calls[0][2]
+		expect(navigation.dispatch).not.toHaveBeenCalled()
+		buttons.find(b => b.style === 'destructive').onPress()
+		expect(navigation.dispatch).toHaveBeenCalledWith(action)
+		alert.mockRestore()
+	})
+
+	test('«Reenviar código» pide otro código al correo y vuelve a esperar', async () => {
+		authApi.requestPin.mockResolvedValue({ success: true })
+		const tree = renderRegister()
+		await goToEmailPinStep(tree)
+		startCountdown.mockClear()
+		await press(tree, 'Reenviar código')
+		expect(authApi.requestPin).toHaveBeenCalledWith({ email: 'john@doe.com', password: 'Secret1!' })
+		expect(toast.success).toHaveBeenCalledWith('Te enviamos un código nuevo al correo')
+		expect(startCountdown).toHaveBeenCalledWith(60)
 	})
 })
 

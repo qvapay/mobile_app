@@ -37,6 +37,7 @@ import { MY_PURCHASES_KEY } from '../storeQueries'
 // Logic
 import { PIX_ELIGIBILITY_KEY, pixChargeKey } from './pixQueries'
 import { formatBrl, formatPixClock, isPixPaid, pixPollDelay, pixSecondsLeft } from './pixRules'
+import { serverNow } from '../../../helpers/serverClock'
 import type { PixStage } from '../../../types/domain'
 import type { IconName } from '../../../ui/icons/map'
 import type { RootStackParamList } from '../../../types/navigation'
@@ -85,8 +86,9 @@ const PixCheckout = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 		meta: { noPersist: true },
 		refetchInterval: (query) => {
 			const current = query.state.data
-			if (current?.stage === 'verifying' && verifyingSince.current === null) { verifyingSince.current = Date.now() }
-			return pixPollDelay({ stage: current?.stage, expiresAt: current?.expires_at, verifyingSince: verifyingSince.current, now: Date.now() })
+			// Reloj del servidor: `expires_at` es suyo y el del teléfono puede ir desfasado
+			if (current?.stage === 'verifying' && verifyingSince.current === null) { verifyingSince.current = serverNow() }
+			return pixPollDelay({ stage: current?.stage, expiresAt: current?.expires_at, verifyingSince: verifyingSince.current, now: serverNow() })
 		},
 	})
 	const charge = data ?? initial
@@ -96,12 +98,12 @@ const PixCheckout = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 	const code = charge.qr?.data ?? null
 
 	// Cuenta atrás: se para sola al llegar a cero
-	const [now, setNow] = useState(() => Date.now())
+	const [now, setNow] = useState(() => serverNow())
 	const seconds = pixSecondsLeft(charge.expires_at, now)
 	const ticking = awaiting && seconds !== null && seconds > 0
 	useEffect(() => {
 		if (!ticking) { return undefined }
-		const timer = setInterval(() => setNow(Date.now()), 1000)
+		const timer = setInterval(() => setNow(serverNow()), 1000)
 		return () => clearInterval(timer)
 	}, [ticking])
 	const expired = seconds === 0

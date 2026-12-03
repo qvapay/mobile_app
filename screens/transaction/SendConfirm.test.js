@@ -36,7 +36,17 @@ jest.mock('../../hooks/useOfacQueries', () => ({
 	useOfacChecks: () => ({ resolveTransferRequired: mockResolveTransferRequired, prefetchTransfer: jest.fn() }),
 }))
 jest.mock('../../ui/OfacAttestationModal', () => 'OfacAttestationModal')
-jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
+jest.mock('sonner-native', () => {
+	const toast = jest.fn()
+	toast.success = jest.fn()
+	toast.error = jest.fn()
+	return { toast }
+})
+// usePreventRemove registra si la salida está bloqueada y con qué callback
+const mockPreventRemove = { enabled: false, callback: null }
+jest.mock('@react-navigation/native', () => ({
+	usePreventRemove: (enabled, callback) => { mockPreventRemove.enabled = enabled; mockPreventRemove.callback = callback },
+}))
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -47,11 +57,12 @@ import { transferApi } from '../../api/transferApi'
 import { withdrawApi } from '../../api/withdrawApi'
 import { toast } from 'sonner-native'
 import { ROUTES } from '../../routes'
+import { resetIdempotencyKeys } from '../../helpers/idempotency'
 import SendConfirm from './SendConfirm'
 
 const RECIPIENT = { uuid: 'u-9', name: 'Ana', username: 'ana' }
 const PARAMS = { send_amount: '25', user_uuid: 'u-9', description: 'para el café' }
-const navigation = { navigate: jest.fn(), goBack: jest.fn() }
+const navigation = { navigate: jest.fn(), replace: jest.fn(), goBack: jest.fn(), dispatch: jest.fn() }
 
 const renderConfirm = async (params = PARAMS) => {
 	let tree
@@ -66,6 +77,9 @@ const enterPin = (tree, code) => act(async () => { pinStep(tree).props.onChangeP
 
 beforeEach(() => {
 	jest.clearAllMocks()
+	resetIdempotencyKeys()
+	mockPreventRemove.enabled = false
+	mockPreventRemove.callback = null
 	jest.useFakeTimers()
 	useAuth.mockReturnValue({ user: { balance: 100, two_factor_secret: null } })
 	useOnlineStatus.mockReturnValue({ trackUsers: jest.fn(), untrackUsers: jest.fn(), isUserOnline: jest.fn(() => false) })
@@ -150,11 +164,61 @@ describe('transfer execution', () => {
 			idempotencyKey: expect.stringMatching(/^[A-Za-z0-9._-]{8,64}$/),
 			compliance: null,
 		})
-		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.SEND_SUCCESS, {
+		// replace: SendConfirm sale de la pila, el atrás del éxito no vuelve a ella
+		expect(navigation.replace).toHaveBeenCalledWith(ROUTES.SEND_SUCCESS, {
 			amount: '25',
 			recipient: RECIPIENT,
 			description: 'para el café',
+			duplicate: false,
 		})
+		expect(navigation.navigate).not.toHaveBeenCalled()
+	})
+
+	test('after success nothing stays armed: the PIN step closes and its code is cleared', async () => {
+		const tree = await renderConfirm()
+		await pressContinuar(tree)
+		await enterPin(tree, '1234')
+		expect(tree.root.findAllByType('PinConfirmStep')).toHaveLength(0)
+		expect(buttonByTitle(tree, 'Confirmar Envío')).toBeUndefined()
+	})
+
+	test('a replay of a transfer already done reaches the success screen flagged as duplicate', async () => {
+		transferApi.transferMoney.mockResolvedValue({ success: true, data: { transaction: 'tx-1', duplicate: true } })
+		const tree = await renderConfirm()
+		await pressContinuar(tree)
+		await enterPin(tree, '1234')
+		expect(navigation.replace).toHaveBeenCalledWith(ROUTES.SEND_SUCCESS, expect.objectContaining({ duplicate: true }))
+	})
+
+	test('a second tap while the transfer is in flight sends nothing more', async () => {
+		let resolve
+		transferApi.transferMoney.mockReturnValue(new Promise(r => { resolve = r }))
+		const tree = await renderConfirm()
+		await pressContinuar(tree)
+		await enterPin(tree, '1234')
+		// El envío automático ya salió; el toque en Confirmar no manda otro
+		await act(async () => { buttonByTitle(tree, 'Confirmar Envío').props.onPress() })
+		expect(transferApi.transferMoney).toHaveBeenCalledTimes(1)
+		await act(async () => { resolve({ success: true, data: {} }) })
+	})
+
+	test('leaving is blocked while the request is out, and allowed once it succeeded', async () => {
+		let resolve
+		transferApi.transferMoney.mockReturnValue(new Promise(r => { resolve = r }))
+		const tree = await renderConfirm()
+		await pressContinuar(tree)
+		expect(mockPreventRemove.enabled).toBe(false)
+		await enterPin(tree, '1234')
+		expect(mockPreventRemove.enabled).toBe(true)
+		const action = { type: 'GO_BACK' }
+		await act(async () => { mockPreventRemove.callback({ data: { action } }) })
+		expect(toast).toHaveBeenCalledWith('Enviando el pago, espera la respuesta antes de salir')
+		expect(navigation.dispatch).not.toHaveBeenCalled()
+		await act(async () => { resolve({ success: true, data: {} }) })
+		// El replace al éxito, si llegara mientras el bloqueo sigue puesto, pasa
+		mockPreventRemove.callback({ data: { action } })
+		expect(navigation.dispatch).toHaveBeenCalledWith(action)
+		expect(mockPreventRemove.enabled).toBe(false)
 	})
 
 	test('a failed transfer surfaces the backend error and stays on the screen', async () => {
@@ -163,7 +227,7 @@ describe('transfer execution', () => {
 		await pressContinuar(tree)
 		await enterPin(tree, '1234')
 		expect(toast.error).toHaveBeenCalledWith('Error en la transacción', { description: 'Saldo insuficiente' })
-		expect(navigation.navigate).not.toHaveBeenCalled()
+		expect(navigation.replace).not.toHaveBeenCalled()
 	})
 
 	test('a network failure (no HTTP status) promises a safe retry and keeps the SAME idempotency key', async () => {

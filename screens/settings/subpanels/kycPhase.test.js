@@ -28,6 +28,17 @@ describe('deriveKycView — con el detalle del servidor', () => {
 		expect(view.retryable).toBe(false)
 	})
 
+	test('intentos agotados: su propia fase (nadie lo revisa: tiene que abrir un caso)', () => {
+		const view = deriveKycView({ kyc: false, kyc_status: 'declined', on_hold: true, can_retry: false, hold_reason: 'limit' })
+		expect(view.phase).toBe('limit')
+		expect(view.retryable).toBe(false)
+	})
+
+	test('retenido sin hold_reason (backend anterior) sigue siendo revisión manual', () => {
+		expect(deriveKycView({ kyc: false, kyc_status: 'declined', on_hold: true, can_retry: false }).phase).toBe('manual_review')
+		expect(deriveKycView({ kyc: false, kyc_status: 'declined', on_hold: true, can_retry: false, hold_reason: 'compliance' }).phase).toBe('manual_review')
+	})
+
 	test('documentos enviados: en revisión de verdad', () => {
 		const view = deriveKycView({ kyc: false, kyc_status: 'pending', session_status: 'In Review', on_hold: false, can_retry: false })
 		expect(view.phase).toBe('review')
@@ -52,12 +63,15 @@ describe('deriveKycView — con el detalle del servidor', () => {
 	})
 })
 
-describe('deriveKycView — fallback sin el detalle (backend anterior)', () => {
+describe('deriveKycView — sin el detalle (el backend no pudo listar las sesiones)', () => {
 
-	test('mantiene el mapeo viejo por kyc_status', () => {
-		expect(deriveKycView({ kyc: false, kyc_status: 'pending' }).phase).toBe('review')
-		expect(deriveKycView({ kyc: false, kyc_status: 'declined' }).phase).toBe('manual_review')
+	test('nunca cierra la puerta por kyc_status: deja el botón y decide el POST', () => {
+		expect(deriveKycView({ kyc: false, kyc_status: 'pending' }).phase).toBe('idle')
 		expect(deriveKycView({ kyc: false, kyc_status: 'none' }).phase).toBe('idle')
+		const declined = deriveKycView({ kyc: false, kyc_status: 'declined' })
+		expect(declined.phase).toBe('idle')
+		// Un rechazo previo cambia el copy al de reintento
+		expect(declined.retryable).toBe(true)
 	})
 
 	test('sin datos no se asume una espera', () => {
@@ -75,7 +89,7 @@ describe('phaseForRequestError', () => {
 
 	test('403 solo cierra la puerta cuando trae reason', () => {
 		expect(phaseForRequestError(403, 'compliance')).toBe('manual_review')
-		expect(phaseForRequestError(403, 'limit')).toBe('manual_review')
+		expect(phaseForRequestError(403, 'limit')).toBe('limit')
 		// Sin reason no es un caso cerrado: la pantalla sigue ofreciendo el botón
 		expect(phaseForRequestError(403)).toBe('idle')
 	})

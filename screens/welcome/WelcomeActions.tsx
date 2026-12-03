@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Text, View, StyleSheet, Linking } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import DeviceInfo from 'react-native-device-info'
@@ -15,6 +16,9 @@ import type { RootStackParamList } from '../../types/navigation'
 
 // Wallet self-custody (no depende de la cuenta)
 import { useWallet } from '../../wallet/WalletContext'
+
+// Registro a medias (la app se cerró en el paso del código del correo)
+import { readPendingRegistration } from '../../auth/pendingRegistration'
 
 // UI Particles
 import QPButton from '../../ui/particles/QPButton'
@@ -50,8 +54,25 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 		navigation.navigate(ROUTES.WALLET_ONBOARDING, { guest: true })
 	}
 
+	// Cuenta creada sin confirmar el correo: se ofrece terminarla en vez de
+	// registrarse otra vez (chocaría con «el correo ya está en uso»)
+	const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+	useEffect(() => {
+		let cancelled = false
+		readPendingRegistration().then(pending => { if (!cancelled) setPendingEmail(pending?.email ?? null) })
+		return () => { cancelled = true }
+	}, [])
+
 	return (
 		<Animated.View entering={FadeInDown.delay(500).duration(700)} style={styles.container}>
+			{pendingEmail && (
+				<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN, { email: pendingEmail })} testID="welcome-pending-registration" style={styles.pendingLink} accessibilityRole="button">
+					<QPIcon name="envelope-open-text" size={14} color={theme.colors.primaryInk} />
+					<Text numberOfLines={2} style={{ flexShrink: 1, color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
+						{t('welcome.actions.confirmPendingEmail', { email: pendingEmail })}
+					</Text>
+				</QPPressable>
+			)}
 			<View style={styles.buttons}>
 				<QPButton
 					title={t('welcome.actions.start')}
@@ -111,6 +132,14 @@ const styles = StyleSheet.create({
 		gap: 8,
 		height: 56,
 		marginVertical: 5,
+	},
+	pendingLink: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 8,
+		paddingVertical: 10,
+		marginBottom: 4,
 	},
 	terms: {
 		textAlign: 'center',

@@ -314,6 +314,17 @@ describe('depósito con tarjeta (CARD)', () => {
 		expect(tree.root.findByType('QPCoinPicker').props.selectedCoin).toBeNull()
 	})
 
+	test('al generar se vuelve a preguntar la elegibilidad: si ya no vale, no se crea la orden', async () => {
+		const tree = await renderAdd()
+		await pickCoinAndAmount(tree, CARD)
+		// La caché decía que sí; el servidor, en el momento de generar, ya no
+		mockGets({ eligibility: { ...ELIGIBILITY, card: RAIL_OFF } })
+		await pressGenerate(tree)
+		await settle()
+		expect(apiClient.post).not.toHaveBeenCalled()
+		expect(JSON.stringify(tree.toJSON())).toContain('ya no está disponible para tu cuenta')
+	})
+
 	test('generar el depósito abre el modal y presenta el PaymentSheet nativo', async () => {
 		const tree = await renderAdd()
 		await pickCoinAndAmount(tree, CARD)
@@ -740,11 +751,23 @@ describe('OFAC funding attestation', () => {
 
 	test('BANK deposits always attest, with the bank copy', async () => {
 		mockCip({ us_person: false })
+		useAuth.mockReturnValue({ user: { balance: '100.00', kyc: 1 }, updateUser })
 		const BANK = { tick: 'BANK', name: 'Transferencia bancaria', min_in: '10' }
 		const tree = await renderAdd()
 		await pickCoinAndAmount(tree, BANK)
 		await pressGenerate(tree)
 		expect(ofacModal(tree).props).toMatchObject({ visible: true, scope: 'funding', context: 'deposit_bank' })
+	})
+
+	test('BANK without KYC says why before creating anything (the server only says «no soportado»)', async () => {
+		mockCip({ us_person: false })
+		const BANK = { tick: 'BANK', name: 'Transferencia bancaria', min_in: '10' }
+		const tree = await renderAdd()
+		await pickCoinAndAmount(tree, BANK)
+		await pressGenerate(tree)
+		expect(JSON.stringify(tree.toJSON())).toContain('necesitas verificar tu identidad')
+		expect(apiClient.post).not.toHaveBeenCalled()
+		expect(ofacModal(tree).props.visible).toBe(false)
 	})
 
 	test('fail-closed: if the CIP profile cannot be read, the attestation is required', async () => {

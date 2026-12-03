@@ -53,7 +53,7 @@ const RegisterScreen = ({ navigation }: NativeStackScreenProps<RootStackParamLis
 		nameValid, emailValid, passwordRules, passwordValid,
 		isLoading, showInvite, setShowInvite, kycOpened, lastnameInputRef,
 		resendDisabled, countdownLabel,
-		handleRegister, handleVerifyEmailPin, handleSendPhoneCode, handleVerifyPhoneCode,
+		handleRegister, handleVerifyEmailPin, handleResendEmailPin, handleSendPhoneCode, handleVerifyPhoneCode,
 		handleStartKyc, handleEnablePush, handleSkipPush, goToKycStep, goToPushOrFinish,
 	} = useRegisterFlow(navigation)
 
@@ -90,6 +90,7 @@ const RegisterScreen = ({ navigation }: NativeStackScreenProps<RootStackParamLis
 					onEmailNext={() => goTo(STEPS.indexOf('password'))}
 					onRegister={handleRegister}
 					onVerifyEmailPin={handleVerifyEmailPin}
+					onResendEmailPin={handleResendEmailPin}
 					onSendPhoneCode={handleSendPhoneCode}
 					onVerifyPhoneCode={handleVerifyPhoneCode}
 					kycOpened={kycOpened}
