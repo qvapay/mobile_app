@@ -1,4 +1,4 @@
-Novedades de QvaPay 3.16.13:
+Novedades de QvaPay 3.16.14:
 • Envíos: si la red va lenta o vuelves atrás, la misma transferencia ya no sale dos veces.
 • Registro: si la app se cierra mientras buscas el código en el correo, al volver puedes terminar tu cuenta.
 • La hora sale bien aunque el reloj del teléfono esté corrido (pago del P2P y PIX).

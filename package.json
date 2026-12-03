@@ -1,6 +1,6 @@
 {
 	"name": "QvaPay",
-	"version": "3.16.13",
+	"version": "3.16.14",
 	"private": true,
 	"scripts": {
 		"android": "react-native run-android --main-activity .MainActivity",
