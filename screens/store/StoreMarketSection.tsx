@@ -1,38 +1,12 @@
-import { View, Text, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native'
+import { View, ScrollView, StyleSheet, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import StoreTile from '../../ui/store/StoreTile'
 import { ROUTES } from '../../routes'
 
-import type { Theme } from '../../theme/ThemeContext'
-import type { TextStyles } from '../../theme/themeUtils'
 import type { MarketShop } from './market/marketQueries'
 import type { StoreNavigation } from './Store'
-
-type SectionHeaderProps = {
-	title: string
-	hint?: string
-	actionLabel?: string
-	onAction?: () => void
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const SectionHeader = ({ title, hint, actionLabel, onAction, theme, textStyles }: SectionHeaderProps) => (
-	<View style={styles.sectionHeader}>
-		<View style={{ flex: 1 }}>
-			<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>{title}</Text>
-			{hint && <Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>{hint}</Text>}
-		</View>
-		{actionLabel && onAction && (
-			<Pressable onPress={onAction} hitSlop={8}>
-				<Text style={[textStyles.caption, { color: theme.colors.primary, fontWeight: '600' }]}>
-					{actionLabel} ›
-				</Text>
-			</Pressable>
-		)}
-	</View>
-)
 
 /**
  * Marketplace block of the Store screen: horizontal shelf of approved-store
@@ -42,18 +16,16 @@ const SectionHeader = ({ title, hint, actionLabel, onAction, theme, textStyles }
  * while there aren't enough stores for at least two columns, so a short slice
  * never leaves a half-empty grid. Comes with a
  * "Ver todas" action into the MarketStores index. Presentational only: data
- * and theme arrive via props from Store.jsx. Hidden while the slice is empty
+ * arrives via props from Store.tsx. Hidden while the slice is empty
  * (rollout: few stores approved yet).
  */
 type Props = {
 	marketStores: MarketShop[]
-	theme: Theme
-	textStyles: TextStyles
 	navigation: StoreNavigation
 }
 
 const TILE_WIDTH = 168
-const TILE_GAP = 10
+const TILE_GAP = 12
 /** Pro Max / Ultra class phones (iPhone Pro Max ≈ 932–956 dp, big Androids ≈ 915). */
 const TALL_SCREEN_MIN_HEIGHT = 900
 
@@ -71,7 +43,7 @@ const toColumns = <T,>(items: T[], rows: number): T[][] => {
 	return columns
 }
 
-const StoreMarketSection = ({ marketStores, theme, textStyles, navigation }: Props) => {
+const StoreMarketSection = ({ marketStores, navigation }: Props) => {
 
 	const { t } = useTranslation()
 	const { height } = useWindowDimensions()
@@ -82,13 +54,12 @@ const StoreMarketSection = ({ marketStores, theme, textStyles, navigation }: Pro
 
 	return (
 		<View style={styles.section}>
-			<SectionHeader
+			<QPSectionHeader
 				title={t('store.landing.departments.stores.title')}
 				hint={t('store.landing.departments.stores.subtitle')}
-				actionLabel={t('common.actions.seeAll')}
-				onAction={() => navigation.navigate(ROUTES.MARKET_STORES)}
-				theme={theme}
-				textStyles={textStyles}
+				subtitle={t('common.actions.seeAll')}
+				onPress={() => navigation.navigate(ROUTES.MARKET_STORES)}
+				style={styles.sectionHeader}
 			/>
 			<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
 				{columns.map(column => (
@@ -109,11 +80,7 @@ const StoreMarketSection = ({ marketStores, theme, textStyles, navigation }: Pro
 
 const styles = StyleSheet.create({
 	section: { marginBottom: 24 },
-	sectionHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		marginBottom: 10,
-	},
+	sectionHeader: { marginBottom: 12 },
 	shelf: { gap: TILE_GAP, paddingRight: TILE_GAP },
 	column: { width: TILE_WIDTH, gap: TILE_GAP },
 })

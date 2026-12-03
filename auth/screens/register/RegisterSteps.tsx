@@ -12,6 +12,7 @@ import type { EntryAnimationsValues, LayoutAnimation } from 'react-native-reanim
 
 // Theme
 import type { Theme } from '../../../theme/ThemeContext'
+import { tint, toneInk } from '../../../theme/themeUtils'
 import type { TextStyles } from '../../../theme/themeUtils'
 
 // UI Particles
@@ -20,12 +21,14 @@ import QPButton from '../../../ui/particles/QPButton'
 import QPCodeInput from '../../../ui/particles/QPCodeInput'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPSplitButton from '../../../ui/particles/QPSplitButton'
+import { QPBulletList } from '../../../ui/particles/QPList'
 
 // Phone input (chip de país + input, compartido con Settings y recargas)
 import QPPhoneInput from '../../../ui/QPPhoneInput'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
+import type { IconName } from '../../../ui/icons/map'
 
 /**
  * `makeStepEnter(delay)` de `useStepTransitions` — se re-declara aquí (en vez de
@@ -50,6 +53,13 @@ type PasswordRuleItem = { ok: boolean, label: string }
 /** Clave del paso activo del wizard (valores de `STEPS` en Register). */
 export type StepKey = 'name' | 'email' | 'password' | 'emailPin' | 'phone' | 'phoneCode' | 'kyc' | 'push'
 
+// Icono de cabecera de los pasos de verificación: círculo de 64 con el tinte de marca
+const StepIcon = ({ icon, theme }: { icon: IconName, theme: Theme }) => (
+	<View style={[styles.iconCircle, { backgroundColor: tint(theme, 'primary') }]}>
+		<QPIcon name={icon} size={28} color={toneInk(theme, 'primary')} />
+	</View>
+)
+
 // Regla de contraseña con check animado
 const PasswordRule = ({ ok, label, theme }: PasswordRuleItem & { theme: Theme }) => {
 	const progress = useSharedValue(ok ? 1 : 0)
@@ -58,12 +68,12 @@ const PasswordRule = ({ ok, label, theme }: PasswordRuleItem & { theme: Theme })
 	}, [ok, progress])
 	const circleStyle = useAnimatedStyle(() => ({
 		backgroundColor: interpolateColor(progress.value, [0, 1], ['transparent', theme.colors.successFill]),
-		borderColor: interpolateColor(progress.value, [0, 1], [theme.colors.border, theme.colors.successFill]),
+		borderColor: interpolateColor(progress.value, [0, 1], [theme.colors.lineStrong, theme.colors.successFill]),
 	}))
 	return (
 		<View style={styles.ruleRow}>
 			<Animated.View style={[styles.ruleCircle, circleStyle]}>
-				{ok && <FontAwesome6 name="check" size={10} color={theme.colors.successFillText} iconStyle="solid" />}
+				{ok && <QPIcon name="check" size={10} color={theme.colors.successFillText} />}
 			</Animated.View>
 			<Text style={{ color: ok ? theme.colors.primaryText : theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }}>
 				{label}
@@ -122,7 +132,7 @@ export const NameStep = ({ theme, textStyles, makeStepEnter, name, lastname, set
 			<Animated.View entering={makeStepEnter(170)} style={styles.loginLink}>
 				<Text style={{ textAlign: 'center', color: theme.colors.primaryText }}>
 					{t('auth.register.name.haveAccount')}{' '}
-					<Text style={{ color: theme.colors.primary }} onPress={onLogin}>
+					<Text style={{ color: theme.colors.primaryInk }} onPress={onLogin}>
 						{t('auth.register.name.logIn')}
 					</Text>
 				</Text>
@@ -177,7 +187,7 @@ export const EmailStep = ({ theme, textStyles, makeStepEnter, email, invite, set
 					/>
 				) : (
 					<QPPressable variant="opacity" onPress={onShowInvite} style={styles.inviteLink}>
-						<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>
+						<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>
 							{t('auth.register.email.haveInvite')}
 						</Text>
 					</QPPressable>
@@ -239,9 +249,7 @@ export const EmailPinStep = ({ theme, textStyles, makeStepEnter, email, emailPin
 	return (
 		<View key="step-emailPin" style={styles.stepContainer}>
 			<Animated.View entering={makeStepEnter(0)} style={styles.iconBlock}>
-				<View style={[styles.iconCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-					<FontAwesome6 name="envelope-open-text" size={34} color={theme.colors.primary} iconStyle="solid" />
-				</View>
+				<StepIcon icon="envelope-open-text" theme={theme} />
 			</Animated.View>
 			<Animated.View entering={makeStepEnter(50)}>
 				<Text style={[textStyles.h1, styles.centeredText]}>{t('auth.register.emailPin.title')}</Text>
@@ -291,7 +299,7 @@ export const PhoneStep = ({ theme, textStyles, makeStepEnter, country, phone, se
 				/>
 			</Animated.View>
 			<Animated.View entering={makeStepEnter(170)} style={styles.infoRow}>
-				<FontAwesome6 name="paper-plane" size={14} color={theme.colors.primary} iconStyle="solid" />
+				<QPIcon name="paper-plane" size={14} color={theme.colors.primaryInk} />
 				<Text style={{ flex: 1, color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }}>
 					{t('auth.register.phone.channelHint')}
 				</Text>
@@ -315,9 +323,7 @@ export const PhoneCodeStep = ({ theme, textStyles, makeStepEnter, dialCode, phon
 	return (
 		<View key="step-phoneCode" style={styles.stepContainer}>
 			<Animated.View entering={makeStepEnter(0)} style={styles.iconBlock}>
-				<View style={[styles.iconCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-					<FontAwesome6 name="paper-plane" size={32} color={theme.colors.primary} iconStyle="solid" />
-				</View>
+				<StepIcon icon="paper-plane" theme={theme} />
 			</Animated.View>
 			<Animated.View entering={makeStepEnter(50)}>
 				<Text style={[textStyles.h1, styles.centeredText]}>{t('auth.register.phoneCode.title')}</Text>
@@ -342,9 +348,7 @@ export const KycStep = ({ theme, textStyles, makeStepEnter, kycOpened }: StepBas
 	return (
 		<View key="step-kyc" style={styles.stepContainer}>
 			<Animated.View entering={makeStepEnter(0)} style={styles.iconBlock}>
-				<View style={[styles.iconCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-					<FontAwesome6 name="shield-halved" size={34} color={theme.colors.primary} iconStyle="solid" />
-				</View>
+				<StepIcon icon="shield-halved" theme={theme} />
 			</Animated.View>
 			<Animated.View entering={makeStepEnter(50)}>
 				<Text style={[textStyles.h1, styles.centeredText]}>{t('auth.register.kyc.title')}</Text>
@@ -358,14 +362,7 @@ export const KycStep = ({ theme, textStyles, makeStepEnter, kycOpened }: StepBas
 			</Animated.View>
 			{!kycOpened && (
 				<Animated.View entering={makeStepEnter(160)} style={styles.kycBenefits}>
-					{[t('auth.register.kyc.benefits.p2pSavings'), t('auth.register.kyc.benefits.higherLimits'), t('auth.register.kyc.benefits.instantWithdrawals')].map((benefit) => (
-						<View key={benefit} style={styles.ruleRow}>
-							<FontAwesome6 name="circle-check" size={16} color={theme.colors.successText} iconStyle="solid" />
-							<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }}>
-								{benefit}
-							</Text>
-						</View>
-					))}
+					<QPBulletList icon="circle-check" items={[t('auth.register.kyc.benefits.p2pSavings'), t('auth.register.kyc.benefits.higherLimits'), t('auth.register.kyc.benefits.instantWithdrawals')]} />
 				</Animated.View>
 			)}
 		</View>
@@ -378,9 +375,7 @@ export const PushStep = ({ theme, textStyles, makeStepEnter }: StepBaseProps) =>
 	return (
 		<View key="step-push" style={styles.stepContainer}>
 			<Animated.View entering={makeStepEnter(0)} style={styles.iconBlock}>
-				<View style={[styles.iconCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-					<FontAwesome6 name="bell" size={34} color={theme.colors.primary} iconStyle="solid" />
-				</View>
+				<StepIcon icon="bell" theme={theme} />
 			</Animated.View>
 			<Animated.View entering={makeStepEnter(50)}>
 				<Text style={[textStyles.h1, styles.centeredText]}>{t('auth.register.push.title')}</Text>
@@ -497,8 +492,7 @@ export const StepActions = ({
 						title={resendDisabled ? countdownLabel : t('auth.register.actions.resendCode')}
 						onPress={() => onSendPhoneCode(true)}
 						disabled={resendDisabled}
-						style={{ backgroundColor: theme.colors.surface }}
-						textStyle={{ color: theme.colors.primaryText }}
+						variant="secondary"
 					/>
 					<QPPressable variant="opacity" onPress={onSkipPhone} style={styles.skipLink}>
 						<Text style={skipLinkText}>{t('auth.register.actions.skipForNow')}</Text>
@@ -536,12 +530,12 @@ const styles = StyleSheet.create({
 	},
 	rulesBlock: {
 		marginTop: 16,
-		gap: 10,
+		gap: 12,
 	},
 	ruleRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 10,
+		gap: 12,
 	},
 	ruleCircle: {
 		width: 18,
@@ -557,13 +551,11 @@ const styles = StyleSheet.create({
 	},
 	kycBenefits: {
 		marginTop: 24,
-		gap: 12,
-		alignSelf: 'center',
 	},
 	iconCircle: {
-		width: 80,
-		height: 80,
-		borderRadius: 40,
+		width: 64,
+		height: 64,
+		borderRadius: 32,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
@@ -572,7 +564,7 @@ const styles = StyleSheet.create({
 	},
 	inviteLink: {
 		alignSelf: 'flex-start',
-		paddingVertical: 10,
+		paddingVertical: 12,
 		paddingHorizontal: 4,
 	},
 	skipLink: {
@@ -581,7 +573,7 @@ const styles = StyleSheet.create({
 	},
 	legalText: {
 		textAlign: 'center',
-		paddingHorizontal: 10,
+		paddingHorizontal: 12,
 	},
 	loginLink: {
 		marginTop: 24,

@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View, ScrollView } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles, hexToRgba } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
 
 // Settings Context
 import { useSettings } from '../../../settings/SettingsContext'
@@ -16,13 +17,13 @@ import SettingsChoiceCard from './SettingsChoiceCard'
 // idénticos en ambos bundles a propósito: cada idioma se muestra en sí mismo,
 // como en los ajustes del sistema.
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 import type { Settings } from '../../../settings/settingsConstants'
 
 /** Preferencia persistida: 'auto' + los idiomas soportados por el bundle. */
 type LanguagePreference = Settings['language']['currentLanguage']
 
-type LanguageOptionDef = { id: LanguagePreference, icon: FontAwesome6SolidIconName }
+type LanguageOptionDef = { id: LanguagePreference, icon: IconName }
 
 const languageOptions: LanguageOptionDef[] = [
 	{ id: 'auto', icon: 'wand-magic-sparkles' },
@@ -61,7 +62,7 @@ const Language = () => {
 				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('settings.language.subtitle')}</Text>
 			</View>
 
-			<Text style={[textStyles.h4, { color: theme.colors.secondaryText, marginBottom: 8, paddingHorizontal: 2 }]}>{t('settings.language.sectionLabel')}</Text>
+			<QPSectionHeader title={t('settings.language.sectionLabel')} style={styles.sectionHeader} />
 			<View style={styles.optionsContainer}>
 				{languageOptions.map((option) => (
 					<SettingsChoiceCard
@@ -75,12 +76,7 @@ const Language = () => {
 				))}
 			</View>
 
-			<View style={[styles.infoBox, { backgroundColor: hexToRgba(theme.colors.primary, 0.05), borderColor: hexToRgba(theme.colors.primary, 0.1) }]}>
-				<FontAwesome6 name="circle-info" size={16} color={theme.colors.secondaryText} iconStyle="solid" />
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginLeft: 8 }]}>
-					{t('settings.language.appliedImmediately')}
-				</Text>
-			</View>
+			<QPNotice tone="info" size="sm" style={styles.notice}>{t('settings.language.appliedImmediately')}</QPNotice>
 
 		</ScrollView>
 	)
@@ -94,12 +90,10 @@ const styles = StyleSheet.create({
 		gap: 12,
 		marginBottom: 12,
 	},
-	infoBox: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		padding: 12,
-		borderRadius: 8,
-		borderWidth: 1,
+	sectionHeader: {
+		marginBottom: 8,
+	},
+	notice: {
 		marginBottom: 24,
 	},
 })

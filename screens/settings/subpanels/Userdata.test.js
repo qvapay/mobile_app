@@ -20,7 +20,6 @@ jest.mock('../../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../../ui/QPModalCard', () => 'QPModalCard')
 jest.mock('../../../ui/OptionPickerModal', () => 'OptionPickerModal')
 jest.mock('../../../ui/AddressAutocomplete', () => 'AddressAutocomplete')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('lottie-react-native', () => 'LottieView')
 jest.mock('react-native/Libraries/Modal/Modal', () => ({ __esModule: true, default: 'Modal' }))
 // El useFocusEffect de React Navigation corre al enfocar la pantalla (el paquete real es

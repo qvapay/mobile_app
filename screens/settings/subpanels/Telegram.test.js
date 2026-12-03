@@ -14,7 +14,6 @@ let mockPull
 jest.mock('../../../hooks/usePullRefresh', () => (refresh) => { mockPull = refresh; return null })
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../ui/particles/QPLoader', () => 'QPLoader')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 jest.mock('../../../api/userApi', () => ({ userApi: { getTelegramVerificationLink: jest.fn(), removeTelegram: jest.fn() } }))
 

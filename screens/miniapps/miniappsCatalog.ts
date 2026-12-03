@@ -1,5 +1,7 @@
 import { mediaUrl } from '../../helpers/mediaUrl'
 import type { MiniApp } from '../../types/domain'
+import type { IconName } from '../../ui/icons/map'
+import type { Tone } from '../../theme/themeUtils'
 
 /**
  * Lógica PURA del catálogo de mini-apps (sin react-native: se testea en node).
@@ -9,16 +11,16 @@ import type { MiniApp } from '../../types/domain'
 export const MINIAPP_CATEGORIES = ['shopping', 'games', 'finance', 'services', 'social', 'tools', 'other'] as const
 export type MiniAppCategory = typeof MINIAPP_CATEGORIES[number]
 
-/** Icono (FontAwesome6 solid) y color de acento de cada categoría. */
+/** Icono y tono del tema de cada categoría (el tinte de su etiqueta y su icono). */
 export const CATEGORY_META = {
-	shopping: { icon: 'bag-shopping', color: '#F59E0B' },
-	games: { icon: 'gamepad', color: '#8B5CF6' },
-	finance: { icon: 'coins', color: '#10B981' },
-	services: { icon: 'bell-concierge', color: '#3B82F6' },
-	social: { icon: 'user-group', color: '#EC4899' },
-	tools: { icon: 'screwdriver-wrench', color: '#64748B' },
-	other: { icon: 'shapes', color: '#6759EF' },
-} as const satisfies Record<MiniAppCategory, { icon: string, color: string }>
+	shopping: { icon: 'bag-shopping', tone: 'warning' },
+	games: { icon: 'gamepad', tone: 'primary' },
+	finance: { icon: 'coins', tone: 'success' },
+	services: { icon: 'bell-concierge', tone: 'info' },
+	social: { icon: 'user-group', tone: 'primary' },
+	tools: { icon: 'screwdriver-wrench', tone: 'neutral' },
+	other: { icon: 'shapes', tone: 'neutral' },
+} as const satisfies Record<MiniAppCategory, { icon: IconName, tone: Tone }>
 
 /** El buscador solo aparece cuando hay apps suficientes para necesitarlo. */
 export const SEARCH_MIN_APPS = 7

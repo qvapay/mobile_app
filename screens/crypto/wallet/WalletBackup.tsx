@@ -2,11 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -19,6 +18,7 @@ import type { QuizQuestion } from '../../../wallet/seed'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPNotice from '../../../ui/particles/QPNotice'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPLoader from '../../../ui/particles/QPLoader'
 import WalletAuthModal from './components/WalletAuthModal'
@@ -39,12 +39,11 @@ const WalletBackup = ({ navigation }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
-	const textStyles = createTextStyles(theme)
-	const containerStyles = createContainerStyles(theme)
+	const textStyles = useTextStyles(theme)
+	const containerStyles = useContainerStyles(theme)
 
 	// Interlineado derivado del tipo (h5 = fontSize.md) para que escale con el
 	// ajuste de tamaño de fuente; la caja del icono usa el mismo alto.
-	const warnLineHeight = Math.round(theme.typography.fontSize.md * 1.35)
 
 	const { hasWallet, isBackedUp, createWallet, revealMnemonic, markBackedUp } = useWallet()
 	const { isAuthenticated } = useAuth()
@@ -128,12 +127,7 @@ const WalletBackup = ({ navigation }: Props) => {
 			{!question ? (
 				<>
 					<Text style={textStyles.h1}>{t('crypto.wallet.backup.title')}</Text>
-					<View style={[styles.warning, { backgroundColor: theme.colors.danger + '12' }]}>
-						<View style={[styles.warningIcon, { height: warnLineHeight }]}>
-							<FontAwesome6 name="triangle-exclamation" size={16} color={theme.colors.danger} iconStyle="solid" />
-						</View>
-						<Text style={[textStyles.h5, styles.warningText, { lineHeight: warnLineHeight, color: theme.colors.primaryText }]}>{t('crypto.wallet.backup.warning')}</Text>
-					</View>
+					<QPNotice tone="danger" icon="triangle-exclamation">{t('crypto.wallet.backup.warning')}</QPNotice>
 
 					<QPSecureView style={styles.grid}>
 						{words.map((word, index) => (
@@ -170,19 +164,14 @@ const WalletBackup = ({ navigation }: Props) => {
 }
 
 const wordBorder = (theme: ReturnType<typeof useTheme>['theme']) =>
-	!theme.isDark ? { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border } : null
+	!theme.isDark ? { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: theme.colors.line } : null
 
 const styles = StyleSheet.create({
 	loading: { alignItems: 'center', justifyContent: 'center' },
-	content: { gap: 14, paddingBottom: 40 },
-	warning: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	// Caja fija centrada en la PRIMERA línea: sin ella el glifo se alinea con el
-	// alto del bloque de texto y queda flotando respecto al renglón.
-	warningIcon: { width: 20, alignItems: 'center', justifyContent: 'center' },
-	warningText: { flex: 1 },
+	content: { gap: 16, paddingBottom: 40 },
 	grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-	wordChip: { flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, flexBasis: '31%', flexGrow: 1 },
-	options: { gap: 10, marginTop: 10 },
+	wordChip: { flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, flexBasis: '31%', flexGrow: 1 },
+	options: { gap: 8, marginTop: 8 },
 	option: { borderRadius: 12, padding: 16, alignItems: 'center' },
 	progress: { textAlign: 'center', marginTop: 6 },
 })

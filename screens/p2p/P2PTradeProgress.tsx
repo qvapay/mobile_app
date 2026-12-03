@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from "react-native"
 import { SurfaceHost } from "../../ui/SurfaceContext"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
 
 import QPCoin from "../../ui/particles/QPCoin"
 import QPInput from "../../ui/particles/QPInput"
+import QPNotice from "../../ui/particles/QPNotice"
+import QPKeyValueRow from "../../ui/particles/QPKeyValueRow"
+import { tint, toneFill, toneInk } from "../../theme/themeUtils"
 
 import { offerRate } from "./p2pFlexible"
 import { formatRate, formatUsd } from "./p2pOfferCard"
@@ -37,20 +40,6 @@ type P2PTradeProgressProps = {
 	containerStyles: ContainerStyles
 }
 
-type SummaryRowProps = {
-	label: string
-	children: ReactNode
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const SummaryRow = ({ label, children, theme, textStyles }: SummaryRowProps) => (
-	<View style={styles.summaryRow}>
-		<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{label}</Text>
-		<View style={styles.summaryValue}>{children}</View>
-	</View>
-)
-
 type StepDotProps = {
 	state: TradeStepState
 	position: number
@@ -58,17 +47,22 @@ type StepDotProps = {
 	textStyles: TextStyles
 }
 
+/**
+ * Punto de la línea de tiempo: hecho = tinte verde con su anillo y check en tinta, activo =
+ * relleno de marca con el número, pendiente = contorno `lineStrong`.
+ */
 const StepDot = ({ state, position, theme, textStyles }: StepDotProps) => (
 	<View style={[
 		styles.stepDot,
-		state === "done" && { backgroundColor: theme.colors.successFill },
-		state === "active" && { backgroundColor: theme.colors.primary },
-		state === "pending" && { borderWidth: 1.5, borderColor: theme.colors.border },
+		{ borderRadius: theme.borderRadius.full },
+		state === "done" && { backgroundColor: tint(theme, "success"), borderColor: tint(theme, "success", "ring") },
+		state === "active" && { backgroundColor: toneFill(theme, "primary"), borderColor: toneFill(theme, "primary") },
+		state === "pending" && { borderColor: theme.colors.lineStrong },
 	]}>
 		{state === "done" ? (
-			<FontAwesome6 name="check" size={10} color={theme.colors.successFillText} iconStyle="solid" />
+			<QPIcon name="check" size={12} color={toneInk(theme, "success")} />
 		) : (
-			<Text style={[textStyles.h7, { color: state === "active" ? theme.colors.almostWhite : theme.colors.secondaryText }]}>{position}</Text>
+			<Text style={[textStyles.h7, { color: state === "active" ? theme.colors.buttonText : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontVariant: ["tabular-nums"] }]}>{position}</Text>
 		)}
 	</View>
 )
@@ -119,7 +113,7 @@ const P2PTradeProgress = ({ p2p, status, isPayer, isReceiver, counterparty, canM
 		? (completed ? t('p2p.tradeProgress.summary.received') : t('p2p.tradeProgress.summary.receive'))
 		: (completed ? t('p2p.tradeProgress.summary.released') : t('p2p.tradeProgress.summary.release'))
 
-	const valueStyle = [textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]
+	const valueStyle = [textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontVariant: ["tabular-nums" as const] }]
 
 	return (
 		<View style={[containerStyles.card, styles.card]}>
@@ -127,30 +121,27 @@ const P2PTradeProgress = ({ p2p, status, isPayer, isReceiver, counterparty, canM
 
 				{/* La ventana expiró: único aviso que la card conserva (el timer vive en el header) */}
 				{windowExpired && (
-					<View style={styles.bannerRow}>
-						<FontAwesome6 name="hourglass-end" size={16} color={theme.colors.danger} iconStyle="solid" />
-						<Text style={[textStyles.h6, { color: theme.colors.danger, flex: 1, fontWeight: "600" }]}>
-							{t('p2p.tradeProgress.windowExpired')}
-						</Text>
-					</View>
+					<QPNotice tone="danger" icon="hourglass-end" size="sm" style={styles.banner}>
+						{t('p2p.tradeProgress.windowExpired')}
+					</QPNotice>
 				)}
 
 				{/* Lo que se mueve en el trato. La tasa viaja aquí porque esta card SUSTITUYE a la informativa */}
-				<SummaryRow label={railLabel} theme={theme} textStyles={textStyles}>
+				<QPKeyValueRow label={railLabel}>
 					<Text style={[valueStyle, styles.summaryAmount]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{p2p.receive}</Text>
 					<QPCoin coin={p2p.Coin?.logo} size={18} />
 					<Text style={[textStyles.h6, styles.summaryCoin, { color: theme.colors.secondaryText }]} numberOfLines={1}>{coinName}</Text>
-				</SummaryRow>
-				<SummaryRow label={balanceLabel} theme={theme} textStyles={textStyles}>
+				</QPKeyValueRow>
+				<QPKeyValueRow label={balanceLabel} last={rate == null}>
 					<Text style={valueStyle} numberOfLines={1}>${balance}</Text>
-				</SummaryRow>
+				</QPKeyValueRow>
 				{rate != null && (
-					<SummaryRow label={t('p2p.tradeProgress.summary.rate')} theme={theme} textStyles={textStyles}>
+					<QPKeyValueRow label={t('p2p.tradeProgress.summary.rate')} last>
 						<Text style={valueStyle} numberOfLines={1}>{formatRate(rate)}</Text>
-					</SummaryRow>
+					</QPKeyValueRow>
 				)}
 
-				<View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+				<View style={[styles.divider, { backgroundColor: theme.colors.line }]} />
 
 				{/* Línea de tiempo: el raíl se estira con el paso, incluido el input del activo */}
 				{steps.map((step, i) => {
@@ -159,7 +150,7 @@ const P2PTradeProgress = ({ p2p, status, isPayer, isReceiver, counterparty, canM
 						<View key={step.key} style={styles.step}>
 							<View style={styles.rail}>
 								<StepDot state={step.state} position={i + 1} theme={theme} textStyles={textStyles} />
-								{!last && <View style={[styles.railLine, { backgroundColor: step.state === "done" ? theme.colors.successText : theme.colors.border }]} />}
+								{!last && <View style={[styles.railLine, { backgroundColor: step.state === "done" ? toneFill(theme, "success") : theme.colors.line }]} />}
 							</View>
 							<View style={[styles.stepBody, !last && styles.stepBodySpaced]}>
 								<Text style={[textStyles.h6, { color: step.state === "pending" ? theme.colors.secondaryText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]}>
@@ -195,8 +186,8 @@ const P2PTradeProgress = ({ p2p, status, isPayer, isReceiver, counterparty, canM
 								{/* Safety line for the receiver while deciding to release */}
 								{step.key === "release" && status === "paid" && isReceiver && (
 									<View style={styles.safetyRow}>
-										<FontAwesome6 name="shield-halved" size={12} color={theme.colors.warning} iconStyle="solid" />
-										<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1 }]}>
+										<QPIcon name="shield-halved" size={14} color={theme.colors.warningText} />
+										<Text style={[textStyles.caption, { color: theme.colors.warningText, flex: 1 }]}>
 											{t('p2p.tradeProgress.safety')}
 										</Text>
 									</View>
@@ -214,22 +205,7 @@ const P2PTradeProgress = ({ p2p, status, isPayer, isReceiver, counterparty, canM
 const styles = StyleSheet.create({
 	card: {
 		marginVertical: 4,
-		paddingVertical: 12,
-		paddingHorizontal: 12,
-	},
-	summaryRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 12,
-		minHeight: 26,
-	},
-	summaryValue: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "flex-end",
-		gap: 6,
-		flexShrink: 1,
+		padding: 16,
 	},
 	summaryAmount: {
 		flexShrink: 1,
@@ -240,7 +216,7 @@ const styles = StyleSheet.create({
 	},
 	divider: {
 		height: StyleSheet.hairlineWidth,
-		marginVertical: 12,
+		marginBottom: 16,
 	},
 	step: {
 		flexDirection: "row",
@@ -253,13 +229,12 @@ const styles = StyleSheet.create({
 	railLine: {
 		flex: 1,
 		width: 2,
-		borderRadius: 1,
 		marginVertical: 4,
 	},
 	stepDot: {
 		width: 24,
 		height: 24,
-		borderRadius: 12,
+		borderWidth: 1.5,
 		alignItems: "center",
 		justifyContent: "center",
 	},
@@ -269,28 +244,25 @@ const styles = StyleSheet.create({
 		paddingTop: 2,
 	},
 	stepBodySpaced: {
-		paddingBottom: 18,
+		paddingBottom: 20,
 	},
-	bannerRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
+	banner: {
 		marginBottom: 12,
 	},
 	safetyRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 6,
-		marginTop: 6,
+		gap: 8,
+		marginTop: 8,
 	},
 	txIdBlock: {
 		marginTop: 8,
-		gap: 2,
+		gap: 4,
 	},
 	txIdRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 6,
+		gap: 8,
 	},
 	txIdField: {
 		flex: 1,

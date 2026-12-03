@@ -4,7 +4,7 @@ import type { PressableStateCallbackType } from 'react-native'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 import { useTheme } from '../theme/ThemeContext'
 
@@ -49,8 +49,9 @@ const QPKeypad = memo(({ onKey, extraKey = null, disabled = false, compact = fal
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 
-	// En claro las teclas translúcidas no se leen sobre blanco: se perfilan con el acento
-	const keyStyle = ({ pressed }: PressableStateCallbackType) => [styles.key, compact && styles.keyCompact, pressed && styles.keyPressed, !theme.isDark && { borderColor: theme.colors.primary, borderWidth: 0.3 }]
+	// En claro las teclas translúcidas no se leen sobre blanco: se perfilan con el contorno
+	// neutro de un control en reposo (`lineStrong`) y se hunden a `elevation` al pulsar
+	const keyStyle = ({ pressed }: PressableStateCallbackType) => [styles.key, compact && styles.keyCompact, pressed && styles.keyPressed, !theme.isDark && { borderColor: theme.colors.lineStrong }, !theme.isDark && pressed && { backgroundColor: theme.colors.elevation }]
 	const rowStyle = compact ? [styles.row, styles.rowCompact] : styles.row
 	const press = (key: string) => () => { tick(); onKey(key) }
 	const testID = (key: string) => (testIDPrefix ? `${testIDPrefix}-${key}` : undefined)
@@ -102,7 +103,7 @@ const QPKeypad = memo(({ onKey, extraKey = null, disabled = false, compact = fal
 					accessibilityHint={deleteHint}
 					disabled={disabled}
 				>
-					<FontAwesome6 name="delete-left" size={20} color={theme.colors.primaryText} style={styles.icon} iconStyle="solid" />
+					<QPIcon name="delete-left" size={20} color={theme.colors.primaryText} style={styles.icon} />
 				</Pressable>
 			</View>
 		</View>

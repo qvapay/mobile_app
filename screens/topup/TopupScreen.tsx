@@ -304,7 +304,7 @@ const TopupScreen = () => {
 			showsVerticalScrollIndicator={false}
 			keyboardShouldPersistTaps="handled"
 		>
-			<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 6, marginBottom: 18, lineHeight: scaleType(theme, 18) }]}>
+			<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.sm, marginBottom: theme.spacing.mdl, lineHeight: scaleType(theme, 18) }]}>
 				{t('topup.index.intro', { store: Platform.OS === 'ios' ? 'App Store' : 'Google Play' })}
 			</Text>
 
@@ -319,7 +319,7 @@ const TopupScreen = () => {
 			/>
 
 			<View style={styles.section}>
-				<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 10 }]}>
+				<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginBottom: theme.spacing.smd }]}>
 					{t('topup.index.selectAmount')}
 				</Text>
 				<View style={styles.cardsGrid}>
@@ -340,7 +340,6 @@ const TopupScreen = () => {
 
 			<QPButton
 				icon={Platform.OS === 'ios' ? 'apple' : 'google-play'}
-				iconStyle="brand"
 				iconColor={theme.colors.buttonText}
 				title={isPurchasing ? t('topup.index.processing') : (selectedPrice ? t('topup.index.buyButtonWithPrice', { price: selectedPrice }) : t('topup.index.buyButton'))}
 				onPress={handleBuy}
@@ -364,12 +363,12 @@ const TopupScreen = () => {
 
 const styles = StyleSheet.create({
 	section: {
-		marginBottom: 18,
+		marginBottom: 20,
 	},
 	cardsGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 10,
+		gap: 12,
 	},
 })
 

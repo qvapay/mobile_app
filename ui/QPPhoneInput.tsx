@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
@@ -56,9 +56,9 @@ const QPPhoneInput = ({ country, onChangeCountry, lockedCountry, valid, ...input
 	const countryData = countries.find(c => c.code === country)
 	const chipTextStyle = { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.medium }
 	// A juego con el QPInput de al lado: mismo relleno según el anfitrión y el mismo borde
-	// en reposo (1 pt constante: transparente en dark, `border` en light); la chip no se enfoca
+	// en reposo (1 pt constante: transparente en dark, `lineStrong` en light); la chip no se enfoca
 	const chipFill = useFieldFill()
-	const chipBorder = { borderWidth: 1, borderColor: theme.isDark ? 'transparent' : theme.colors.border }
+	const chipBorder = { borderWidth: 1, borderColor: theme.isDark ? 'transparent' : theme.colors.lineStrong }
 
 	return (
 		<>
@@ -74,7 +74,7 @@ const QPPhoneInput = ({ country, onChangeCountry, lockedCountry, valid, ...input
 						onPress={() => setShowPicker(true)}
 					>
 						<Text style={chipTextStyle}>{countryData?.dial_code || '+53'}</Text>
-						<FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />
 					</QPPressable>
 				)}
 
@@ -89,7 +89,7 @@ const QPPhoneInput = ({ country, onChangeCountry, lockedCountry, valid, ...input
 					/>
 					{valid && (
 						<View style={styles.validBadge} pointerEvents="none">
-							<FontAwesome6 name="circle-check" size={18} color={theme.colors.successText} iconStyle="solid" />
+							<QPIcon name="circle-check" size={18} color={theme.colors.successText} />
 						</View>
 					)}
 				</View>
@@ -120,11 +120,11 @@ const styles = StyleSheet.create({
 	chip: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 6,
-		// 50 del campo + el borde de 1 pt a cada lado del contenedor de QPInput
-		height: 52,
-		paddingHorizontal: 14,
-		borderRadius: 10,
+		gap: 8,
+		// Mismo alto que QPInput: 48 (`controlHeight.lg`), borde incluido
+		height: 48,
+		paddingHorizontal: 12,
+		borderRadius: 8,
 	},
 	inputWrap: {
 		flex: 1,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
 	},
 	validBadge: {
 		position: 'absolute',
-		right: 14,
+		right: 16,
 		top: 0,
 		bottom: 0,
 		justifyContent: 'center',

@@ -61,7 +61,7 @@ const MiniAppActionsSheet = ({ app, onClose }: MiniAppActionsSheetProps) => {
 				<View style={[containerStyles.modalCard, styles.card]} onStartShouldSetResponder={() => true} testID="miniapp-actions-sheet">
 					{shown ? (
 						<>
-							<View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
+							<View style={[styles.header, { borderBottomColor: theme.colors.line }]}>
 								<MiniAppIcon app={shown} size={40} />
 								<Text style={[textStyles.h4, styles.title, { color: theme.colors.primaryText }]} numberOfLines={1}>{shown.name}</Text>
 							</View>

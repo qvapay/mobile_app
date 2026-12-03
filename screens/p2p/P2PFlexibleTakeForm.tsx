@@ -61,7 +61,7 @@ const P2PFlexibleTakeForm = ({ offer, amount, setAmount, balance, hint = false, 
 				/>
 
 				{reason ? (
-					<Text style={[textStyles.h7, { color: theme.colors.danger, marginTop: 4 }]} testID="p2p-flexible-amount-error">
+					<Text style={[textStyles.h7, { color: theme.colors.dangerText, marginTop: 4 }]} testID="p2p-flexible-amount-error">
 						{t(`p2p.flexible.errors.${reason}`, { min: formatCents(bounds.minCents), max: formatCents(bounds.maxCents) })}
 					</Text>
 				) : quote != null ? (
@@ -74,7 +74,7 @@ const P2PFlexibleTakeForm = ({ offer, amount, setAmount, balance, hint = false, 
 
 				{/* Vender QUSD en una oferta de compra: la parte sale del saldo como garantía */}
 				{offer.type === 'buy' && (
-					<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginTop: 6 }]} testID="p2p-flexible-escrow">
+					<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginTop: 8 }]} testID="p2p-flexible-escrow">
 						{t('p2p.flexible.apply.escrowNote', { balance: balance.toFixed(2) })}
 					</Text>
 				)}

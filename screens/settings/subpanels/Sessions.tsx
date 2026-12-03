@@ -2,14 +2,15 @@ import { useMemo, useState } from 'react'
 import { View, Text, ScrollView, Pressable, ActivityIndicator, Alert, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import { toast } from 'sonner-native'
 
 import { useTheme } from '../../../theme/ThemeContext'
-import { useTextStyles, useContainerStyles } from '../../../theme/themeUtils'
+import { useTextStyles, useContainerStyles, surfaceCard, tint } from '../../../theme/themeUtils'
 import usePullRefresh from '../../../hooks/usePullRefresh'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPButton from '../../../ui/particles/QPButton'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import { timeAgo } from '../../../helpers'
 
 import { authApi } from '../../../api/authApi'
@@ -85,9 +86,7 @@ const Sessions = () => {
 				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('settings.sessions.subtitle')}</Text>
 
 				{isError && !data ? (
-					<Pressable onPress={() => refetch()} style={styles.retry} accessibilityRole="button">
-						<Text style={[textStyles.h6, { color: theme.colors.primary, textAlign: 'center' }]}>{t('settings.sessions.retry')}</Text>
-					</Pressable>
+					<QPEmptyState icon="laptop" title={t('settings.sessions.retry')} onRetry={() => refetch()} style={styles.retry} />
 				) : (
 					<View style={styles.list}>
 						{rows.map(row => {
@@ -100,20 +99,20 @@ const Sessions = () => {
 								<View
 									key={row.id}
 									style={[
+										surfaceCard(theme),
 										styles.row,
-										{ backgroundColor: row.isCurrent ? theme.colors.primary + '14' : theme.colors.surface },
-										!theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: row.isCurrent ? theme.colors.primary + '4D' : theme.colors.border },
+										row.isCurrent && { backgroundColor: tint(theme, 'primary'), borderColor: tint(theme, 'primary', 'ring') },
 									]}
 								>
-									<View style={[styles.icon, { backgroundColor: row.isCurrent ? theme.colors.primary + '26' : theme.colors.background }]}>
-										<FontAwesome6 name={row.device === 'phone' ? 'mobile-screen-button' : 'laptop'} size={16} color={row.isCurrent ? theme.colors.primary : theme.colors.secondaryText} iconStyle="solid" />
+									<View style={[styles.icon, { backgroundColor: row.isCurrent ? tint(theme, 'primary', 'ring') : tint(theme, 'neutral') }]}>
+										<QPIcon name={row.device === 'phone' ? 'mobile-screen-button' : 'laptop'} size={16} color={row.isCurrent ? theme.colors.primaryInk : theme.colors.secondaryText} />
 									</View>
 									<View style={styles.info}>
 										<Text style={[textStyles.body, { fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={2}>{name}</Text>
 										{row.isCurrent && (
 											<View style={styles.currentTag}>
-												<FontAwesome6 name="circle-check" size={11} color={theme.colors.primary} iconStyle="solid" />
-												<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }]}>{t('settings.sessions.current')}</Text>
+												<QPIcon name="circle-check" size={12} color={theme.colors.primaryInk} />
+												<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }]}>{t('settings.sessions.current')}</Text>
 											</View>
 										)}
 										{!!meta && <Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]} numberOfLines={2}>{meta}</Text>}
@@ -121,8 +120,8 @@ const Sessions = () => {
 									{!row.isCurrent && (
 										<Pressable onPress={() => closeSession(row)} hitSlop={10} disabled={busy} accessibilityRole="button" accessibilityLabel={t('settings.sessions.closeA11y', { name })}>
 											{closing === row.id
-												? <ActivityIndicator size="small" color={theme.colors.danger} />
-												: <Text style={[textStyles.h6, { color: busy ? theme.colors.tertiaryText : theme.colors.danger }]}>{t('settings.sessions.close')}</Text>}
+												? <ActivityIndicator size="small" color={theme.colors.dangerText} />
+												: <Text style={[textStyles.h6, { color: busy ? theme.colors.tertiaryText : theme.colors.dangerText }]}>{t('settings.sessions.close')}</Text>}
 										</Pressable>
 									)}
 								</View>
@@ -137,7 +136,7 @@ const Sessions = () => {
 
 			{others.length > 0 && (
 				<View style={containerStyles.bottomButtonContainer}>
-					<QPButton title={t('settings.sessions.closeOthers')} onPress={closeOthers} loading={closingOthers} disabled={busy} danger outlined />
+					<QPButton title={t('settings.sessions.closeOthers')} onPress={closeOthers} loading={closingOthers} disabled={busy} variant="dangerOutline" />
 				</View>
 			)}
 		</View>
@@ -145,9 +144,9 @@ const Sessions = () => {
 }
 
 const styles = StyleSheet.create({
-	retry: { marginTop: 24, alignItems: 'center' },
+	retry: { marginTop: 24 },
 	list: { marginTop: 16 },
-	row: { borderRadius: 12, borderCurve: 'continuous', padding: 14, marginBottom: 8, flexDirection: 'row', alignItems: 'center' },
+	row: { padding: 16, marginBottom: 8, flexDirection: 'row', alignItems: 'center' },
 	icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 	info: { flex: 1, marginLeft: 12, marginRight: 8, gap: 2 },
 	currentTag: { flexDirection: 'row', alignItems: 'center', gap: 4 },

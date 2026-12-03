@@ -47,7 +47,6 @@ jest.mock('../../api/client', () => {
 	return { __esModule: true, default: client, apiClient: client }
 })
 jest.mock('../../hooks/useTransactionSSE', () => jest.fn())
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 // Modal OFAC como host: el gate y la consulta /user/cip corren de verdad
 jest.mock('../../ui/OfacAttestationModal', () => 'OfacAttestationModal')

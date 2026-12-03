@@ -4,12 +4,13 @@
  * icon/particle collaborators mocked.
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../ui/particles/QPPressable', () => {
 	const { Pressable } = require('react-native')
 	return Pressable
 })
 jest.mock('../../helpers', () => ({ timeAgo: () => 'hace 5 min' }))
+// El aviso del sistema de diseño lee el tema del contexto: aquí no hay provider
+jest.mock('../../ui/particles/QPNotice', () => 'QPNotice')
 jest.mock('../../ui/SurfaceContext', () => ({ SurfaceHost: ({ children }) => children, useFieldFill: () => '#000000' }))
 
 import React from 'react'

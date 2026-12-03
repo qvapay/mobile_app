@@ -3,20 +3,23 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint } from '../../../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import { QPBulletList } from '../../../ui/particles/QPList'
 
 // Los text son claves de i18n resueltas en render (constante de módulo)
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 
-/** Consecuencias listadas antes de borrar: icono FA6 + clave i18n. */
-type Consequence = { icon: FontAwesome6SolidIconName, text: string }
+/** Consecuencias listadas antes de borrar: icono + clave i18n. */
+type Consequence = { icon: IconName, text: string }
 
 const CONSEQUENCES: Consequence[] = [
 	{
@@ -60,43 +63,26 @@ const DeleteAccount = () => {
 				</Text>
 
 				{/* Warning icon */}
-				<View style={{ alignItems: 'center', paddingVertical: 30 }}>
+				<View style={{ alignItems: 'center', paddingVertical: theme.spacing.xl }}>
 					<View style={{
-						width: 100,
-						height: 100,
-						borderRadius: 50,
+						width: 64,
+						height: 64,
+						borderRadius: 32,
 						alignItems: 'center',
 						justifyContent: 'center',
-						backgroundColor: theme.colors.danger + '20',
+						backgroundColor: tint(theme, 'danger'),
 					}}>
-						<FontAwesome6 name="triangle-exclamation" size={48} color={theme.colors.danger} iconStyle="solid" />
+						<QPIcon name="triangle-exclamation" size={28} color={theme.colors.dangerText} />
 					</View>
 				</View>
 
 				{/* Consequences */}
-				<View style={[containerStyles.card, { marginBottom: 16 }]}>
-					<Text style={[textStyles.h4, { marginBottom: 16 }]}>
-						{t('settings.deleteAccount.consequencesTitle')}
-					</Text>
-					{CONSEQUENCES.map((item, index) => (
-						<View key={item.text} style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: index < CONSEQUENCES.length - 1 ? 14 : 0 }}>
-							<FontAwesome6 name={item.icon} size={16} color={theme.colors.danger} iconStyle="solid" />
-							<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-								{t(item.text)}
-							</Text>
-						</View>
-					))}
-				</View>
+				<QPCard title={t('settings.deleteAccount.consequencesTitle')} style={{ marginBottom: theme.spacing.md }}>
+					<QPBulletList tone="danger" items={CONSEQUENCES.map(item => ({ icon: item.icon, title: t(item.text) }))} />
+				</QPCard>
 
 				{/* Support info */}
-				<View style={containerStyles.card}>
-					<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-						<FontAwesome6 name="headset" size={16} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-							{t('settings.deleteAccount.supportInfo')}
-						</Text>
-					</View>
-				</View>
+				<QPNotice tone="info" icon="headset">{t('settings.deleteAccount.supportInfo')}</QPNotice>
 
 			</ScrollView>
 
@@ -104,8 +90,7 @@ const DeleteAccount = () => {
 				<QPButton
 					title={t('settings.deleteAccount.contactSupport')}
 					onPress={handleOpenSupport}
-					style={{ backgroundColor: theme.colors.danger }}
-					textStyle={{ color: theme.colors.almostWhite }}
+					variant="danger"
 				/>
 			</View>
 		</View>

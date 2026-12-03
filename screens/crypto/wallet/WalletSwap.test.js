@@ -45,7 +45,6 @@ jest.mock('../../../hooks/useCipGate', () => ({ __esModule: true, default: () =>
 jest.mock('../../../ui/CipRequiredNotice', () => 'CipRequiredNotice')
 jest.mock('../../transaction/PinConfirmStep', () => 'PinConfirmStep')
 jest.mock('sonner-native', () => ({ toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn() }) }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { TextInput } from 'react-native'

@@ -1,12 +1,11 @@
-import { View, Text, Modal, Pressable, ScrollView, StyleSheet } from 'react-native'
-import QPModalCard from '../../ui/QPModalCard'
+import { View, Text, ScrollView, StyleSheet } from 'react-native'
+import QPDialog from '../../ui/QPDialog'
 import { useTranslation } from 'react-i18next'
 
 import QPInput from '../../ui/particles/QPInput'
+import QPChip from '../../ui/particles/QPChip'
 import QPSplitButton from '../../ui/particles/QPSplitButton'
-import { createContainerStyles } from '../../theme/themeUtils'
 import { sanitizeAmountInput } from '../../helpers/amountInput'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
@@ -83,22 +82,6 @@ type PeriodRange = { date_from: string, date_to: string }
  */
 type DraftFilters = Partial<Record<string, string | undefined>>
 
-type ChipProps = {
-	label: string
-	selected: boolean
-	onPress: () => void
-	theme: Theme
-}
-
-// Chip component
-const Chip = ({ label, selected, onPress, theme }: ChipProps) => (
-	<Pressable onPress={onPress} style={[styles.chip, selected ? { backgroundColor: theme.colors.primary } : { backgroundColor: 'transparent', borderWidth: 1, borderColor: theme.colors.border }]}>
-		<Text style={[styles.chipText, { color: selected ? '#FFFFFF' : theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>
-			{label}
-		</Text>
-	</Pressable>
-)
-
 type TransactionFilterModalProps = {
 	visible: boolean
 	draftFilters: DraftFilters
@@ -120,7 +103,6 @@ type TransactionFilterModalProps = {
 const TransactionFilterModal = ({ visible, draftFilters, draftPeriod, onUpdateDraft, onSetPeriod, onClearPeriod, onClear, onApply, onClose, theme, textStyles, windowHeight }: TransactionFilterModalProps) => {
 
 	const { t } = useTranslation()
-	const containerStyles = createContainerStyles(theme)
 
 	// "Limpiar" solo existe cuando hay algo que limpiar — el slot se abre y
 	// cierra animado (mismo split-button del onboarding/registro).
@@ -130,31 +112,38 @@ const TransactionFilterModal = ({ visible, draftFilters, draftPeriod, onUpdateDr
 		Object.values(draftFilters || {}).some((v) => v !== undefined && v !== null && v !== '')
 
 	return (
-	<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-		<Pressable style={containerStyles.modalOverlay} onPress={onClose}>
-			<QPModalCard style={{ maxHeight: windowHeight * 0.75 }}>
-
-				{/* Header */}
-				<View style={styles.modalHeader}>
-					<FontAwesome6 name="filter" size={20} color={theme.colors.primary} iconStyle="solid" />
-					<Text style={[textStyles.h3, { flex: 1, marginLeft: 12 }]}>{t('transactions.filters.title')}</Text>
-					<Pressable onPress={onClose} hitSlop={12}>
-						<FontAwesome6 name="xmark" size={20} color={theme.colors.primaryText} iconStyle="solid" />
-					</Pressable>
-				</View>
-
+	<QPDialog
+		visible={visible}
+		onClose={onClose}
+		title={t('transactions.filters.title')}
+		align="left"
+		showClose
+		style={{ maxHeight: windowHeight * 0.75 }}
+		actions={
+			// "Limpiar" aparece animado con el primer filtro
+			<QPSplitButton
+				title={t('transactions.filters.apply')}
+				onPress={onApply}
+				showBack={hasActiveFilters}
+				onBack={onClear}
+				backLabel={t('transactions.filters.clear')}
+				backRatio={0.5}
+				backColor={theme.colors.elevation}
+				backTextColor={theme.colors.primaryText}
+			/>
+		}
+	>
 				<ScrollView showsVerticalScrollIndicator={false} bounces={false}>
 
 					{/* Status */}
 					<Text style={[textStyles.h6, styles.sectionLabel]}>{t('transactions.filters.sectionStatus')}</Text>
 					<View style={styles.chipRow}>
 						{STATUS_OPTIONS.map(opt => (
-							<Chip
+							<QPChip size="md"
 								key={opt.value}
 								label={t(opt.labelKey)}
 								selected={draftFilters.status === opt.value}
 								onPress={() => onUpdateDraft('status', draftFilters.status === opt.value ? undefined : opt.value)}
-								theme={theme}
 							/>
 						))}
 					</View>
@@ -175,7 +164,7 @@ const TransactionFilterModal = ({ visible, draftFilters, draftPeriod, onUpdateDr
 					<Text style={[textStyles.h6, styles.sectionLabel]}>{t('transactions.filters.sectionPeriod')}</Text>
 					<View style={styles.chipRow}>
 						{PERIOD_OPTIONS.map((opt, idx) => (
-							<Chip
+							<QPChip size="md"
 								key={opt.labelKey}
 								label={t(opt.labelKey)}
 								selected={draftPeriod === idx}
@@ -183,7 +172,6 @@ const TransactionFilterModal = ({ visible, draftFilters, draftPeriod, onUpdateDr
 									if (draftPeriod === idx) { onClearPeriod() }
 									else { onSetPeriod(idx, opt.getRange()) }
 								}}
-								theme={theme}
 							/>
 						))}
 					</View>
@@ -216,12 +204,11 @@ const TransactionFilterModal = ({ visible, draftFilters, draftPeriod, onUpdateDr
 					<Text style={[textStyles.h6, styles.sectionLabel]}>{t('transactions.filters.sectionSortBy')}</Text>
 					<View style={styles.chipRow}>
 						{SORT_FIELD_OPTIONS.map(opt => (
-							<Chip
+							<QPChip size="md"
 								key={opt.value}
 								label={t(opt.labelKey)}
 								selected={draftFilters.orderBy === opt.value}
 								onPress={() => onUpdateDraft('orderBy', draftFilters.orderBy === opt.value ? undefined : opt.value)}
-								theme={theme}
 							/>
 						))}
 					</View>
@@ -229,44 +216,21 @@ const TransactionFilterModal = ({ visible, draftFilters, draftPeriod, onUpdateDr
 					<Text style={[textStyles.h6, styles.sectionLabel]}>{t('transactions.filters.sectionSortDir')}</Text>
 					<View style={styles.chipRow}>
 						{SORT_DIR_OPTIONS.map(opt => (
-							<Chip
+							<QPChip size="md"
 								key={opt.value}
 								label={t(opt.labelKey)}
 								selected={draftFilters.order === opt.value}
 								onPress={() => onUpdateDraft('order', draftFilters.order === opt.value ? undefined : opt.value)}
-								theme={theme}
 							/>
 						))}
 					</View>
 
 				</ScrollView>
-
-				{/* Action buttons — "Limpiar" aparece animado con el primer filtro */}
-				<View style={styles.actions}>
-					<QPSplitButton
-						title={t('transactions.filters.apply')}
-						onPress={onApply}
-						showBack={hasActiveFilters}
-						onBack={onClear}
-						backLabel={t('transactions.filters.clear')}
-						backRatio={0.5}
-						backColor={theme.colors.elevation}
-						backTextColor={theme.colors.primaryText}
-					/>
-				</View>
-
-			</QPModalCard>
-		</Pressable>
-	</Modal>
+	</QPDialog>
 	)
 }
 
 const styles = StyleSheet.create({
-	modalHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		marginBottom: 8,
-	},
 	sectionLabel: {
 		marginTop: 16,
 		marginBottom: 8,
@@ -276,19 +240,9 @@ const styles = StyleSheet.create({
 		flexWrap: 'wrap',
 		gap: 8,
 	},
-	chip: {
-		paddingHorizontal: 16,
-		paddingVertical: 10,
-		borderRadius: 20,
-	},
-	chipText: {
-	},
 	amountRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-	},
-	actions: {
-		marginTop: 16,
 	},
 })
 

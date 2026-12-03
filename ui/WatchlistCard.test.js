@@ -9,7 +9,6 @@ jest.mock('../theme/ThemeContext', () => {
 })
 jest.mock('./particles/QPCoin', () => 'QPCoin')
 jest.mock('./Sparkline', () => 'Sparkline')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -43,7 +42,7 @@ test('positive change renders green with a + and caret-up', () => {
 	const tree = renderCard(makeCoin({ change: 2.35 }))
 	const out = JSON.stringify(tree.toJSON())
 	expect(out).toContain('+2.35%')
-	expect(tree.root.findByType('FontAwesome6').props.name).toBe('caret-up')
+	expect(tree.root.findByType('QPIcon').props.name).toBe('caret-up')
 	expect(tree.root.findByType('Sparkline').props.color).toBe('#7BFFB1')
 })
 
@@ -52,7 +51,7 @@ test('negative change renders red with caret-down and no plus sign', () => {
 	const out = JSON.stringify(tree.toJSON())
 	expect(out).toContain('-1.20%')
 	expect(out).not.toContain('+-')
-	expect(tree.root.findByType('FontAwesome6').props.name).toBe('caret-down')
+	expect(tree.root.findByType('QPIcon').props.name).toBe('caret-down')
 	expect(tree.root.findByType('Sparkline').props.color).toBe('#DB253E')
 })
 

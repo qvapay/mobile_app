@@ -9,11 +9,11 @@
  * entrada, la versión no enseña nada.
  */
 import { ROUTES } from '../routes'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../ui/icons/map'
 
 export type WhatsNewHero =
 	| { kind: 'lightning' }
-	| { kind: 'icon', icon: FontAwesome6SolidIconName, tint?: string }
+	| { kind: 'icon', icon: IconName, tint?: string }
 
 export type WhatsNewSlide = {
 	key: string

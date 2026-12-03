@@ -15,6 +15,7 @@ import type { RootStackParamList } from '../../types/navigation'
 import QPKeyboardView from '../../ui/QPKeyboardView'
 
 // UI Particles
+import QPNotice from '../../ui/particles/QPNotice'
 import QPButton from '../../ui/particles/QPButton'
 import QPInput from '../../ui/particles/QPInput'
 
@@ -92,15 +93,13 @@ const RecoverPasswordScreen = ({ navigation, route }: Props) => {
 					<QPButton
 						title={t('auth.recoverPassword.backToLogin')}
 						onPress={() => navigation.goBack()}
-						style={{ backgroundColor: theme.colors.primary, marginTop: 10 }}
-						textStyle={{ color: theme.colors.almostWhite }}
+						style={styles.backButton}
 					/>
 				) : (
 					<QPButton
 						title={t('auth.recoverPassword.submit')}
 						onPress={handleRestorePassword}
-						style={{ backgroundColor: theme.colors.danger }}
-						textStyle={{ color: theme.colors.almostWhite }}
+						variant="danger"
 						loading={isLoading}
 					/>
 				)
@@ -132,11 +131,7 @@ const RecoverPasswordScreen = ({ navigation, route }: Props) => {
 				) : null}
 
 				{successMessage ? (
-					<View style={[styles.successContainer, { backgroundColor: theme.colors.successFill + '20', borderColor: theme.colors.success }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.successText, textAlign: 'center' }]}>
-							{successMessage}
-						</Text>
-					</View>
+					<QPNotice tone="success" style={styles.successContainer}>{successMessage}</QPNotice>
 				) : null}
 
 			</View>
@@ -151,10 +146,10 @@ const styles = StyleSheet.create({
 		marginVertical: 20
 	},
 	successContainer: {
-		marginTop: 15,
-		padding: 15,
-		borderRadius: 10,
-		borderWidth: 1,
+		marginTop: 16,
+	},
+	backButton: {
+		marginTop: 8,
 	},
 })
 

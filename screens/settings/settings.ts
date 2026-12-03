@@ -1,7 +1,7 @@
 import { ROUTES } from '../../routes'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../ui/icons/map'
 import type { SettingsStackParamList } from '../../types/navigation'
 
 /** Claves de `verifiedKey` que SettingsMenu.itemStatus sabe resolver (fijado por settings.test.js). */
@@ -15,7 +15,7 @@ export type SettingsMenuOption = {
     /** CLAVE de i18n (settings.menu.items.*), resuelta con t() en render/búsqueda. */
     title: string
     screen: keyof SettingsStackParamList
-    icon: FontAwesome6SolidIconName
+    icon: IconName
     /** Tinte fijo del tile, en hex de 6 dígitos (validado por settings.test.js). */
     color: string
     keywords: string[]
@@ -34,7 +34,7 @@ export type SettingsMenuGroup = {
 export type SettingsGroupKey = 'appearance' | 'profile' | 'gold' | 'security' | 'notifications' | 'payments' | 'wallet'
 
 // Settings Items - grouped to match web dashboard structure.
-// Cada item lleva su icono FontAwesome6 (solid) y un color de tinte fijo para el
+// Cada item lleva su icono (QPIcon) y un color de tinte fijo para el
 // tile — paleta propia estilo iOS Settings, no depende del theme para que cada
 // fila conserve su identidad en claro y oscuro. `verifiedKey` marca items cuyo
 // estado se resuelve contra el user en SettingsMenu (check verde / pill GOLD).

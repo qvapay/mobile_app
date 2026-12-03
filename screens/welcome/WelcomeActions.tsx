@@ -3,11 +3,11 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import DeviceInfo from 'react-native-device-info'
 import { Trans, useTranslation } from 'react-i18next'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
-import { scaleType } from '../../theme/themeUtils'
+import { hexToRgba, scaleType } from '../../theme/themeUtils'
 
 // Routes
 import { ROUTES } from '../../routes'
@@ -61,12 +61,12 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 				<QPButton
 					title={t('welcome.actions.createAccount')}
 					onPress={() => navigation.navigate(ROUTES.REGISTER_SCREEN)}
-					style={{ backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.colors.primary + '60' }}
-					textStyle={{ fontSize: theme.typography.fontSize.lg, color: theme.colors.primaryText }}
+					variant="secondary"
+					textStyle={{ fontSize: theme.typography.fontSize.lg }}
 				/>
 				{/* Terciario y ligero: la cuenta sigue siendo el camino principal */}
 				<QPPressable onPress={openWallet} testID="welcome-wallet-link" style={styles.walletLink} accessibilityRole="button">
-					<FontAwesome6 name="wallet" size={13} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name="wallet" size={13} color={theme.colors.secondaryText} />
 					<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
 						{t(hasWallet ? 'welcome.actions.openWallet' : 'welcome.actions.walletOnly')}
 					</Text>
@@ -80,14 +80,14 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 					i18nKey="welcome.actions.terms"
 					components={[
 						<Text
-							style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium }}
+							style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium }}
 							onPress={() => Linking.openURL(ROUTES.TERMS_AND_CONDITIONS)}
 						/>,
 					]}
 				/>
 			</Text>
 
-			<Text style={[styles.version, { color: theme.colors.tertiaryText + '40', fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xxs }]}>
+			<Text style={[styles.version, { color: hexToRgba(theme.colors.tertiaryText, 0.25), fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xxs }]}>
 				v{DeviceInfo.getVersion()}
 			</Text>
 		</Animated.View>

@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 
 import { useTheme } from '../../../../theme/ThemeContext'
+import QPCard from '../../../../ui/particles/QPCard'
 import { ROUTES } from '../../../../routes'
 import { RegionNotice, StockRow } from './StockParts'
 import { useXStockPortfolio, useXStocksAvailability } from '../xstocksQueries'
@@ -27,9 +28,9 @@ const XStocksCard = ({ limit = 3 }: { limit?: number }) => {
 	if (top.length === 0) { return null }
 
 	return (
-		<View testID="xstocks-card" style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && [styles.border, { borderColor: theme.colors.border }]]}>
+		<QPCard testID="xstocks-card" style={styles.card}>
 			<Text style={{ color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.card.title')}</Text>
-			{!available && !checkingRegion && <View style={styles.notice}><RegionNotice theme={theme} compact /></View>}
+			{!available && !checkingRegion && <RegionNotice compact style={{ marginTop: theme.spacing.sm }} />}
 			{top.map((position, i) => (
 				<StockRow
 					key={position.stock.mint}
@@ -41,28 +42,20 @@ const XStocksCard = ({ limit = 3 }: { limit?: number }) => {
 				/>
 			))}
 			<Pressable onPress={() => navigation.navigate(ROUTES.STOCKS_HOME)} style={styles.seeAll} hitSlop={6} accessibilityRole="button">
-				<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.seeAll')}</Text>
+				<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.seeAll')}</Text>
 			</Pressable>
-		</View>
+		</QPCard>
 	)
 }
 
 const styles = StyleSheet.create({
 	card: {
-		borderRadius: 14,
-		paddingHorizontal: 14,
 		paddingTop: 12,
 		paddingBottom: 8,
 	},
-	border: {
-		borderWidth: 1,
-	},
-	notice: {
-		marginTop: 8,
-	},
 	seeAll: {
 		alignItems: 'center',
-		paddingTop: 10,
+		paddingTop: 12,
 		paddingBottom: 4,
 	},
 })

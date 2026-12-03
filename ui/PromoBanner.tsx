@@ -56,7 +56,7 @@ const PromoBanner = ({ promo }: PromoBannerProps) => {
 
 	return (
 		<Animated.View style={animatedContainerStyle}>
-			<Pressable onPress={handlePress} style={({ pressed }) => [styles.container, { backgroundColor: theme.colors.surface, transform: [{ scale: pressed ? 0.98 : 1 }] }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
+			<Pressable onPress={handlePress} style={({ pressed }) => [styles.container, { backgroundColor: theme.colors.surface, transform: [{ scale: pressed ? 0.98 : 1 }] }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.line }]}>
 				{promo.logo ? (
 					<FastImage source={{ uri: promo.logo, cache: FastImage.cacheControl.web }} style={styles.logo} resizeMode={FastImage.resizeMode.contain} />
 				) : null}
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		borderRadius: 12,
 		padding: 12,
-		marginBottom: 6,
+		marginBottom: 8,
 		gap: 12,
 	},
 	logo: {

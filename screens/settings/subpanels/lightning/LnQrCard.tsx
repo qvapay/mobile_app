@@ -1,11 +1,11 @@
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import QRCodeStyled from 'react-native-qrcode-styled'
+import { StyleSheet, Text, useWindowDimensions } from 'react-native'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
 
 // UI
 import QPPressable from '../../../../ui/particles/QPPressable'
+import QPQRCode from '../../../../ui/particles/QPQRCode'
 
 // Helpers
 import { copyTextToClipboard } from '../../../../helpers'
@@ -39,20 +39,8 @@ const LnQrCard = ({ address, hint, maxSize }: Props) => {
 
 	return (
 		<QPPressable onPress={copy} style={styles.wrap} accessibilityRole="button" accessibilityLabel={address.address}>
-			<View style={styles.qrCard}>
-				<QRCodeStyled
-					data={address.qr}
-					style={styles.qrInner}
-					size={qrSize}
-					padding={8}
-					{...{ pieceSize: 7, errorCorrectionLevel: 'M', backgroundColor: '#FFFFFF' }}
-					isPiecesGlued
-					pieceBorderRadius={2}
-					pieceCornerType={'cut'}
-					color={'#000000'}
-					outerEyesOptions={{ borderRadius: 2, color: SATS_COLOR }}
-				/>
-			</View>
+			{/* Ojos en el naranja de sats: es el QR de Lightning */}
+			<QPQRCode data={address.qr} size={qrSize} eyeColor={SATS_COLOR} />
 			<Text
 				selectable
 				numberOfLines={1}
@@ -72,8 +60,6 @@ const LnQrCard = ({ address, hint, maxSize }: Props) => {
 
 const styles = StyleSheet.create({
 	wrap: { alignItems: 'center', gap: 12 },
-	qrCard: { borderRadius: 16, padding: 10, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-	qrInner: { backgroundColor: '#FFFFFF' },
 	address: { textAlign: 'center', paddingHorizontal: 12, letterSpacing: 0.2 },
 })
 

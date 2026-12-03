@@ -13,7 +13,7 @@ import P2POfferItem from "../../ui/P2POfferItem"
 import QPLoader from "../../ui/particles/QPLoader"
 
 // Icons
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Lottie
 import LottieView from "lottie-react-native"
@@ -35,6 +35,7 @@ import useP2POfferDetail from "./useP2POfferDetail"
 import useP2PAttachments from "./useP2PAttachments"
 import { canShowAttachments, canSubmitMarkPaid } from "./p2pAttachments"
 import P2POfferDetailsCard from "./P2POfferDetailsCard"
+import QPEmptyState from "../../ui/particles/QPEmptyState"
 import P2POfferChatDock from "./P2POfferChatDock"
 import P2POfferConfirm from "./P2POfferConfirm"
 import P2PHeaderTitle from "./P2PHeaderTitle"
@@ -186,14 +187,17 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 	if (error) {
 		return (
 			<View style={containerStyles.subContainer}>
-				<View style={[containerStyles.card, { alignItems: "center", justifyContent: "center" }]}>
-					<Text style={[textStyles.h5, { color: theme.colors.danger }]}>{t('p2p.offer.loadFailed')}</Text>
-					<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{/* OJO: el hook solo guarda strings en `error` — los accesos .error/.message
-						    son restos defensivos que nunca disparan; el cast preserva el runtime */}
-						{isBlockRestrictionError(error)
-							? t('p2p.moderation.offerBlocked')
-							: String((error as { error?: string, message?: string }).error || (error as { error?: string, message?: string }).message || error)}</Text>
-				</View>
+				{/* OJO: el hook solo guarda strings en `error` — los accesos .error/.message
+				    son restos defensivos que nunca disparan; el cast preserva el runtime */}
+				<QPEmptyState
+					variant="card"
+					icon="circle-exclamation"
+					title={t('p2p.offer.loadFailed')}
+					body={isBlockRestrictionError(error)
+						? t('p2p.moderation.offerBlocked')
+						: String((error as { error?: string, message?: string }).error || (error as { error?: string, message?: string }).message || error)}
+					style={{ marginVertical: 8 }}
+				/>
 			</View>
 		)
 	}
@@ -270,9 +274,9 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 								/>
 							)}
 							{!isOwner && rawP2p.User?.p2p_message ? (
-								<View style={[containerStyles.card, { marginVertical: 4, paddingVertical: 10, paddingHorizontal: 12 }]}>
+								<View style={[containerStyles.card, { marginVertical: 4 }]}>
 									<View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
-										<FontAwesome6 name="file-lines" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+										<QPIcon name="file-lines" size={12} color={theme.colors.secondaryText} />
 										<Text style={[textStyles.h7, { color: theme.colors.secondaryText, textTransform: "uppercase", letterSpacing: 0.5 }]}>{t('p2p.offer.advertiserTerms')}</Text>
 									</View>
 									<Text style={[textStyles.h6, { color: theme.colors.primaryText, lineHeight: scaleType(theme, 20) }]}>{rawP2p.User.p2p_message}</Text>
@@ -291,7 +295,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 							) : canApply ? (
 								/* El monto a tomar vive aquí, a la vista (como en la web): el modal
 								   de confirmación lo repite por si hay que ajustarlo antes de tomar */
-								<View style={[containerStyles.card, { marginVertical: 4, paddingVertical: 12, paddingHorizontal: 12 }]}>
+								<View style={[containerStyles.card, { marginVertical: 4 }]}>
 									<Text style={[textStyles.h6, { color: theme.colors.primaryText, marginBottom: 4 }]}>{t('p2p.flexible.applyQuestion')}</Text>
 									<P2PFlexibleTakeForm
 										offer={rawP2p}
@@ -330,10 +334,10 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 
 								{/* Advertiser terms (from their P2P settings) — read before applying */}
 								{p2p?.User?.p2p_message ? (
-									<View style={[containerStyles.card, { marginVertical: 4, paddingVertical: 10, paddingHorizontal: 12 }]}>
-										<View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
-											<FontAwesome6 name="file-lines" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
-											<Text style={[textStyles.h7, { color: theme.colors.secondaryText, textTransform: "uppercase", letterSpacing: 0.5 }]}>{t('p2p.offer.advertiserTerms')}</Text>
+									<View style={[containerStyles.card, { marginVertical: 4 }]}>
+										<View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}>
+											<QPIcon name="file-lines" size={14} color={theme.colors.secondaryText} />
+											<Text style={[textStyles.kicker, { color: theme.colors.secondaryText }]}>{t('p2p.offer.advertiserTerms')}</Text>
 										</View>
 										<Text style={[textStyles.h6, { color: theme.colors.primaryText, lineHeight: scaleType(theme, 20) }]}>{p2p.User.p2p_message}</Text>
 									</View>
@@ -401,9 +405,6 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 					counterparty={counterparty}
 					isOrder={!!selectedOrder}
 					loading={loading}
-					theme={theme}
-					textStyles={textStyles}
-					containerStyles={containerStyles}
 				/>
 
 				{/* Valoración del trato cerrado (oferta fija u orden por rango): crear se oculta si ya está

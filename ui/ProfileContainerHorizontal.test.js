@@ -8,7 +8,6 @@ jest.mock('../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPAvatar', () => 'QPAvatar')
 
 import React from 'react'
@@ -24,7 +23,7 @@ const renderRow = (user = USER, props = {}) => {
 	return tree
 }
 
-const iconNames = (tree) => tree.root.findAllByType('FontAwesome6').map(i => i.props.name)
+const iconNames = (tree) => tree.root.findAllByType('QPIcon').map(i => i.props.name)
 
 test('shows the name and the @username line by default', () => {
 	const out = JSON.stringify(renderRow().toJSON())

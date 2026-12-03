@@ -375,6 +375,9 @@
 			"noData": "No data"
 		},
 		"goldPill": "Go GOLD →",
+		"social": {
+			"website": "Website"
+		},
 		"reviews": {
 			"received": "Received ({{total}})",
 			"sent": "Sent ({{total}})",

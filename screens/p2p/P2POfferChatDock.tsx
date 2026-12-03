@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react"
 import { View, Text } from "react-native"
 import Animated, { ZoomIn } from "react-native-reanimated"
 
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import QPPressable from "../../ui/particles/QPPressable"
 import P2PChatSheet from "./P2PChatSheet"
 
@@ -65,18 +65,18 @@ const P2POfferChatDock = ({ enabled, chat, chatPanelProps, onMoreCounterparty, i
 					<QPPressable
 						onPress={() => setChatOpen(true)}
 						style={{
-							width: 56, height: 56, borderRadius: 16, borderCurve: "continuous",
+							width: theme.controlHeight.xl, height: theme.controlHeight.xl, borderRadius: 16, borderCurve: "continuous",
 							backgroundColor: theme.colors.primary, alignItems: "center", justifyContent: "center",
-							shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.25, shadowRadius: 8, elevation: 6,
+							boxShadow: theme.shadow.pop,
 						}}
 					>
-						<FontAwesome6 name="comment-dots" size={22} color={theme.colors.almostWhite} iconStyle="solid" />
+						<QPIcon name="comment-dots" size={22} color={theme.colors.almostWhite} />
 						{chatUnread > 0 && (
 							<View style={{
-								position: "absolute", top: -4, right: -4, minWidth: 20, height: 20, borderRadius: 10,
+								position: "absolute", top: -4, right: -4, minWidth: 20, height: 20, borderRadius: theme.borderRadius.full,
 								paddingHorizontal: 5, backgroundColor: theme.colors.danger, alignItems: "center", justifyContent: "center",
 							}}>
-								<Text style={[textStyles.h7, { color: theme.colors.almostWhite, fontSize: theme.typography.fontSize.xs }]}>
+								<Text style={[textStyles.h7, { color: theme.colors.almostWhite, fontSize: theme.typography.fontSize.xs, fontVariant: ["tabular-nums"] }]}>
 									{chatUnread > 9 ? "9+" : chatUnread}
 								</Text>
 							</View>

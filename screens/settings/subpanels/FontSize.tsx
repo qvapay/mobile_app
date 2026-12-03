@@ -175,7 +175,7 @@ const FontSize = () => {
 			{/* Step slider: encima de la vista previa, que es lo único que crece al arrastrar */}
 			<View style={[containerStyles.rowBetween, styles.sectionLabel]}>
 				<Text style={[textStyles.h4, { color: theme.colors.secondaryText }]}>{t('settings.fontSize.sizeLabel')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.primary }]}>{t(fontSizeLabels[displayKey])}</Text>
+				<Text style={[textStyles.caption, { color: theme.colors.primaryInk }]}>{t(fontSizeLabels[displayKey])}</Text>
 			</View>
 			<View style={[containerStyles.box, styles.sliderBox]}>
 				<View style={styles.glyph}>
@@ -194,20 +194,20 @@ const FontSize = () => {
 					>
 						<View style={styles.stepTrack}>
 							{/* Background track + filled track up to the thumb */}
-							<View style={[styles.trackLine, { backgroundColor: theme.colors.border }]} />
+							<View style={[styles.trackLine, { backgroundColor: theme.colors.line }]} />
 							<Animated.View style={[styles.trackLine, styles.trackLineFilled, { backgroundColor: theme.colors.primary }, fillStyle]} />
 							{/* Dots */}
 							{fontSizeSteps.map((step, index) => (
-								<StepDot key={step.key} index={index} thumbX={thumbX} trackWidth={trackWidth} on={theme.colors.primary} off={theme.colors.border} />
+								<StepDot key={step.key} index={index} thumbX={thumbX} trackWidth={trackWidth} on={theme.colors.primary} off={theme.colors.lineStrong} />
 							))}
-							<Animated.View style={[styles.thumb, { backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary }, thumbStyle]} />
+							<Animated.View style={[styles.thumb, { backgroundColor: theme.colors.primary, boxShadow: theme.shadow.pop }, thumbStyle]} />
 						</View>
 						{/* Labels row below the track */}
 						<View style={styles.labelsRow}>
 							{fontSizeSteps.map((step, index) => {
 								const isSelected = displayIndex === index
 								return (
-									<Text key={step.key} style={[styles.stepLabel, { color: isSelected ? theme.colors.primary : theme.colors.tertiaryText, fontFamily: isSelected ? theme.typography.fontFamily.semiBold : theme.typography.fontFamily.regular }]}>
+									<Text key={step.key} style={[styles.stepLabel, { color: isSelected ? theme.colors.primaryInk : theme.colors.tertiaryText, fontFamily: isSelected ? theme.typography.fontFamily.semiBold : theme.typography.fontFamily.regular }]}>
 										{step.label}
 									</Text>
 								)
@@ -266,15 +266,15 @@ const styles = StyleSheet.create({
 		marginBottom: 24,
 	},
 	sectionLabel: {
-		marginBottom: 5,
+		marginBottom: 4,
 		paddingHorizontal: 2,
 	},
 	sliderBox: {
 		alignItems: 'flex-start',
 		paddingHorizontal: 20,
 		paddingTop: 20,
-		paddingBottom: 18,
-		gap: 14,
+		paddingBottom: 16,
+		gap: 12,
 		marginBottom: 20,
 	},
 	previewBox: {
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
 		marginBottom: 6,
 	},
 	sampleSubtitle: {
-		marginBottom: 10,
+		marginBottom: 8,
 	},
 	sampleCaption: {
 		marginTop: 8,
@@ -333,10 +333,6 @@ const styles = StyleSheet.create({
 		width: THUMB_SIZE,
 		height: THUMB_SIZE,
 		borderRadius: THUMB_SIZE / 2,
-		shadowOffset: { width: 0, height: 0 },
-		shadowOpacity: 0.5,
-		shadowRadius: 6,
-		elevation: 4,
 	},
 	labelsRow: {
 		flexDirection: 'row',

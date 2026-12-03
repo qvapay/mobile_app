@@ -13,11 +13,13 @@ import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
 import QPInput from '../../ui/particles/QPInput'
 import QPLoader from '../../ui/particles/QPLoader'
 import CountryPicker from '../../ui/store/CountryPicker'
-import CategoryPill from '../../ui/store/CategoryPill'
+import QPChip from '../../ui/particles/QPChip'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
 import BrandTile from '../../ui/store/BrandTile'
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
 
 import { useVoucherCountriesQuery, useVoucherBrandsQuery, useVoucherCategoriesQuery } from './storeQueries'
+import { voucherCategoryIcon } from './voucherCategories'
 import { ROUTES } from '../../routes'
 
 import { toast } from 'sonner-native'
@@ -173,7 +175,7 @@ const GiftCards = ({ navigation, route }: NativeStackScreenProps<RootStackParamL
 					</View>
 				</View>
 
-				<View style={{ marginBottom: 14 }}>
+				<View style={{ marginBottom: theme.spacing.md }}>
 					<CountryPicker
 						countries={countries}
 						value={selectedCountry}
@@ -183,22 +185,21 @@ const GiftCards = ({ navigation, route }: NativeStackScreenProps<RootStackParamL
 
 				{/* Category pills */}
 				{categories.length > 0 && (
-					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 4, marginBottom: 12 }}>
-						<CategoryPill
-							active={activeCategory === 'ALL'}
+					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.xs, marginBottom: theme.spacing.smd }}>
+						<QPChip
+							selected={activeCategory === 'ALL'}
 							onPress={() => dispatchFilters({ type: 'set', field: 'activeCategory', value: 'ALL' })}
-							emoji="✨"
 							label={t('store.giftCards.allCategories')}
 							count={brands.length}
 						/>
 						{categories.map(c => (
-							<CategoryPill
+							<QPChip
 								key={c.key}
-								active={activeCategory === c.key}
+								selected={activeCategory === c.key}
 								onPress={() => dispatchFilters({ type: 'set', field: 'activeCategory', value: activeCategory === c.key ? 'ALL' : c.key })}
-								emoji={c.emoji}
+								icon={voucherCategoryIcon(c.key)}
 								label={c.label}
-								count={c.count}
+								count={c.count ?? undefined}
 							/>
 						))}
 					</ScrollView>
@@ -206,7 +207,7 @@ const GiftCards = ({ navigation, route }: NativeStackScreenProps<RootStackParamL
 
 				{/* Brands grid */}
 				<View style={styles.gridHeader}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{selectedCountry?.flag} {t('store.giftCards.brandsIn', { country: selectedCountry?.name || '' })}
 					</Text>
 					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
@@ -219,11 +220,11 @@ const GiftCards = ({ navigation, route }: NativeStackScreenProps<RootStackParamL
 						<QPLoader />
 					</View>
 				) : filteredBrands.length === 0 ? (
-					<View style={[styles.empty, { backgroundColor: theme.colors.surface }]}>
-						<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, textAlign: 'center' }]}>
-							{search ? t('store.common.noResultsFor', { query: search }) : t('store.giftCards.emptyCategory')}
-						</Text>
-					</View>
+					<QPEmptyState
+						variant="card"
+						icon={search ? 'magnifying-glass' : 'gift'}
+						title={search ? t('store.common.noResultsFor', { query: search }) : t('store.giftCards.emptyCategory')}
+					/>
 				) : (
 					<View style={{ marginHorizontal: -5 }}>
 						<FlashList
@@ -235,10 +236,10 @@ const GiftCards = ({ navigation, route }: NativeStackScreenProps<RootStackParamL
 							scrollEnabled={false}
 						/>
 						{safePage < totalPages && (
-							<View style={{ alignItems: 'center', marginTop: 14 }}>
+							<View style={{ alignItems: 'center', marginTop: theme.spacing.md }}>
 								<Text
 									onPress={() => dispatchFilters({ type: 'set', field: 'page', value: safePage + 1 })}
-									style={[textStyles.h6, { color: theme.colors.primary, fontWeight: '600', paddingVertical: 10, paddingHorizontal: 24 }]}
+									style={[textStyles.h6, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, paddingVertical: theme.spacing.smd, paddingHorizontal: theme.spacing.lg }]}
 								>
 									{t('store.giftCards.loadMore')}
 								</Text>
@@ -254,20 +255,15 @@ const GiftCards = ({ navigation, route }: NativeStackScreenProps<RootStackParamL
 const styles = StyleSheet.create({
 	controls: {
 		flexDirection: 'row',
-		gap: 10,
-		marginBottom: 10,
+		gap: 8,
+		marginBottom: 12,
 	},
 	gridHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		marginBottom: 10,
-		paddingHorizontal: 5,
-	},
-	empty: {
-		padding: 40,
-		borderRadius: 14,
-		alignItems: 'center',
+		marginBottom: 12,
+		paddingHorizontal: 4,
 	},
 })
 

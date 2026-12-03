@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
+import QPCard from '../../../ui/particles/QPCard'
+import QPQuantityStepper from '../../../ui/particles/QPQuantityStepper'
 import FastImage from '@d11/react-native-fast-image'
 
 import { ROUTES } from '../../../routes'
@@ -38,16 +40,14 @@ const MarketCartShopGroup = ({ group, paying, onSetQty, onRemove, navigation, mo
 	const { t } = useTranslation()
 
 	return (
-		<View
-			style={[styles.shopCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
-		>
+		<QPCard style={styles.shopCard}>
 			<Pressable
 				disabled={!group.slug}
 				onPress={() => navigation.navigate(ROUTES.MARKET_STORE, { slug: group.slug as string })}
 				style={styles.shopHeader}
 			>
-				<Text style={[textStyles.h6, { fontWeight: '600' }]} numberOfLines={1}>{group.name}</Text>
-				{!!group.slug && <Text style={[textStyles.caption, { color: theme.colors.primary, fontWeight: '600' }]}>{t('market.cart.viewStore')}</Text>}
+				<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>{group.name}</Text>
+				{!!group.slug && <Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.cart.viewStore')}</Text>}
 			</Pressable>
 
 			{group.entries.map(e => {
@@ -63,89 +63,82 @@ const MarketCartShopGroup = ({ group, paying, onSetQty, onRemove, navigation, mo
 						</View>
 						<View style={{ flex: 1 }}>
 							<Pressable onPress={() => navigation.navigate(ROUTES.MARKET_PRODUCT, { uuid: e.item.product_uuid })}>
-								<Text style={[textStyles.h6, { fontWeight: '500' }]} numberOfLines={1}>{title}</Text>
+								<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={1}>{title}</Text>
 							</Pressable>
 							{!!e.item.variant_label && (
-								<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 1 }]} numberOfLines={1}>
+								<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]} numberOfLines={1}>
 									{e.item.variant_label}
 								</Text>
 							)}
 
 							{e.problem ? (
-								<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 3, fontWeight: '500' }]}>
+								<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: 4, fontFamily: theme.typography.fontFamily.medium }]}>
 									{t(PROBLEM_LABELS[e.problem])}
 								</Text>
 							) : (
 								<View style={styles.qtyRow}>
-									<Pressable
-										disabled={paying || e.qty <= 1}
-										onPress={() => onSetQty(e.key, e.qty - 1)}
-										style={[styles.qtyBtn, { backgroundColor: theme.colors.elevationLight }, e.qty <= 1 && { opacity: 0.4 }]}
-									>
-										<FontAwesome6 name="minus" size={10} color={theme.colors.primaryText} iconStyle="solid" />
-									</Pressable>
-									<Text style={[textStyles.h6, styles.qtyValue]}>{e.qty}</Text>
-									<Pressable
-										disabled={paying || e.qty >= e.maxQty}
-										onPress={() => onSetQty(e.key, e.qty + 1)}
-										style={[styles.qtyBtn, { backgroundColor: theme.colors.elevationLight }, e.qty >= e.maxQty && { opacity: 0.4 }]}
-									>
-										<FontAwesome6 name="plus" size={10} color={theme.colors.primaryText} iconStyle="solid" />
-									</Pressable>
+									<QPQuantityStepper
+										value={e.qty}
+										onChange={(qty) => onSetQty(e.key, qty)}
+										min={1}
+										max={e.maxQty}
+										disabled={paying}
+										size="sm"
+									/>
 									{!!e.fresh?.track_inventory && e.maxQty < 999 && (
-										<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginLeft: 8 }]}>{t('market.cart.stockLeft', { qty: e.maxQty })}</Text>
+										<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginLeft: theme.spacing.sm }]}>{t('market.cart.stockLeft', { qty: e.maxQty })}</Text>
 									)}
 								</View>
 							)}
 
 							{e.shipBlocked && (
-								<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 3, fontWeight: '500' }]}>
+								<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: 4, fontFamily: theme.typography.fontFamily.medium }]}>
 									{e.shipReason || t('market.cart.itemShipBlocked')}
 								</Text>
 							)}
 							{!!errored && (
-								<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 3, fontWeight: '500' }]}>
+								<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: 4, fontFamily: theme.typography.fontFamily.medium }]}>
 									{(e.status as { error: string }).error}
 								</Text>
 							)}
 							{e.status === 'paying' && (
-								<Text style={[textStyles.caption, { color: theme.colors.primary, marginTop: 3, fontWeight: '500' }]}>{t('market.cart.processing')}</Text>
+								<Text style={[textStyles.caption, { color: theme.colors.primaryInk, marginTop: 4, fontFamily: theme.typography.fontFamily.medium }]}>{t('market.cart.processing')}</Text>
 							)}
 						</View>
 						<View style={styles.itemRight}>
-							<Text style={[textStyles.h6, { fontWeight: '600' }]}>{money(e.unitPrice * e.qty)}</Text>
+							<Text style={textStyles.figure}>{money(e.unitPrice * e.qty)}</Text>
 							<Pressable disabled={paying} onPress={() => onRemove(e.key)} hitSlop={8}>
-								<FontAwesome6 name="trash-can" size={13} color={theme.colors.tertiaryText} iconStyle="solid" />
+								<QPIcon name="trash-can" size={13} color={theme.colors.tertiaryText} />
 							</Pressable>
 						</View>
 					</View>
 				)
 			})}
-		</View>
+		</QPCard>
 	)
 }
 
 const styles = StyleSheet.create({
 	shopCard: {
-		borderRadius: 14,
 		paddingHorizontal: 12,
+		paddingTop: 0,
 		paddingBottom: 4,
 	},
 	shopHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		paddingVertical: 10,
+		paddingVertical: 12,
 	},
 	itemRow: {
 		flexDirection: 'row',
-		gap: 10,
-		paddingVertical: 10,
+		gap: 12,
+		paddingVertical: 8,
 	},
 	itemImage: {
 		width: 56,
 		height: 56,
-		borderRadius: 10,
+		borderRadius: 8,
 		overflow: 'hidden',
 	},
 	itemRight: {
@@ -156,19 +149,7 @@ const styles = StyleSheet.create({
 	qtyRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		marginTop: 6,
-	},
-	qtyBtn: {
-		width: 26,
-		height: 26,
-		borderRadius: 8,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	qtyValue: {
-		minWidth: 30,
-		textAlign: 'center',
-		fontWeight: '600',
+		marginTop: 8,
 	},
 })
 

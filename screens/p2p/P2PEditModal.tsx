@@ -1,6 +1,6 @@
 import { View, Text, ScrollView, Pressable, Modal, Switch } from "react-native"
 import QPModalCard from "../../ui/QPModalCard"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
 
 import QPButton from "../../ui/particles/QPButton"
@@ -48,9 +48,9 @@ const P2PEditModal = ({ visible, onClose, edit, setEdit, p2p, user, onSubmit, wi
 
 						{/* Header */}
 						<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-							<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('p2p.editModal.title')}</Text>
-							<Pressable onPress={onClose} hitSlop={8}>
-								<FontAwesome6 name="xmark" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
+							<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('p2p.editModal.title')}</Text>
+							<Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.actions.close')}>
+								<QPIcon name="xmark" size={20} color={theme.colors.secondaryText} />
 							</Pressable>
 						</View>
 
@@ -73,7 +73,7 @@ const P2PEditModal = ({ visible, onClose, edit, setEdit, p2p, user, onSubmit, wi
 									keyboardType="decimal-pad"
 									prelabel={p2p?.type === "buy" ? t('p2p.flexible.edit.toSendForAvailable') : t('p2p.flexible.edit.toReceiveForAvailable')}
 								/>
-								<View style={{ flexDirection: 'row', gap: 10 }}>
+								<View style={{ flexDirection: 'row', gap: 12 }}>
 									<View style={{ flex: 1 }}>
 										<QPInput value={edit.orderMin} onChangeText={(v) => setEdit("orderMin", sanitizeAmountInput(v))} placeholder="0.00" keyboardType="decimal-pad" prelabel={t('p2p.flexible.orderMin')} />
 									</View>
@@ -83,9 +83,9 @@ const P2PEditModal = ({ visible, onClose, edit, setEdit, p2p, user, onSubmit, wi
 								</View>
 								{/* Antes de guardar: el motivo del rechazo, o cuánto se mueve del saldo (venta) */}
 								{flexCheck && !flexCheck.ok ? (
-									<Text style={[textStyles.h7, { color: theme.colors.danger, marginTop: 4 }]}>{t(`p2p.flexible.errors.${flexCheck.reason}`)}</Text>
+									<Text style={[textStyles.h7, { color: theme.colors.dangerText, marginTop: 4 }]}>{t(`p2p.flexible.errors.${flexCheck.reason}`)}</Text>
 								) : flexCheck?.ok && flexCheck.escrowDeltaCents !== 0 ? (
-									<Text style={[textStyles.h7, { color: theme.colors.warning, marginTop: 4 }]}>
+									<Text style={[textStyles.h7, { color: theme.colors.warningText, marginTop: 4 }]}>
 										{flexCheck.escrowDeltaCents > 0
 											? t('p2p.flexible.edit.escrowDebit', { amount: formatCents(flexCheck.escrowDeltaCents) })
 											: t('p2p.flexible.edit.escrowRefund', { amount: formatCents(-flexCheck.escrowDeltaCents) })}
@@ -121,7 +121,7 @@ const P2PEditModal = ({ visible, onClose, edit, setEdit, p2p, user, onSubmit, wi
 						{/* Los decimales del backend viajan como string|number: parseFloat acepta
 						    ambos en runtime — los casts de abajo son solo de tipos */}
 						{!flexible && p2p?.type === "sell" && parseFloat((edit.amount || 0) as string) > parseFloat((p2p?.amount || 0) as string) && (parseFloat((edit.amount || 0) as string) - parseFloat((p2p?.amount || 0) as string)) > parseFloat((user?.balance || 0) as string) && (
-							<Text style={[textStyles.h7, { color: theme.colors.danger, marginTop: 4 }]}>
+							<Text style={[textStyles.h7, { color: theme.colors.dangerText, marginTop: 4 }]}>
 								{t('p2p.editModal.insufficientBalance')}
 							</Text>
 						)}
@@ -148,11 +148,8 @@ const P2PEditModal = ({ visible, onClose, edit, setEdit, p2p, user, onSubmit, wi
 						<QPButton
 							title={t('common.actions.save')}
 							onPress={onSubmit}
-							style={{ backgroundColor: theme.colors.primary, marginTop: 12 }}
-							textStyle={{ color: theme.colors.buttonText }}
+							style={{ marginTop: 12 }}
 							icon="check"
-							iconColor={theme.colors.buttonText}
-							iconStyle="solid"
 							loading={edit.loading}
 							disabled={edit.loading || (!!flexCheck && !flexCheck.ok)}
 						/>

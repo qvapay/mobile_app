@@ -38,19 +38,18 @@ const TwoFactorDeactivateView = ({ code, onChangeCode, onConfirm, onCancel, isLo
 						onPress={onConfirm}
 						loading={isLoading}
 						disabled={isLoading || code.trim().length < 6}
-						danger
+						variant="danger"
 						testID="two-factor-deactivate-confirm"
 					/>
 					<QPButton
 						title={t('common.actions.cancel')}
 						onPress={onCancel}
 						disabled={isLoading}
-						style={{ backgroundColor: theme.colors.surface }}
-						textStyle={{ color: theme.colors.primaryText }}
+						variant="secondary"
 					/>
 				</>
 			}
-			actionsContainerStyle={{ gap: 10 }}
+			actionsContainerStyle={{ gap: theme.spacing.smd }}
 		>
 			<Text style={textStyles.h1}>{t('settings.twoFactor.deactivate.title')}</Text>
 			<Text style={[textStyles.h3, { color: theme.colors.secondaryText, marginBottom: 20 }]}>{t('settings.twoFactor.deactivate.body')}</Text>

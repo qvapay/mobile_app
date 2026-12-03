@@ -20,7 +20,7 @@ const BalancePagerDots = ({ count, activeIndex = 0 }: Props) => {
 	return (
 		<View style={styles.container}>
 			{count > 1 && Array.from({ length: count }, (_, i) => (
-				<View key={i} style={[styles.dot, { backgroundColor: activeIndex === i ? theme.colors.primaryText : theme.colors.tertiaryText + '40' }]} />
+				<View key={i} style={[styles.dot, { backgroundColor: activeIndex === i ? theme.colors.primaryText : theme.colors.lineStrong }]} />
 			))}
 		</View>
 	)

@@ -44,7 +44,7 @@ const AppLockChangePinView = ({ oldPinRow, newPinRow, confirmRow, onSubmit, onCa
 
 		<View style={containerStyles.bottomButtonContainer}>
 			<QPButton title={t('settings.appLock.changePin.submit')} onPress={onSubmit} loading={isLoading} disabled={disabled} />
-			<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={{ marginTop: 12 }} danger outlined />
+			<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={{ marginTop: theme.spacing.smd }} variant="secondary" />
 		</View>
 	</View>
 	)

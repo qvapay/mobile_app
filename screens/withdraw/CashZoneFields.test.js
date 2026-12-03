@@ -3,7 +3,10 @@
  * municipio, y el encadenado provincia → municipios.
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
+jest.mock('../../theme/ThemeContext', () => {
+	const { createTheme } = jest.requireActual('../../theme/themeTokens')
+	return { createTheme, useTheme: () => ({ theme: createTheme(true) }) }
+})
 jest.mock('../../ui/QPAssetSheet', () => 'QPAssetSheet')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 

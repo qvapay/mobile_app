@@ -1,8 +1,6 @@
 import { useMemo } from 'react'
 import { Linking, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { copyTextToClipboard } from '../../../helpers'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
@@ -16,8 +14,10 @@ import { useAssetCatalog } from './walletQueries'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
-import QPAddress, { ADDRESS_SLOT, InlineAddress } from '../../../ui/particles/QPAddress'
-import QPPressable from '../../../ui/particles/QPPressable'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPResultHero from '../../../ui/particles/QPResultHero'
+import { ADDRESS_SLOT, InlineAddress } from '../../../ui/particles/QPAddress'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 
 // Navigation
@@ -40,34 +40,32 @@ const WalletSendSuccess = ({ navigation, route }: Props) => {
 	const asset = useMemo(() => catalog.find(a => a.id === assetId), [catalog, assetId])
 	const explorer = asset ? explorerTxUrl(registry.chains[asset.chainKey], txid) : null
 
-	const copy = () => copyTextToClipboard(txid, { message: t('crypto.wallet.send.hashCopied') })
-
 	return (
-		<View style={[containerStyles.subContainer, styles.container]}>
+		<View style={[containerStyles.subContainer, { paddingBottom: theme.spacing.xl }]}>
 			<View style={styles.body}>
-				<View style={[styles.check, { backgroundColor: theme.colors.successText + '18' }]}>
-					<FontAwesome6 name="check" size={34} color={theme.colors.successText} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h1, styles.centered, { color: theme.colors.primaryText }]}>{t('crypto.wallet.send.successTitle')}</Text>
-				<Text style={[textStyles.h4, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.send.successSubtitle')}</Text>
-
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-					<View style={styles.amountRow}>
-						{asset && <QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={34} />}
-						<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>−{displayAmount(amount)} {asset?.symbol ?? ''}</Text>
-					</View>
+				<QPResultHero
+					icon="check"
+					title={t('crypto.wallet.send.successTitle')}
+					body={t('crypto.wallet.send.successSubtitle')}
+					figure={(
+						<View style={[styles.amountRow, { gap: theme.spacing.sm, marginTop: theme.spacing.sm }]}>
+							{asset && <QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={32} />}
+							<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>−{displayAmount(amount)} {asset?.symbol ?? ''}</Text>
+						</View>
+					)}
+				>
 					<Text style={[textStyles.h6, styles.centered, { color: theme.colors.secondaryText }]}>
 						<InlineAddress text={t('crypto.wallet.asset.to', { address: ADDRESS_SLOT })} address={to} visible={{ head: 8, tail: 8 }} style={textStyles.h6} />
 					</Text>
-					<QPPressable onPress={copy} style={styles.hashRow} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.copyHash')}>
-						<QPAddress address={txid} visible={{ head: 10, tail: 10 }} highlight={false} style={[textStyles.h6, styles.hash, { color: theme.colors.tertiaryText }]} numberOfLines={1} />
-						<FontAwesome6 name="copy" size={12} color={theme.colors.tertiaryText} iconStyle="regular" />
-					</QPPressable>
-				</View>
+				</QPResultHero>
+
+				<QPCard style={[styles.card, { marginTop: theme.spacing.lg, paddingVertical: theme.spacing.xs }]}>
+					<QPKeyValueRow label={t('crypto.wallet.txDetail.hash')} value={txid} mono copy copyMessage={t('crypto.wallet.send.hashCopied')} last />
+				</QPCard>
 			</View>
 
-			<View style={styles.actions}>
-				{!!explorer && <QPButton title={t('crypto.wallet.asset.openExplorer')} icon="up-right-from-square" outlined onPress={() => Linking.openURL(explorer).catch(() => {})} />}
+			<View style={{ gap: theme.spacing.sm }}>
+				{!!explorer && <QPButton title={t('crypto.wallet.asset.openExplorer')} icon="up-right-from-square" variant="secondary" onPress={() => Linking.openURL(explorer).catch(() => {})} />}
 				<QPButton title={t('crypto.wallet.send.done')} onPress={() => navigation.popToTop()} />
 			</View>
 		</View>
@@ -75,15 +73,10 @@ const WalletSendSuccess = ({ navigation, route }: Props) => {
 }
 
 const styles = StyleSheet.create({
-	container: { paddingBottom: 30 },
-	body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-	check: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+	body: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 	centered: { textAlign: 'center' },
-	card: { alignSelf: 'stretch', borderRadius: 14, padding: 16, alignItems: 'center', gap: 6, marginTop: 18 },
-	amountRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-	hashRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
-	hash: { letterSpacing: 0.3 },
-	actions: { gap: 10 },
+	card: { alignSelf: 'stretch' },
+	amountRow: { flexDirection: 'row', alignItems: 'center' },
 })
 
 export default WalletSendSuccess

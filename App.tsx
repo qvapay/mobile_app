@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 // React Components
 import { Platform, Pressable } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './ui/particles/QPIcon'
 import React, { useEffect, useMemo, useRef } from 'react'
 
 // Push propias (FCM en Android, APNs en iOS): arranque fuera del árbol
@@ -384,7 +384,7 @@ const ExchangeHistoryButton = ({ label, onPress }: { label: string, onPress: () 
 	const { theme } = useTheme()
 	return (
 		<Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}>
-			<FontAwesome6 name="clock-rotate-left" size={19} color={theme.colors.primaryText} iconStyle="solid" />
+			<QPIcon name="clock-rotate-left" size={19} color={theme.colors.primaryText} />
 		</Pressable>
 	)
 }

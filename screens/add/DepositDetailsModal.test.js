@@ -8,12 +8,15 @@ jest.mock('react-native-safe-area-context', () => {
 	const { View } = require('react-native')
 	return { SafeAreaView: View }
 })
+jest.mock('../../theme/ThemeContext', () => {
+	const { createTheme } = jest.requireActual('../../theme/themeTokens')
+	return { createTheme, useTheme: () => ({ theme: createTheme(true) }) }
+})
 jest.mock('../../ui/particles/QPCoin', () => 'QPCoin')
 jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPAddress', () => 'QPAddress')
 jest.mock('react-native-qrcode-styled', () => 'QRCodeStyled')
 jest.mock('../../hooks/useMaxBrightness', () => ({ __esModule: true, default: jest.fn() }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../helpers', () => {
 	const actual = jest.requireActual('../../helpers')
 	return { ...actual, copyTextToClipboard: jest.fn() }
@@ -78,9 +81,11 @@ describe('crypto flow', () => {
 
 	test('the copy button copies the FULL address, not the truncated display', () => {
 		const tree = renderModal()
-		const copyButtons = tree.root.findAll(n => n.props.hitSlop === 8 && typeof n.props.onPress === 'function')
-		act(() => { copyButtons[0].props.onPress() })
-		expect(copyTextToClipboard).toHaveBeenCalledWith(cryptoInvoice.wallet)
+		// La fila de la dirección es un QPKeyValueRow con `copy`: el host de su QPPressable
+		const addressRow = tree.root.findAll(n => typeof n.type === 'string' && typeof n.props.onResponderGrant === 'function' && String(n.props.accessibilityLabel).startsWith('Dirección'))[0]
+		act(() => { addressRow.props.onResponderGrant(); addressRow.props.onResponderRelease() })
+		expect(copyTextToClipboard).toHaveBeenCalledTimes(1)
+		expect(copyTextToClipboard.mock.calls[0][0]).toBe(cryptoInvoice.wallet)
 	})
 
 	test('"Abrir en mi wallet" appears only when wallets are installed', () => {

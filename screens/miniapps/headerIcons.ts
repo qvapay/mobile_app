@@ -1,4 +1,4 @@
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../ui/icons/map'
 import type { NativeStackHeaderItemButton } from '@react-navigation/native-stack'
 
 import type { HeaderIcon } from '../../miniapps/protocol'
@@ -12,7 +12,7 @@ export type SfSymbolName = Extract<NonNullable<NativeStackHeaderItemButton['icon
  * compila. Su espejo en el simulador de qpweb es `HEADER_ICONS` de
  * `components/dev/miniapp/Simulator.js` (Lineicons).
  */
-export const HEADER_ICON_GLYPHS: Record<HeaderIcon, FontAwesome6SolidIconName> = {
+export const HEADER_ICON_GLYPHS: Record<HeaderIcon, IconName> = {
 	cart: 'cart-shopping',
 	search: 'magnifying-glass',
 	filter: 'filter',

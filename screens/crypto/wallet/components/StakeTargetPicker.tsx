@@ -1,10 +1,10 @@
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
-import { monoFont, scaleType, useTextStyles } from '../../../../theme/themeUtils'
+import { monoFont, rowDivider, scaleType, useTextStyles } from '../../../../theme/themeUtils'
 
 // Wallet
 import { displayAmount, formatUnits } from '../../../../wallet/chains/units'
@@ -83,7 +83,7 @@ const StakeTargetPicker = ({ visible, kind, targets, selectedId, symbol, decimal
 										key={target.id}
 										onPress={() => onPick(target)}
 										testID={`stake-target-${target.id}`}
-										style={[styles.row, index < targets.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}
+										style={[styles.row, rowDivider(theme, index === targets.length - 1)]}
 										accessibilityRole="button"
 										accessibilityState={{ selected }}
 									>
@@ -94,7 +94,7 @@ const StakeTargetPicker = ({ visible, kind, targets, selectedId, symbol, decimal
 											</Text>
 										</View>
 										<TargetApy apy={apys?.[target.id]} loading={apyLoading} testID={`stake-target-apy-${target.id}`} />
-										{selected && <FontAwesome6 name="circle-check" size={18} color={theme.colors.primary} iconStyle="solid" />}
+										{selected && <QPIcon name="circle-check" size={18} color={theme.colors.primaryInk} />}
 									</QPPressable>
 								)
 							})}
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
 	list: { flexGrow: 0 },
 	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 	info: { flex: 1, minWidth: 0, gap: 2 },
-	note: { textAlign: 'center', marginTop: 10 },
+	note: { textAlign: 'center', marginTop: 12 },
 })
 
 export default StakeTargetPicker

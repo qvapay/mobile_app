@@ -3,12 +3,12 @@ import { Keyboard, Platform, StyleSheet, Text, View, useWindowDimensions } from 
 import type { LayoutChangeEvent } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
+import type { IconName } from './icons/map'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { useTextStyles } from '../theme/themeUtils'
+import { hexToRgba, tint, useTextStyles } from '../theme/themeUtils'
 
 // UI
 import QPSheet from './QPSheet'
@@ -16,6 +16,8 @@ import { SHEET_MAX_RATIO } from './sheetConfig'
 import QPAssetIcon from './particles/QPAssetIcon'
 import QPInput from './particles/QPInput'
 import QPPressable from './particles/QPPressable'
+import QPBadge from './particles/QPBadge'
+import QPEmptyState from './particles/QPEmptyState'
 
 /**
  * Una opción del selector. Es deliberadamente PLANA y sin dominio: lo mismo describe una
@@ -36,8 +38,8 @@ export type QPAssetOption = {
 	logoTick?: string | null
 	/** Siglas en una tesela en lugar del logo (provincias: "LHA", "VCL"). */
 	monogram?: string
-	/** Glifo de FontAwesome en una tesela en lugar del logo. */
-	iconName?: string
+	/** Glifo (QPIcon) en una tesela en lugar del logo. */
+	iconName?: IconName
 	/** Color de la tesela de `monogram`/`iconName` (por defecto, el primario). */
 	tint?: string
 	/** Etiqueta corta junto al título ("Cabecera"). */
@@ -196,12 +198,12 @@ const QPAssetSheet = ({ visible, title, options, selectedId = null, onSelect, on
 							disabled={!!option.disabledReason}
 							style={[styles.pill, !!option.disabledReason && styles.disabled, {
 								backgroundColor: option.id === selectedId ? theme.colors.primary : theme.colors.surface,
-								borderColor: option.id === selectedId ? theme.colors.primary : theme.colors.border,
+								borderColor: option.id === selectedId ? theme.colors.primary : theme.colors.lineStrong,
 							}]}
 							accessibilityRole="button"
 						>
 							<QPAssetIcon logoTick={option.logoTick ?? ''} networkTick={option.networkTick} size={18} ringColor={option.id === selectedId ? theme.colors.primary : theme.colors.surface} />
-							<Text style={{ color: option.id === selectedId ? theme.colors.almostWhite : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>
+							<Text style={{ color: option.id === selectedId ? theme.colors.buttonText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>
 								{option.title}
 							</Text>
 						</QPPressable>
@@ -217,10 +219,12 @@ const QPAssetSheet = ({ visible, title, options, selectedId = null, onSelect, on
 					renderItem={renderItem}
 					contentContainerStyle={styles.list}
 					keyboardShouldPersistTaps="handled"
-					ListEmptyComponent={(
+					ListEmptyComponent={loading ? (
 						<Text style={[textStyles.subtitle, styles.empty, { color: theme.colors.secondaryText }]}>
-							{loading ? t('ui.coinPicker.loading') : (emptyText ?? t('ui.coinPicker.empty'))}
+							{t('ui.coinPicker.loading')}
 						</Text>
+					) : (
+						<QPEmptyState icon="magnifying-glass" title={emptyText ?? t('ui.coinPicker.empty')} />
 					)}
 					ListFooterComponent={footnote && !search ? (
 						<Text style={[textStyles.h6, styles.footnote, { color: theme.colors.tertiaryText }]}>{footnote}</Text>
@@ -245,13 +249,13 @@ const Row = memo(({ option, selected, onPick }: { option: QPAssetOption, selecte
 		<QPPressable
 			onPress={() => { if (!disabled) { onPick(option.id) } }}
 			disabled={disabled}
-			style={[styles.row, disabled && styles.disabled, { backgroundColor: selected ? theme.colors.primary + '14' : theme.colors.surface }]}
+			style={[styles.row, disabled && styles.disabled, { backgroundColor: selected ? tint(theme, 'primary') : theme.colors.surface }]}
 			accessibilityRole="button"
 			accessibilityState={{ selected, disabled }}
 			accessibilityLabel={option.title}
 		>
 			{option.monogram || option.iconName
-				? <Tile monogram={option.monogram} iconName={option.iconName} tint={option.tint ?? theme.colors.primary} theme={theme} />
+				? <Tile monogram={option.monogram} iconName={option.iconName} color={option.tint} theme={theme} />
 				: option.logoTick === null
 					? <BalanceIcon theme={theme} />
 					: <QPAssetIcon logoTick={option.logoTick ?? ''} networkTick={option.networkTick} size={38} ringColor={selected ? undefined : theme.colors.surface} />}
@@ -259,14 +263,10 @@ const Row = memo(({ option, selected, onPick }: { option: QPAssetOption, selecte
 			<View style={styles.texts}>
 				<View style={styles.titleRow}>
 					<Text style={[textStyles.h4, styles.title, { color: theme.colors.primaryText }]} numberOfLines={1}>{option.title}</Text>
-					{!!option.badge && (
-						<View style={[styles.badge, { backgroundColor: theme.colors.primary + '1F' }]}>
-							<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }}>{option.badge}</Text>
-						</View>
-					)}
+					{!!option.badge && <QPBadge label={option.badge} tone="primary" style={styles.badge} />}
 				</View>
 				{!!(option.disabledReason || option.subtitle) && (
-					<Text style={[textStyles.h6, { color: disabled ? theme.colors.warning : theme.colors.secondaryText }]} numberOfLines={2}>
+					<Text style={[textStyles.h6, { color: disabled ? theme.colors.warningText : theme.colors.secondaryText }]} numberOfLines={2}>
 						{option.disabledReason || option.subtitle}
 					</Text>
 				)}
@@ -279,39 +279,46 @@ const Row = memo(({ option, selected, onPick }: { option: QPAssetOption, selecte
 				</View>
 			)}
 
-			{selected && <FontAwesome6 name="check" size={14} color={theme.colors.primary} iconStyle="solid" />}
+			{selected && <QPIcon name="check" size={16} color={theme.colors.primaryInk} />}
 		</QPPressable>
 	)
 })
 
-/** Tesela de siglas o glifo para las opciones que no son un activo (provincias, municipios). */
-const Tile = ({ monogram, iconName, tint, theme }: { monogram?: string, iconName?: string, tint: string, theme: ReturnType<typeof useTheme>['theme'] }) => (
-	<View style={[styles.tile, { backgroundColor: tint + '1F' }]}>
-		{monogram
-			? <Text style={[styles.monogram, { color: tint, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>{monogram}</Text>
-			: <FontAwesome6 name={iconName as FontAwesome6SolidIconName} size={16} color={tint} iconStyle="solid" />}
-	</View>
-)
+/**
+ * Tesela de siglas o glifo para las opciones que no son un activo (provincias, municipios).
+ * Sin `color` va en el tinte de marca; con uno propio (hex), ese color al 12 %.
+ */
+const Tile = ({ monogram, iconName, color, theme }: { monogram?: string, iconName?: IconName, color?: string, theme: ReturnType<typeof useTheme>['theme'] }) => {
+	const ink = color ?? theme.colors.primaryInk
+	const fill = color ? hexToRgba(color, 0.12) : tint(theme, 'primary')
+	return (
+		<View style={[styles.tile, { backgroundColor: fill }]}>
+			{monogram
+				? <Text style={[styles.monogram, { color: ink, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>{monogram}</Text>
+				: <QPIcon name={iconName ?? 'location-dot'} size={16} color={ink} />}
+		</View>
+	)
+}
 
 /** El saldo QvaPay no es una moneda on-chain: lleva isotipo, sin logo ni badge de red. */
 const BalanceIcon = ({ theme }: { theme: ReturnType<typeof useTheme>['theme'] }) => (
-	<View style={[styles.balanceIcon, { backgroundColor: theme.colors.primary + '1F' }]}>
-		<FontAwesome6 name="wallet" size={16} color={theme.colors.primary} iconStyle="solid" />
+	<View style={[styles.balanceIcon, { backgroundColor: tint(theme, 'primary') }]}>
+		<QPIcon name="wallet" size={16} color={theme.colors.primaryInk} />
 	</View>
 )
 
 const styles = StyleSheet.create({
 	search: { paddingBottom: 8 },
-	quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 10 },
-	pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 5, paddingRight: 11, paddingVertical: 5, borderRadius: 16, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth },
+	quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 12 },
+	pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 4, paddingRight: 12, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
 	list: { paddingBottom: 12 },
-	row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderCurve: 'continuous', marginBottom: 8 },
+	row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, marginBottom: 8 },
 	disabled: { opacity: 0.45 },
 	texts: { flex: 1, gap: 2 },
 	titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 	title: { flexShrink: 1 },
-	badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, borderCurve: 'continuous' },
-	tile: { width: 38, height: 38, borderRadius: 12, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+	badge: { alignSelf: 'center' },
+	tile: { width: 38, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 	monogram: { letterSpacing: 0.5 },
 	trailing: { alignItems: 'flex-end', gap: 2, maxWidth: '40%' },
 	right: { textAlign: 'right' },

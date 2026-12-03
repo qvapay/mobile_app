@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { scaleType, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { rowDivider, scaleType, tint, toneInk, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { assetPrice } from '../../../wallet/assets'
@@ -19,7 +19,10 @@ import { formatUsd } from './walletFormat'
 import { useSettings } from '../../../settings/SettingsContext'
 
 // UI
+import QPBadge from '../../../ui/particles/QPBadge'
+import QPCard from '../../../ui/particles/QPCard'
 import QPFitText from '../../../ui/particles/QPFitText'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
@@ -70,22 +73,22 @@ const WalletEarn = ({ navigation }: Props) => {
 		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={createHiddenRefreshControl(refreshing, onRefresh)}>
 
 			<View style={styles.hero}>
-				<View style={[styles.heroIcon, { backgroundColor: theme.colors.successText + '18' }]}>
-					<FontAwesome6 name="seedling" size={26} color={theme.colors.successText} iconStyle="solid" />
+				<View style={[styles.heroIcon, { backgroundColor: tint(theme, 'success') }]}>
+					<QPIcon name="seedling" size={24} color={toneInk(theme, 'success')} />
 				</View>
 				<Text style={[textStyles.h2, styles.centered, { color: theme.colors.primaryText }]}>{t('crypto.staking.hub.title')}</Text>
 				<Text style={[textStyles.h5, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.staking.hub.subtitle')}</Text>
 			</View>
 
-			<View style={[styles.totalCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+			<QPCard style={styles.totalCard}>
 				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.staking.hub.totalLabel')}</Text>
 				<QPFitText style={[textStyles.amount, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.displaySm }]}>
 					{showBalance ? formatUsd(total) : '••••'}
 				</QPFitText>
-			</View>
+			</QPCard>
 
-			<Text style={[textStyles.h3, styles.sectionTitle, { color: theme.colors.primaryText }]}>{t('crypto.staking.hub.assetsTitle')}</Text>
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+			<QPSectionHeader title={t('crypto.staking.hub.assetsTitle')} style={styles.sectionTitle} />
+			<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
 				{stakeable.map((asset, index) => {
 					const available = isStakingKind(asset.kind) && canStakeAction(asset.kind, entryActionFor(asset.kind))
 					const sub = asset.hasStake
@@ -96,7 +99,7 @@ const WalletEarn = ({ navigation }: Props) => {
 							key={asset.id}
 							onPress={() => navigation.navigate(ROUTES.WALLET_STAKE, { assetId: asset.id })}
 							testID={`earn-asset-${asset.id}`}
-							style={[styles.row, index < stakeable.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}
+							style={[styles.row, rowDivider(theme, index === stakeable.length - 1)]}
 							accessibilityRole="button"
 						>
 							<QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={40} />
@@ -104,16 +107,12 @@ const WalletEarn = ({ navigation }: Props) => {
 								<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{asset.symbol} · {asset.chainName}</Text>
 								<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }} numberOfLines={1}>{sub}</Text>
 							</View>
-							{!available && (
-								<View style={[styles.pill, { backgroundColor: theme.colors.elevation }]}>
-									<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>{t('crypto.staking.soon')}</Text>
-								</View>
-							)}
-							<FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+							{!available && <QPBadge label={t('crypto.staking.soon')} pill size="sm" />}
+							<QPIcon name="chevron-right" size={12} color={theme.colors.tertiaryText} />
 						</QPPressable>
 					)
 				})}
-			</View>
+			</QPCard>
 
 			<Text style={[styles.disclaimer, { color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs, lineHeight: scaleType(theme, 16) }]}>
 				{t('crypto.staking.hub.disclaimer')}
@@ -125,15 +124,12 @@ const WalletEarn = ({ navigation }: Props) => {
 const styles = StyleSheet.create({
 	content: { gap: 12, paddingBottom: 32 },
 	hero: { alignItems: 'center', gap: 8, paddingTop: 8, paddingHorizontal: 8 },
-	heroIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+	heroIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
 	centered: { textAlign: 'center' },
-	totalCard: { borderRadius: 14, padding: 16, alignItems: 'center', gap: 4, marginTop: 8 },
+	totalCard: { alignItems: 'center', gap: 4, marginTop: 8 },
 	sectionTitle: { marginTop: 8 },
-	card: { borderRadius: 14, paddingHorizontal: 12 },
 	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 	info: { flex: 1, minWidth: 0, gap: 2 },
-	// Píldora = estado, no acción
-	pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
 	disclaimer: { textAlign: 'center', paddingHorizontal: 8, marginTop: 4 },
 })
 

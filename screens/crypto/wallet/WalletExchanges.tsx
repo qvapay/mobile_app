@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useFocusEffect } from '@react-navigation/native'
 import { FlashList } from '@shopify/flash-list'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { useTextStyles, useContainerStyles } from '../../../theme/themeUtils'
+import { surfaceCard, useTextStyles, useContainerStyles } from '../../../theme/themeUtils'
 
 // Datos
 import { EXCHANGE_ORDERS_KEY, flattenExchangeOrders, trimToFirstPage, useExchangeOrdersQuery } from './exchangeQueries'
@@ -18,6 +18,7 @@ import { useWalletAssets } from './walletQueries'
 
 // UI
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import QPAssetBadge from '../../../ui/particles/QPAssetBadge'
 import type { QPAssetIconKind } from '../../../ui/particles/QPAssetBadge'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
@@ -46,7 +47,6 @@ const WalletExchanges = ({ navigation }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
-	const textStyles = useTextStyles(theme)
 	const containerStyles = useContainerStyles(theme)
 	const queryClient = useQueryClient()
 	const { all } = useWalletAssets()
@@ -131,9 +131,7 @@ const WalletExchanges = ({ navigation }: Props) => {
 				onEndReachedThreshold={0.4}
 				refreshControl={createHiddenRefreshControl(false, onRefresh)}
 				ListEmptyComponent={loading ? null : (
-					<Text style={[textStyles.body, styles.empty, { color: theme.colors.tertiaryText }]}>
-						{t('crypto.wallet.exchange.historyEmpty')}
-					</Text>
+					<QPEmptyState icon="arrows-rotate" title={t('crypto.wallet.exchange.historyEmpty')} style={styles.empty} />
 				)}
 			/>
 		</View>
@@ -156,8 +154,8 @@ const sideSymbol = (side: HistorySide, assetFor: AssetLookup): string =>
 /** Tono de la fase: verde lo pagado, ámbar lo devuelto o atascado, primario lo que sigue vivo. */
 const toneFor = (entry: HistoryEntry, theme: ReturnType<typeof useTheme>['theme']): string =>
 	entry.phase === 'done' ? theme.colors.successText
-		: entry.phase === 'returned' || entry.phase === 'problem' ? theme.colors.warning
-			: theme.colors.primary
+		: entry.phase === 'returned' || entry.phase === 'problem' ? theme.colors.warningText
+			: theme.colors.primaryInk
 
 type RowProps = {
 	entry: HistoryEntry
@@ -176,7 +174,7 @@ const Row = ({ entry, from, to, fromSymbol, toSymbol, onPress }: RowProps) => {
 	const tone = toneFor(entry, theme)
 
 	return (
-		<QPPressable onPress={onPress} style={[styles.row, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]} accessibilityRole="button">
+		<QPPressable onPress={onPress} style={[surfaceCard(theme), styles.row]} accessibilityRole="button">
 			{/* Los dos activos: el de origen detrás, el de destino delante y encabalgado */}
 			<View style={styles.icons}>
 				<QPAssetBadge icon={from} size={34} />
@@ -203,20 +201,20 @@ const Row = ({ entry, from, to, fromSymbol, toSymbol, onPress }: RowProps) => {
 				</Text>
 			</View>
 
-			<FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+			<QPIcon name="chevron-right" size={12} color={theme.colors.tertiaryText} />
 		</QPPressable>
 	)
 }
 
 const styles = StyleSheet.create({
 	list: { paddingTop: 8, paddingBottom: 24 },
-	row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderCurve: 'continuous', marginBottom: 8 },
+	row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 8 },
 	icons: { flexDirection: 'row', width: 52 },
 	iconOverlap: { marginLeft: -16 },
 	texts: { flex: 1, gap: 2 },
 	amounts: { gap: 2, maxWidth: '42%' },
 	right: { textAlign: 'right' },
-	empty: { textAlign: 'center', marginTop: 40 },
+	empty: { marginTop: 24 },
 })
 
 export default WalletExchanges

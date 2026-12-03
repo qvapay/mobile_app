@@ -6,7 +6,6 @@
 jest.mock('../../../../ui/QPModalCard', () => 'QPModalCard')
 jest.mock('../../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('lottie-react-native', () => 'LottieView')
 // El Modal de RN como host plano: el mock del preset no pinta nada con visible=false y la puerta necesita verlo
 jest.mock('react-native/Libraries/Modal/Modal', () => ({ __esModule: true, default: 'Modal' }))

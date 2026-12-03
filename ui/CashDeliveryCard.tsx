@@ -16,7 +16,7 @@ import useKycGate from '../hooks/useKycGate'
 import KycGateModal from './KycGateModal'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Theme-aware vector map of a provincial capital (real OSM geography)
 import CashCityMapArt, { MAP_W, MAP_H } from './CashCityMapArt'
@@ -190,8 +190,9 @@ const CashDeliveryCard = ({ navigation }: { navigation: NavigationProp<RootStack
 	const scaleX = mapWidth / MAP_W
 
 	// Duotone palette per mode. Land = card surface so the map melts into the
-	// card; light mode uses the classic "white roads on gray land" map look,
-	// dark mode uses faint light strokes on the navy surface.
+	// card. Dark: faint light strokes on the navy surface. Light: the card is WHITE
+	// (since 2026-12, like the web), so streets are a dark ink on white; the old
+	// "white roads on gray land" left a blank map once the surface turned white.
 	const palette = useMemo(() => (theme.isDark ? {
 		water: '#17233F',
 		land: theme.colors.surface,
@@ -204,9 +205,9 @@ const CashDeliveryCard = ({ navigation }: { navigation: NavigationProp<RootStack
 	} : {
 		water: '#D8E4F0',
 		land: theme.colors.surface,
-		coast: 'rgba(14,14,28,0.10)',
-		road: 'rgba(255,255,255,0.9)',
-		roadMajor: '#FFFFFF',
+		coast: 'rgba(16,24,40,0.18)',
+		road: 'rgba(16,24,40,0.09)',
+		roadMajor: 'rgba(16,24,40,0.18)',
 		roadW: 1.3,
 		roadMajorW: 2.2,
 		accent: theme.colors.primary,
@@ -221,7 +222,7 @@ const CashDeliveryCard = ({ navigation }: { navigation: NavigationProp<RootStack
 					if (!requireKyc({ message: t('ui.cashDelivery.kycGateMessage') })) return
 					navigation.navigate(ROUTES.WITHDRAW, { preselectedCoin: 'USDCASH' })
 				}}
-				style={({ pressed }) => [styles.card, { backgroundColor: theme.colors.surface, opacity: kycVerified ? 1 : 0.55, transform: [{ scale: pressed ? 0.98 : 1 }] }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
+				style={({ pressed }) => [styles.card, { backgroundColor: theme.colors.surface, opacity: kycVerified ? 1 : 0.55, transform: [{ scale: pressed ? 0.98 : 1 }] }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.line }]}>
 
 				{/* Map area */}
 				<View style={styles.mapArea} onLayout={e => setMapWidth(e.nativeEvent.layout.width)}>
@@ -253,10 +254,10 @@ const CashDeliveryCard = ({ navigation }: { navigation: NavigationProp<RootStack
 
 				{/* Bottom action row: sin KYC comunica el porqué del sombreado */}
 				<View style={styles.actionRow}>
-					<Text style={[styles.actionText, { color: kycVerified ? theme.colors.primary : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md }]}>
+					<Text style={[styles.actionText, { color: kycVerified ? theme.colors.primaryInk : theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md }]}>
 						{kycVerified ? t('ui.cashDelivery.cta') : t('ui.cashDelivery.kycRequired')}
 					</Text>
-					<FontAwesome6 name={kycVerified ? 'chevron-right' : 'lock'} size={14} color={kycVerified ? theme.colors.primary : theme.colors.secondaryText} iconStyle="solid" />
+					<QPIcon name={kycVerified ? 'chevron-right' : 'lock'} size={16} color={kycVerified ? theme.colors.primaryInk : theme.colors.secondaryText} />
 				</View>
 			</Pressable>
 
@@ -269,11 +270,11 @@ const CashDeliveryCard = ({ navigation }: { navigation: NavigationProp<RootStack
 
 const styles = StyleSheet.create({
 	section: {
-		marginVertical: 10,
+		marginVertical: 12,
 		gap: 8,
 	},
 	card: {
-		borderRadius: 16,
+		borderRadius: 12,
 		overflow: 'hidden',
 	},
 	mapArea: {
@@ -337,7 +338,7 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		paddingHorizontal: 16,
-		paddingVertical: 14,
+		paddingVertical: 16,
 	},
 	actionText: {},
 })

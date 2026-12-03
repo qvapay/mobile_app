@@ -10,7 +10,6 @@ jest.mock('../../theme/ThemeContext', () => {
 })
 jest.mock('../../ui/P2POfferItem', () => ({ __esModule: true, default: 'P2POfferItem', P2POfferItemSkeleton: 'P2POfferItemSkeleton' }))
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('@react-navigation/native', () => ({ useFocusEffect: jest.fn() }))
 jest.mock('../../auth/AuthContext', () => ({ useAuth: jest.fn() }))
 jest.mock('./addQueries', () => ({ useViaP2PShowcaseQuery: jest.fn(), viaP2PShowcaseKey: (tick) => ['add', 'via-p2p', tick] }))
@@ -148,7 +147,7 @@ test('mientras carga, «Ver todas» espera: aún no se sabe si lleva a la tesore
 	const { tree } = render()
 	const link = byId(tree, 'via-p2p-see-all')[0]
 	expect(link.props.disabled).toBe(true)
-	expect(link.findByType('FontAwesome6').props.color).toBe(theme.colors.secondaryText)
+	expect(link.findByType('QPIcon').props.color).toBe(theme.colors.secondaryText)
 })
 
 test('con las ofertas ya cargadas, «Ver todas» se puede tocar', () => {
@@ -156,7 +155,7 @@ test('con las ofertas ya cargadas, «Ver todas» se puede tocar', () => {
 	const { tree } = render()
 	const link = byId(tree, 'via-p2p-see-all')[0]
 	expect(link.props.disabled).toBe(false)
-	expect(link.findByType('FontAwesome6').props.color).toBe(theme.colors.primary)
+	expect(link.findByType('QPIcon').props.color).toBe(theme.colors.primaryInk)
 })
 
 test('sin acceso al P2P el enlace sigue activo aunque la query esté parada: lleva a completar el perfil', () => {

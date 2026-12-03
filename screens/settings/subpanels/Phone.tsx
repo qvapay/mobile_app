@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint } from '../../../theme/themeUtils'
 
 // UI Particles
 import QPInput from '../../../ui/particles/QPInput'
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPKeyboardView from '../../../ui/QPKeyboardView'
+import QPNotice from '../../../ui/particles/QPNotice'
 import QPPhoneInput from '../../../ui/QPPhoneInput'
 
 // Components
@@ -27,8 +28,8 @@ import usePullRefresh from '../../../hooks/usePullRefresh'
 // Notifications
 import { toast } from 'sonner-native'
 
-// FontAwesome6
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+// Icons
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Common country codes with dial codes
 import { countries } from '../../../labels/countries'
@@ -234,7 +235,6 @@ const Phone = () => {
 							onPress={handleSendCode}
 							loading={isLoading}
 							disabled={isLoading || !phone.trim()}
-							textStyle={{ color: theme.colors.buttonText }}
 						/>
 					) : (
 						<>
@@ -243,15 +243,14 @@ const Phone = () => {
 								onPress={handleVerifyPhone}
 								loading={isVerifying}
 								disabled={isVerifying || !pin.trim() || pin.trim().length !== 6}
-								textStyle={{ color: theme.colors.buttonText }}
-							/>
+								/>
 							<QPButton
 								title={t('settings.phone.resendButton')}
 								onPress={handleSendCode}
 								loading={isLoading}
 								disabled={isLoading}
-								style={{ backgroundColor: theme.colors.surface, marginTop: 10 }}
-								textStyle={{ color: theme.colors.primaryText }}
+								style={{ marginTop: theme.spacing.smd }}
+								variant="secondary"
 							/>
 						</>
 					)
@@ -262,16 +261,16 @@ const Phone = () => {
 				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('settings.phone.subtitle')}</Text>
 
 				{/* Status icon */}
-				<View style={{ alignItems: 'center', paddingVertical: 24 }}>
+				<View style={{ alignItems: 'center', paddingVertical: theme.spacing.lg }}>
 					<View style={{
-						width: 80,
-						height: 80,
-						borderRadius: 40,
+						width: 64,
+						height: 64,
+						borderRadius: 32,
 						alignItems: 'center',
 						justifyContent: 'center',
-						backgroundColor: theme.colors.warning + '20',
+						backgroundColor: tint(theme, 'warning'),
 					}}>
-						<FontAwesome6 name="phone" size={36} color={theme.colors.warning} iconStyle="solid" />
+						<QPIcon name="phone" size={28} color={theme.colors.warningText} />
 					</View>
 				</View>
 
@@ -298,14 +297,7 @@ const Phone = () => {
 				</View>
 
 				{/* Info card */}
-				<View style={[containerStyles.card, { marginTop: 10, marginBottom: 20 }]}>
-					<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-						<FontAwesome6 name="circle-info" size={16} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-							{t('settings.phone.info')}
-						</Text>
-					</View>
-				</View>
+				<QPNotice tone="info" style={{ marginTop: theme.spacing.smd, marginBottom: theme.spacing.mdl }}>{t('settings.phone.info')}</QPNotice>
 
 			</QPKeyboardView>
 		</>

@@ -9,7 +9,6 @@ jest.mock('../theme/ThemeContext', () => {
 	const theme = createTheme(true)
 	return { useTheme: () => ({ theme, styles: { text: createTextStyles(theme), container: createContainerStyles(theme) } }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPButton', () => 'QPButton')
 
 import React from 'react'
@@ -44,7 +43,7 @@ test('uses the standard centered-card overlay pattern with a bell icon', () => {
 	const tree = renderModal()
 	const modal = tree.root.findByProps({ transparent: true })
 	expect(modal.props.animationType).toBe('fade')
-	expect(tree.root.findAllByType('FontAwesome6').some(i => i.props.name === 'bell')).toBe(true)
+	expect(tree.root.findAllByType('QPIcon').some(i => i.props.name === 'bell')).toBe(true)
 })
 
 test('"Activar notificaciones" proceeds to the native permission request', () => {

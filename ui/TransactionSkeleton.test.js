@@ -32,7 +32,7 @@ test('mirrors the QPTransaction layout with four skeleton blocks', () => {
 
 test('only the first row rounds its top corners', () => {
 	const first = cornerStyle(renderRow(0, 3))
-	expect(first.borderTopLeftRadius).toBe(10)
+	expect(first.borderTopLeftRadius).toBe(12)
 	expect(first.borderBottomLeftRadius).toBe(0)
 	const middle = cornerStyle(renderRow(1, 3))
 	expect(middle.borderTopLeftRadius).toBe(0)
@@ -41,14 +41,14 @@ test('only the first row rounds its top corners', () => {
 
 test('only the last row rounds the bottom and carries the group margin', () => {
 	const last = cornerStyle(renderRow(2, 3))
-	expect(last.borderBottomLeftRadius).toBe(10)
-	expect(last.borderBottomRightRadius).toBe(10)
-	expect(last.marginBottom).toBe(10)
+	expect(last.borderBottomLeftRadius).toBe(12)
+	expect(last.borderBottomRightRadius).toBe(12)
+	expect(last.marginBottom).toBe(12)
 	expect(last.borderTopLeftRadius).toBe(0)
 })
 
 test('a single row rounds all four corners (it is first AND last)', () => {
 	const only = cornerStyle(renderRow(0, 1))
-	expect(only.borderTopLeftRadius).toBe(10)
-	expect(only.borderBottomRightRadius).toBe(10)
+	expect(only.borderTopLeftRadius).toBe(12)
+	expect(only.borderBottomRightRadius).toBe(12)
 })

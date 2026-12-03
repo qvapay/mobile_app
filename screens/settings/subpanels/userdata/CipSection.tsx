@@ -9,6 +9,10 @@ import { useContainerStyles, useTextStyles } from '../../../../theme/themeUtils'
 // UI
 import QPInput from '../../../../ui/particles/QPInput'
 import QPPressable from '../../../../ui/particles/QPPressable'
+import QPNotice from '../../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../../ui/particles/QPSectionHeader'
+import { QPBadge } from '../../../../ui/particles/QPBadge'
+import { useFieldFill } from '../../../../ui/SurfaceContext'
 import OptionPickerModal from '../../../../ui/OptionPickerModal'
 import CountryPickerModal from '../../../../ui/CountryPickerModal'
 import AddressAutocomplete from '../../../../ui/AddressAutocomplete'
@@ -18,7 +22,7 @@ import type { PlaceAddress } from '../../../../ui/AddressAutocomplete'
 import { countries } from '../../../../labels/countries'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Form logic (pure)
 import { CIP_US_STATES, US_STATE_CODES, formatSsnInput, SSN_MAX_LENGTH } from './cipForm'
@@ -54,25 +58,23 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	const containerStyles = useContainerStyles(theme)
+	const fieldFill = useFieldFill()
 	const [statePickerOpen, setStatePickerOpen] = useState(false)
 	const [countryPickerOpen, setCountryPickerOpen] = useState(false)
 	const [countrySearch, setCountrySearch] = useState('')
 
-	const highlightStyle = (field: CipField) => (highlight === field ? { borderColor: theme.colors.danger, borderWidth: 1 } : null)
+	const highlightStyle = (field: CipField) => (highlight === field ? { borderColor: theme.colors.dangerText, borderWidth: 1 } : null)
 	const stateLabel = STATE_OPTIONS.find(o => o.value === form.addrState)?.label
 	const countryLabel = countryName(form.addrCountry)
 
 	return (
 		<View style={styles.section} testID="cip-section">
-			<View style={styles.header}>
-				<FontAwesome6 name="id-card-clip" size={14} color={theme.colors.primary} iconStyle="solid" />
-				<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginLeft: 8, marginBottom: 0, flex: 1 }]}>{t('settings.userdata.cip.section')}</Text>
-				{complete && (
-					<View style={[styles.pill, { backgroundColor: theme.colors.successFill }]}>
-						<Text style={[textStyles.caption, { color: theme.colors.successFillText, fontFamily: theme.typography.fontFamily.medium }]}>{t('settings.userdata.cip.complete')}</Text>
-					</View>
-				)}
-			</View>
+			<QPSectionHeader
+				icon="id-card-clip"
+				title={t('settings.userdata.cip.section')}
+				action={complete ? <QPBadge label={t('settings.userdata.cip.complete')} tone="success" variant="solid" size="sm" pill /> : undefined}
+				style={styles.header}
+			/>
 			<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 10 }]}>{t('settings.userdata.cip.intro')}</Text>
 
 			{/* Interruptor: persona de EE. UU. */}
@@ -91,10 +93,7 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 
 			{/* Casilla apagada con un SSN guardado: guardar lo borra */}
 			{!form.usPerson && !!savedLast4 && (
-				<View style={styles.warningRow}>
-					<FontAwesome6 name="triangle-exclamation" size={12} color={theme.colors.warning} iconStyle="solid" />
-					<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1 }]}>{t('settings.userdata.cip.ssnRemovalWarning', { last4: savedLast4 })}</Text>
-				</View>
+				<QPNotice tone="warning" size="sm" style={styles.warningRow}>{t('settings.userdata.cip.ssnRemovalWarning', { last4: savedLast4 })}</QPNotice>
 			)}
 
 			{form.usPerson && (
@@ -154,14 +153,14 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 					<View style={styles.row}>
 						<QPPressable
 							onPress={() => setStatePickerOpen(true)}
-							style={[styles.stateRow, { backgroundColor: theme.colors.surface, borderColor: theme.isDark ? 'transparent' : theme.colors.border }, highlightStyle('addrState')]}
+							style={[styles.stateRow, { backgroundColor: fieldFill, borderColor: theme.isDark ? 'transparent' : theme.colors.lineStrong }, highlightStyle('addrState')]}
 							accessibilityRole="button"
 							testID="cip-state"
 						>
 							<Text style={[textStyles.body, { color: stateLabel ? theme.colors.primaryText : theme.colors.tertiaryText, flex: 1 }]} numberOfLines={1}>
 								{stateLabel ?? t('settings.userdata.cip.state')}
 							</Text>
-							<FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />
 						</QPPressable>
 						<View style={styles.zip}>
 							<QPInput
@@ -178,7 +177,7 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 					<QPInput value={t('settings.userdata.cip.country')} editable={false} prefixIconName="flag-usa" style={styles.readonly} />
 
 					<View style={styles.privacyRow}>
-						<FontAwesome6 name="lock" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+						<QPIcon name="lock" size={12} color={theme.colors.tertiaryText} />
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, flex: 1 }]}>{t('settings.userdata.cip.privacy')}</Text>
 					</View>
 				</View>
@@ -244,15 +243,15 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 					</View>
 					<QPPressable
 						onPress={() => setCountryPickerOpen(true)}
-						style={[styles.stateRow, styles.countryRow, { backgroundColor: theme.colors.surface, borderColor: theme.isDark ? 'transparent' : theme.colors.border }, highlightStyle('addrCountry')]}
+						style={[styles.stateRow, styles.countryRow, { backgroundColor: fieldFill, borderColor: theme.isDark ? 'transparent' : theme.colors.lineStrong }, highlightStyle('addrCountry')]}
 						accessibilityRole="button"
 						testID="cip-intl-country"
 					>
-						<FontAwesome6 name="earth-americas" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="earth-americas" size={14} color={theme.colors.secondaryText} />
 						<Text style={[textStyles.body, { color: countryLabel ? theme.colors.primaryText : theme.colors.tertiaryText, flex: 1 }]} numberOfLines={1}>
 							{countryLabel ?? t('settings.userdata.cip.countryIntl')}
 						</Text>
-						<FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />
 					</QPPressable>
 				</View>
 			)}
@@ -283,16 +282,15 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 
 const styles = StyleSheet.create({
 	section: { marginTop: 10 },
-	header: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-	pill: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999 },
+	header: { marginBottom: 8 },
 	toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 	toggleTexts: { flex: 1 },
-	warningRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10, paddingHorizontal: 4 },
+	warningRow: { marginTop: 12 },
 	fields: { marginTop: 4 },
 	fieldHint: { marginTop: -4, marginBottom: 6, paddingHorizontal: 4 },
 	row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
 	// Misma altura y radio que QPInput para que la fila no cojee
-	stateRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 50, paddingHorizontal: 15, borderRadius: 10, borderWidth: 1, marginVertical: 5 },
+	stateRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 16, borderRadius: 8, borderCurve: 'continuous', borderWidth: 1, marginVertical: 4 },
 	zip: { flex: 1 },
 	countryRow: { flex: 0 },
 	readonly: { opacity: 0.6 },

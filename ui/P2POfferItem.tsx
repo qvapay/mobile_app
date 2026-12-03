@@ -22,9 +22,10 @@ import type { RootStackParamList } from '../types/navigation'
 import QPCoin from './particles/QPCoin'
 import QPButton from './particles/QPButton'
 import QPSkeleton from './particles/QPSkeleton'
+import QPBadge from './particles/QPBadge'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 import ProfileContainerHorizontal from './ProfileContainerHorizontal'
 
 // User context
@@ -49,10 +50,6 @@ import { displayTick } from '../helpers/displayTick'
 /** Ancho fijo del botón de operar: la columna derecha de la card. */
 const ACTION_WIDTH = 112
 
-// Azul del estado "Pagado": el tema no tiene un azul informativo y el primario
-// ya es "Gestionar" (mismo tono que la web, blue-500)
-const PAID_BLUE = '#3B82F6'
-
 /**
  * Texto y color del botón por acción (tabla de la web). Abierta: Comprar en una
  * `sell` (rojo) y Vender en una `buy` (verde), Gestionar para el dueño.
@@ -60,14 +57,15 @@ const PAID_BLUE = '#3B82F6'
  */
 const actionButton = (action: CardAction, theme: Theme, t: TFunction): { title: string, bg: string, text: string } => {
 	switch (action) {
-		case 'sell': return { title: t('ui.offerItem.buy'), bg: theme.colors.danger, text: theme.colors.almostWhite }
+		case 'sell': return { title: t('ui.offerItem.buy'), bg: theme.colors.danger, text: theme.colors.buttonText }
 		case 'buy': return { title: t('ui.offerItem.sell'), bg: theme.colors.successFill, text: theme.colors.successFillText }
-		case 'manage': return { title: t('ui.offerItem.manage'), bg: theme.colors.primary, text: theme.colors.almostWhite }
+		case 'manage': return { title: t('ui.offerItem.manage'), bg: theme.colors.primary, text: theme.colors.buttonText }
 		case 'processing': return { title: t('ui.offerItem.status.processing'), bg: theme.colors.gold, text: theme.colors.almostBlack }
-		case 'paid': return { title: t('ui.offerItem.status.paid'), bg: PAID_BLUE, text: theme.colors.almostWhite }
-		case 'revision': return { title: t('ui.offerItem.status.revision'), bg: theme.colors.tertiaryText, text: theme.colors.almostWhite }
+		// Azul informativo del tema (el primario ya es "Gestionar")
+		case 'paid': return { title: t('ui.offerItem.status.paid'), bg: theme.colors.info, text: theme.colors.buttonText }
+		case 'revision': return { title: t('ui.offerItem.status.revision'), bg: theme.colors.tertiaryText, text: theme.colors.buttonText }
 		case 'completed': return { title: t('ui.offerItem.status.completed'), bg: theme.colors.successFill, text: theme.colors.successFillText }
-		case 'cancelled': return { title: t('ui.offerItem.status.cancelled'), bg: theme.colors.danger, text: theme.colors.almostWhite }
+		case 'cancelled': return { title: t('ui.offerItem.status.cancelled'), bg: theme.colors.danger, text: theme.colors.buttonText }
 	}
 }
 
@@ -160,7 +158,6 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 	const action = cardAction({ status: offer.status, myOrderStatus: myOrder?.status, isOwner, type: offer.type })
 	const button = show_buttons ? actionButton(action, theme, t) : null
 	const stamp = show_buttons ? formatStamp(offer.updated_at) : null
-	const vipColor = theme.isDark ? theme.colors.gold : '#A16207'
 
 	// Datos de la operación: tres variantes (mi orden / por rango / fija)
 	const pays = viewerPays(offer.type, isOwner)
@@ -231,7 +228,7 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 					{/* Banco del método (CUP y similares): aparece en cuanto el backend mande `bank` */}
 					{!!offer.bank && (
 						<View style={styles.coinLine}>
-							<FontAwesome6 name="building-columns" size={small} color={theme.colors.secondaryText} iconStyle="solid" />
+							<QPIcon name="building-columns" size={small} color={theme.colors.secondaryText} />
 							<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, flexShrink: 1 }} numberOfLines={1}>{offer.bank}</Text>
 						</View>
 					)}
@@ -240,24 +237,17 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 				{button && (
 					<View style={styles.actionColumn}>
 						{promoted && (
-							<View
-								style={[styles.vipTag, { backgroundColor: theme.colors.gold + '33', borderColor: theme.colors.gold + '66' }]}
-								accessible
-								accessibilityLabel={`${t('ui.offerItem.promoted')}. ${t('ui.offerItem.promotedHint')}`}
-							>
-								<FontAwesome6 name="star" size={small} color={vipColor} iconStyle="solid" />
-								<Text style={{ color: vipColor, fontSize: small, fontFamily: theme.typography.fontFamily.semiBold }}>{t('ui.offerItem.promoted')}</Text>
+							<View accessible accessibilityLabel={`${t('ui.offerItem.promoted')}. ${t('ui.offerItem.promotedHint')}`}>
+								<QPBadge label={t('ui.offerItem.promoted')} tone="warning" icon="star" size="sm" style={styles.badgeCenter} />
 							</View>
 						)}
 						{!!offer.only_vip && (
-							<View style={[styles.vipTag, { backgroundColor: theme.colors.gold + '26', borderColor: theme.colors.gold + '4D' }]}>
-								<FontAwesome6 name="gem" size={small} color={vipColor} iconStyle="solid" />
-								<Text style={{ color: vipColor, fontSize: small, fontFamily: theme.typography.fontFamily.semiBold }}>{t('ui.offerItem.vipOnly')}</Text>
-							</View>
+							<QPBadge label={t('ui.offerItem.vipOnly')} tone="warning" icon="gem" size="sm" style={styles.badgeCenter} />
 						)}
 						<QPButton
 							title={button.title}
-							style={{ backgroundColor: button.bg, width: ACTION_WIDTH, height: 36, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 0 }}
+							size="md"
+							style={{ backgroundColor: button.bg, width: ACTION_WIDTH, paddingHorizontal: theme.spacing.sm, paddingVertical: 0 }}
 							textStyle={{ color: button.text, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}
 							onPress={() => (navigation!.navigate(ROUTES.P2P_OFFER_SCREEN, { p2p_uuid: offer.uuid, ...(myOrder ? { order: myOrder.uuid } : {}) }))}
 						/>
@@ -290,7 +280,7 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 					<View style={[styles.chipColumn, show_buttons ? styles.chipColumnAligned : styles.chipColumnEnd]}>
 						{remaining != null && (
 							<View
-								style={[styles.remainingTrack, { backgroundColor: theme.colors.border }]}
+								style={[styles.remainingTrack, { backgroundColor: theme.colors.line }]}
 								accessible
 								accessibilityRole="progressbar"
 								accessibilityLabel={t('ui.offerItem.remaining', { pct: Math.round(remaining), total: formatUsd(offer.amount) })}
@@ -300,21 +290,13 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 							</View>
 						)}
 						{showVipInChips && (
-							<View style={[styles.chip, { backgroundColor: theme.colors.gold + '26', borderColor: theme.colors.gold + '4D' }]}>
-								<FontAwesome6 name="gem" size={small} color={vipColor} iconStyle="solid" />
-								<Text style={{ color: vipColor, fontSize: small, fontFamily: theme.typography.fontFamily.semiBold }}>{t('ui.offerItem.vipOnly')}</Text>
-							</View>
+							<QPBadge label={t('ui.offerItem.vipOnly')} tone="warning" icon="gem" size="sm" style={styles.badgeInherit} />
 						)}
 						{showPaused && (
-							<View style={[styles.chip, { backgroundColor: theme.colors.warning + '1A', borderColor: theme.colors.warning + '33' }]}>
-								<FontAwesome6 name="pause" size={small} color={theme.colors.warning} iconStyle="solid" />
-								<Text style={{ color: theme.colors.warning, fontSize: small, fontFamily: theme.typography.fontFamily.semiBold }}>{t('ui.offerItem.pausedBadge')}</Text>
-							</View>
+							<QPBadge label={t('ui.offerItem.pausedBadge')} tone="warning" icon="pause" size="sm" style={styles.badgeInherit} />
 						)}
 						{!!offer.private && (
-							<View style={[styles.chip, { backgroundColor: theme.colors.warning + '1A', borderColor: theme.colors.warning + '33' }]}>
-								<Text style={{ color: theme.colors.warning, fontSize: small, fontFamily: theme.typography.fontFamily.semiBold }}>{t('ui.offerItem.privateBadge')}</Text>
-							</View>
+							<QPBadge label={t('ui.offerItem.privateBadge')} tone="warning" size="sm" style={styles.badgeInherit} />
 						)}
 					</View>
 				)}
@@ -323,7 +305,7 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 			{/* 4 · Mensaje: una línea en la lista; tocarlo lo despliega */}
 			{!!offer.message && (
 				<Pressable onPress={() => setMessageOpen(open => !open)} disabled={expand_message} style={styles.messageRow} hitSlop={4}>
-					<FontAwesome6 name="message" size={theme.typography.fontSize.xs} color={theme.colors.primary + 'B3'} iconStyle="solid" />
+					<QPIcon name="message" size={theme.typography.fontSize.xs} color={theme.colors.primaryInk} />
 					<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, flex: 1 }} numberOfLines={expand_message || messageOpen ? undefined : 1} ellipsizeMode="tail">
 						{offer.message}
 					</Text>
@@ -353,20 +335,20 @@ export const P2POfferItemSkeleton = ({ style = null }: { style?: StyleProp<ViewS
 			<View style={styles.skeletonUser}>
 				<QPSkeleton width={32} height={32} borderRadius={16} />
 				<View style={{ gap: 4 }}>
-					<QPSkeleton width={96} height={14} borderRadius={4} />
-					<QPSkeleton width={64} height={10} borderRadius={4} />
+					<QPSkeleton width={96} height={14} borderRadius={theme.borderRadius.badge} />
+					<QPSkeleton width={64} height={10} borderRadius={theme.borderRadius.badge} />
 				</View>
 			</View>
 			<View style={styles.priceRow}>
 				<View style={[styles.fill, { gap: 6 }]}>
-					<QPSkeleton width={96} height={20} borderRadius={4} />
-					<QPSkeleton width={64} height={14} borderRadius={4} />
+					<QPSkeleton width={96} height={20} borderRadius={theme.borderRadius.badge} />
+					<QPSkeleton width={64} height={14} borderRadius={theme.borderRadius.badge} />
 				</View>
-				<QPSkeleton width={ACTION_WIDTH} height={36} borderRadius={12} />
+				<QPSkeleton width={ACTION_WIDTH} height={theme.controlHeight.md} borderRadius={12} />
 			</View>
 			<View style={{ gap: 6 }}>
-				<QPSkeleton width={128} height={12} borderRadius={4} />
-				<QPSkeleton width={112} height={12} borderRadius={4} />
+				<QPSkeleton width={128} height={12} borderRadius={theme.borderRadius.badge} />
+				<QPSkeleton width={112} height={12} borderRadius={theme.borderRadius.badge} />
 			</View>
 		</View>
 	)
@@ -374,10 +356,10 @@ export const P2POfferItemSkeleton = ({ style = null }: { style?: StyleProp<ViewS
 
 const styles = StyleSheet.create({
 	offerCard: {
-		borderRadius: 8,
+		borderRadius: 12,
 		paddingHorizontal: 12,
-		paddingVertical: 14,
-		marginBottom: 6,
+		paddingVertical: 16,
+		marginBottom: 8,
 		gap: 8,
 		position: 'relative',
 	},
@@ -429,14 +411,13 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		gap: 4,
 	},
-	vipTag: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-		paddingHorizontal: 6,
-		paddingVertical: 2,
-		borderRadius: 6,
-		borderWidth: StyleSheet.hairlineWidth,
+	// La insignia trae `alignSelf: flex-start`: en la columna del botón va centrada
+	badgeCenter: {
+		alignSelf: 'center',
+	},
+	// En la columna de chips manda la alineación de la columna (centrada o al final)
+	badgeInherit: {
+		alignSelf: 'auto',
 	},
 	dataGrid: {
 		flexDirection: 'row',
@@ -447,7 +428,7 @@ const styles = StyleSheet.create({
 	},
 	chipColumn: {
 		justifyContent: 'center',
-		gap: 5,
+		gap: 4,
 	},
 	chipColumnAligned: {
 		// gap 12 de la rejilla + 4 = los 16 del precio: centrado bajo el botón
@@ -457,15 +438,6 @@ const styles = StyleSheet.create({
 	},
 	chipColumnEnd: {
 		alignItems: 'flex-end',
-	},
-	chip: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-		paddingHorizontal: 6,
-		paddingVertical: 2,
-		borderRadius: 6,
-		borderWidth: StyleSheet.hairlineWidth,
 	},
 	// Del ancho del botón: misma columna, misma medida (paridad con la web en móvil)
 	remainingTrack: {
@@ -486,7 +458,7 @@ const styles = StyleSheet.create({
 	skeletonUser: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 10,
+		gap: 8,
 	},
 })
 

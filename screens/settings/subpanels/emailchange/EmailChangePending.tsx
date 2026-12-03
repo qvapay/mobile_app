@@ -31,7 +31,7 @@ import useEmailChangeFailure from './useEmailChangeFailure'
 import { formatEmailChangeDate, pickMethod, proofIsComplete } from './emailChangeRules'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../../ui/icons/map'
 import type { EmailChangePending as Pending, EmailChangeProofType } from '../../../../types/domain'
 import type { ReactElement } from 'react'
 import type { RefreshControlProps } from 'react-native'
@@ -94,7 +94,7 @@ const EmailChangePending = ({ pending, refreshControl }: { pending: Pending, ref
 		if (failure.action === 'reloadMethods') { queryClient.invalidateQueries({ queryKey: EMAIL_CHANGE_KEY }) }
 	}
 
-	const items: { icon: FontAwesome6SolidIconName, text: string }[] = [
+	const items: { icon: IconName, text: string }[] = [
 		{ icon: 'pause', text: t('settings.emailChange.pending.paused') },
 		{ icon: 'right-from-bracket', text: t('settings.emailChange.pending.sessions') },
 		{ icon: 'fingerprint', text: t('settings.emailChange.pending.biometrics') },
@@ -110,15 +110,14 @@ const EmailChangePending = ({ pending, refreshControl }: { pending: Pending, ref
 						onPress={handleCancel}
 						loading={busy === 'cancel'}
 						disabled={!!busy || !proofIsComplete(method, code)}
-						danger
+						variant="danger"
 						testID="email-change-confirm-cancel"
 					/>
 				) : (
 					<QPButton
 						title={t('settings.emailChange.pending.cancelButton')}
 						onPress={() => setCancelling(true)}
-						style={{ backgroundColor: theme.colors.surface }}
-						textStyle={{ color: theme.colors.primaryText }}
+						variant="secondary"
 						testID="email-change-cancel"
 					/>
 				)
@@ -131,7 +130,7 @@ const EmailChangePending = ({ pending, refreshControl }: { pending: Pending, ref
 			<View style={[containerStyles.card, styles.firstCard]}>
 				<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>{t('settings.emailChange.pending.newEmailLabel')}</Text>
 				<Text style={[textStyles.h5, styles.value]} numberOfLines={1} testID="email-change-pending-email">{pending.new_email}</Text>
-				<View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
+				<View style={[styles.divider, { backgroundColor: theme.colors.line }]} />
 				<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>{t('settings.emailChange.pending.dateLabel')}</Text>
 				<Text style={[textStyles.h5, styles.value]} testID="email-change-pending-date">{date}</Text>
 			</View>

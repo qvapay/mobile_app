@@ -1,7 +1,8 @@
 import { View, Text, Switch } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../particles/QPIcon'
+import { rowDivider } from '../../theme/themeUtils'
 
 import type { TextStyle } from 'react-native'
 import type { Theme } from '../../theme/ThemeContext'
@@ -28,11 +29,11 @@ type Props = {
 const SatsDiscountRow = ({ enabled, onToggle, disabled = false, sats, satsUsd, theme, textStyles }: Props) => {
 	const { t } = useTranslation()
 	return (
-		<View style={{ paddingVertical: 6 }}>
-			<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
-					<FontAwesome6 name="bolt" size={12} color={SATS_COLOR} iconStyle="solid" />
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, fontWeight: '500', flexShrink: 1 }]} numberOfLines={1}>
+		<View style={[{ paddingVertical: theme.spacing.sm }, rowDivider(theme)]}>
+			<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.smd }}>
+				<View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, flexShrink: 1 }}>
+					<QPIcon name="bolt" size={12} color={SATS_COLOR} />
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.medium, flexShrink: 1 }]} numberOfLines={1}>
 						{t('ui.satsDiscountRow.label', { sats: sats.toLocaleString(), satsUsd: satsUsd.toFixed(2) })}
 					</Text>
 				</View>

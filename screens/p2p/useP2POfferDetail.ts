@@ -37,6 +37,7 @@ import type { MutableRefObject } from "react"
 import type { P2POffer, P2POrder, P2PStatus, P2PUser, User } from "../../types/domain"
 import type { RootStackParamList } from "../../types/navigation"
 import type { PeerProfilePayload, PeerStats } from "./p2pQueries"
+import type { IconName } from '../../ui/icons/map'
 
 // Cache key prefix for P2P offers
 const P2P_CACHE_KEY = "p2p_cache_"
@@ -94,7 +95,7 @@ type EditAction =
 	| { [K in keyof EditState]: { type: "set", field: K, value: EditState[K] } }[keyof EditState]
 
 /** Aviso contextual del estado del trade (icono + copy + color del tema). */
-export type StatusMessage = { icon: string, text: string, color: string }
+export type StatusMessage = { icon: IconName, text: string, color: string }
 
 /** Acción de trade pendiente de confirmación en el modal temático. */
 export type ConfirmModalAction = "cancel" | "dispute" | "markPaid" | "received"

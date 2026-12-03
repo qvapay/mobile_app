@@ -10,7 +10,6 @@ jest.mock('../../theme/ThemeContext', () => {
 })
 jest.mock('../../ui/P2POfferItem', () => ({ __esModule: true, default: 'P2POfferItem', P2POfferItemSkeleton: 'P2POfferItemSkeleton' }))
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 // El useFocusEffect de React Navigation con la pantalla enfocada: corre al montar y cada
 // vez que cambia su callback (el paquete real es ESM y jest no lo transforma)
 jest.mock('@react-navigation/native', () => {

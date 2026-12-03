@@ -1,4 +1,4 @@
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../ui/particles/QPIcon'
 
 import FaceIDIcon from '../ui/particles/FaceIDIcon'
 
@@ -13,9 +13,9 @@ type Props = {
 /** El glifo del bloqueo: el de la biometría si la hay (Face ID o huella), un candado si no. */
 const LockHeroIcon = ({ biometryType, biometricsAvailable, color, size = 48 }: Props) => {
 	// El candado es un glifo más macizo: a igual tamaño pesa más que la huella
-	if (!biometricsAvailable) { return <FontAwesome6 name="lock" size={Math.round(size * 5 / 6)} color={color} iconStyle="solid" /> }
+	if (!biometricsAvailable) { return <QPIcon name="lock" size={Math.round(size * 5 / 6)} color={color} /> }
 	if (biometryType === 'FaceID') { return <FaceIDIcon size={size} color={color} /> }
-	return <FontAwesome6 name="fingerprint" size={size} color={color} iconStyle="solid" />
+	return <QPIcon name="fingerprint" size={size} color={color} />
 }
 
 export default LockHeroIcon

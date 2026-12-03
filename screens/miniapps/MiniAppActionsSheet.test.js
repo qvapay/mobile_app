@@ -8,7 +8,6 @@ jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./MiniAppIcon', () => 'MiniAppIcon')
 jest.mock('./useMiniAppFavorites', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('./homeScreenShortcut', () => ({ useCanPinShortcut: jest.fn(), addToHomeScreen: jest.fn() }))

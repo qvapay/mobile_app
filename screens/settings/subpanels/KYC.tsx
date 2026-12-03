@@ -9,6 +9,9 @@ import { createTextStyles, createContainerStyles } from '../../../theme/themeUti
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPResultHero from '../../../ui/particles/QPResultHero'
+import { QPBulletList } from '../../../ui/particles/QPList'
 
 // API
 import { userApi } from '../../../api/userApi'
@@ -31,13 +34,6 @@ import { useAuth } from '../../../auth/AuthContext'
 // Notifications
 import { toast } from 'sonner-native'
 
-// Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-
-// Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
-import type { Theme } from '../../../theme/ThemeContext'
-import type { TextStyles } from '../../../theme/themeUtils'
 import type { KycView } from './kycPhase'
 
 // Mientras la verificación está en manos del proveedor o del equipo se re-consulta
@@ -267,19 +263,17 @@ const KYC = () => {
 		return (
 			<View style={containerStyles.subContainer}>
 				<View style={styles.center}>
-					<View style={[styles.declinedIcon, { backgroundColor: theme.colors.warning + '18' }]}>
-						<FontAwesome6 name="shield-halved" size={40} color={theme.colors.warning} iconStyle="solid" />
-					</View>
-					<Text style={[textStyles.h1, { color: theme.colors.primaryText, marginTop: 18, textAlign: 'center' }]}>{t('settings.kyc.manualReview.title')}</Text>
-					{/* La frase vive en UNA clave; el email tocable entra como <0> vía Trans */}
-					<Text style={[textStyles.h3, { color: theme.colors.secondaryText, textAlign: 'center', marginTop: 6 }]}>
-						<Trans
-							i18nKey="settings.kyc.manualReview.body"
-							components={[
-								<Text style={{ color: theme.colors.primary }} onPress={() => Linking.openURL('mailto:soporte@qvapay.com')} />,
-							]}
-						/>
-					</Text>
+					<QPResultHero icon="shield-halved" tone="warning" title={t('settings.kyc.manualReview.title')}>
+						{/* La frase vive en UNA clave; el email tocable entra como <0> vía Trans */}
+						<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center' }]}>
+							<Trans
+								i18nKey="settings.kyc.manualReview.body"
+								components={[
+									<Text style={{ color: theme.colors.primaryInk }} onPress={() => Linking.openURL('mailto:soporte@qvapay.com')} />,
+								]}
+							/>
+						</Text>
+					</QPResultHero>
 					{sessionLabel}
 				</View>
 			</View>
@@ -298,11 +292,13 @@ const KYC = () => {
 					{view.retryable ? t('settings.kyc.retry.body') : t('settings.kyc.idle.body')}
 				</Text>
 
-				<View style={[containerStyles.card, { width: '100%' }]}>
-					<BenefitItem icon="arrow-up" text={t('settings.kyc.idle.benefits.higherLimits')} theme={theme} textStyles={textStyles} />
-					<BenefitItem icon="handshake" text={t('settings.kyc.idle.benefits.betterP2P')} theme={theme} textStyles={textStyles} />
-					<BenefitItem icon="star" text={t('settings.kyc.idle.benefits.exclusiveFeatures')} theme={theme} textStyles={textStyles} />
-				</View>
+				<QPCard style={styles.fullWidth}>
+					<QPBulletList items={[
+						{ title: t('settings.kyc.idle.benefits.higherLimits'), icon: 'arrow-up' },
+						{ title: t('settings.kyc.idle.benefits.betterP2P'), icon: 'handshake' },
+						{ title: t('settings.kyc.idle.benefits.exclusiveFeatures'), icon: 'star' },
+					]} />
+				</QPCard>
 			</View>
 
 			<View style={containerStyles.bottomButtonContainer}>
@@ -310,7 +306,6 @@ const KYC = () => {
 					title={launching ? t('settings.kyc.idle.opening') : (view.retryable ? t('settings.kyc.retry.button') : t('settings.kyc.idle.verifyButton'))}
 					onPress={() => requestVerification()}
 					loading={launching}
-					textStyle={{ color: theme.colors.almostWhite }}
 				/>
 
 				{/* Salida para quien aterriza en el "no existe" del proveedor: la sesión pudo
@@ -319,7 +314,7 @@ const KYC = () => {
 					<Pressable onPress={() => requestVerification({ refresh: true })} disabled={launching} style={{ paddingVertical: 12 }}>
 						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center' }]}>
 							{t('settings.kyc.actions.newLinkHint')}{' '}
-							<Text style={{ color: theme.colors.primary }}>{t('settings.kyc.actions.newLink')}</Text>
+							<Text style={{ color: theme.colors.primaryInk }}>{t('settings.kyc.actions.newLink')}</Text>
 						</Text>
 					</Pressable>
 				)}
@@ -328,20 +323,6 @@ const KYC = () => {
 		</View>
 	)
 }
-
-type BenefitItemProps = {
-	icon: FontAwesome6SolidIconName
-	text: string
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const BenefitItem = ({ icon, text, theme, textStyles }: BenefitItemProps) => (
-	<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
-		<FontAwesome6 name={icon} size={16} color={theme.colors.successText} iconStyle="solid" />
-		<Text style={[textStyles.body, { color: theme.colors.secondaryText }]}>{text}</Text>
-	</View>
-)
 
 const styles = StyleSheet.create({
 	center: {
@@ -355,12 +336,8 @@ const styles = StyleSheet.create({
 		width: 200,
 		height: 200,
 	},
-	declinedIcon: {
-		width: 96,
-		height: 96,
-		borderRadius: 48,
-		alignItems: 'center',
-		justifyContent: 'center',
+	fullWidth: {
+		width: '100%',
 	},
 })
 

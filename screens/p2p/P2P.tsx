@@ -1,7 +1,7 @@
 import { FlashList } from "@shopify/flash-list"
 import type { FlashListProps, FlashListRef } from "@shopify/flash-list"
 import { useEffect, useLayoutEffect, useReducer, useCallback, useMemo, useRef } from "react"
-import { View, Text, StyleSheet, Pressable, Platform, useWindowDimensions, ActivityIndicator } from "react-native"
+import { View, StyleSheet, Pressable, Platform, useWindowDimensions, ActivityIndicator } from "react-native"
 import { useTranslation } from "react-i18next"
 
 // Reanimated
@@ -18,6 +18,7 @@ import { useAuth } from "../../auth/AuthContext"
 import P2POffer, { P2POfferItemSkeleton } from "../../ui/P2POfferItem"
 import QPCoinPicker from "../../ui/QPCoinPicker"
 import QPSwitch from "../../ui/particles/QPSwitch"
+import QPEmptyState from "../../ui/particles/QPEmptyState"
 import P2PRequirementsGate from "./P2PRequirementsGate"
 import { missingP2PRequirements } from "./p2pRequirements"
 import P2PFilterBar from "./P2PFilterBar"
@@ -36,7 +37,7 @@ import { useP2PPromoQuery } from "./p2pQueries"
 import { freeSlotFor, withoutPromoted } from "./p2pPromo"
 
 // Icons
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 // Routes
@@ -466,21 +467,21 @@ const P2P = ({ navigation, route }: P2PScreenProps) => {
 			headerRight: () => (
 				<View style={[containerStyles.headerRight, styles.headerRightGroup]}>
 					<Pressable style={styles.headerIcon} hitSlop={6} onPress={toggleMine} accessibilityRole="button" accessibilityState={{ selected: showMine }} accessibilityLabel={t('p2p.filters.myOffers')}>
-						<FontAwesome6 name="rectangle-list" size={20} color={showMine ? theme.colors.primary : theme.colors.primaryText} iconStyle="solid" />
+						<QPIcon name="rectangle-list" size={20} color={showMine ? theme.colors.primaryInk : theme.colors.primaryText} />
 					</Pressable>
 					<Pressable style={styles.headerIcon} hitSlop={6} onPress={() => setShowHeaderMenu(true)} accessibilityRole="button" accessibilityLabel={t('p2p.market.headerMenu')}>
-						<FontAwesome6 name="ellipsis" size={20} color={modalFiltersActive ? theme.colors.primary : theme.colors.primaryText} iconStyle="solid" />
+						<QPIcon name="ellipsis" size={20} color={modalFiltersActive ? theme.colors.primaryInk : theme.colors.primaryText} />
 					</Pressable>
 				</View>
 			),
 			...(Platform.OS === 'ios' && {
 				unstable_headerRightItems: () => [
-					{ type: 'button', label: t('p2p.filters.myOffers'), icon: { type: 'sfSymbol', name: 'person.crop.rectangle.stack' }, onPress: toggleMine, selected: showMine, tintColor: showMine ? theme.colors.primary : theme.colors.primaryText },
+					{ type: 'button', label: t('p2p.filters.myOffers'), icon: { type: 'sfSymbol', name: 'person.crop.rectangle.stack' }, onPress: toggleMine, selected: showMine, tintColor: showMine ? theme.colors.primaryInk : theme.colors.primaryText },
 					{
 						type: 'menu',
 						label: t('p2p.market.headerMenu'),
 						icon: { type: 'sfSymbol', name: 'ellipsis' },
-						tintColor: modalFiltersActive ? theme.colors.primary : theme.colors.primaryText,
+						tintColor: modalFiltersActive ? theme.colors.primaryInk : theme.colors.primaryText,
 						menu: {
 							items: menuItems.map(item => ({
 								type: 'action' as const,
@@ -519,7 +520,7 @@ const P2P = ({ navigation, route }: P2PScreenProps) => {
 	)
 
 	// Lista continua con divisores finos (como la web), no tarjetas sueltas
-	const renderSeparator = () => <View style={[styles.listDivider, { backgroundColor: theme.colors.border }]} />
+	const renderSeparator = () => <View style={[styles.listDivider, { backgroundColor: theme.colors.line }]} />
 
 	if (!p2pEnabled || requirement) {
 		// Las medias del mercado son informativas: el botón del header funciona
@@ -580,11 +581,11 @@ const P2P = ({ navigation, route }: P2PScreenProps) => {
 						))}
 					</View>
 				) : (
-					<View style={styles.emptyContainer}>
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: "center" }]}>
-							{error ? error : t('p2p.market.empty')}
-						</Text>
-					</View>
+					<QPEmptyState
+						icon={error ? "circle-exclamation" : "rectangle-list"}
+						title={error ? error : t('p2p.market.empty')}
+						onRetry={error ? onRefresh : undefined}
+					/>
 				)}
 				estimatedItemSize={140}
 			/>
@@ -634,7 +635,7 @@ const P2P = ({ navigation, route }: P2PScreenProps) => {
 	)
 }
 
-/** SF Symbol de cada entrada del UIMenu nativo de iOS (el FA6 del menú propio va en el item). */
+/** SF Symbol de cada entrada del UIMenu nativo de iOS (el icono del menú propio va en el item). */
 const MENU_SF_SYMBOLS: Record<P2PMenuKey, string> = {
 	create: 'plus',
 	market: 'chart.bar',
@@ -699,12 +700,6 @@ const styles = StyleSheet.create({
 	},
 	listDivider: {
 		height: StyleSheet.hairlineWidth,
-	},
-	emptyContainer: {
-		flex: 1,
-		justifyContent: "center",
-		alignItems: "center",
-		paddingVertical: 40,
 	},
 })
 

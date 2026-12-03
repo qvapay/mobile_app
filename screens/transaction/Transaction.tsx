@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react'
 import type { ReactElement } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import type { RefreshControlProps } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,7 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
-import { scaleType, useContainerStyles, useTextStyles } from '../../theme/themeUtils'
+import { rowDivider, scaleType, useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 
 // Auth Context
 import { useAuth } from '../../auth/AuthContext'
@@ -24,10 +24,7 @@ import { getApiBaseUrl } from '../../api/apiHost'
 import { openAuthedFile } from '../../helpers/openAuthedFile'
 
 // Helpers
-import { getShortDateTime, statusText, getFirstChunk, copyTextToClipboard } from '../../helpers'
-
-// FontAwesome6
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import { getShortDateTime, statusText, getFirstChunk } from '../../helpers'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -47,8 +44,12 @@ import TransactionSkeleton from '../../ui/TransactionSkeleton'
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
 
 // Detail UI + related cards
-import { DetailRow } from './transactionDetailUi'
-import { getStatusColor } from './transactionStatus'
+import QPCard from '../../ui/particles/QPCard'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../ui/particles/QPNotice'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
+import { QPStatusBadge } from '../../ui/particles/QPBadge'
 import RelatedTransactionCards from './RelatedTransactionCards'
 import QPFitText from '../../ui/particles/QPFitText'
 
@@ -182,12 +183,9 @@ const Transaction = ({ route, navigation }: Props) => {
 	// Sin transacción aún (llegada por `uuid`): esqueleto, o el error con reintento
 	if (!transactionDetails) {
 		return (
-			<View style={[containerStyles.container, { paddingHorizontal: theme.spacing.md, paddingTop: 12 }]}>
+			<View style={[containerStyles.container, { paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.smd }]}>
 				{loadFailed && !loading ? (
-					<View style={styles.loadFailed}>
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center' }]}>{t('transactions.detail.loadFailed')}</Text>
-						<QPButton title={t('common.actions.retry')} onPress={fetchTransaction} outlined />
-					</View>
+					<QPEmptyState icon="circle-exclamation" title={t('transactions.detail.loadFailed')} onRetry={fetchTransaction} style={styles.loadFailed} />
 				) : (
 					<>
 						<TransactionSkeleton index={0} totalItems={3} />
@@ -255,33 +253,22 @@ const Transaction = ({ route, navigation }: Props) => {
 				</View>
 
 				{/* Transaction Details Card */}
-				<Text style={[textStyles.h5, { color: theme.colors.tertiaryText, marginBottom: 5 }]}>{t('transactions.detail.detailsTitle')}</Text>
+				<QPSectionHeader title={t('transactions.detail.detailsTitle')} style={{ marginBottom: theme.spacing.sm }} />
 
-				<View style={[styles.detailsCard, { backgroundColor: theme.colors.surface }]}>
+				<QPCard style={{ paddingVertical: theme.spacing.xs }}>
 
-					<DetailRow label={t('transactions.detail.id')}>
-						<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText }]}>{getFirstChunk(transactionDetails.uuid)}</Text>
-							<Pressable onPress={() => copyTextToClipboard(transactionDetails.uuid)}>
-								<FontAwesome6 name="copy" size={16} color={theme.colors.primaryText} iconStyle="solid" />
-							</Pressable>
-						</View>
-					</DetailRow>
+					<QPKeyValueRow label={t('transactions.detail.id')} value={getFirstChunk(transactionDetails.uuid)} copy={transactionDetails.uuid} />
 
-					<DetailRow label={t('transactions.detail.amount')} value={`$${amountFixed}`} />
+					<QPKeyValueRow label={t('transactions.detail.amount')} value={`$${amountFixed}`} numeric />
 
-					<DetailRow label={t('transactions.detail.status')}>
-						<View style={[styles.statusBadge, { backgroundColor: getStatusColor(transactionDetails.status, theme) }]}>
-							<Text style={[textStyles.h7, { color: theme.colors.almostBlack, fontWeight: '600' }]}>
-								{statusText(transactionDetails.status)}
-							</Text>
-						</View>
-					</DetailRow>
+					<QPKeyValueRow label={t('transactions.detail.status')}>
+						<QPStatusBadge status={transactionDetails.status} label={statusText(transactionDetails.status)} />
+					</QPKeyValueRow>
 
 					{transactionDetails.description && (() => {
 						const parsed = parseTransactionDescription(transactionDetails.description)
 						return (
-							<View style={[styles.detailRow, { flexDirection: 'column', alignItems: 'flex-start', gap: 6 }]}>
+							<View style={[styles.noteRow, { paddingVertical: theme.spacing.smd, gap: theme.spacing.sm }, rowDivider(theme)]}>
 								<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('transactions.detail.note')}</Text>
 								{parsed.type === 'sticker' ? (
 									<TransactionSticker name={parsed.sticker} size={96} />
@@ -293,15 +280,12 @@ const Transaction = ({ route, navigation }: Props) => {
 					})()}
 
 					{isSatsCreditDescription(transactionDetails.description) && (
-						<View style={[styles.satsNote, { backgroundColor: '#F7931A' + '14' }]}>
-							<FontAwesome6 name="bolt" size={12} color="#F7931A" iconStyle="solid" />
-							<Text style={[textStyles.h7, { color: theme.colors.primaryText, flex: 1 }]}>{t('transactions.detail.satsCreditNote')}</Text>
-						</View>
+						<QPNotice tone="warning" icon="bolt" size="sm" style={{ marginVertical: theme.spacing.sm }}>{t('transactions.detail.satsCreditNote')}</QPNotice>
 					)}
 
-					<DetailRow label={t('transactions.detail.date')} value={getShortDateTime(transactionDetails.created_at)} last />
+					<QPKeyValueRow label={t('transactions.detail.date')} value={getShortDateTime(transactionDetails.created_at)} last />
 
-				</View>
+				</QPCard>
 
 				<RelatedTransactionCards t={transactionDetails} navigation={navigation} />
 
@@ -309,15 +293,11 @@ const Transaction = ({ route, navigation }: Props) => {
 				    marginTop auto + flexGrow en el contentContainer: con espacio libre el
 				    botón baja al fondo (con safe area); con contenido largo fluye normal. */}
 				{((transactionDetails.user && transactionDetails.paid_by) || transactionDetails.withdraw) && (
-					<View style={[containerStyles.bottomButtonContainer, { marginTop: 'auto', paddingBottom: insets.bottom + 16 }]}>
+					<View style={[containerStyles.bottomButtonContainer, { marginTop: 'auto', paddingBottom: insets.bottom + theme.spacing.md }]}>
 						<QPButton
 							title={t('transactions.detail.download')}
 							icon="download"
-							iconColor="white"
 							onPress={handleDownloadPDF}
-							style={{ backgroundColor: theme.colors.primary }}
-							textStyle={{ color: theme.colors.almostWhite }}
-							iconStyle="solid"
 						/>
 					</View>
 				)}
@@ -328,8 +308,7 @@ const Transaction = ({ route, navigation }: Props) => {
 }
 
 const styles = StyleSheet.create({
-	loadFailed: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 24 },
-	satsNote: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 10, marginVertical: 6 },
+	loadFailed: { flex: 1 },
 	scrollView: {
 		flex: 1,
 	},
@@ -340,24 +319,9 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		paddingVertical: 20,
 	},
-	detailsCard: {
-		borderRadius: 16,
-		paddingVertical: 15,
-		paddingHorizontal: 20,
-		marginVertical: 5,
-	},
-	detailRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'center',
-		paddingVertical: 12,
-		borderBottomWidth: 0.5,
-		borderBottomColor: 'rgba(255, 255, 255, 0.1)',
-	},
-	statusBadge: {
-		paddingHorizontal: 12,
-		paddingVertical: 4,
-		borderRadius: 12,
+	noteRow: {
+		flexDirection: 'column',
+		alignItems: 'flex-start',
 	},
 })
 

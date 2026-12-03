@@ -5,7 +5,7 @@ import { SystemBars } from 'react-native-edge-to-edge'
 import { useTranslation } from 'react-i18next'
 import WebView from 'react-native-webview'
 import type { WebViewNavigation, ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -278,7 +278,7 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 			    manda aquí, la mini-app no puede taparla. La mini-app solo aporta subtítulo y
 			    acciones; nombre y logo son los registrados */}
 			{supportsLiquidGlass ? null : (
-			<View style={[styles.topBar, { paddingTop: insets.top + 6, backgroundColor: headerColor ?? undefined, borderBottomColor: headerColor ? 'transparent' : theme.colors.border }]}>
+			<View style={[styles.topBar, { paddingTop: insets.top + 6, backgroundColor: headerColor ?? undefined, borderBottomColor: headerColor ? 'transparent' : theme.colors.line }]}>
 				{/* Lados asimétricos a propósito: con acciones, el nombre usa el espacio que queda
 				    en vez de reservar a la izquierda un hueco igual al de la derecha */}
 				<View style={styles.side}>
@@ -291,7 +291,7 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 						accessibilityLabel={backMode === 'close' ? t('common.actions.close') : t('common.actions.back')}
 						accessibilityHint={backMode === 'close' ? undefined : t('miniapps.host.backHint')}
 					>
-						<FontAwesome6 name={backMode === 'close' ? 'xmark' : 'chevron-left'} size={18} color={barInk} iconStyle="solid" />
+						<QPIcon name={backMode === 'close' ? 'xmark' : 'chevron-left'} size={18} color={barInk} />
 					</Pressable>
 				</View>
 				<MiniAppHeaderTitle name={title} icon={icon} subtitle={subtitle} ink={headerInk} style={styles.titleWrap} />
@@ -300,17 +300,17 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 						const badge = headerBadgeText(action.badge)
 						return (
 							<Pressable key={action.id} onPress={() => emit('headerAction', { id: action.id })} hitSlop={6} style={styles.topButton} accessibilityRole="button" accessibilityLabel={badge ? `${action.label} (${badge})` : action.label}>
-								<FontAwesome6 name={HEADER_ICON_GLYPHS[action.icon]} size={18} color={barInk} iconStyle="solid" />
+								<QPIcon name={HEADER_ICON_GLYPHS[action.icon]} size={18} color={barInk} />
 								{badge ? (
 									<View style={[styles.badge, headerColor && headerInk ? { backgroundColor: headerInk, borderColor: headerColor } : { backgroundColor: theme.colors.primary, borderColor: theme.colors.background }]}>
-										<Text style={[styles.badgeText, headerColor ? { color: headerColor } : null]}>{badge}</Text>
+										<Text style={[styles.badgeText, { fontFamily: theme.typography.fontFamily.semiBold }, headerColor ? { color: headerColor } : null]}>{badge}</Text>
 									</View>
 								) : null}
 							</Pressable>
 						)
 					})}
 					<Pressable onPress={() => setMenuOpen(true)} hitSlop={10} style={styles.topButton} disabled={!app} accessibilityRole="button" accessibilityLabel={t('miniapps.host.menu')}>
-						<FontAwesome6 name="ellipsis" size={18} color={barInk} iconStyle="solid" />
+						<QPIcon name="ellipsis" size={18} color={barInk} />
 					</Pressable>
 				</View>
 			</View>
@@ -365,7 +365,7 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 
 				{isError || loadError ? (
 					<View style={[StyleSheet.absoluteFill, styles.center, styles.padded, { backgroundColor: theme.colors.background }]}>
-						<FontAwesome6 name="plug-circle-exclamation" size={36} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="plug-circle-exclamation" size={36} color={theme.colors.secondaryText} />
 						<Text style={[textStyles.h4, styles.textCenter, { marginTop: 14 }]}>{isError ? t('miniapps.host.unavailableTitle') : t('miniapps.host.loadErrorTitle')}</Text>
 						<Text style={[textStyles.h6, styles.textCenter, { color: theme.colors.secondaryText, marginTop: 6 }]}>{isError ? t('miniapps.host.unavailableBody') : t('miniapps.host.loadErrorBody')}</Text>
 						<QPButton title={t('miniapps.host.retry')} loading={isFetching} onPress={() => { if (isError) refetch(); else reload() }} style={{ marginTop: 20, alignSelf: 'stretch' }} textStyle={{ color: theme.colors.buttonText }} />
@@ -375,7 +375,7 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 
 			{/* Botón principal nativo: lo controla la mini-app, lo pinta QvaPay */}
 			{mainButton.visible && ready && !loadError ? (
-				<View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12), backgroundColor: bgColor, borderTopColor: colors.background ? 'transparent' : theme.colors.border }]}>
+				<View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12), backgroundColor: bgColor, borderTopColor: colors.background ? 'transparent' : theme.colors.line }]}>
 					<QPButton
 						title={mainButton.text}
 						onPress={() => emit('mainButton')}
@@ -398,7 +398,7 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 
 			<Modal visible={menuOpen} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenuOpen(false)} onDismiss={onMenuDismiss}>
 				<Pressable style={containerStyles.modalOverlay} onPress={() => setMenuOpen(false)}>
-					<View style={[containerStyles.modalCard, { paddingVertical: 8 }]} onStartShouldSetResponder={() => true}>
+					<View style={[containerStyles.modalCard, styles.menuCard]} onStartShouldSetResponder={() => true}>
 						{menuItems.map(item => (
 							<MiniAppMenuRow key={item.key} icon={item.icon} iconColor={item.iconColor} label={item.label} onPress={() => runFromMenu(item.key)} danger={item.destructive} />
 						))}
@@ -426,8 +426,9 @@ const styles = StyleSheet.create({
 	// Badge de contador sobre un icono, como el del carrito (CartHeaderButton): tamaño fijo a
 	// propósito (excepción de la escala de fuente)
 	badge: { position: 'absolute', top: 2, right: 0, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-	badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '700' },
+	badgeText: { color: '#FFFFFF', fontSize: 9 },
 	progress: { height: 2 },
+	menuCard: { paddingVertical: 8 },
 	footer: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
 })
 

@@ -8,7 +8,6 @@ jest.mock('../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../helpers/walletDeeplinks', () => ({ openInWallet: jest.fn() }))
 
 import React from 'react'

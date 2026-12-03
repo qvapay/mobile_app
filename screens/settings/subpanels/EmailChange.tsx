@@ -46,7 +46,7 @@ const EmailChangeBlocked = ({ problem, refreshControl }: { problem: EmailChangeP
 		<QPKeyboardView scrollViewProps={{ refreshControl }}>
 			<Text style={textStyles.h1}>{t('settings.emailChange.title')}</Text>
 			<View style={[containerStyles.card, { marginTop: 20 }]}>
-				<EmailChangeInfoRow icon="circle-info" tint={theme.colors.warning} text={message} detail={date ? t('settings.emailChange.until', { date }) : undefined} strong />
+				<EmailChangeInfoRow icon="circle-info" tone="warning" text={message} detail={date ? t('settings.emailChange.until', { date }) : undefined} strong />
 			</View>
 		</QPKeyboardView>
 	)
@@ -84,7 +84,7 @@ const EmailChange = () => {
 			<QPKeyboardView
 				scrollViewProps={{ refreshControl }}
 				actions={
-					<QPButton title={t('common.actions.retry')} onPress={() => refetch()} textStyle={{ color: theme.colors.almostWhite }} />
+					<QPButton title={t('common.actions.retry')} onPress={() => refetch()} />
 				}
 			>
 				<Text style={textStyles.h1}>{t('settings.emailChange.title')}</Text>

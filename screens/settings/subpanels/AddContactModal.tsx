@@ -8,9 +8,8 @@ import QPInput from '../../../ui/particles/QPInput'
 import QPButton from '../../../ui/particles/QPButton'
 import QPAvatar from '../../../ui/particles/QPAvatar'
 import QPPressable from '../../../ui/particles/QPPressable'
-
-// Fonts
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIconButton from '../../../ui/particles/QPIconButton'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 
 // API
 import { userApi } from '../../../api/userApi'
@@ -24,6 +23,7 @@ import { displayFullName } from '../../../helpers/displayName'
 
 // Tipos
 import type { Theme } from '../../../theme/ThemeContext'
+import { surfaceCard } from '../../../theme/themeUtils'
 import type { TextStyles, ContainerStyles } from '../../../theme/themeUtils'
 
 /** Resultado de `POST /user/search`: subset del perfil que la fila pinta. */
@@ -103,37 +103,25 @@ const AddContactModal = ({ visible, onClose, onAdded, theme, textStyles, contain
 	return (
 		<Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
 
-			<View style={[containerStyles.subContainer, { flex: 1, backgroundColor: theme.colors.background, paddingTop: 20, paddingHorizontal: 0 }]}>
+			<View style={[containerStyles.subContainer, { flex: 1, backgroundColor: theme.colors.background, paddingTop: theme.spacing.mdl, paddingHorizontal: 0 }]}>
 
 				{/* Modal Header */}
 				<View style={{
 					flexDirection: 'row',
 					alignItems: 'center',
 					justifyContent: 'space-between',
-					marginBottom: 20,
-					paddingHorizontal: 20
+					marginBottom: theme.spacing.mdl,
+					paddingHorizontal: theme.spacing.mdl
 				}}>
-					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>
+					<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{t('settings.contacts.addModal.title')}
 					</Text>
-					<QPPressable
-						onPress={onClose}
-						style={{
-							backgroundColor: theme.colors.elevation,
-							width: 32,
-							height: 32,
-							borderRadius: 16,
-							justifyContent: 'center',
-							alignItems: 'center'
-						}}
-					>
-						<FontAwesome6 name="xmark" size={16} color={theme.colors.primaryText} iconStyle="solid" />
-					</QPPressable>
+					<QPIconButton icon="xmark" label={t('common.actions.close')} onPress={onClose} variant="soft" size={32} round />
 				</View>
 
 				{/* Search Input */}
-				<View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
-					<View style={{ flexDirection: 'row', borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: theme.colors.primary, backgroundColor: theme.colors.surface, alignItems: 'center', height: 50 }}>
+				<View style={{ paddingHorizontal: theme.spacing.mdl, marginBottom: theme.spacing.mdl }}>
+					<View style={{ flexDirection: 'row', borderRadius: theme.borderRadius.control, borderCurve: 'continuous', overflow: 'hidden', borderWidth: 1, borderColor: theme.colors.primary, backgroundColor: theme.colors.surface, alignItems: 'center', height: 50 }}>
 						<View style={{ flex: 1 }}>
 							{/* OJO (pre-existente): QPInput es TextInputProps y NO declara `disabled`
 							    (RN usa `editable`) — el prop llega al TextInput y se ignora. */}
@@ -158,10 +146,8 @@ const AddContactModal = ({ visible, onClose, onAdded, theme, textStyles, contain
 							onPress={handleSearch}
 							disabled={isSearching}
 							loading={isSearching}
-							textStyle={{ color: theme.colors.almostWhite }}
 							icon="magnifying-glass"
-							iconStyle="solid"
-							iconColor={theme.colors.almostWhite}
+							accessibilityLabel={t('settings.contacts.addModal.searchPlaceholder')}
 							style={{
 								width: 50,
 								height: '100%',
@@ -173,7 +159,7 @@ const AddContactModal = ({ visible, onClose, onAdded, theme, textStyles, contain
 				</View>
 
 				{/* Search Results */}
-				<View style={{ flex: 1, paddingHorizontal: 20 }}>
+				<View style={{ flex: 1, paddingHorizontal: theme.spacing.mdl }}>
 					{searchResults.length > 0 ? (
 						<FlashList
 							data={searchResults}
@@ -182,18 +168,16 @@ const AddContactModal = ({ visible, onClose, onAdded, theme, textStyles, contain
 							{...({ estimatedItemSize: 80 } as object)}
 							renderItem={({ item }) => (
 								<View style={{
-									backgroundColor: theme.colors.surface,
-									borderRadius: 12,
-									padding: 16,
-									marginBottom: 8,
-									...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }),
+									...surfaceCard(theme),
+									padding: theme.spacing.md,
+									marginBottom: theme.spacing.sm,
 									flexDirection: 'row',
 									alignItems: 'center',
 									gap: 12
 								}}>
 									<QPAvatar user={item} size={48} isOnline={isUserOnline(item.uuid)} />
 									<View style={{ flex: 1 }}>
-										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 											{displayFullName(item)}
 										</Text>
 										<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>
@@ -204,33 +188,22 @@ const AddContactModal = ({ visible, onClose, onAdded, theme, textStyles, contain
 										onPress={() => handleAddContact(item)}
 										style={{
 											backgroundColor: theme.colors.primary,
-											borderRadius: 8,
-											paddingHorizontal: 12,
+											borderRadius: theme.borderRadius.control,
+											borderCurve: 'continuous',
+											paddingHorizontal: theme.spacing.smd,
 											paddingVertical: 6,
 										}}
+										accessibilityRole="button"
 									>
-										<Text style={[textStyles.h6, { color: theme.colors.almostWhite, fontWeight: '600' }]}>{t('settings.contacts.addModal.addButton')}</Text>
+										<Text style={[textStyles.h6, { color: theme.colors.buttonText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('settings.contacts.addModal.addButton')}</Text>
 									</QPPressable>
 								</View>
 							)}
 						/>
 					) : userSearch.trim() && !isSearching ? (
-						<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40 }}>
-							<FontAwesome6 name="user-slash" size={48} color={theme.colors.tertiaryText} iconStyle="solid" />
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 16, textAlign: 'center' }]}>
-								{t('settings.contacts.addModal.noUsersFound')}
-							</Text>
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 8, textAlign: 'center' }]}>
-								{t('settings.contacts.addModal.tryAnotherName')}
-							</Text>
-						</View>
+						<QPEmptyState variant="plain" icon="user-slash" title={t('settings.contacts.addModal.noUsersFound')} body={t('settings.contacts.addModal.tryAnotherName')} />
 					) : (
-						<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40 }}>
-							<FontAwesome6 name="magnifying-glass" size={48} color={theme.colors.tertiaryText} iconStyle="solid" />
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 16, textAlign: 'center' }]}>
-								{t('settings.contacts.addModal.searchHint')}
-							</Text>
-						</View>
+						<QPEmptyState variant="plain" icon="magnifying-glass" title={t('settings.contacts.addModal.searchHint')} />
 					)}
 				</View>
 			</View>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { useTextStyles } from '../../theme/themeUtils'
@@ -30,8 +30,8 @@ const SelectField = ({ label, value, placeholder, disabled, onPress, testID }: S
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	const fill = useFieldFill()
-	// Mismo borde en reposo que QPInput: transparente en dark, `border` en light
-	const borderColor = theme.isDark ? 'transparent' : theme.colors.border
+	// Mismo borde en reposo que QPInput: transparente en dark, `lineStrong` en light
+	const borderColor = theme.isDark ? 'transparent' : theme.colors.lineStrong
 	return (
 		<View>
 			<Text style={[styles.label, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{label}</Text>
@@ -48,7 +48,7 @@ const SelectField = ({ label, value, placeholder, disabled, onPress, testID }: S
 				<Text style={[textStyles.h6, styles.flex, { color: value ? theme.colors.primaryText : theme.colors.tertiaryText }]} numberOfLines={1}>
 					{value || placeholder}
 				</Text>
-				<FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+				<QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />
 			</QPPressable>
 		</View>
 	)
@@ -144,7 +144,7 @@ const CubaAddressFields = ({ form, onChange, provinces = null, municipalities = 
 					testID="cuba-address-municipality"
 				/>
 				{provinceUncovered && (
-					<Text style={[textStyles.caption, styles.helper, { color: theme.colors.warning }]}>
+					<Text style={[textStyles.caption, styles.helper, { color: theme.colors.warningText }]}>
 						{t('ui.newAddressForm.cuba.provinceUncovered', { province: provinceName(province) })}
 					</Text>
 				)}
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
 		gap: 10,
 		paddingHorizontal: 15,
 		height: 50,
-		borderRadius: 10,
+		borderRadius: 8,
 		borderWidth: 1,
 		marginVertical: 5,
 	},

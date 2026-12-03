@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 // Theme Context
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, hexToRgba, surfaceCard } from '../../../theme/themeUtils'
 
 // Auth Context
 import { useAuth } from '../../../auth/AuthContext'
@@ -17,10 +17,15 @@ import { useQuery } from '@tanstack/react-query'
 
 // UI Components
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
+import { QPBadge } from '../../../ui/particles/QPBadge'
+import { QPStepList } from '../../../ui/particles/QPList'
 import ProfileContainerHorizontal from '../../../ui/ProfileContainerHorizontal'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -38,7 +43,7 @@ import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 // Tipos
 import type { ReactElement } from 'react'
 import type { RefreshControlProps } from 'react-native'
-import type { FontAwesome6SolidIconName, FontAwesome6BrandIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 import type { Theme } from '../../../theme/ThemeContext'
 
 /** Referido tal como lo pinta la lista (subset del perfil + flag KYC). */
@@ -177,103 +182,88 @@ const Referals = () => {
 				</Text>
 
 				{/* Stats Row */}
-				<View style={[styles.statsCard, { backgroundColor: theme.colors.surface }]}>
+				<QPCard style={styles.statsCard}>
 					<View style={styles.statItem}>
-						<Text style={[styles.statValue, { color: theme.colors.primary, fontSize: theme.typography.fontSize.xl, fontFamily: theme.typography.fontFamily.medium }]}>{totalReferrals}</Text>
+						<Text style={[styles.statValue, { color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.xl, fontFamily: theme.typography.fontFamily.medium }]}>{totalReferrals}</Text>
 						<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{t('settings.referals.stats.referrals')}</Text>
 					</View>
-					<View style={[styles.statDivider, { backgroundColor: theme.colors.elevation }]} />
+					<View style={[styles.statDivider, { backgroundColor: theme.colors.line }]} />
 					<View style={styles.statItem}>
 						<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-							<FontAwesome6 name="circle-check" size={14} color={theme.colors.successText} iconStyle="solid" />
+							<QPIcon name="circle-check" size={14} color={theme.colors.successText} />
 							<Text style={[styles.statValue, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xl, fontFamily: theme.typography.fontFamily.medium }]}>{verifiedCount}</Text>
 						</View>
 						<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{t('settings.referals.stats.verified')}</Text>
 					</View>
-					<View style={[styles.statDivider, { backgroundColor: theme.colors.elevation }]} />
+					<View style={[styles.statDivider, { backgroundColor: theme.colors.line }]} />
 					<View style={styles.statItem}>
 						<Text style={[styles.statValue, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xl, fontFamily: theme.typography.fontFamily.medium }]}>{referrals.length - verifiedCount}</Text>
 						<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{t('settings.referals.stats.pending')}</Text>
 					</View>
-				</View>
+				</QPCard>
 
 				{/* SMS Earnings Card */}
-				<View style={[styles.statsCard, { backgroundColor: theme.colors.surface, marginTop: 12 }]}>
+				<QPCard style={[styles.statsCard, { marginTop: theme.spacing.smd }]}>
 					<View style={styles.statItem}>
 						<Text style={[styles.statValue, { color: theme.colors.successText, fontSize: theme.typography.fontSize.xl, fontFamily: theme.typography.fontFamily.medium }]}>
 							${smsEarnings.toFixed(2)}
 						</Text>
 						<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{t('settings.referals.stats.earnedThisMonth')}</Text>
 					</View>
-					<View style={[styles.statDivider, { backgroundColor: theme.colors.elevation }]} />
+					<View style={[styles.statDivider, { backgroundColor: theme.colors.line }]} />
 					<View style={styles.statItem}>
 						<Text style={[styles.statValue, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xl, fontFamily: theme.typography.fontFamily.medium }]}>
 							${smsBudgetRemaining.toFixed(2)}
 						</Text>
 						<Text style={[styles.statLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{t('settings.referals.stats.available')}</Text>
 					</View>
-				</View>
+				</QPCard>
 
 				{/* Share Card */}
-				<View style={[styles.shareCard, { backgroundColor: theme.colors.surface }]}>
+				<QPCard style={styles.shareCard}>
 					<Text style={[styles.shareTitle, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{t('settings.referals.shareTitle')}</Text>
 					<Pressable onPress={handleCopyLink} style={[styles.linkBox, { backgroundColor: theme.colors.background }]}>
-						<FontAwesome6 name="link" size={14} color={theme.colors.primary} iconStyle="solid" />
+						<QPIcon name="link" size={14} color={theme.colors.primaryInk} />
 						<Text style={[styles.linkText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]} numberOfLines={1}>
 							{referralLink}
 						</Text>
-						<FontAwesome6 name="copy" size={14} color={theme.colors.secondaryText} iconStyle="regular" />
+						<QPIcon name="copy" size={14} color={theme.colors.secondaryText} />
 					</Pressable>
-					<View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14, paddingHorizontal: 8 }}>
-						<SocialButton icon="x-twitter" label="X" color="#000" iconStyle="brand" onPress={shareToX} theme={theme} />
-						<SocialButton icon="facebook" label="Facebook" color="#1877F2" iconStyle="brand" onPress={shareToFacebook} theme={theme} />
-						<SocialButton icon="telegram" label="Telegram" color="#26A5E4" iconStyle="brand" onPress={shareToTelegram} theme={theme} />
-						<SocialButton icon="comment-sms" label="SMS" color={theme.colors.successText} iconStyle="solid" onPress={shareToSMS} theme={theme} />
+					<View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: theme.spacing.md, paddingHorizontal: theme.spacing.sm }}>
+						<SocialButton icon="x-twitter" label="X" color="#000" onPress={shareToX} theme={theme} />
+						<SocialButton icon="facebook" label="Facebook" color="#1877F2" onPress={shareToFacebook} theme={theme} />
+						<SocialButton icon="telegram" label="Telegram" color="#26A5E4" onPress={shareToTelegram} theme={theme} />
+						<SocialButton icon="comment-sms" label="SMS" color={theme.colors.successText} onPress={shareToSMS} theme={theme} />
 					</View>
-				</View>
+				</QPCard>
 
 				{/* How it works */}
-				<View style={[styles.howItWorks, { backgroundColor: theme.colors.surface }]}>
-					<Text style={[styles.sectionTitle, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>
-						<FontAwesome6 name="lightbulb" size={14} color={theme.colors.warning} iconStyle="solid" />
-						{'  '}{t('settings.referals.howItWorks.title')}
-					</Text>
-					<Step number="1" text={t('settings.referals.howItWorks.step1')} theme={theme} />
-					<Step number="2" text={t('settings.referals.howItWorks.step2')} theme={theme} />
-					<Step number="3" text={t('settings.referals.howItWorks.step3')} theme={theme} />
-				</View>
+				<QPCard title={t('settings.referals.howItWorks.title')} icon="lightbulb" iconTone="warning" style={styles.howItWorks}>
+					<QPStepList steps={[
+						t('settings.referals.howItWorks.step1'),
+						t('settings.referals.howItWorks.step2'),
+						t('settings.referals.howItWorks.step3'),
+					]} />
+				</QPCard>
 
 				{/* Referrals List */}
-				<View style={{ marginTop: 20 }}>
-					<Text style={[styles.sectionTitle, { color: theme.colors.primaryText, marginBottom: 12, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>
-						{t('settings.referals.myReferrals', { count: totalReferrals })}
-					</Text>
+				<View style={{ marginTop: theme.spacing.mdl }}>
+					<QPSectionHeader title={t('settings.referals.myReferrals', { count: totalReferrals })} style={{ marginBottom: theme.spacing.smd }} />
 
 					{referrals.length === 0 ? (
-						<View style={[styles.emptyState, { backgroundColor: theme.colors.surface }]}>
-							<FontAwesome6 name="user-group" size={32} color={theme.colors.secondaryText} iconStyle="solid" />
-							<Text style={[styles.emptyTitle, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.medium }]}>
-								{t('settings.referals.empty.title')}
-							</Text>
-							<Text style={[styles.emptySubtitle, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>
-								{t('settings.referals.empty.subtitle')}
-							</Text>
-						</View>
+						<QPEmptyState
+							variant="card"
+							icon="user-group"
+							title={t('settings.referals.empty.title')}
+							body={t('settings.referals.empty.subtitle')}
+						/>
 					) : (
 						referrals.map((referral: Referral) => (
-							<View key={referral.uuid} style={[styles.referralRow, { backgroundColor: theme.colors.surface }]}>
+							<View key={referral.uuid} style={[styles.referralRow, surfaceCard(theme)]}>
 								<ProfileContainerHorizontal user={referral} size={40} isOnline={isUserOnline(referral.uuid)} />
-								{referral.kyc ? (
-									<View style={[styles.badge, { backgroundColor: theme.colors.successFill + '20' }]}>
-										<FontAwesome6 name="circle-check" size={10} color={theme.colors.successText} iconStyle="solid" />
-										<Text style={[styles.badgeText, { color: theme.colors.successText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}>KYC</Text>
-									</View>
-								) : (
-									<View style={[styles.badge, { backgroundColor: theme.colors.warning + '20' }]}>
-										<FontAwesome6 name="clock" size={10} color={theme.colors.warning} iconStyle="solid" />
-										<Text style={[styles.badgeText, { color: theme.colors.warning, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}>{t('common.status.pending')}</Text>
-									</View>
-								)}
+								{referral.kyc
+									? <QPBadge label="KYC" tone="success" icon="circle-check" pill />
+									: <QPBadge label={t('common.status.pending')} tone="warning" icon="clock" pill />}
 							</View>
 						))
 					)}
@@ -289,44 +279,28 @@ const Referals = () => {
 
 // Social share button
 type SocialButtonProps = {
-	icon: FontAwesome6SolidIconName | FontAwesome6BrandIconName
+	icon: IconName
 	label: string
-	/** Hex de la marca; el círculo lo usa al 18% de alfa. */
+	/** Hex de la marca; el círculo lo usa al 10 % de alfa. */
 	color: string
-	iconStyle?: 'solid' | 'brand' | 'regular'
 	onPress: () => void
 	theme: Theme
 }
 
-const SocialButton = ({ icon, label, color, iconStyle, onPress, theme }: SocialButtonProps) => (
+const SocialButton = ({ icon, label, color, onPress, theme }: SocialButtonProps) => (
 	<Pressable onPress={onPress} style={styles.socialButton}>
-		<View style={[styles.socialCircle, { backgroundColor: color + '18' }]}>
-			{/* name/iconStyle son dinámicos (hay marcas): los casts fijan la rama 'solid'
-			    de la unión discriminada de FontAwesome6. */}
-			<FontAwesome6 name={icon as FontAwesome6SolidIconName} size={18} color={color} iconStyle={iconStyle as 'solid'} />
+		<View style={[styles.socialCircle, { backgroundColor: hexToRgba(color, 0.1) }]}>
+			<QPIcon name={icon} size={18} color={color} />
 		</View>
 		<Text style={[styles.socialLabel, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{label}</Text>
 	</Pressable>
-)
-
-// Step component for "how it works"
-type StepProps = { number: number | string, text: string, theme: Theme }
-
-const Step = ({ number, text, theme }: StepProps) => (
-	<View style={styles.stepRow}>
-		<View style={[styles.stepCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-			<Text style={[styles.stepNumber, { color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{number}</Text>
-		</View>
-		<Text style={[styles.stepText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{text}</Text>
-	</View>
 )
 
 const styles = StyleSheet.create({
 	statsCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		borderRadius: 12,
-		paddingVertical: 14,
+		paddingVertical: 16,
 		paddingHorizontal: 20,
 		marginTop: 16,
 	},
@@ -336,6 +310,7 @@ const styles = StyleSheet.create({
 		gap: 4,
 	},
 	statValue: {
+		fontVariant: ['tabular-nums'],
 	},
 	statLabel: {
 	},
@@ -344,79 +319,32 @@ const styles = StyleSheet.create({
 		height: 30,
 	},
 	shareCard: {
-		borderRadius: 12,
-		padding: 16,
 		marginTop: 12,
 	},
 	shareTitle: {
-		marginBottom: 10,
+		marginBottom: 8,
 	},
 	linkBox: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 10,
+		gap: 8,
 		paddingHorizontal: 12,
-		paddingVertical: 10,
+		paddingVertical: 12,
 		borderRadius: 8,
 	},
 	linkText: {
 		flex: 1,
 	},
 	howItWorks: {
-		borderRadius: 12,
-		padding: 16,
 		marginTop: 12,
-	},
-	sectionTitle: {
-	},
-	stepRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 12,
-		marginTop: 12,
-	},
-	stepCircle: {
-		width: 28,
-		height: 28,
-		borderRadius: 14,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	stepNumber: {
-	},
-	stepText: {
-		flex: 1,
-	},
-	emptyState: {
-		borderRadius: 12,
-		padding: 30,
-		alignItems: 'center',
-		gap: 8,
-	},
-	emptyTitle: {
-		marginTop: 4,
-	},
-	emptySubtitle: {
-		textAlign: 'center',
 	},
 	referralRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		borderRadius: 10,
 		paddingHorizontal: 12,
-		paddingVertical: 10,
-		marginBottom: 6,
-	},
-	badge: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-		paddingHorizontal: 8,
-		paddingVertical: 4,
-		borderRadius: 12,
-	},
-	badgeText: {
+		paddingVertical: 8,
+		marginBottom: 8,
 	},
 	socialButton: {
 		alignItems: 'center',

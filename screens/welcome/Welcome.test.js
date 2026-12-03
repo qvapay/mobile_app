@@ -57,7 +57,6 @@ jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView
 jest.mock('react-native-device-info', () => ({ getVersion: () => '0.0.0' }))
 jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../wallet/WalletContext', () => ({ useWallet: jest.fn() }))
 jest.mock('../../assets/images/coins/btc.svg', () => 'BtcSvg')
 jest.mock('../../assets/images/coins/eth.svg', () => 'EthSvg')

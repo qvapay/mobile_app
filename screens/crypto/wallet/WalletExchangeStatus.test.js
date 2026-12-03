@@ -23,7 +23,6 @@ jest.mock('@react-navigation/native', () => {
 jest.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: jest.fn() }) }))
 jest.mock('@react-native-clipboard/clipboard', () => ({ __esModule: true, default: { setString: jest.fn() } }))
 jest.mock('sonner-native', () => ({ toast: { error: jest.fn(), success: jest.fn() } }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../../wallet/registry/appRpcRouter', () => ({ useEffectiveRegistry: () => ({ chains: {} }) }))
 jest.mock('./walletQueries', () => ({ useWalletAssets: jest.fn(), refreshHistoryAfterSend: jest.fn(), WALLET_BALANCES_KEY: ['wallet', 'balances'] }))
 jest.mock('../../../wallet/WalletContext', () => ({ useWallet: jest.fn() }))

@@ -4,7 +4,9 @@ import type { RefreshControlProps } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import QPButton from '../../../ui/particles/QPButton'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPCard from '../../../ui/particles/QPCard'
+import QPResultHero from '../../../ui/particles/QPResultHero'
+import { QPBulletList } from '../../../ui/particles/QPList'
 
 // Tipos
 import type { Theme } from '../../../theme/ThemeContext'
@@ -34,31 +36,12 @@ const PhoneVerifiedView = ({ refreshControl, userPhone, onRemove, isLoading, the
 			</Text>
 
 			{/* Status icon */}
-			<View style={{ alignItems: 'center', paddingVertical: 30 }}>
-				<View style={{
-					width: 100,
-					height: 100,
-					borderRadius: 50,
-					alignItems: 'center',
-					justifyContent: 'center',
-					backgroundColor: theme.colors.successFill + '20',
-				}}>
-					<FontAwesome6 name="phone" size={48} color={theme.colors.successText} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h2, { color: theme.colors.primaryText, marginTop: 16 }]}>
-					{userPhone}
-				</Text>
-			</View>
+			<QPResultHero icon="phone" tone="success" title={userPhone ?? ''} style={{ paddingVertical: theme.spacing.xl }} />
 
 			{/* Info card */}
-			<View style={containerStyles.card}>
-				<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-					<FontAwesome6 name="circle-check" size={16} color={theme.colors.successText} iconStyle="solid" />
-					<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-						{t('settings.phone.verified.info')}
-					</Text>
-				</View>
-			</View>
+			<QPCard>
+				<QPBulletList items={[{ title: t('settings.phone.verified.info'), icon: 'circle-check' }]} />
+			</QPCard>
 
 		</ScrollView>
 
@@ -68,8 +51,7 @@ const PhoneVerifiedView = ({ refreshControl, userPhone, onRemove, isLoading, the
 				onPress={onRemove}
 				loading={isLoading}
 				disabled={isLoading}
-				style={{ backgroundColor: theme.colors.danger }}
-				textStyle={{ color: theme.colors.almostWhite }}
+				variant="dangerOutline"
 			/>
 		</View>
 	</View>

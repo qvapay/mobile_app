@@ -14,7 +14,7 @@ import ContactsListHeader from './ContactsListHeader'
 import AddContactModal from './AddContactModal'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // API
 import { userApi } from '../../../api/userApi'
@@ -212,10 +212,10 @@ const Contacts = ({ navigation }: ContactsProps) => {
 			headerRight: () => (
 				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
 					<Pressable onPress={handleSyncPress} hitSlop={10}>
-						<FontAwesome6 name="arrows-rotate" size={22} color={theme.colors.primaryText} iconStyle="solid" />
+						<QPIcon name="arrows-rotate" size={22} color={theme.colors.primaryText} />
 					</Pressable>
 					<Pressable onPress={() => setShowAddModal(true)} hitSlop={10}>
-						<FontAwesome6 name="plus" size={22} color={theme.colors.primaryText} iconStyle="solid" />
+						<QPIcon name="plus" size={22} color={theme.colors.primaryText} />
 					</Pressable>
 				</View>
 			),

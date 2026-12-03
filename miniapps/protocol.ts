@@ -57,7 +57,7 @@ export const MAIN_BUTTON_MAX_LENGTH = 32
 export const MAX_MESSAGE_LENGTH = 16_384
 /**
  * Catálogo CERRADO de iconos para las acciones del encabezado: se pintan como
- * iconos nativos de la app (FontAwesome 6) y del simulador de qpweb (Lineicons),
+ * iconos nativos de la app (QPIcon, Lineicons como la web) y del simulador de qpweb (Lineicons),
  * así que todo nombre nuevo exige su glifo en los DOS sitios
  * (`screens/miniapps/headerIcons.ts` y `HEADER_ICONS` de Simulator.js).
  */

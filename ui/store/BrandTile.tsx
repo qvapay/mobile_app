@@ -5,7 +5,7 @@ import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
 
 import OperatorAvatar from './OperatorAvatar'
 import { useTheme } from '../../theme/ThemeContext'
-import { createTextStyles } from '../../theme/themeUtils'
+import { createTextStyles, surfaceCard } from '../../theme/themeUtils'
 
 /** Catalog brand row from `/api/store/*-catalog` (only the fields this tile reads). */
 export type CatalogBrand = {
@@ -51,9 +51,8 @@ const BrandTile = ({ brand, country, onPress, style }: Props) => {
 		<Pressable
 			onPress={onPress}
 			style={[
+				surfaceCard(theme),
 				styles.tile,
-				{ backgroundColor: theme.colors.surface },
-				!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
 				style,
 			]}
 		>
@@ -61,7 +60,7 @@ const BrandTile = ({ brand, country, onPress, style }: Props) => {
 				<OperatorAvatar brand={brand?.brand} logoUrl={brand?.logo_url} size="lg" bgColor="transparent" />
 			</View>
 			<View style={styles.body}>
-				<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+				<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 					{brand?.brand}
 				</Text>
 				<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
@@ -74,7 +73,6 @@ const BrandTile = ({ brand, country, onPress, style }: Props) => {
 
 const styles = StyleSheet.create({
 	tile: {
-		borderRadius: 14,
 		overflow: 'hidden',
 	},
 	banner: {
@@ -83,7 +81,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'center',
 	},
 	body: {
-		paddingHorizontal: 10,
+		paddingHorizontal: 12,
 		paddingVertical: 8,
 		gap: 2,
 	},

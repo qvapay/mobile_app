@@ -22,7 +22,6 @@ jest.mock('../../hooks/useTabBarClearance', () => ({ __esModule: true, default: 
 jest.mock('../../hooks/useTabScrollToTop', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('./P2PPromotedSlot', () => 'P2PPromotedSlot')
 jest.mock('./p2pQueries', () => ({ useP2PPromoQuery: () => ({ data: null }) }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }))
 jest.mock('@react-navigation/native', () => ({ useFocusEffect: jest.fn() }))
 jest.mock('../../ui/QPRefreshIndicator', () => ({ createHiddenRefreshControl: () => null }))

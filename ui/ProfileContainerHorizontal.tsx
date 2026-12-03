@@ -12,7 +12,7 @@ import QPAvatar from './particles/QPAvatar'
 import { displayName } from '../helpers/displayName'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Tipos
 import type { P2PUser } from '../types/domain'
@@ -60,7 +60,7 @@ const ProfileContainerHorizontal = ({ user = NO_USER, size = 56, showUsername = 
 				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
 					<Text style={textStyles.h5}>{displayName(user)}</Text>
 					{user.kyc && (<Image source={require('../assets/images/ui/blue-badge.png')} style={{ width: 16, height: 16 }} />)}
-					{user.golden_check && (<FontAwesome6 name="crown" size={14} color={theme.colors.gold} iconStyle="solid" />)}
+					{user.golden_check && (<QPIcon name="crown" size={14} color={theme.colors.gold} />)}
 					{user.role === 'admin' && (<Image source={qvapayLogo} style={{ width: 16, height: 16 }} />)}
 				</View>
 				{showUsername && (<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>@{user.username}</Text>)}
@@ -71,13 +71,13 @@ const ProfileContainerHorizontal = ({ user = NO_USER, size = 56, showUsername = 
 						    la dan las operaciones completadas y el rating */}
 						{!!operations && (
 							<View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-								<FontAwesome6 name="repeat" size={theme.typography.fontSize.xs} color={theme.colors.secondaryText} iconStyle="solid" />
+								<QPIcon name="repeat" size={theme.typography.fontSize.xs} color={theme.colors.secondaryText} />
 								<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>{operations}</Text>
 							</View>
 						)}
 						{!!user.rating_avg && (
 							<View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-								<FontAwesome6 name="star" size={theme.typography.fontSize.xs} color={theme.colors.secondaryText} iconStyle="solid" />
+								<QPIcon name="star" size={theme.typography.fontSize.xs} color={theme.colors.secondaryText} />
 								<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>{user.rating_avg}</Text>
 							</View>
 						)}

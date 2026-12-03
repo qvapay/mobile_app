@@ -9,7 +9,6 @@ jest.mock('../../theme/ThemeContext', () => {
 })
 jest.mock('../../ui/P2POfferItem', () => 'P2POfferItem')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'

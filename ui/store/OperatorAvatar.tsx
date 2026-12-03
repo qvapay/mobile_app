@@ -50,7 +50,7 @@ const OperatorAvatar = ({ brand = '', logoUrl = null, size = 'md', bgColor = nul
 			resizeMode={FastImage.resizeMode.contain}
 		/>
 	) : (
-		<Text style={{ color: theme.colors.primaryText, fontSize: inner * 0.4, fontWeight: '600' }}>{initial}</Text>
+		<Text style={{ color: theme.colors.primaryText, fontSize: inner * 0.4, fontFamily: theme.typography.fontFamily.semiBold }}>{initial}</Text>
 	)
 
 	return (

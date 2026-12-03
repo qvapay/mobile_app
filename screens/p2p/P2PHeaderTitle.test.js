@@ -4,7 +4,6 @@
  * payment window — node environment with the real dark theme.
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../ui/particles/QPCoin', () => 'QPCoin')
 jest.mock('../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../theme/themeTokens')
@@ -41,7 +40,7 @@ test('a buy reads «Compra» with the market red and a down arrow', () => {
 	const out = dump(tree)
 	expect(out).toContain('Compra')
 	expect(out).toContain(theme.colors.dangerText)
-	expect(tree.root.findByType('FontAwesome6').props.name).toBe('arrow-down')
+	expect(tree.root.findByType('QPIcon').props.name).toBe('arrow-down')
 })
 
 test('a sell reads «Venta» with the market green and an up arrow', () => {
@@ -49,7 +48,7 @@ test('a sell reads «Venta» with the market green and an up arrow', () => {
 	const out = dump(tree)
 	expect(out).toContain('Venta')
 	expect(out).toContain(theme.colors.successText)
-	expect(tree.root.findByType('FontAwesome6').props.name).toBe('arrow-up')
+	expect(tree.root.findByType('QPIcon').props.name).toBe('arrow-up')
 })
 
 test('without a payment window the second line shows the status', () => {
@@ -63,7 +62,7 @@ test('a paused offer stays open for the API but reads «En pausa», also to Voic
 	const out = dump(tree)
 	expect(out).toContain('En pausa')
 	expect(out).not.toContain('Abierta')
-	expect(out).toContain(theme.colors.warning)
+	expect(out).toContain(theme.colors.warningText)
 	expect(tree.toJSON().props.accessibilityLabel).toBe('Compra, 3353.39 CUP, En pausa')
 })
 

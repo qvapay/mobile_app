@@ -19,7 +19,6 @@ jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../ui/particles/QPCodeInput', () => 'QPCodeInput')
 jest.mock('../../../ui/particles/QPLoader', () => 'QPLoader')
 jest.mock('../../../ui/particles/QPSwitch', () => 'QPSwitch')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 const mockGoBack = jest.fn()
 jest.mock('@react-navigation/native', () => {
 	const { useEffect } = require('react')

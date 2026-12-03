@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { View } from 'react-native'
 import { CartesianChart, Line, Area } from 'victory-native'
-import { Circle, DashPathEffect, LinearGradient, vec, useFont } from 'react-native-skia'
+import { Circle, DashPathEffect, useFont } from 'react-native-skia'
 import {
 	cancelAnimation,
 	useDerivedValue,
@@ -13,9 +13,15 @@ import {
 
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
+import { hexToRgba } from '../../theme/themeUtils'
 
 import { formatAxisPrice, toChartPoints } from './pricePoints'
 import type { RawPricePoint } from './pricePoints'
+
+/** Relleno PLANO bajo la curva (sin degradado: el sistema admite hasta un 8 %). */
+export const AREA_OPACITY = 0.06
+/** Rejilla punteada del eje de precios, sobre la hairline del tema. */
+export const GRID_OPACITY = 0.5
 
 type LiveDotProps = {
 	x: number
@@ -60,7 +66,7 @@ type Props = {
 /**
  * Gráfico de precios básico (victory-native sobre Skia + Reanimated), espejo
  * móvil del chart `liveline` de la web: línea suavizada SIEMPRE en el violeta
- * de marca con área de gradiente (12% → 0), grid punteado con el rango de
+ * de marca con un relleno plano del 6 % debajo (sin degradado), grid punteado con el rango de
  * precios en el eje Y, y un dot live pulsante en la punta con el color
  * semántico de tendencia. Los cambios de timeframe morphean el path en el UI
  * thread. Sin gestos — la variante interactiva es PriceChartPro (GOLD).
@@ -95,7 +101,7 @@ const PriceChart = ({ data, trendColor, height = 220 }: Props) => {
 					labelPosition: 'inset',
 					labelOffset: 8,
 					labelColor: theme.colors.tertiaryText,
-					lineColor: theme.colors.border + '40',
+					lineColor: hexToRgba(theme.colors.line, GRID_OPACITY),
 					linePathEffect: <DashPathEffect intervals={[2, 6]} />,
 					formatYLabel: formatAxisPrice,
 				}]}
@@ -107,15 +113,10 @@ const PriceChart = ({ data, trendColor, height = 220 }: Props) => {
 							<Area
 								points={chartPoints.value}
 								y0={chartBounds.bottom}
+								color={hexToRgba(brand, AREA_OPACITY)}
 								curveType="monotoneX"
 								animate={{ type: 'timing', duration: 350 }}
-							>
-								<LinearGradient
-									start={vec(0, chartBounds.top)}
-									end={vec(0, chartBounds.bottom)}
-									colors={[brand + '1F', brand + '00']}
-								/>
-							</Area>
+							/>
 							<Line
 								points={chartPoints.value}
 								color={brand}

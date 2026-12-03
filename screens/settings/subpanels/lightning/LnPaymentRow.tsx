@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../../theme/ThemeContext'
+import { hexToRgba, rowDivider } from '../../../../theme/themeUtils'
 
 // UI
 import QPPressable from '../../../../ui/particles/QPPressable'
@@ -40,10 +41,10 @@ const LnPaymentRow = ({ payment, onPress, last }: Props) => {
 	return (
 		<QPPressable
 			onPress={payment.transaction_uuid && onPress ? () => onPress(payment) : undefined}
-			style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '80' }]}
+			style={[styles.row, rowDivider(theme, last)]}
 		>
-			<View style={[styles.icon, { backgroundColor: SATS_COLOR + '1A' }]}>
-				<FontAwesome6 name="bolt" size={14} color={SATS_COLOR} iconStyle="solid" />
+			<View style={[styles.icon, { backgroundColor: hexToRgba(SATS_COLOR, 0.12) }]}>
+				<QPIcon name="bolt" size={16} color={SATS_COLOR} />
 			</View>
 			<View style={styles.texts}>
 				<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
@@ -72,7 +73,7 @@ const LnPaymentRow = ({ payment, onPress, last }: Props) => {
 
 const styles = StyleSheet.create({
 	row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 },
-	icon: { width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+	icon: { width: 36, height: 36, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
 	texts: { flex: 1, gap: 2 },
 	amount: { alignItems: 'flex-end', gap: 2, maxWidth: '45%' },
 })

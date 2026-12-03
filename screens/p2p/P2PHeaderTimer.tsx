@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from "react-native"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useTheme } from "../../theme/ThemeContext"
 import { createTextStyles } from "../../theme/themeUtils"
@@ -27,12 +27,12 @@ const P2PHeaderTimer = ({ expiresAt }: P2PHeaderTimerProps) => {
 	if (!label) return null
 
 	const color = expired || tone === "low"
-		? theme.colors.danger
-		: tone === "warn" ? theme.colors.warning : theme.colors.successText
+		? theme.colors.dangerText
+		: tone === "warn" ? theme.colors.warningText : theme.colors.successText
 
 	return (
 		<View style={styles.row}>
-			<FontAwesome6 name="stopwatch" size={10} color={color} iconStyle="solid" />
+			<QPIcon name="stopwatch" size={12} color={color} />
 			<Text style={[textStyles.h7, { color, fontVariant: ["tabular-nums"], fontFamily: theme.typography.fontFamily.medium }]}>
 				{label}
 			</Text>
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 3,
+		gap: 4,
 	},
 })
 

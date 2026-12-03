@@ -3,7 +3,7 @@ import { AppState, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View 
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
 import { copyTextToClipboard } from '../../../helpers'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import { useNavigation, useNavigationState } from '@react-navigation/native'
 
 // Routes
@@ -17,8 +17,7 @@ import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import type { Theme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, rowDivider, tint } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -35,6 +34,9 @@ import { clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPCard from '../../../ui/particles/QPCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import WalletAuthModal from '../../crypto/wallet/components/WalletAuthModal'
 
 const FAMILIES = [
@@ -53,7 +55,7 @@ type Pending = 'reveal' | 'delete' | 'biometrics' | null
 /** Volver propio cuando el panel es la raíz del stack de Ajustes (modo wallet). */
 const renderStackRootBack = (onPress: () => void, color: string, label: string) => () => (
 	<Pressable onPress={onPress} testID="wallet-settings-back" hitSlop={12} accessibilityRole="button" accessibilityLabel={label}>
-		<FontAwesome6 name="chevron-left" size={20} color={color} iconStyle="solid" />
+		<QPIcon name="chevron-left" size={20} color={color} />
 	</Pressable>
 )
 
@@ -186,19 +188,19 @@ const WalletSettings = () => {
 	// creada, porque elegir a qué nodo se pregunta el saldo no exige tener seed.
 	const nodesSection = (
 		<>
-			<Text style={[styles.sectionTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>{t('crypto.wallet.settings.network').toUpperCase()}</Text>
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+			<QPSectionHeader title={t('crypto.wallet.settings.network')} variant="kicker" style={styles.sectionTitle} />
+			<QPCard flush style={styles.card}>
 				<QPPressable onPress={() => navigation.navigate(ROUTES.RPC_NODES)} style={styles.row}>
 					<View style={[styles.rowIcon, { backgroundColor: '#64748B' }]}>
-						<FontAwesome6 name="server" size={13} color="#FFFFFF" iconStyle="solid" />
+						<QPIcon name="server" size={13} color="#FFFFFF" />
 					</View>
 					<View style={styles.rowTexts}>
 						<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('settings.menu.items.nodes')}</Text>
 						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.nodesHint')}</Text>
 					</View>
-					<FontAwesome6 name="chevron-right" size={13} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
 				</QPPressable>
-			</View>
+			</QPCard>
 		</>
 	)
 
@@ -207,19 +209,19 @@ const WalletSettings = () => {
 		<Modal visible={confirmDelete} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setConfirmDelete(false)}>
 			{/* accessible={false}: sin él la tarjeta funde a sus hijos en UN elemento
 			    (iOS) y VoiceOver/E2E no llegan al interruptor ni a los botones */}
-			<Pressable style={styles.overlay} onPress={() => !deleting && setConfirmDelete(false)} accessible={false}>
-				<Pressable style={[styles.modalCard, { backgroundColor: theme.colors.surface }]} onPress={() => {}} accessible={false}>
-					<View style={[styles.modalIcon, { backgroundColor: theme.colors.danger + '15' }]}>
-						<FontAwesome6 name="trash" size={20} color={theme.colors.danger} iconStyle="solid" />
+			<Pressable style={containerStyles.modalOverlay} onPress={() => !deleting && setConfirmDelete(false)} accessible={false}>
+				<Pressable style={[containerStyles.modalCard, styles.modalCard]} onPress={() => {}} accessible={false}>
+					<View style={[styles.modalIcon, { backgroundColor: tint(theme, 'danger') }]}>
+						<QPIcon name="trash" size={22} color={theme.colors.dangerText} />
 					</View>
-					<Text style={[textStyles.h3, styles.centered, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.confirmTitle')}</Text>
-					<Text style={[textStyles.h5, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.confirmBody')}</Text>
+					<Text style={[textStyles.h4, styles.centered, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('crypto.wallet.settings.confirmTitle')}</Text>
+					<Text style={[textStyles.body, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.confirmBody')}</Text>
 					<Pressable onPress={() => setAcknowledged(v => !v)} testID="wallet-delete-ack" style={styles.ackRow} accessibilityRole="switch" accessibilityState={{ checked: acknowledged }}>
 						<Text style={[textStyles.h5, styles.ackText, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.confirmAck')}</Text>
 						<Switch value={acknowledged} onValueChange={setAcknowledged} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.danger }} />
 					</Pressable>
-					<QPButton testID="wallet-delete-confirm" title={t('crypto.wallet.settings.confirmDelete')} danger disabled={!acknowledged} loading={deleting} onPress={performDelete} />
-					<QPButton title={t('common.actions.cancel')} outlined disabled={deleting} onPress={() => setConfirmDelete(false)} />
+					<QPButton testID="wallet-delete-confirm" title={t('crypto.wallet.settings.confirmDelete')} variant="danger" disabled={!acknowledged} loading={deleting} onPress={performDelete} />
+					<QPButton title={t('common.actions.cancel')} variant="secondary" disabled={deleting} onPress={() => setConfirmDelete(false)} />
 				</Pressable>
 			</Pressable>
 		</Modal>
@@ -233,19 +235,16 @@ const WalletSettings = () => {
 					<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.subtitle')}</Text>
 				</View>
 				{recovery ? (
-					<View testID="wallet-settings-recovery" style={[styles.card, styles.cardPadded, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
-						<View style={[styles.notice, { backgroundColor: theme.colors.warning + '14' }]}>
-							<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.warning} iconStyle="solid" />
-							<Text style={[textStyles.h6, styles.noticeText, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.unreadable')}</Text>
-						</View>
+					<QPCard testID="wallet-settings-recovery" style={styles.cardPadded}>
+						<QPNotice tone="warning" size="sm">{t('crypto.wallet.settings.unreadable')}</QPNotice>
 						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.deleteHint')}</Text>
-						<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" danger outlined onPress={startUnreadableDelete} />
-					</View>
+						<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" variant="dangerOutline" onPress={startUnreadableDelete} />
+					</QPCard>
 				) : (
-					<View style={[styles.card, styles.cardPadded, styles.emptyCard, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
-						<FontAwesome6 name="wallet" size={26} color={theme.colors.secondaryText} iconStyle="solid" />
+					<QPCard style={[styles.cardPadded, styles.emptyCard]}>
+						<QPIcon name="wallet" size={28} color={theme.colors.tertiaryText} />
 						<Text style={[textStyles.h5, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.noWallet')}</Text>
-					</View>
+					</QPCard>
 				)}
 				{nodesSection}
 				{recovery && deleteModal}
@@ -265,25 +264,22 @@ const WalletSettings = () => {
 			</View>
 
 			{/* Direcciones públicas */}
-			<Text style={[styles.sectionTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>{t('crypto.wallet.settings.addresses').toUpperCase()}</Text>
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+			<QPSectionHeader title={t('crypto.wallet.settings.addresses')} variant="kicker" style={styles.sectionTitle} />
+			<QPCard flush style={styles.card}>
 				{FAMILIES.map((family, index) => (
-					<QPPressable key={family.key} onPress={() => copy(addresses[family.key])} style={[styles.row, index < FAMILIES.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
+					<QPPressable key={family.key} onPress={() => copy(addresses[family.key])} style={[styles.row, rowDivider(theme, index === FAMILIES.length - 1)]}>
 						<Text style={[textStyles.h6, styles.familyLabel, { color: theme.colors.secondaryText }]}>{t(family.labelKey)}</Text>
 						<QPAddress address={addresses[family.key]} visible={{ head: 10, tail: 8 }} style={[textStyles.h5, styles.address, { color: theme.colors.primaryText }]} numberOfLines={1} />
-						<FontAwesome6 name="copy" size={13} color={theme.colors.secondaryText} iconStyle="regular" />
+						<QPIcon name="copy" size={14} color={theme.colors.secondaryText} />
 					</QPPressable>
 				))}
-			</View>
+			</QPCard>
 
 			{/* Frase secreta */}
-			<Text style={[styles.sectionTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>{t('crypto.wallet.settings.phrase').toUpperCase()}</Text>
-			<View style={[styles.card, styles.cardPadded, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+			<QPSectionHeader title={t('crypto.wallet.settings.phrase')} variant="kicker" style={styles.sectionTitle} />
+			<QPCard style={styles.cardPadded}>
 				{!isBackedUp && (
-					<View style={[styles.notice, { backgroundColor: theme.colors.warning + '14' }]}>
-						<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.warning} iconStyle="solid" />
-						<Text style={[textStyles.h6, styles.noticeText, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.notBackedUp')}</Text>
-					</View>
+					<QPNotice tone="warning" size="sm">{t('crypto.wallet.settings.notBackedUp')}</QPNotice>
 				)}
 				{mnemonic ? (
 					<>
@@ -296,7 +292,7 @@ const WalletSettings = () => {
 							))}
 						</QPSecureView>
 						<Text style={[textStyles.h6, styles.hint, { color: theme.colors.tertiaryText }]}>{t('crypto.wallet.settings.revealHint')}</Text>
-						<QPButton title={t('crypto.wallet.settings.hide')} icon="eye-slash" outlined onPress={hide} />
+						<QPButton title={t('crypto.wallet.settings.hide')} icon="eye-slash" variant="secondary" onPress={hide} />
 					</>
 				) : (
 					<>
@@ -304,42 +300,42 @@ const WalletSettings = () => {
 						<QPButton title={t('crypto.wallet.settings.reveal')} icon="eye" onPress={() => setPending('reveal')} />
 					</>
 				)}
-			</View>
+			</QPCard>
 
 			{/* Seguridad: el PIN (el del bloqueo de app, que no se puede quitar mientras haya wallet) y la biometría propia */}
-			<Text style={[styles.sectionTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>{t('crypto.wallet.settings.security').toUpperCase()}</Text>
-			<View style={[styles.card, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+			<QPSectionHeader title={t('crypto.wallet.settings.security')} variant="kicker" style={styles.sectionTitle} />
+			<QPCard flush style={styles.card}>
 				<QPPressable testID="wallet-settings-pin" onPress={() => navigation.navigate(ROUTES.APP_LOCK)} style={styles.row}>
 					<View style={[styles.rowIcon, { backgroundColor: theme.colors.primary }]}>
-						<FontAwesome6 name="lock" size={13} color="#FFFFFF" iconStyle="solid" />
+						<QPIcon name="lock" size={13} color="#FFFFFF" />
 					</View>
 					<View style={styles.rowTexts}>
 						<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.pin')}</Text>
 						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.pinHint')}</Text>
 					</View>
-					<FontAwesome6 name="chevron-right" size={13} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
 				</QPPressable>
-			</View>
+			</QPCard>
 			{!!biometryType && (
 				<>
-					<View style={[styles.card, styles.cardPadded, styles.switchRow, styles.cardStacked, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+					<QPCard style={[styles.cardPadded, styles.switchRow, styles.cardStacked]}>
 						<View style={styles.switchTexts}>
 							<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t(biometryType === 'FaceID' ? 'crypto.wallet.settings.biometricsFaceId' : 'crypto.wallet.settings.biometricsTouchId')}</Text>
 							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.biometricsHint')}</Text>
 						</View>
 						<Switch value={walletBiometrics} onValueChange={toggleBiometrics} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.primary }} />
-					</View>
+					</QPCard>
 				</>
 			)}
 
 			{nodesSection}
 
 			{/* Eliminar */}
-			<Text style={[styles.sectionTitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]}>{t('crypto.wallet.settings.dangerZone').toUpperCase()}</Text>
-			<View style={[styles.card, styles.cardPadded, { backgroundColor: theme.colors.surface }, cardBorder(theme)]}>
+			<QPSectionHeader title={t('crypto.wallet.settings.dangerZone')} variant="kicker" style={styles.sectionTitle} />
+			<QPCard style={styles.cardPadded}>
 				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.deleteHint')}</Text>
-				<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" danger outlined onPress={() => setPending('delete')} />
-			</View>
+				<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" variant="dangerOutline" onPress={() => setPending('delete')} />
+			</QPCard>
 
 			<WalletAuthModal visible={pending !== null} subtitle={authSubtitle} onClose={() => setPending(null)} onAuthorized={onAuthorized} />
 
@@ -348,30 +344,25 @@ const WalletSettings = () => {
 	)
 }
 
-const cardBorder = (theme: Theme) => !theme.isDark ? { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border } : null
-
 const styles = StyleSheet.create({
 	content: { paddingBottom: 40 },
 	emptyCard: { alignItems: 'center' },
-	header: { gap: 4, marginBottom: 18 },
-	sectionTitle: { letterSpacing: 0.6, marginLeft: 4, marginBottom: 6, marginTop: 14 },
-	card: { borderRadius: 14, paddingHorizontal: 12 },
-	cardPadded: { paddingVertical: 14, gap: 12 },
+	header: { gap: 4, marginBottom: 16 },
+	sectionTitle: { marginLeft: 4, marginBottom: 8, marginTop: 16 },
+	card: { paddingHorizontal: 12 },
+	cardPadded: { gap: 12 },
 	switchRow: { flexDirection: 'row', alignItems: 'center' },
-	cardStacked: { marginTop: 10 },
+	cardStacked: { marginTop: 12 },
 	switchTexts: { flex: 1, gap: 2 },
-	row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 },
+	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 	rowIcon: { width: 26, height: 26, borderRadius: 8, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 	rowTexts: { flex: 1, gap: 2 },
 	familyLabel: { width: 96 },
 	address: { flex: 1 },
-	notice: { flexDirection: 'row', gap: 10, padding: 10, borderRadius: 10, alignItems: 'flex-start' },
-	noticeText: { flex: 1 },
 	grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-	wordChip: { flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, flexBasis: '31%', flexGrow: 1 },
+	wordChip: { flexDirection: 'row', gap: 8, alignItems: 'center', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, flexBasis: '31%', flexGrow: 1 },
 	hint: { textAlign: 'center' },
-	overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-	modalCard: { width: '100%', borderRadius: 16, padding: 24, gap: 12 },
+	modalCard: { gap: 12 },
 	modalIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
 	centered: { textAlign: 'center' },
 	ackRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },

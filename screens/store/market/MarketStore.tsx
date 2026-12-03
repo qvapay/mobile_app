@@ -6,17 +6,18 @@ import type { ReactElement } from 'react'
 import type { RefreshControlProps } from 'react-native'
 import type { EdgeInsets } from 'react-native-safe-area-context'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
 import useContentPadding from '../../../hooks/useContentPadding'
 import { FlashList } from '@shopify/flash-list'
 import FastImage from '@d11/react-native-fast-image'
 import LinearGradient from 'react-native-linear-gradient'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 import { useTheme } from '../../../theme/ThemeContext'
-import { createContainerStyles, createTextStyles } from '../../../theme/themeUtils'
+import { createContainerStyles, createTextStyles, hexToRgba, tint, toneInk } from '../../../theme/themeUtils'
 
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import OperatorAvatar from '../../../ui/store/OperatorAvatar'
 import ProductTile from '../../../ui/store/ProductTile'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
@@ -71,13 +72,13 @@ type FloatingTopBarProps = {
 const FloatingTopBar = ({ insets, onBack, onCart, cartCount, theme }: FloatingTopBarProps) => supportsLiquidGlass ? null : (
 	<View style={[styles.floatingTopBar, { top: insets.top + 6 }]} pointerEvents="box-none">
 		<Pressable onPress={onBack} style={styles.floatingBtn} hitSlop={10}>
-			<FontAwesome6 name="arrow-left" size={18} color="white" iconStyle="solid" />
+			<QPIcon name="arrow-left" size={18} color="white" />
 		</Pressable>
 		<Pressable onPress={onCart} style={styles.floatingBtn} hitSlop={10}>
-			<FontAwesome6 name="cart-shopping" size={16} color="white" iconStyle="solid" />
+			<QPIcon name="cart-shopping" size={16} color="white" />
 			{cartCount > 0 && (
 				<View style={[styles.cartBadge, { backgroundColor: theme.colors.primary }]}>
-					<Text style={styles.cartBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text>
+					<Text style={[styles.cartBadgeText, { fontFamily: theme.typography.fontFamily.semiBold }]}>{cartCount > 99 ? '99+' : cartCount}</Text>
 				</View>
 			)}
 		</Pressable>
@@ -280,7 +281,7 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 
 				{/* Identidad centrada (estilo perfil) */}
 				<View style={styles.identity}>
-					<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: '600', textAlign: 'center' }]} numberOfLines={2}>
+					<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, textAlign: 'center' }]} numberOfLines={2}>
 						{store.name}
 					</Text>
 					{!!metaLine && (
@@ -289,7 +290,7 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 						</Text>
 					)}
 					{!!store.description && (
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginTop: 10, textAlign: 'center' }]}>
+						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginTop: 12, textAlign: 'center' }]}>
 							{store.description}
 						</Text>
 					)}
@@ -304,12 +305,10 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 									key={network}
 									onPress={() => Linking.openURL(href)}
 									hitSlop={6}
-									style={[styles.socialCircle, { backgroundColor: `${color}18` }]}
+									style={[styles.socialCircle, { backgroundColor: hexToRgba(color, 0.1) }]}
 								>
-									{/* Icono y estilo vienen de MARKET_SOCIAL_ICONS (dato, no literales): FA6
-									    tipa `name` como unión POR estilo, así que se fija la variante solid
-									    en tipos — el valor real ('brand' en las redes) viaja intacto */}
-									<FontAwesome6 name={social.icon as FontAwesome6SolidIconName} size={17} color={color} iconStyle={social.iconStyle as 'solid'} />
+									{/* Icono y color de marca vienen de MARKET_SOCIAL_ICONS (dato, no literales) */}
+									<QPIcon name={social.icon} size={17} color={color} />
 								</Pressable>
 							)
 						})}
@@ -317,16 +316,16 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 						<Pressable
 							onPress={handleShare}
 							hitSlop={6}
-							style={[styles.socialCircle, { backgroundColor: `${theme.colors.primary}18` }]}
+							style={[styles.socialCircle, { backgroundColor: tint(theme, 'primary') }]}
 						>
-							<FontAwesome6 name="share-nodes" size={16} color={theme.colors.primary} iconStyle="solid" />
+							<QPIcon name="share-nodes" size={16} color={toneInk(theme, 'primary')} />
 						</Pressable>
 					</View>
 				</View>
 
 				{/* Productos */}
 				<View style={[styles.section, styles.gridHeader]}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>{t('market.store.products')}</Text>
+					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.store.products')}</Text>
 					{store.product_count != null && (
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
 							{t('market.common.products', { count: store.product_count })}
@@ -336,11 +335,7 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 
 				{products.length === 0 ? (
 					<View style={styles.section}>
-						<View style={[styles.empty, { backgroundColor: theme.colors.surface }]}>
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, textAlign: 'center' }]}>
-								{t('market.store.emptyProducts')}
-							</Text>
-						</View>
+						<QPEmptyState variant="card" icon="box-open" title={t('market.store.emptyProducts')} />
 					</View>
 				) : (
 					<View style={styles.gridWrap}>
@@ -353,13 +348,13 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 							scrollEnabled={false}
 						/>
 						{hasMore && (
-							<View style={{ alignItems: 'center', marginTop: 14 }}>
+							<View style={{ alignItems: 'center', marginTop: theme.spacing.md }}>
 								{loadingMore ? (
 									<QPLoader />
 								) : (
 									<Text
 										onPress={loadMore}
-										style={[textStyles.h6, { color: theme.colors.primary, fontWeight: '600', paddingVertical: 10, paddingHorizontal: 24 }]}
+										style={[textStyles.h6, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, paddingVertical: theme.spacing.smd, paddingHorizontal: theme.spacing.lg }]}
 									>
 										{t('market.common.loadMore')}
 									</Text>
@@ -372,19 +367,19 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 				{/* Política de devoluciones (colapsable) — al pie, como letra pequeña */}
 				{!!store.returns_policy && (
 					<View style={styles.section}>
-						<Pressable
-							onPress={() => setPolicyOpen(o => !o)}
-							style={[styles.policyCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
-						>
-							<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textTransform: 'uppercase', letterSpacing: 0.5 }]}>
-								{t('market.store.returnsPolicy')} {policyOpen ? '▾' : '▸'}
-							</Text>
+						<QPCard onPress={() => setPolicyOpen(o => !o)} style={styles.policyCard}>
+							<View style={styles.policyHeader}>
+								<Text style={[textStyles.kicker, styles.grow, { color: theme.colors.tertiaryText }]}>
+									{t('market.store.returnsPolicy')}
+								</Text>
+								<QPIcon name={policyOpen ? 'chevron-down' : 'chevron-right'} size={12} color={theme.colors.tertiaryText} />
+							</View>
 							{policyOpen && (
-								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 6 }]}>
+								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.sm }]}>
 									{store.returns_policy}
 								</Text>
 							)}
-						</Pressable>
+						</QPCard>
 					</View>
 				)}
 			</ScrollView>
@@ -430,7 +425,6 @@ const styles = StyleSheet.create({
 	cartBadgeText: {
 		color: '#FFF',
 		fontSize: 9,
-		fontWeight: '700',
 	},
 	// El logo sobresale 40px por debajo del cover; identity compensa con marginTop
 	logoWrap: {
@@ -443,7 +437,7 @@ const styles = StyleSheet.create({
 	logoRing: {
 		width: 84,
 		height: 84,
-		borderRadius: 24,
+		borderRadius: 16,
 		borderWidth: 4,
 		alignItems: 'center',
 		justifyContent: 'center',
@@ -473,23 +467,23 @@ const styles = StyleSheet.create({
 	policyCard: {
 		marginTop: 16,
 		padding: 12,
-		borderRadius: 14,
 	},
+	policyHeader: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+	},
+	grow: { flex: 1 },
 	gridHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		marginTop: 20,
-		marginBottom: 10,
+		marginBottom: 12,
 	},
 	// 16 de sección − 5 de padding de celda = 11
 	gridWrap: {
 		paddingHorizontal: 11,
-	},
-	empty: {
-		padding: 40,
-		borderRadius: 14,
-		alignItems: 'center',
 	},
 })
 

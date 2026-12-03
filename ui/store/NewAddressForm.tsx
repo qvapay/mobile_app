@@ -3,12 +3,13 @@ import { View, Text, StyleSheet, Pressable, Modal, useWindowDimensions } from 'r
 import { FlashList } from '@shopify/flash-list'
 import type { TextStyle, ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
 
 import QPInput from '../particles/QPInput'
+import { useFieldFill } from '../SurfaceContext'
 import QPSwitch from '../particles/QPSwitch'
 import AddressAutocomplete from '../AddressAutocomplete'
 import CubaAddressFields from './CubaAddressFields'
@@ -38,7 +39,7 @@ const StatePickerModal = ({ visible, currentState, onSelect, onClose, theme, tex
 
 	const renderItem = useCallback(({ item: state }: { item: UsState }) => (
 		<Pressable style={styles.stateRow} onPress={() => onSelect(state.code)}>
-			<Text style={[textStyles.h6, { color: currentState === state.code ? theme.colors.primary : theme.colors.primaryText, fontWeight: currentState === state.code ? '600' : '400' }]}>
+			<Text style={[textStyles.h6, { color: currentState === state.code ? theme.colors.primaryInk : theme.colors.primaryText, fontFamily: currentState === state.code ? theme.typography.fontFamily.semiBold : theme.typography.fontFamily.regular }]}>
 				{state.name}
 			</Text>
 			<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{state.code}</Text>
@@ -51,7 +52,7 @@ const StatePickerModal = ({ visible, currentState, onSelect, onClose, theme, tex
 				{/* Alto FIJO, no maxHeight: FlashList no se mide por su contenido y sin alto no
 				    pinta filas (ver QPAssetSheet); los 51 estados llenan el card de todas formas */}
 				<Pressable style={[containerStyles.modalCard, { height: windowHeight * 0.75 }]} onPress={() => { }}>
-					<Text style={[textStyles.h5, { fontWeight: '600', marginBottom: 10 }]}>{t('ui.newAddressForm.statePickerTitle')}</Text>
+					<Text style={[textStyles.h5, { fontFamily: theme.typography.fontFamily.semiBold, marginBottom: 12 }]}>{t('ui.newAddressForm.statePickerTitle')}</Text>
 					<View style={styles.stateList}>
 						<FlashList
 							data={US_STATES}
@@ -94,6 +95,7 @@ const NewAddressForm = ({ form, onChange, country = 'US', onCountryChange, provi
 	const { theme } = useTheme()
 	// themeUtils.js aún es JS (@returns {Object}): cast estructural hasta que se tipe
 	const textStyles = createTextStyles(theme) as Record<string, TextStyle>
+	const fieldFill = useFieldFill()
 	const [statePickerVisible, setStatePickerVisible] = useState(false)
 
 	const setField = (field: keyof AddressForm) => (value: string) => onChange(f => ({ ...f, [field]: value }))
@@ -140,15 +142,15 @@ const NewAddressForm = ({ form, onChange, country = 'US', onCountryChange, provi
 
 			<View style={styles.stateZipRow}>
 				<View style={{ flex: 1 }}>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 6 }]}>{t('ui.newAddressForm.state')}</Text>
+					<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 8 }]}>{t('ui.newAddressForm.state')}</Text>
 					<Pressable
-						style={[styles.statePicker, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}
+						style={[styles.statePicker, { backgroundColor: fieldFill, borderRadius: theme.borderRadius.control, borderColor: theme.isDark ? 'transparent' : theme.colors.lineStrong }]}
 						onPress={() => setStatePickerVisible(true)}
 					>
 						<Text style={[textStyles.h6, { color: usState ? theme.colors.primaryText : theme.colors.secondaryText }]}>
 							{usState ? `${usState.code} — ${usState.name}` : t('ui.newAddressForm.statePlaceholder')}
 						</Text>
-						<FontAwesome6 name="chevron-down" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="chevron-down" size={14} color={theme.colors.secondaryText} />
 					</Pressable>
 				</View>
 				<View style={{ width: 130 }}>
@@ -170,21 +172,21 @@ const NewAddressForm = ({ form, onChange, country = 'US', onCountryChange, provi
 
 const styles = StyleSheet.create({
 	form: {
-		marginTop: 14,
-		gap: 10,
+		marginTop: 16,
+		gap: 12,
 	},
 	stateZipRow: {
 		flexDirection: 'row',
-		gap: 10,
+		gap: 12,
 		alignItems: 'flex-end',
 	},
 	statePicker: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		paddingHorizontal: 14,
+		paddingHorizontal: 16,
 		height: 50,
-		borderRadius: 12,
+		borderWidth: 1,
 	},
 	stateList: {
 		flex: 1,

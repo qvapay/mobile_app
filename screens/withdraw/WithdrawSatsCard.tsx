@@ -1,9 +1,10 @@
 import { View, Text, Pressable, TextInput } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import type { Theme } from '../../theme/ThemeContext'
+import { hexToRgba } from '../../theme/themeUtils'
 import type { TextStyles } from '../../theme/themeUtils'
 
 // Bitcoin orange, mismo tono del pill de sats del header (MainStack / PhoneTopupBrand)
@@ -34,13 +35,13 @@ const WithdrawSatsCard = ({ amountSats, onChangeAmountSats, availableSats, btcPr
 	const availableUsd = btcPrice > 0 ? (availableSats / 1e8) * btcPrice : 0
 
 	return (
-		<View style={{ backgroundColor: SATS_COLOR + '18', borderRadius: 16, paddingHorizontal: 20, paddingVertical: 14, borderWidth: 2, borderColor: SATS_COLOR }}>
+		<View style={{ backgroundColor: hexToRgba(SATS_COLOR, 0.09), borderRadius: theme.borderRadius.card, paddingHorizontal: theme.spacing.mdl, paddingVertical: theme.spacing.md, borderWidth: 1.5, borderColor: SATS_COLOR }}>
 
 			<View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
 				<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]}>{t('withdraw.satsCard.title')}</Text>
 				<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-					<FontAwesome6 name="bolt" size={12} color={SATS_COLOR} iconStyle="solid" />
-					<Text style={[textStyles.h7, { color: SATS_COLOR, fontWeight: '600' }]}>
+					<QPIcon name="bolt" size={12} color={SATS_COLOR} />
+					<Text style={[textStyles.h7, { color: SATS_COLOR, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{t('withdraw.satsCard.available', { sats: availableSats.toLocaleString() })}
 					</Text>
 					{availableUsd > 0 && (
@@ -49,7 +50,7 @@ const WithdrawSatsCard = ({ amountSats, onChangeAmountSats, availableSats, btcPr
 				</View>
 			</View>
 
-			<View style={{ borderRadius: 12, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+			<View style={{ paddingVertical: theme.spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
 				<View style={{ flex: 1 }}>
 					<TextInput
 						value={String(amountSats ?? '')}
@@ -64,9 +65,10 @@ const WithdrawSatsCard = ({ amountSats, onChangeAmountSats, availableSats, btcPr
 				{!locked && (
 					<Pressable
 						onPress={() => onChangeAmountSats(String(availableSats))}
-						style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: SATS_COLOR + '30' }}
+						accessibilityRole="button"
+						style={{ paddingHorizontal: theme.spacing.smd, paddingVertical: theme.spacing.sm, borderRadius: theme.borderRadius.full, backgroundColor: hexToRgba(SATS_COLOR, 0.19) }}
 					>
-						<Text style={[textStyles.h7, { color: SATS_COLOR, fontWeight: '600' }]}>{t('withdraw.satsCard.max')}</Text>
+						<Text style={[textStyles.h7, { color: SATS_COLOR, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('withdraw.satsCard.max')}</Text>
 					</Pressable>
 				)}
 			</View>

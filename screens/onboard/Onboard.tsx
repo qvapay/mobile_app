@@ -172,7 +172,7 @@ const Onboard = ({ navigation }: Props) => {
 						testID="onboard-skip"
 						onPress={handleCompleteOnboarding}
 						hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-						<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium, opacity: 0.7 }}>
+						<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>
 							{t('welcome.onboard.skip')}
 						</Text>
 					</QPPressable>

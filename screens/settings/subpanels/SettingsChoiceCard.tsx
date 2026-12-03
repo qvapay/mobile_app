@@ -1,15 +1,15 @@
 import { StyleSheet, Text, View, Pressable } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { useTextStyles, useContainerStyles, hexToRgba } from '../../../theme/themeUtils'
+import { useTextStyles, useContainerStyles, tint } from '../../../theme/themeUtils'
 
 // Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 
 type SettingsChoiceCardProps = {
-	icon: FontAwesome6SolidIconName
+	icon: IconName
 	title: string
 	description: string
 	isSelected: boolean
@@ -29,10 +29,10 @@ const SettingsChoiceCard = ({ icon, title, description, isSelected, onPress }: S
 	const containerStyles = useContainerStyles(theme)
 
 	return (
-		<Pressable style={[containerStyles.box, styles.card, isSelected && { borderColor: theme.colors.primary, backgroundColor: hexToRgba(theme.colors.primary, 0.05) }]} onPress={onPress} >
+		<Pressable style={[containerStyles.box, styles.card, isSelected && { borderColor: theme.colors.primary, backgroundColor: tint(theme, 'primary') }]} onPress={onPress} >
 			<View style={styles.content}>
-				<View style={[styles.iconContainer, { backgroundColor: hexToRgba(theme.colors.primary, 0.1) }]}>
-					<FontAwesome6 name={icon} size={20} color={isSelected ? theme.colors.primary : theme.colors.secondaryText} iconStyle="solid" />
+				<View style={[styles.iconContainer, { backgroundColor: tint(theme, isSelected ? 'primary' : 'neutral') }]}>
+					<QPIcon name={icon} size={20} color={isSelected ? theme.colors.primaryInk : theme.colors.secondaryText} />
 				</View>
 				<View style={styles.textContainer}>
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>

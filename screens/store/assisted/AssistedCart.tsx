@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { ReactElement } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import type { RefreshControlProps } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import useContentPadding from '../../../hooks/useContentPadding'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -16,6 +15,10 @@ import { createContainerStyles, createTextStyles } from '../../../theme/themeUti
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import QPIconButton from '../../../ui/particles/QPIconButton'
+import QPQuantityStepper from '../../../ui/particles/QPQuantityStepper'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 
 // Routes & API
@@ -110,18 +113,18 @@ const AssistedCart = ({ navigation }: Props) => {
 	if (items.length === 0) {
 		return (
 			<View style={[containerStyles.subContainer, styles.emptyContainer]}>
-				<View style={[styles.emptyIcon, { backgroundColor: `${theme.colors.primary}1A` }]}>
-					<FontAwesome6 name="basket-shopping" size={28} color={theme.colors.primary} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h5, { fontWeight: '600', marginTop: 16 }]}>{t('assisted.cart.emptyTitle')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 6, textAlign: 'center' }]}>
-					{t('assisted.cart.emptySubtitle')}
-				</Text>
-				<QPButton
-					title={t('assisted.cart.searchButton')}
-					icon="magnifying-glass"
-					onPress={() => navigation.navigate(ROUTES.ASSISTED_SHOPPING)}
-					style={{ marginTop: 22, alignSelf: 'stretch' }}
+				<QPEmptyState
+					icon="basket-shopping"
+					title={t('assisted.cart.emptyTitle')}
+					body={t('assisted.cart.emptySubtitle')}
+					action={(
+						<QPButton
+							title={t('assisted.cart.searchButton')}
+							icon="magnifying-glass"
+							onPress={() => navigation.navigate(ROUTES.ASSISTED_SHOPPING)}
+							size="lg"
+						/>
+					)}
 				/>
 			</View>
 		)
@@ -136,68 +139,54 @@ const AssistedCart = ({ navigation }: Props) => {
 				showsVerticalScrollIndicator={false}
 				refreshControl={createHiddenRefreshControl(refreshing, onRefresh) as ReactElement<RefreshControlProps>}
 			>
-				<View style={{ gap: 10 }}>
+				<View style={styles.list}>
 					{items.map(item => {
 						const busy = mutatingUuid === item.uuid
 						return (
-							<View
-								key={item.uuid}
-								style={[styles.itemCard, { backgroundColor: theme.colors.surface, opacity: busy ? 0.6 : 1 }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}
-							>
+							<QPCard key={item.uuid} style={[styles.itemCard, busy && styles.busy]}>
 								<View style={styles.itemImageWrap}>
 									{item.main_image ? (
 										<FastImage source={{ uri: item.main_image }} style={themeStyles.container.fill} resizeMode={FastImage.resizeMode.contain} />
 									) : null}
 								</View>
-								<View style={{ flex: 1, gap: 4 }}>
+								<View style={styles.grow}>
 									<Text style={[textStyles.caption, { color: theme.colors.primaryText }]} numberOfLines={2}>{item.title}</Text>
-									<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.secondaryText }}>
+									<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>
 										{t('assisted.cart.itemMeta', { store: providerLabel(item.provider), amount: money(item.qp_price) })}
 									</Text>
 									<View style={styles.itemActions}>
-										<View style={styles.stepper}>
-											<Pressable
-												style={[styles.stepperButton, { backgroundColor: theme.colors.background }]}
-												onPress={() => changeQuantity(item, -1)}
-												disabled={busy}
-											>
-												<FontAwesome6 name="minus" size={11} color={theme.colors.primaryText} iconStyle="solid" />
-											</Pressable>
-											<Text style={[textStyles.h6, { fontWeight: '600', minWidth: 20, textAlign: 'center' }]}>{item.count}</Text>
-											<Pressable
-												style={[styles.stepperButton, { backgroundColor: theme.colors.background }]}
-												onPress={() => changeQuantity(item, 1)}
-												disabled={busy}
-											>
-												<FontAwesome6 name="plus" size={11} color={theme.colors.primaryText} iconStyle="solid" />
-											</Pressable>
-										</View>
-										<Text style={[textStyles.h6, { fontWeight: '600' }]}>{money(item.qp_price * item.count)}</Text>
+										{/* La cantidad va por repetición en el servidor: cada toque añade o quita UNA */}
+										<QPQuantityStepper
+											value={item.count}
+											onChange={(next) => changeQuantity(item, next > item.count ? 1 : -1)}
+											onRemove={() => changeQuantity(item, -1)}
+											disabled={busy}
+											size="sm"
+										/>
+										<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>{money(item.qp_price * item.count)}</Text>
 									</View>
 								</View>
-								<Pressable style={styles.trashButton} onPress={() => removeItem(item)} disabled={busy}>
-									<FontAwesome6 name="trash-can" size={15} color={theme.colors.danger} iconStyle="solid" />
-								</Pressable>
-							</View>
+								<QPIconButton icon="trash-can" tone="danger" size={28} onPress={() => removeItem(item)} disabled={busy} label={t('common.actions.delete')} style={styles.trashButton} />
+							</QPCard>
 						)
 					})}
 				</View>
 
 				{/* Summary */}
-				<View style={[styles.summaryCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}>
+				<QPCard style={styles.summaryCard}>
 					<View style={themeStyles.container.rowBetween}>
 						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('assisted.common.subtotal')}</Text>
-						<Text style={[textStyles.h5, { fontWeight: '600' }]}>{money(subtotal)}</Text>
+						<Text style={[textStyles.h5, { fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>{money(subtotal)}</Text>
 					</View>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 4 }]}>
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: theme.spacing.xs }]}>
 						{t('assisted.cart.taxNote')}
 					</Text>
 					{!meetsMinimum && (
-						<Text style={[textStyles.caption, { color: theme.colors.warning, marginTop: 6 }]}>
+						<Text style={[textStyles.caption, { color: theme.colors.warningText, marginTop: theme.spacing.sm }]}>
 							{t('assisted.cart.minimumWarning', { minimum: money(MINIMUM_CART), missing: money(MINIMUM_CART - subtotal) })}
 						</Text>
 					)}
-				</View>
+				</QPCard>
 
 				<QPButton
 					title={t('assisted.cart.checkoutButton')}
@@ -214,25 +203,20 @@ const AssistedCart = ({ navigation }: Props) => {
 const styles = StyleSheet.create({
 	emptyContainer: {
 		justifyContent: 'center',
-		alignItems: 'center',
 	},
-	emptyIcon: {
-		width: 64,
-		height: 64,
-		borderRadius: 18,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
+	list: { gap: 12 },
 	itemCard: {
 		flexDirection: 'row',
 		padding: 12,
-		borderRadius: 14,
 		gap: 12,
 	},
+	busy: { opacity: 0.6 },
+	grow: { flex: 1, gap: 4 },
 	itemImageWrap: {
 		width: 64,
 		height: 64,
-		borderRadius: 10,
+		borderRadius: 8,
+		// Fondo blanco fijo a propósito: las fotos de Amazon/eBay vienen sobre blanco
 		backgroundColor: '#FFFFFF',
 		overflow: 'hidden',
 		alignItems: 'center',
@@ -244,25 +228,10 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		marginTop: 4,
 	},
-	stepper: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 8,
-	},
-	stepperButton: {
-		width: 26,
-		height: 26,
-		borderRadius: 8,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
 	trashButton: {
-		padding: 4,
 		alignSelf: 'flex-start',
 	},
 	summaryCard: {
-		padding: 14,
-		borderRadius: 14,
 		marginTop: 16,
 	},
 })

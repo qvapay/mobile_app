@@ -1,9 +1,9 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles, hexToRgba } from '../../theme/themeUtils'
+import { useTextStyles, tint, toneInk } from '../../theme/themeUtils'
 import type { PreviewRole } from './miniappTesting'
 
 /**
@@ -24,11 +24,11 @@ const MiniAppPreviewBanner = ({ role }: { role: PreviewRole }) => {
 
 	return (
 		<View
-			style={[styles.banner, { backgroundColor: hexToRgba(theme.colors.warning, 0.14), borderBottomColor: hexToRgba(theme.colors.warning, 0.3) }]}
+			style={[styles.banner, { backgroundColor: tint(theme, 'warning'), borderBottomColor: tint(theme, 'warning', 'ring') }]}
 			accessibilityRole="alert"
 			testID="miniapp-preview-banner"
 		>
-			<FontAwesome6 name="flask" size={13} color={theme.colors.warning} iconStyle="solid" style={styles.icon} />
+			<QPIcon name="flask" size={14} color={toneInk(theme, 'warning')} style={styles.icon} />
 			<Text style={[textStyles.caption, styles.text, { color: theme.colors.primaryText }]}>
 				<Text style={{ fontFamily: theme.typography.fontFamily.medium }}>
 					{role === 'tester' ? t('miniapps.testing.bannerTesterTitle') : t('miniapps.testing.bannerOwnerTitle')}

@@ -20,13 +20,14 @@ import type { TransactionListItem } from './transactionsGrouping'
 // UI
 import QPTransaction from '../../ui/particles/QPTransaction'
 import QPInput from '../../ui/particles/QPInput'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
 import TransactionFilterModal from './TransactionFilterModal'
 
 // Pull-to-refresh
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Tipos
 import type { TransactionsFilters } from './transactionsQueries'
@@ -158,17 +159,17 @@ const Transactions = ({ navigation, route }: Props) => {
 
 	// Header buttons (search + filter)
 	useLayoutEffect(() => {
-		const filterColor = hasActiveFilters ? theme.colors.primary : theme.colors.primaryText
-		const searchColor = showSearch ? theme.colors.primary : theme.colors.primaryText
+		const filterColor = hasActiveFilters ? theme.colors.primaryInk : theme.colors.primaryText
+		const searchColor = showSearch ? theme.colors.primaryInk : theme.colors.primaryText
 		navigation.setOptions({
 			// Android fallback
 			headerRight: () => (
-				<View style={[containerStyles.headerRight, { gap: 18 }]}>
-					<Pressable onPress={toggleSearch} hitSlop={8}>
-						<FontAwesome6 name="magnifying-glass" size={18} color={searchColor} iconStyle="solid" />
+				<View style={[containerStyles.headerRight, { gap: theme.spacing.mdl }]}>
+					<Pressable onPress={toggleSearch} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.actions.search')}>
+						<QPIcon name="magnifying-glass" size={18} color={searchColor} />
 					</Pressable>
-					<Pressable onPress={openFilters} hitSlop={8}>
-						<FontAwesome6 name="filter" size={18} color={filterColor} iconStyle="solid" />
+					<Pressable onPress={openFilters} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('transactions.filters.title')}>
+						<QPIcon name="filter" size={18} color={filterColor} />
 					</Pressable>
 				</View>
 			),
@@ -211,7 +212,7 @@ const Transactions = ({ navigation, route }: Props) => {
 	// `renderItem` es la misma función (la pantalla se redibuja al buscar, filtrar y con el SSE)
 	const renderItem = useCallback(({ item }: { item: TransactionListItem }) => (
 		item.type === 'header'
-			? <Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginTop: 8, marginBottom: 6, marginLeft: 4 }]}>{item.label}</Text>
+			? <Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginTop: theme.spacing.sm, marginBottom: theme.spacing.sm, marginLeft: theme.spacing.xs }]}>{item.label}</Text>
 			: <QPTransaction transaction={item.transaction} navigation={navigation} index={item.groupIndex} totalItems={item.groupSize} />
 	), [textStyles, theme, navigation])
 
@@ -219,7 +220,7 @@ const Transactions = ({ navigation, route }: Props) => {
 	const renderFooter = () => {
 		if (!isFetchingNextPage) return null
 		return (
-			<View style={{ paddingVertical: 20, alignItems: 'center' }}>
+			<View style={{ paddingVertical: theme.spacing.mdl, alignItems: 'center' }}>
 				<ActivityIndicator size="small" color={theme.colors.primary} />
 			</View>
 		)
@@ -239,7 +240,7 @@ const Transactions = ({ navigation, route }: Props) => {
 	return (
 		<View style={containerStyles.subContainer}>
 			{showSearch && (
-				<View style={{ paddingHorizontal: 0, paddingBottom: 8 }}>
+				<View style={{ paddingHorizontal: 0, paddingBottom: theme.spacing.sm }}>
 					<QPInput
 						placeholder={t('transactions.list.searchPlaceholder')}
 						value={searchText}
@@ -261,7 +262,7 @@ const Transactions = ({ navigation, route }: Props) => {
 				getItemType={(item) => item.type}
 				renderItem={renderItem}
 				keyExtractor={(item) => (item.type === 'header' ? item.key : item.transaction.uuid)}
-				ListEmptyComponent={!isPending ? <Text style={textStyles.h2}>{t('transactions.list.empty')}</Text> : null}
+				ListEmptyComponent={!isPending ? <QPEmptyState icon="receipt" title={t('transactions.list.empty')} /> : null}
 				ListFooterComponent={renderFooter}
 				onEndReached={loadMore}
 				onEndReachedThreshold={0.3}

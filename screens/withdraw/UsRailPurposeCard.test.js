@@ -3,7 +3,10 @@
  * manda el servidor, enseña solo lo que pide el propósito y nunca deja elegir la cuenta propia suspendida.
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
+jest.mock('../../theme/ThemeContext', () => {
+	const { createTheme } = jest.requireActual('../../theme/themeTokens')
+	return { createTheme, useTheme: () => ({ theme: createTheme(true) }) }
+})
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../ui/particles/QPInput', () => 'QPInput')
 jest.mock('../../ui/particles/QPCheckbox', () => 'QPCheckbox')

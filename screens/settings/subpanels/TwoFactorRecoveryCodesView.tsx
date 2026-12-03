@@ -41,7 +41,6 @@ const TwoFactorRecoveryCodesView = ({ codes, onDone }: Props) => {
 				<QPButton
 					title={t('settings.twoFactor.recovery.doneButton')}
 					onPress={onDone}
-					textStyle={{ color: theme.colors.almostWhite }}
 					testID="two-factor-recovery-done"
 				/>
 			}
@@ -49,7 +48,7 @@ const TwoFactorRecoveryCodesView = ({ codes, onDone }: Props) => {
 			<Text style={textStyles.h1}>{t('settings.twoFactor.recovery.title')}</Text>
 			<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('settings.twoFactor.recovery.subtitle')}</Text>
 
-			<View style={[containerStyles.card, { flexDirection: 'row', flexWrap: 'wrap', marginTop: 20 }]}>
+			<View style={[containerStyles.card, { flexDirection: 'row', flexWrap: 'wrap', marginTop: theme.spacing.mdl }]}>
 				{codes.map((code) => (
 					<Text key={code} selectable style={[textStyles.body, { width: '50%', paddingVertical: 6, textAlign: 'center', color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.mono }]}>
 						{code}
@@ -57,18 +56,20 @@ const TwoFactorRecoveryCodesView = ({ codes, onDone }: Props) => {
 				))}
 			</View>
 
-			<View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
+			<View style={{ flexDirection: 'row', gap: theme.spacing.smd, marginTop: theme.spacing.sm }}>
 				<QPButton
 					title={t('common.actions.copy')}
 					onPress={handleCopy}
-					style={{ flex: 1, backgroundColor: theme.colors.surface }}
-					textStyle={{ color: theme.colors.primaryText }}
+					style={{ flex: 1 }}
+					variant="secondary"
+					size="lg"
 				/>
 				<QPButton
 					title={t('common.actions.save')}
 					onPress={() => Share.share({ message: text })}
-					style={{ flex: 1, backgroundColor: theme.colors.surface }}
-					textStyle={{ color: theme.colors.primaryText }}
+					style={{ flex: 1 }}
+					variant="secondary"
+					size="lg"
 				/>
 			</View>
 		</QPKeyboardView>

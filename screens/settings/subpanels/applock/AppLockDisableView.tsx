@@ -39,8 +39,8 @@ const AppLockDisableView = ({ pinRow, onSubmit, onCancel, isLoading, disabled, t
 		</ScrollView>
 
 		<View style={containerStyles.bottomButtonContainer}>
-			<QPButton title={t('settings.appLock.disable.submit')} onPress={onSubmit} loading={isLoading} disabled={disabled} danger />
-			<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={styles.cancel} outlined />
+			<QPButton title={t('settings.appLock.disable.submit')} onPress={onSubmit} loading={isLoading} disabled={disabled} variant="danger" />
+			<QPButton title={t('common.actions.cancel')} onPress={onCancel} style={styles.cancel} variant="secondary" />
 		</View>
 	</View>
 	)

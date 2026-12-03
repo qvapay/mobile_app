@@ -21,6 +21,8 @@ jest.mock('./historyCache', () => ({ loadHistoryCache: jest.fn() }))
 jest.mock('./exchangeDeposit', () => ({ markDepositSent: jest.fn(), markDepositAttempt: jest.fn(async () => {}), clearDepositSent: jest.fn(async () => {}) }))
 jest.mock('./depositGuard', () => ({ checkDeposit: jest.fn() }))
 jest.mock('sonner-native', () => ({ toast: Object.assign(jest.fn(), { error: jest.fn(), success: jest.fn() }) }))
+jest.mock('@react-native-clipboard/clipboard', () => ({ __esModule: true, default: { setString: jest.fn() } }))
+jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() } }))
 jest.mock('./useWalletSendTx', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('./useGaslessSend', () => ({ __esModule: true, default: () => ({ state: { phase: 'disabled', grant: null, reason: null, remainingToday: null, renewsAt: null }, bridge: null }) }))
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
@@ -28,7 +30,6 @@ jest.mock('../../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../../ui/particles/QPAssetIcon', () => 'QPAssetIcon')
 jest.mock('./components/WalletAuthModal', () => 'WalletAuthModal')
 jest.mock('./components/EnergyRentModal', () => 'EnergyRentModal')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { Text } from 'react-native'

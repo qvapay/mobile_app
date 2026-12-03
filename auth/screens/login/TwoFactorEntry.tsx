@@ -64,10 +64,7 @@ const TwoFactorEntry = ({ method, expectedCodeLength, code, onChangeCode, hasOtp
 					onPress={handleRequest}
 					loading={requesting}
 					disabled={pinDisabled}
-					// backgroundColor null anula el fondo por defecto de QPButton (RN no
-					// tipa null como ColorValue) — cast local, runtime intacto
-					style={{ backgroundColor: null as unknown as undefined }}
-					textStyle={{ color: theme.colors.primary }}
+					variant="ghost"
 				/>
 			)}
 		</>

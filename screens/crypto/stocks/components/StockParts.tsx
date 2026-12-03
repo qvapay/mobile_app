@@ -1,17 +1,21 @@
 /**
  * Piezas comunes de la sección de acciones (estilo Robinhood): logo, fila con píldora de
  * precio, línea de variación y la hoja de riesgos. Verde y rojo son TINTA (`successText` /
- * `dangerText`); el fondo de la píldora es esa tinta con alfa, nunca `success` sólido con texto.
+ * `dangerText`); el fondo de la píldora es el tinte del tono (`tint`), nunca `success` sólido con texto.
  */
 import { memo } from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import type { StyleProp, ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../ui/particles/QPIcon'
 
 import QPButton from '../../../../ui/particles/QPButton'
 import QPPressable from '../../../../ui/particles/QPPressable'
-import { scaleType, useContainerStyles } from '../../../../theme/themeUtils'
+import QPNotice from '../../../../ui/particles/QPNotice'
+import { QPBulletList } from '../../../../ui/particles/QPList'
+import QPDialog from '../../../../ui/QPDialog'
+import { rowDivider, tint } from '../../../../theme/themeUtils'
 import { displayAmount } from '../../../../wallet/chains/units'
 import type { Theme } from '../../../../theme/ThemeContext'
 import type { XStock } from '../../../../wallet/xstocks'
@@ -34,6 +38,10 @@ export const formatPct = (value: number): string => `${value >= 0 ? '+' : ''}${v
 export const trendInk = (theme: Theme, change: number | null | undefined) =>
 	(change ?? 0) < 0 ? theme.colors.dangerText : theme.colors.successText
 
+/** Fondo suave de la tendencia (el mismo criterio que `trendInk`). */
+const trendTint = (theme: Theme, change: number | null | undefined) =>
+	tint(theme, (change ?? 0) < 0 ? 'danger' : 'success')
+
 export const StockLogo = memo(({ stock, size = 40 }: { stock: XStock, size?: number }) => (
 	<FastImage source={{ uri: stockLogoUrl(stock) }} style={{ width: size, height: size, borderRadius: size / 2 }} resizeMode={FastImage.resizeMode.cover} />
 ))
@@ -43,7 +51,7 @@ export const ChangeLine = ({ amount, pct, label, theme }: { amount: number, pct:
 	const ink = trendInk(theme, amount)
 	return (
 		<View style={styles.changeLine}>
-			<FontAwesome6 name={amount < 0 ? 'caret-down' : 'caret-up'} size={12} color={ink} iconStyle="solid" />
+			<QPIcon name={amount < 0 ? 'caret-down' : 'caret-up'} size={12} color={ink} />
 			<Text style={{ color: ink, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>
 				{formatSignedUsd(amount)} ({formatPct(pct)})
 			</Text>
@@ -61,7 +69,7 @@ export const StockRow = memo(({ position, theme, showShares, onPress, isLast }: 
 	const { stock, quote } = position
 	const ink = trendInk(theme, quote?.change24h)
 	return (
-		<QPPressable onPress={onPress} style={[styles.row, !isLast && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
+		<QPPressable onPress={onPress} style={[styles.row, rowDivider(theme, isLast)]}>
 			<StockLogo stock={stock} />
 			<View style={styles.rowInfo}>
 				<Text style={{ color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold }}>{stock.underlying}</Text>
@@ -70,7 +78,7 @@ export const StockRow = memo(({ position, theme, showShares, onPress, isLast }: 
 				</Text>
 			</View>
 			<View style={styles.rowRight}>
-				<View style={[styles.pricePill, { backgroundColor: ink + '1F' }]}>
+				<View style={[styles.pricePill, { backgroundColor: trendTint(theme, quote?.change24h), borderRadius: theme.borderRadius.control }]}>
 					<Text style={{ color: ink, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>
 						{showShares && position.value !== null ? formatUsd(position.value) : formatUsd(quote?.price)}
 					</Text>
@@ -88,18 +96,12 @@ export const StockRow = memo(({ position, theme, showShares, onPress, isLast }: 
  * venden: el servidor lo decide por el país de la IP (y, con sesión, el de la ficha) y
  * respondería 451 al cotizar. `compact` = solo el título (tarjetas pequeñas).
  */
-export const RegionNotice = ({ theme, compact = false }: { theme: Theme, compact?: boolean }) => {
+export const RegionNotice = ({ compact = false, style }: { theme?: Theme, compact?: boolean, style?: StyleProp<ViewStyle> }) => {
 	const { t } = useTranslation()
 	return (
-		<View testID="xstocks-region-notice" style={[styles.notice, { backgroundColor: theme.colors.warning + '1A' }]}>
-			<FontAwesome6 name="earth-americas" size={compact ? 12 : 14} color={theme.colors.warning} iconStyle="solid" />
-			<View style={styles.noticeText}>
-				<Text style={{ color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.unavailable.title')}</Text>
-				{!compact && (
-					<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, lineHeight: scaleType(theme, 17), fontFamily: theme.typography.fontFamily.regular }}>{t('crypto.xstocks.unavailable.body')}</Text>
-				)}
-			</View>
-		</View>
+		<QPNotice testID="xstocks-region-notice" tone="warning" icon="earth-americas" size={compact ? 'sm' : 'md'} title={t('crypto.xstocks.unavailable.title')} style={style}>
+			{compact ? undefined : t('crypto.xstocks.unavailable.body')}
+		</QPNotice>
 	)
 }
 
@@ -109,33 +111,26 @@ const RISK_POINTS = ['token', 'issuer', 'noRights', 'hours', 'dividends', 'regio
  * Riesgos de las acciones tokenizadas. Se enseña antes de la primera compra (y bajo demanda
  * desde el detalle). Tarjeta centrada con el patrón de modales de la app.
  */
-export const RiskSheet = ({ visible, onClose, onAccept, theme }: { visible: boolean, onClose: () => void, onAccept?: () => void, theme: Theme }) => {
+export const RiskSheet = ({ visible, onClose, onAccept }: { visible: boolean, onClose: () => void, onAccept?: () => void, theme?: Theme }) => {
 	const { t } = useTranslation()
-	const containerStyles = useContainerStyles(theme)
+	const { height } = useWindowDimensions()
 	const points = RISK_POINTS.map(key => t(`crypto.xstocks.risks.points.${key}`))
 	return (
-		<Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-			<Pressable style={containerStyles.modalOverlay} onPress={onClose}>
-				<Pressable style={[containerStyles.modalCard, styles.riskCard]} onPress={() => { }}>
-					<Text style={{ color: theme.colors.primaryText, fontSize: theme.typography.fontSize.lg, fontFamily: theme.typography.fontFamily.semiBold }}>{t('crypto.xstocks.risks.title')}</Text>
-					<ScrollView style={styles.riskScroll} contentContainerStyle={styles.riskList}>
-						{points.map(point => (
-							<View key={point} style={styles.riskPoint}>
-								<FontAwesome6 name="circle-info" size={13} color={theme.colors.secondaryText} iconStyle="solid" style={styles.riskIcon} />
-								<Text style={[styles.riskText, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20), fontFamily: theme.typography.fontFamily.regular }]}>{point}</Text>
-							</View>
-						))}
-					</ScrollView>
-					<QPButton title={onAccept ? t('crypto.xstocks.risks.accept') : t('crypto.xstocks.risks.close')} onPress={onAccept ?? onClose} />
-				</Pressable>
-			</Pressable>
-		</Modal>
+		<QPDialog
+			visible={visible}
+			onClose={onClose}
+			title={t('crypto.xstocks.risks.title')}
+			align="left"
+			actions={<QPButton title={onAccept ? t('crypto.xstocks.risks.accept') : t('crypto.xstocks.risks.close')} onPress={onAccept ?? onClose} size="lg" />}
+		>
+			<ScrollView style={[styles.riskScroll, { maxHeight: height * 0.45 }]}>
+				<QPBulletList items={points} icon="circle-info" tone="neutral" />
+			</ScrollView>
+		</QPDialog>
 	)
 }
 
 const styles = StyleSheet.create({
-	notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 12, borderCurve: 'continuous' },
-	noticeText: { flex: 1, gap: 2 },
 	changeLine: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -157,29 +152,11 @@ const styles = StyleSheet.create({
 	},
 	pricePill: {
 		paddingHorizontal: 10,
-		paddingVertical: 5,
-		borderRadius: 8,
+		paddingVertical: 4,
 		minWidth: 84,
 		alignItems: 'center',
 	},
-	riskCard: {
-		maxHeight: '75%',
-		gap: 14,
-	},
 	riskScroll: {
 		flexGrow: 0,
-	},
-	riskList: {
-		gap: 10,
-	},
-	riskPoint: {
-		flexDirection: 'row',
-		gap: 10,
-	},
-	riskIcon: {
-		marginTop: 2,
-	},
-	riskText: {
-		flex: 1,
 	},
 })

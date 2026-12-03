@@ -5,8 +5,9 @@ import QPInput from '../../../ui/particles/QPInput'
 import QPButton from '../../../ui/particles/QPButton'
 import QPKeyboardView from '../../../ui/QPKeyboardView'
 import useMaxBrightness from '../../../hooks/useMaxBrightness'
-import QRCodeStyled from 'react-native-qrcode-styled'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPQRCode from '../../../ui/particles/QPQRCode'
+import QPIcon from '../../../ui/particles/QPIcon'
+import { tint } from '../../../theme/themeUtils'
 
 // Tipos
 import type { Theme } from '../../../theme/ThemeContext'
@@ -42,18 +43,16 @@ const TwoFactorSetupView = ({ otpauthUrl, secret, verificationCode, onChangeCode
 					onPress={onActivate}
 					loading={isLoading}
 					disabled={isLoading || verificationCode.length !== 6}
-					textStyle={{ color: theme.colors.almostWhite }}
 				/>
 				<QPButton
 					title={t('common.actions.cancel')}
 					onPress={onCancel}
 					disabled={isLoading}
-					style={{ backgroundColor: theme.colors.surface }}
-					textStyle={{ color: theme.colors.primaryText }}
+					variant="secondary"
 				/>
 			</>
 		}
-		actionsContainerStyle={{ gap: 10 }}
+		actionsContainerStyle={{ gap: theme.spacing.smd }}
 	>
 
 		<Text style={textStyles.h1}>{t('settings.twoFactor.setup.title')}</Text>
@@ -62,39 +61,24 @@ const TwoFactorSetupView = ({ otpauthUrl, secret, verificationCode, onChangeCode
 		</Text>
 
 		{/* QR Code */}
-		<View style={[styles.qrContainer, { backgroundColor: '#FFFFFF' }]}>
-			{/* OJO (pre-existente): SVGQRCodeStyledProps OMITE `pieceSize` (lo deriva de
-			    size/padding) y no declara `backgroundColor` — ninguno de los dos tiene
-			    efecto. Se mantienen tal cual por no tocar runtime. */}
-			<QRCodeStyled
-				data={otpauthUrl}
-				style={{ backgroundColor: '#FFFFFF' }}
-				{...({ pieceSize: 6 } as object)}
-				padding={20}
-				{...({ backgroundColor: '#FFFFFF' } as object)}
-				color={'#000000'}
-				outerEyesOptions={{
-					color: theme.colors.primary,
-				}}
-			/>
-		</View>
+		<QPQRCode data={otpauthUrl} size={200} style={styles.qr} />
 
 		{/* Manual secret */}
-		<View style={[containerStyles.card, { marginTop: 20 }]}>
-			<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: 8 }]}>
+		<View style={[containerStyles.card, { marginTop: theme.spacing.mdl }]}>
+			<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>
 				{t('settings.twoFactor.setup.manualEntry')}
 			</Text>
-			<Pressable onPress={onCopySecret} style={styles.secretContainer}>
-				<Text style={[styles.secretText, { color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]} selectable>
+			<Pressable onPress={onCopySecret} style={[styles.secretContainer, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]}>
+				<Text style={[styles.secretText, { color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.monoMedium }]} selectable>
 					{secret}
 				</Text>
-				<FontAwesome6 name="copy" size={16} color={theme.colors.primary} iconStyle="regular" />
+				<QPIcon name="copy" size={16} color={theme.colors.primaryInk} />
 			</Pressable>
 		</View>
 
 		{/* Verification code input */}
-		<View style={{ marginTop: 20 }}>
-			<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: 8 }]}>
+		<View style={{ marginTop: theme.spacing.mdl }}>
+			<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>
 				{t('settings.twoFactor.setup.enterCode')}
 			</Text>
 			<QPInput
@@ -113,26 +97,19 @@ const TwoFactorSetupView = ({ otpauthUrl, secret, verificationCode, onChangeCode
 }
 
 const styles = StyleSheet.create({
-	qrContainer: {
-		alignItems: 'center',
-		justifyContent: 'center',
+	qr: {
 		marginTop: 20,
-		padding: 20,
-		borderRadius: 16,
-		alignSelf: 'center'
 	},
 	secretContainer: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		padding: 12,
-		borderRadius: 8,
-		backgroundColor: 'rgba(103, 89, 239, 0.1)'
 	},
 	secretText: {
 		letterSpacing: 1,
 		flex: 1,
-		marginRight: 10
+		marginRight: 8
 	},
 	codeInput: {
 		textAlign: 'center',

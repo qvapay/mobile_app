@@ -1,22 +1,24 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { ReactElement } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable, useWindowDimensions } from 'react-native'
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native'
 import type { RefreshControlProps } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import useContentPadding from '../../../hooks/useContentPadding'
 import FastImage from '@d11/react-native-fast-image'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Toast
 import { toast } from 'sonner-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createContainerStyles, createTextStyles, scaleType } from '../../../theme/themeUtils'
+import { createContainerStyles, createTextStyles, scaleType, tint, toneInk } from '../../../theme/themeUtils'
 
 // UI
 import QPInput from '../../../ui/particles/QPInput'
 import QPButton from '../../../ui/particles/QPButton'
+import QPBadge from '../../../ui/particles/QPBadge'
+import QPCard from '../../../ui/particles/QPCard'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 
 // Routes & API
@@ -97,7 +99,7 @@ const AssistedShopping = ({ navigation }: Props) => {
 		}
 	}
 
-	const cardWidth = (width - 32 - (numColumns - 1) * 10) / numColumns
+	const cardWidth = (width - 32 - (numColumns - 1) * 12) / numColumns
 
 	return (
 		<View style={containerStyles.subContainer}>
@@ -111,15 +113,15 @@ const AssistedShopping = ({ navigation }: Props) => {
 			>
 
 				{/* Hero */}
-				<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 12 }]}>
+				<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: 12 }]}>
 					{t('assisted.shopping.heroTitle')}
 				</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 6, lineHeight: scaleType(theme, 18) }]}>
+				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.sm, lineHeight: scaleType(theme, 18) }]}>
 					{t('assisted.shopping.heroSubtitle')}
 				</Text>
 
 				{/* URL search */}
-				<View style={{ marginTop: 16 }}>
+				<View style={{ marginTop: theme.spacing.md }}>
 					<QPInput
 						prefixIconName="link"
 						placeholder="https://www.amazon.com/dp/…"
@@ -136,7 +138,7 @@ const AssistedShopping = ({ navigation }: Props) => {
 						icon="magnifying-glass"
 						onPress={handleSearch}
 						loading={searching}
-						style={{ marginTop: 10 }}
+						style={{ marginTop: theme.spacing.smd }}
 					/>
 				</View>
 
@@ -147,71 +149,56 @@ const AssistedShopping = ({ navigation }: Props) => {
 							key={store.key}
 							style={[
 								styles.storeChip,
-								{ backgroundColor: theme.colors.surface },
-								!theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight },
+								{ borderColor: theme.colors.lineStrong, borderRadius: theme.borderRadius.full },
 								!store.available && { opacity: 0.55 },
 							]}
 						>
 							{store.icon && (
-								<FontAwesome6 name={store.icon} size={14} color={theme.colors.primaryText} iconStyle="brand" />
+								<QPIcon name={store.icon} size={14} color={theme.colors.primaryText} />
 							)}
 							<Text style={[textStyles.caption, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]}>
 								{store.label}
 							</Text>
-							{!store.available && (
-								<Text style={{ fontSize: theme.typography.fontSize.xxs, color: theme.colors.warning, fontFamily: theme.typography.fontFamily.medium }}>
-									{t('assisted.shopping.soon')}
-								</Text>
-							)}
+							{!store.available && <QPBadge label={t('assisted.shopping.soon')} tone="warning" size="sm" />}
 						</View>
 					))}
 				</View>
 
 				{/* Cart & Orders shortcuts */}
 				<View style={styles.shortcutsRow}>
-					<Pressable
-						style={[styles.shortcutCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}
-						onPress={() => navigation.navigate(ROUTES.ASSISTED_CART)}
-					>
-						<View style={[styles.shortcutIcon, { backgroundColor: `${theme.colors.primary}1A` }]}>
-							<FontAwesome6 name="basket-shopping" size={16} color={theme.colors.primary} iconStyle="solid" />
+					<QPCard style={styles.shortcutCard} onPress={() => navigation.navigate(ROUTES.ASSISTED_CART)}>
+						<View style={[styles.shortcutIcon, { backgroundColor: tint(theme, 'primary') }]}>
+							<QPIcon name="basket-shopping" size={16} color={toneInk(theme, 'primary')} />
 						</View>
-						<View style={{ flex: 1 }}>
-							<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('assisted.shopping.myCart')}</Text>
+						<View style={styles.grow}>
+							<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('assisted.shopping.myCart')}</Text>
 							<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]} numberOfLines={1}>
 								{cartCount > 0 ? t('assisted.common.products', { count: cartCount }) : t('assisted.shopping.cartEmpty')}
 							</Text>
 						</View>
-						{cartCount > 0 && (
-							<View style={[styles.countBadge, { backgroundColor: theme.colors.primary }]}>
-								<Text style={[styles.countBadgeText, { fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }]}>{cartCount}</Text>
-							</View>
-						)}
-					</Pressable>
+						{cartCount > 0 && <QPBadge label={String(cartCount)} tone="primary" variant="solid" size="sm" pill />}
+					</QPCard>
 
-					<Pressable
-						style={[styles.shortcutCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}
-						onPress={() => navigation.navigate(ROUTES.ASSISTED_ORDERS)}
-					>
-						<View style={[styles.shortcutIcon, { backgroundColor: `${theme.colors.primary}1A` }]}>
-							<FontAwesome6 name="clipboard-list" size={16} color={theme.colors.primary} iconStyle="solid" />
+					<QPCard style={styles.shortcutCard} onPress={() => navigation.navigate(ROUTES.ASSISTED_ORDERS)}>
+						<View style={[styles.shortcutIcon, { backgroundColor: tint(theme, 'primary') }]}>
+							<QPIcon name="clipboard-list" size={16} color={toneInk(theme, 'primary')} />
 						</View>
-						<View style={{ flex: 1 }}>
-							<Text style={[textStyles.h6, { fontWeight: '600' }]}>{t('assisted.shopping.myOrders')}</Text>
+						<View style={styles.grow}>
+							<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold }]}>{t('assisted.shopping.myOrders')}</Text>
 							<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]} numberOfLines={1}>{t('assisted.shopping.ordersSubtitle')}</Text>
 						</View>
-					</Pressable>
+					</QPCard>
 				</View>
 
 				{/* Recently searched */}
 				{recent.length > 0 && (
-					<View style={{ marginTop: 24 }}>
-						<Text style={[textStyles.h5, { fontWeight: '600', marginBottom: 10 }]}>{t('assisted.shopping.recentlySearched')}</Text>
+					<View style={{ marginTop: theme.spacing.lg }}>
+						<Text style={[textStyles.h5, { fontFamily: theme.typography.fontFamily.semiBold, marginBottom: theme.spacing.smd }]}>{t('assisted.shopping.recentlySearched')}</Text>
 						<View style={styles.recentGrid}>
 							{recent.map(product => (
-								<Pressable
+								<QPCard
 									key={product.uuid}
-									style={[styles.productCard, { width: cardWidth, backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.elevationLight }]}
+									style={[styles.productCard, { width: cardWidth }]}
 									onPress={() => navigation.navigate(ROUTES.ASSISTED_PRODUCT, { uuid: product.uuid })}
 								>
 									<View style={styles.productImageWrap}>
@@ -222,21 +209,21 @@ const AssistedShopping = ({ navigation }: Props) => {
 												resizeMode={FastImage.resizeMode.contain}
 											/>
 										) : (
-											<FontAwesome6 name="image" size={24} color={theme.colors.secondaryText} iconStyle="solid" />
+											<QPIcon name="image" size={24} color={theme.colors.secondaryText} />
 										)}
 									</View>
 									<Text style={[textStyles.caption, { color: theme.colors.primaryText }]} numberOfLines={2}>
 										{product.title}
 									</Text>
 									<View style={themeStyles.container.rowBetween}>
-										<Text style={[textStyles.h6, { fontWeight: '600', color: theme.colors.primary }]}>
+										<Text style={[textStyles.h6, { fontFamily: theme.typography.fontFamily.semiBold, color: theme.colors.primaryText, fontVariant: ['tabular-nums'] }]}>
 											{money(product.qp_price)}
 										</Text>
-										<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.secondaryText }}>
+										<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>
 											{providerLabel(product.provider)}
 										</Text>
 									</View>
-								</Pressable>
+								</QPCard>
 							))}
 						</View>
 					</View>
@@ -257,60 +244,49 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		flexWrap: 'wrap',
 		gap: 8,
-		marginTop: 18,
+		marginTop: 20,
 	},
 	storeChip: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 6,
+		gap: 8,
 		paddingHorizontal: 12,
 		paddingVertical: 8,
-		borderRadius: 20,
+		borderWidth: 1,
 	},
 	shortcutsRow: {
 		flexDirection: 'row',
-		gap: 10,
-		marginTop: 18,
+		gap: 12,
+		marginTop: 20,
 	},
 	shortcutCard: {
 		flex: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 10,
+		gap: 12,
 		padding: 12,
-		borderRadius: 14,
 	},
 	shortcutIcon: {
 		width: 36,
 		height: 36,
-		borderRadius: 10,
+		borderRadius: 8,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
-	countBadge: {
-		minWidth: 22,
-		minHeight: 22,
-		borderRadius: 11,
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingHorizontal: 6,
-	},
-	countBadgeText: {
-		color: '#FFFFFF',
-	},
+	grow: { flex: 1 },
 	recentGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 10,
+		gap: 12,
 	},
 	productCard: {
-		borderRadius: 14,
-		padding: 10,
+		padding: 8,
 		gap: 8,
 	},
 	productImageWrap: {
 		height: 110,
-		borderRadius: 10,
+		borderRadius: 8,
+		// Fondo blanco fijo a propósito: las fotos de Amazon/eBay vienen sobre blanco
 		backgroundColor: '#FFFFFF',
 		alignItems: 'center',
 		justifyContent: 'center',
@@ -318,7 +294,7 @@ const styles = StyleSheet.create({
 	},
 	finePrint: {
 		textAlign: 'center',
-		marginTop: 26,
+		marginTop: 24,
 	},
 })
 

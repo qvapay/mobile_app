@@ -70,12 +70,10 @@ describe('settings menu catalog', () => {
 		}
 	})
 
-	test('every icon exists in the bundled FontAwesome6 solid set', () => {
-		const glyphs = require('@react-native-vector-icons/fontawesome6/glyphmaps/FontAwesome6.json')
-		const meta = require('@react-native-vector-icons/fontawesome6/glyphmaps/FontAwesome6_meta.json')
+	test('every icon exists in the app icon set (ui/icons/map)', () => {
+		const { ICON_MAP } = require('../../ui/icons/map')
 		for (const option of allOptions) {
-			expect(glyphs[option.icon]).toBeDefined()
-			expect(meta.solid).toContain(option.icon)
+			expect(ICON_MAP[option.icon]).toBeDefined()
 		}
 	})
 

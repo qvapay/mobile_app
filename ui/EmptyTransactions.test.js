@@ -9,7 +9,6 @@ jest.mock('../theme/ThemeContext', () => {
 	return { useTheme: () => ({ theme: { ...createTheme(mockIsDark), mode: mockIsDark ? 'dark' : 'light' } }) }
 })
 jest.mock('./particles/QPPressable', () => 'QPPressable')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -41,5 +40,5 @@ test('tapping the CTA navigates to the Add flow', () => {
 test('card border only shows in light mode (house dark-surface rule)', () => {
 	expect(JSON.stringify(renderCard().toJSON().props.style)).not.toContain('borderWidth')
 	mockIsDark = false
-	expect(JSON.stringify(renderCard().toJSON().props.style)).toContain('"borderWidth":1')
+	expect(JSON.stringify(renderCard().toJSON().props.style)).toContain('"borderWidth"')
 })

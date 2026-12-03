@@ -1,10 +1,10 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 import type { NavigationProp } from '@react-navigation/native'
 
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles } from '../../theme/themeUtils'
+import { hexToRgba, useTextStyles } from '../../theme/themeUtils'
 import P2POfferItem from '../../ui/P2POfferItem'
 import QPPressable from '../../ui/particles/QPPressable'
 import { ROUTES } from '../../routes'
@@ -46,14 +46,14 @@ const P2PPromotedSlot = ({ promoted, freeSlot, navigation, marketAverages }: P2P
 			<View style={styles.wrap} testID="p2p-promoted-slot">
 				<View style={styles.labelRow}>
 					<View style={styles.label}>
-						<FontAwesome6 name="star" size={11} color={gold} iconStyle="solid" />
+						<QPIcon name="star" size={11} color={gold} />
 						<Text style={[textStyles.caption, { color: gold, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('p2p.promo.market.label')}</Text>
 					</View>
 					<QPPressable onPress={() => open(promoted.slot)} hitSlop={8} variant="opacity" testID="p2p-promoted-want">
 						<Text style={[textStyles.caption, styles.link, { color: theme.colors.secondaryText }]}>{t('p2p.promo.market.want')}</Text>
 					</QPPressable>
 				</View>
-				<View style={[styles.card, { borderColor: theme.colors.gold + (theme.isDark ? '4D' : '80') }]}>
+				<View style={[styles.card, { borderColor: hexToRgba(theme.colors.gold, theme.isDark ? 0.3 : 0.5), borderRadius: theme.borderRadius.card }]}>
 					<P2POfferItem
 						offer={promoted.offer}
 						navigation={navigation}
@@ -84,12 +84,12 @@ const P2PPromotedSlot = ({ promoted, freeSlot, navigation, marketAverages }: P2P
 
 const styles = StyleSheet.create({
 	wrap: { marginBottom: 12 },
-	labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6, paddingHorizontal: 4 },
+	labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8, paddingHorizontal: 4 },
 	label: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 	link: { textDecorationLine: 'underline' },
-	card: { borderWidth: 1, borderRadius: 12, borderCurve: 'continuous', overflow: 'hidden' },
+	card: { borderWidth: 1, borderCurve: 'continuous', overflow: 'hidden' },
 	item: { borderRadius: 0, marginBottom: 0 },
-	freeRow: { marginBottom: 10, paddingHorizontal: 4 },
+	freeRow: { marginBottom: 12, paddingHorizontal: 4 },
 })
 
 export default P2PPromotedSlot

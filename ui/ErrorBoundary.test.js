@@ -3,7 +3,6 @@
  * icon pack mocked (see keypadAmount.test.js for why).
  * @jest-environment node
  */
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 
 import React from 'react'
 import { Text } from 'react-native'

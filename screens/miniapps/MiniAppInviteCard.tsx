@@ -1,11 +1,11 @@
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-
 import QPButton from '../../ui/particles/QPButton'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPCard from '../../ui/particles/QPCard'
+import QPNotice from '../../ui/particles/QPNotice'
 import { useTheme } from '../../theme/ThemeContext'
-import { useTextStyles, hexToRgba } from '../../theme/themeUtils'
+import { useTextStyles } from '../../theme/themeUtils'
 import MiniAppIcon from './MiniAppIcon'
 import { inviterLabel } from './miniappTesting'
 import type { MiniAppTesterInvite } from '../../types/domain'
@@ -28,16 +28,13 @@ type MiniAppInviteCardProps = {
 const MiniAppInviteCard = ({ invite, answering, disabled, onAccept, onDecline }: MiniAppInviteCardProps) => {
 
 	const { t } = useTranslation()
-	const { theme, isDark } = useTheme()
+	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	const inviter = inviterLabel(invite)
 	const busy = disabled || answering != null
 
 	return (
-		<View
-			style={[styles.card, { backgroundColor: theme.colors.surface }, !isDark && { borderWidth: 1, borderColor: theme.colors.border }]}
-			testID={`miniapp-invite-${invite.slug}`}
-		>
+		<QPCard style={styles.card} testID={`miniapp-invite-${invite.slug}`}>
 			<View style={styles.top}>
 				<MiniAppIcon app={invite} size={48} />
 				<View style={styles.text}>
@@ -48,10 +45,7 @@ const MiniAppInviteCard = ({ invite, answering, disabled, onAccept, onDecline }:
 				</View>
 			</View>
 
-			<View style={[styles.notice, { backgroundColor: hexToRgba(theme.colors.warning, 0.12) }]}>
-				<FontAwesome6 name="flask" size={11} color={theme.colors.warning} iconStyle="solid" style={styles.noticeIcon} />
-				<Text style={[textStyles.h7, styles.flex, { color: theme.colors.secondaryText }]}>{t('miniapps.testing.inviteNotice')}</Text>
-			</View>
+			<QPNotice tone="warning" icon="flask" size="sm" style={styles.notice}>{t('miniapps.testing.inviteNotice')}</QPNotice>
 
 			<View style={styles.actions}>
 				<QPPressable
@@ -77,16 +71,15 @@ const MiniAppInviteCard = ({ invite, answering, disabled, onAccept, onDecline }:
 					testID={`miniapp-invite-accept-${invite.slug}`}
 				/>
 			</View>
-		</View>
+		</QPCard>
 	)
 }
 
 const styles = StyleSheet.create({
-	card: { borderRadius: 16, borderCurve: 'continuous', padding: 14, marginBottom: 12 },
+	card: { marginBottom: 12 },
 	top: { flexDirection: 'row', alignItems: 'center' },
 	text: { flex: 1, marginLeft: 12 },
-	notice: { flexDirection: 'row', alignItems: 'flex-start', borderRadius: 10, borderCurve: 'continuous', paddingHorizontal: 10, paddingVertical: 8, marginTop: 12 },
-	noticeIcon: { marginTop: 2, marginRight: 8 },
+	notice: { marginTop: 12 },
 	actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
 	decline: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
 	dimmed: { opacity: 0.5 },

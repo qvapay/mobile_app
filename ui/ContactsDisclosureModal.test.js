@@ -10,7 +10,6 @@ jest.mock('../theme/ThemeContext', () => {
 	const theme = createTheme(true)
 	return { useTheme: () => ({ theme, styles: { text: createTextStyles(theme), container: createContainerStyles(theme) } }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('./particles/QPButton', () => 'QPButton')
 
 import React from 'react'
@@ -71,7 +70,8 @@ test('the Android back button counts as a decline', () => {
 
 test('the privacy link opens the policy in the browser', () => {
 	const tree = renderModal()
-	const link = tree.root.findAll(n => typeof n.props.onPress === 'function' && n.type !== 'QPButton')[0]
+	// El fondo del diálogo también tiene onPress: el enlace es el de rol `link`
+	const link = tree.root.findAll(n => typeof n.props.onPress === 'function' && n.props.accessibilityRole === 'link')[0]
 	act(() => { link.props.onPress() })
 	expect(Linking.openURL).toHaveBeenCalledWith('https://www.qvapay.com/privacy')
 })

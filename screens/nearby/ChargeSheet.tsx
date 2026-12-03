@@ -87,7 +87,6 @@ const ChargeSheet = ({ initialAmount = '', onConfirm, onClose }: ChargeSheetProp
 					onPress={() => canConfirm && onConfirm(amount)}
 					disabled={!canConfirm}
 					icon="bolt"
-					iconStyle="solid"
 					style={styles.confirmButton}
 				/>
 			</Animated.View>
@@ -105,8 +104,8 @@ const styles = StyleSheet.create({
 		left: 0,
 		right: 0,
 		bottom: 0,
-		borderTopLeftRadius: 24,
-		borderTopRightRadius: 24,
+		borderTopLeftRadius: 16,
+		borderTopRightRadius: 16,
 		paddingHorizontal: 20,
 		paddingBottom: 34,
 		paddingTop: 8,

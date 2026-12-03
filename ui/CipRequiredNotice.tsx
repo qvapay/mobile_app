@@ -1,13 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../theme/themeUtils'
 
 // UI
-import QPPressable from './particles/QPPressable'
+import QPCtaCard from './particles/QPCtaCard'
 
 import { getDateLocale } from '../i18n'
 import { cipNoticeCopy } from '../helpers/cipRequirement'
@@ -35,34 +32,24 @@ const CipRequiredNotice = ({ requirement, action, onPress, style }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
-	const textStyles = useTextStyles(theme)
-	const containerStyles = useContainerStyles(theme)
 
 	if (!requirement) { return null }
 
 	const blocking = requirement.blocking === true
-	const tint = blocking ? theme.colors.danger : theme.colors.primary
 	const { title, body } = cipNoticeCopy({ action, blocking, missing: requirement.missing, enforceFrom: requirement.enforce_from }, t, getDateLocale())
 
 	return (
-		<QPPressable onPress={onPress} style={[containerStyles.card, styles.card, style]} accessibilityRole="button" testID="cip-required-notice">
-			<View style={[styles.icon, { backgroundColor: tint + '1F' }]}>
-				<FontAwesome6 name="id-card-clip" size={18} color={blocking ? theme.colors.dangerText : theme.colors.primary} iconStyle="solid" />
-			</View>
-			<View style={styles.texts}>
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText, marginBottom: 2 }]}>{title}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{body}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, marginTop: 6 }]}>{t('ui.cipNotice.cta')}</Text>
-			</View>
-			<FontAwesome6 name="chevron-right" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
-		</QPPressable>
+		<QPCtaCard
+			icon="id-card-clip"
+			tone={blocking ? 'danger' : 'primary'}
+			title={title}
+			body={body}
+			cta={t('ui.cipNotice.cta')}
+			onPress={onPress}
+			style={[{ marginBottom: theme.spacing.smd }, style]}
+			testID="cip-required-notice"
+		/>
 	)
 }
-
-const styles = StyleSheet.create({
-	card: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-	icon: { width: 38, height: 38, borderRadius: 11, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-	texts: { flex: 1 },
-})
 
 export default CipRequiredNotice

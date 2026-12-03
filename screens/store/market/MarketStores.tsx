@@ -13,14 +13,15 @@ import { createContainerStyles, createTextStyles } from '../../../theme/themeUti
 
 import QPInput from '../../../ui/particles/QPInput'
 import QPLoader from '../../../ui/particles/QPLoader'
-import CategoryPill from '../../../ui/store/CategoryPill'
+import QPChip from '../../../ui/particles/QPChip'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import StoreTile from '../../../ui/store/StoreTile'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 
 import { marketApi } from '../../../api/marketApi'
 import { trimToFirstPage } from '../../../api/queryUtils'
 import { ROUTES } from '../../../routes'
-import { MARKET_CATEGORIES, MARKET_CATEGORY_EMOJIS } from './marketConstants'
+import { MARKET_CATEGORIES, MARKET_CATEGORY_ICONS } from './marketConstants'
 
 // Índice de tiendas en React Query: query infinita, persistida con su primera página
 import { useMarketStoresInfiniteQuery, flattenStores, marketStoresIndexKey } from './marketQueries'
@@ -201,20 +202,19 @@ const MarketStores = ({ navigation, route }: NativeStackScreenProps<RootStackPar
 
 			{/* Category pills — solo si hay variedad real */}
 			{presentCategories.length > 1 && (
-				<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 4, marginBottom: 12 }}>
-					<CategoryPill
-						active={activeCategory === 'ALL'}
+				<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.xs, marginBottom: theme.spacing.smd }}>
+					<QPChip
+						selected={activeCategory === 'ALL'}
 						onPress={() => dispatchFilters({ type: 'set', field: 'activeCategory', value: 'ALL' })}
-						emoji="✨"
 						label={t('market.stores.all')}
 						count={allTotal}
 					/>
 					{presentCategories.map(c => (
-						<CategoryPill
+						<QPChip
 							key={c}
-							active={activeCategory === c}
+							selected={activeCategory === c}
 							onPress={() => dispatchFilters({ type: 'set', field: 'activeCategory', value: activeCategory === c ? 'ALL' : c })}
-							emoji={MARKET_CATEGORY_EMOJIS[c]}
+							icon={MARKET_CATEGORY_ICONS[c]}
 							label={t(MARKET_CATEGORIES[c])}
 						/>
 					))}
@@ -223,7 +223,7 @@ const MarketStores = ({ navigation, route }: NativeStackScreenProps<RootStackPar
 
 			{/* Cabecera del grid */}
 			<View style={styles.gridHeader}>
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 					{t('market.stores.verifiedStores')}
 				</Text>
 				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
@@ -254,11 +254,12 @@ const MarketStores = ({ navigation, route }: NativeStackScreenProps<RootStackPar
 						// por la nueva (casi siempre vacía). Carga, no "sin tiendas"
 						<View style={styles.footer}><QPLoader /></View>
 					) : (
-						<View style={[styles.empty, { backgroundColor: theme.colors.surface }]}>
-							<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, textAlign: 'center' }]}>
-								{search ? t('market.stores.noResults', { search }) : t('market.stores.emptyCategory')}
-							</Text>
-						</View>
+						<QPEmptyState
+							variant="card"
+							icon={search ? 'magnifying-glass' : 'shop'}
+							title={search ? t('market.stores.noResults', { search }) : t('market.stores.emptyCategory')}
+							style={styles.empty}
+						/>
 					)}
 					ListFooterComponent={isFetchingNextPage ? <View style={styles.footer}><QPLoader /></View> : null}
 				/>
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
 		marginHorizontal: -5,
 	},
 	header: {
-		paddingHorizontal: 5,
+		paddingHorizontal: 4,
 	},
 	footer: {
 		paddingVertical: 16,
@@ -281,20 +282,17 @@ const styles = StyleSheet.create({
 	},
 	controls: {
 		flexDirection: 'row',
-		gap: 10,
+		gap: 8,
 		marginBottom: 12,
 	},
 	gridHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		marginBottom: 10,
+		marginBottom: 12,
 	},
 	empty: {
 		marginHorizontal: 5,
-		padding: 40,
-		borderRadius: 14,
-		alignItems: 'center',
 	},
 })
 

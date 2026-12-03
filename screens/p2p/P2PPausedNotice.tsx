@@ -1,9 +1,9 @@
 import { View, Text, StyleSheet } from "react-native"
 import { useTranslation } from "react-i18next"
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { getDateLocale } from "../../i18n"
-import { scaleType } from "../../theme/themeUtils"
+import { scaleType, tint, toneInk } from "../../theme/themeUtils"
 import { pauseResumesAt } from "./p2pPause"
 
 import type { Theme } from "../../theme/ThemeContext"
@@ -33,8 +33,8 @@ const P2PPausedNotice = ({ pause, hasLiveOrders = false, theme, textStyles }: P2
 
 	return (
 		<View style={styles.wrap} testID="p2p-paused-notice">
-			<View style={[styles.glyph, { backgroundColor: theme.colors.warning + "1A" }]}>
-				<FontAwesome6 name="pause" size={22} color={theme.colors.warning} iconStyle="solid" />
+			<View style={[styles.glyph, { backgroundColor: tint(theme, "warning"), borderRadius: theme.borderRadius.control + 2 }]}>
+				<QPIcon name="pause" size={20} color={toneInk(theme, "warning")} />
 			</View>
 			<Text style={[textStyles.h5, { color: theme.colors.primaryText, textAlign: "center" }]}>{t('p2p.offer.paused.title')}</Text>
 			<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: "center", lineHeight: scaleType(theme, 20) }]}>
@@ -54,9 +54,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 	},
 	glyph: {
-		width: 56,
-		height: 56,
-		borderRadius: 28,
+		width: 40,
+		height: 40,
 		alignItems: "center",
 		justifyContent: "center",
 		marginBottom: 4,

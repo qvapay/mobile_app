@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
+import QPChip from '../../../ui/particles/QPChip'
 
 import QPPhoneInput from '../../../ui/QPPhoneInput'
 
@@ -32,9 +33,12 @@ const TopupPhoneInput = ({ phoneNumber, phoneValid, onChangePhone, recentNumbers
 	const { t } = useTranslation()
 	return (
 	<View style={styles.section}>
-		<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 8 }]}>
-			<FontAwesome6 name="phone" size={12} color={theme.colors.primaryText} iconStyle="solid" />  {t('topup.phone.label')}
-		</Text>
+		<View style={styles.label}>
+			<QPIcon name="phone" size={14} color={theme.colors.primaryText} />
+			<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
+				{t('topup.phone.label')}
+			</Text>
+		</View>
 
 		<QPPhoneInput
 			lockedCountry={CUBA}
@@ -47,35 +51,24 @@ const TopupPhoneInput = ({ phoneNumber, phoneValid, onChangePhone, recentNumbers
 
 		{!phoneValid && phoneNumber.length > 0 ? (
 			<View style={styles.hintRow}>
-				<FontAwesome6 name="circle-exclamation" size={11} color={theme.colors.danger} iconStyle="solid" />
-				<Text style={[textStyles.caption, { color: theme.colors.danger, marginLeft: 6 }]}>
+				<QPIcon name="circle-exclamation" size={12} color={theme.colors.dangerText} />
+				<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginLeft: theme.spacing.sm }]}>
 					{t('topup.phone.invalidHint')}
 				</Text>
 			</View>
 		) : (
 			<View style={styles.hintRow}>
-				<FontAwesome6 name="circle-info" size={11} color={theme.colors.tertiaryText} iconStyle="solid" />
-				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginLeft: 6 }]}>
+				<QPIcon name="circle-info" size={12} color={theme.colors.tertiaryText} />
+				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginLeft: theme.spacing.sm }]}>
 					{t('topup.phone.onlyCuba')}
 				</Text>
 			</View>
 		)}
 
 		{recentNumbers.length > 0 && (
-			<ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.recentRow} keyboardShouldPersistTaps="handled">
+			<ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.recentRow} contentContainerStyle={styles.recentContent} keyboardShouldPersistTaps="handled">
 				{recentNumbers.map((phone) => (
-					<Pressable
-						key={phone}
-						onPress={() => onPickRecent?.(phone)}
-						style={[
-							styles.recentChip,
-							{ backgroundColor: theme.colors.surface },
-							!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border },
-						]}
-					>
-						<FontAwesome6 name="clock-rotate-left" size={10} color={theme.colors.tertiaryText} iconStyle="solid" />
-						<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginLeft: 6 }]}>{phone}</Text>
-					</Pressable>
+					<QPChip key={phone} label={phone} icon="clock-rotate-left" size="md" onPress={() => onPickRecent?.(phone)} />
 				))}
 			</ScrollView>
 		)}
@@ -85,7 +78,13 @@ const TopupPhoneInput = ({ phoneNumber, phoneValid, onChangePhone, recentNumbers
 
 const styles = StyleSheet.create({
 	section: {
-		marginBottom: 18,
+		marginBottom: 20,
+	},
+	label: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		marginBottom: 8,
 	},
 	hintRow: {
 		flexDirection: 'row',
@@ -94,15 +93,10 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 4,
 	},
 	recentRow: {
-		marginTop: 10,
+		marginTop: 12,
 	},
-	recentChip: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		paddingHorizontal: 12,
-		paddingVertical: 7,
-		borderRadius: 16,
-		marginRight: 8,
+	recentContent: {
+		gap: 8,
 	},
 })
 

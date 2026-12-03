@@ -64,7 +64,7 @@ const EmailChangeProofField = ({ methods, method, onMethod, code, onCode, purpos
 				/>
 			)}
 
-			<Text style={[textStyles.h5, { color: marked ? theme.colors.danger : theme.colors.secondaryText, marginBottom: 8 }]}>
+			<Text style={[textStyles.h5, { color: marked ? theme.colors.dangerText : theme.colors.secondaryText, marginBottom: 8 }]}>
 				{t(`settings.emailChange.proof.labels.${method}`)}
 			</Text>
 
@@ -91,8 +91,7 @@ const EmailChangeProofField = ({ methods, method, onMethod, code, onCode, purpos
 					onPress={onSend}
 					loading={sending}
 					disabled={sending || disabled}
-					style={{ marginTop: 12, backgroundColor: theme.colors.surface }}
-					textStyle={{ color: theme.colors.primaryText }}
+					style={{ marginTop: 12 }}
 					testID="email-change-send-code"
 				/>
 			)}

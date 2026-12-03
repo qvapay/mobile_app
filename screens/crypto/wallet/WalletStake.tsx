@@ -1,11 +1,9 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import type { Theme } from '../../../theme/ThemeContext'
 import { scaleType, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
@@ -26,10 +24,14 @@ import { useSettings } from '../../../settings/SettingsContext'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
-import QPPressable from '../../../ui/particles/QPPressable'
+import QPBadge from '../../../ui/particles/QPBadge'
+import QPCard from '../../../ui/particles/QPCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
+import { QPStepList } from '../../../ui/particles/QPList'
 import QPFitText from '../../../ui/particles/QPFitText'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
-import QPSkeleton from '../../../ui/particles/QPSkeleton'
+import QPSkeletonList from '../../../ui/particles/QPSkeletonList'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 import StakePositionRow from './components/StakePositionRow'
 import StakingDisclosureModal from './components/StakingDisclosureModal'
@@ -56,41 +58,24 @@ const positionAction = (kind: StakingKind, position: StakePosition): StakeAction
 }
 
 /** Tarjeta con algo que hacer ahora (cobrar, votar): el motivo para volver a la pantalla. */
-const ActionCard = ({ theme, icon, title, subtitle, cta, onPress, testID }: {
-	theme: Theme, icon: 'gift' | 'check-to-slot', title: string, subtitle: string, cta: string | null, onPress: () => void, testID: string
+const ActionCard = ({ icon, title, subtitle, cta, onPress, testID }: {
+	icon: 'gift' | 'check-to-slot', title: string, subtitle: string, cta: string | null, onPress: () => void, testID: string
 }) => (
-	<View style={[styles.card, styles.actionCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-		<View style={[styles.actionIcon, { backgroundColor: theme.colors.successText + '18' }]}>
-			<FontAwesome6 name={icon} size={15} color={theme.colors.successText} iconStyle="solid" />
-		</View>
-		<View style={styles.actionInfo}>
-			<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md }}>{title}</Text>
-			<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{subtitle}</Text>
-		</View>
-		{!!cta && (
-			<QPPressable onPress={onPress} testID={testID} style={[styles.actionCta, { backgroundColor: theme.colors.primary }]} accessibilityRole="button">
-				<Text style={{ color: theme.colors.buttonText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{cta}</Text>
-			</QPPressable>
-		)}
-	</View>
+	<QPCard
+		icon={icon}
+		iconTone="success"
+		title={title}
+		subtitle={subtitle}
+		aside={cta ? <QPButton title={cta} onPress={onPress} testID={testID} size="sm" style={styles.actionCta} /> : undefined}
+	/>
 )
 
-const HowItWorks = ({ kind, theme }: { kind: StakingKind, theme: Theme }) => {
+const HowItWorks = ({ kind }: { kind: StakingKind }) => {
 	const { t } = useTranslation()
 	return (
-		<View style={[styles.card, styles.how, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-			<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md }}>{t('crypto.staking.asset.howTitle')}</Text>
-			{(['step1', 'step2', 'step3'] as const).map((step, index) => (
-				<View key={step} style={styles.step}>
-					<View style={[styles.stepDot, { backgroundColor: theme.colors.primary + '18' }]}>
-						<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{index + 1}</Text>
-					</View>
-					<Text style={[styles.stepText, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }]}>
-						{t(`crypto.staking.asset.how.${kind}.${step}`)}
-					</Text>
-				</View>
-			))}
-		</View>
+		<QPCard title={t('crypto.staking.asset.howTitle')}>
+			<QPStepList steps={(['step1', 'step2', 'step3'] as const).map(step => t(`crypto.staking.asset.how.${kind}.${step}`))} />
+		</QPCard>
 	)
 }
 
@@ -207,18 +192,14 @@ const WalletStake = ({ navigation, route }: Props) => {
 						{t('crypto.staking.asset.available', { amount: showBalance ? asset.amountLabel : '••••', symbol: asset.symbol })}
 					</Text>
 					{isPlausibleApy(apy) && (
-						<View style={[styles.apyPill, { backgroundColor: theme.colors.successText + '18' }]}>
-							<Text style={{ color: theme.colors.successText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>
-								{t('crypto.staking.asset.apy', { apy: `${(apy * 100).toFixed(1)} %` })}
-							</Text>
-						</View>
+						<QPBadge tone="success" pill label={t('crypto.staking.asset.apy', { apy: `${(apy * 100).toFixed(1)} %` })} style={styles.apyPill} />
 					)}
 				</View>
 
-				<Text style={[textStyles.h3, styles.sectionTitle, { color: theme.colors.primaryText }]}>{t('crypto.staking.asset.positions')}</Text>
-				<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+				<QPSectionHeader title={t('crypto.staking.asset.positions')} style={styles.sectionTitle} />
+				<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
 					{loadingPositions ? (
-						<View style={styles.skeleton}>{[0, 1].map(i => <QPSkeleton key={i} width="100%" height={44} borderRadius={12} />)}</View>
+						<QPSkeletonList rows={2} style={styles.skeleton} />
 					) : snapshot.isError && positions.length === 0 ? (
 						<Text style={[textStyles.h5, styles.empty, { color: theme.colors.secondaryText }]}>{t('crypto.staking.asset.loadError')}</Text>
 					) : positions.length === 0 ? (
@@ -237,11 +218,10 @@ const WalletStake = ({ navigation, route }: Props) => {
 							/>
 						)
 					})}
-				</View>
+				</QPCard>
 
 				{kind === 'tron' && claimable > 0n && canStakeAction(kind, 'claim') && (
 					<ActionCard
-						theme={theme}
 						icon="gift"
 						title={t('crypto.staking.asset.claim.title', { amount: showBalance ? displayAmount(formatUnits(claimable, asset.decimals)) : '••••', symbol: asset.symbol })}
 						subtitle={claimableAt ? t('crypto.staking.asset.claim.wait', { time: formatLeft(claimableAt) }) : t('crypto.staking.asset.claim.ready')}
@@ -253,7 +233,6 @@ const WalletStake = ({ navigation, route }: Props) => {
 
 				{kind === 'tron' && unvoted >= 1_000_000n && canStakeAction(kind, 'vote') && (
 					<ActionCard
-						theme={theme}
 						icon="check-to-slot"
 						title={t('crypto.staking.asset.unvoted.title', { amount: displayAmount(formatUnits(unvoted, asset.decimals)) })}
 						subtitle={t('crypto.staking.asset.unvoted.subtitle')}
@@ -264,15 +243,10 @@ const WalletStake = ({ navigation, route }: Props) => {
 				)}
 
 				{!canEnter && (
-					<View style={[styles.notice, { backgroundColor: theme.colors.primary + '12' }]}>
-						<FontAwesome6 name="seedling" size={14} color={theme.colors.primary} iconStyle="solid" style={styles.noticeIcon} />
-						<Text style={[styles.noticeText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }]}>
-							{t('crypto.staking.asset.soonNotice', { symbol: asset.symbol })}
-						</Text>
-					</View>
+					<QPNotice tone="info" icon="seedling">{t('crypto.staking.asset.soonNotice', { symbol: asset.symbol })}</QPNotice>
 				)}
 
-				<HowItWorks kind={kind} theme={theme} />
+				<HowItWorks kind={kind} />
 
 				<Text style={[styles.disclaimer, { color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs, lineHeight: scaleType(theme, 16) }]}>
 					{t('crypto.staking.hub.disclaimer')}
@@ -296,23 +270,12 @@ const styles = StyleSheet.create({
 	hero: { alignItems: 'center', paddingTop: 12, paddingBottom: 8, gap: 4 },
 	heroLabel: { marginTop: 10 },
 	available: { marginTop: 2 },
-	apyPill: { marginTop: 8, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+	apyPill: { alignSelf: 'center', marginTop: 8 },
 	sectionTitle: { marginTop: 8 },
-	card: { borderRadius: 14, paddingHorizontal: 12 },
-	skeleton: { gap: 10, paddingVertical: 12 },
-	empty: { textAlign: 'center', paddingVertical: 18 },
-	notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	noticeIcon: { marginTop: 2 },
-	noticeText: { flex: 1 },
-	how: { paddingVertical: 14, gap: 12 },
-	step: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-	stepDot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-	stepText: { flex: 1 },
+	skeleton: { paddingVertical: 12 },
+	empty: { textAlign: 'center', paddingVertical: 20 },
 	disclaimer: { textAlign: 'center', paddingHorizontal: 8, marginTop: 4 },
-	actionCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
-	actionIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-	actionInfo: { flex: 1, minWidth: 0, gap: 2 },
-	actionCta: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderCurve: 'continuous' },
+	actionCta: { width: 'auto', marginVertical: 0 },
 	footer: { paddingTop: 8, paddingBottom: 24 },
 })
 

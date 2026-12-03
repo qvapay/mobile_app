@@ -2,13 +2,12 @@ import { useCallback, useMemo, useState } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { Theme } from '../../../theme/ThemeContext'
-import { scaleType, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { scaleType, surfaceCard, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Auth
 import { useAuth } from '../../../auth/AuthContext'
@@ -28,6 +27,9 @@ import { formatUsd } from './walletFormat'
 import QPButton from '../../../ui/particles/QPButton'
 import QPInput from '../../../ui/particles/QPInput'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPChip from '../../../ui/particles/QPChip'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 import ResourceGauge from './components/ResourceGauge'
 import EnergyRentModal from './components/EnergyRentModal'
@@ -163,18 +165,18 @@ const WalletEnergy = ({ navigation, route }: Props) => {
 			<Text style={[textStyles.caption, { color: theme.colors.secondaryText, lineHeight: scaleType(theme, 18) }]}>{t('crypto.energy.resources.explainer')}</Text>
 
 			{resources.isError && !resources.data && (
-				<Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={t('crypto.energy.resources.error')} />
+				<QPNotice tone="danger" icon="triangle-exclamation">{t('crypto.energy.resources.error')}</QPNotice>
 			)}
 
 			{!!pending && (
-				<Notice theme={theme} icon="clock" color={theme.colors.primary} text={t('crypto.energy.orders.pendingBanner')} onPress={seeOrders} />
+				<QPNotice tone="info" icon="clock" onPress={seeOrders}>{t('crypto.energy.orders.pendingBanner')}</QPNotice>
 			)}
 
 			{!canBuy ? (
-				<Notice theme={theme} icon="circle-info" color={theme.colors.secondaryText} text={t('crypto.energy.buy.unavailable')} />
+				<QPNotice tone="neutral">{t('crypto.energy.buy.unavailable')}</QPNotice>
 			) : (
 				<>
-					<Section title={t('crypto.energy.buy.amount')} theme={theme} />
+					<QPSectionHeader title={t('crypto.energy.buy.amount')} style={styles.section} />
 					<View style={styles.choices}>
 						{(['usdt_known', 'usdt_new'] as const).map(key => (
 							<AmountCard
@@ -209,23 +211,23 @@ const WalletEnergy = ({ navigation, route }: Props) => {
 						/>
 					)}
 					{choice === 'custom' && customVolume.length > 0 && !volumeValid && (
-						<Text style={[textStyles.caption, { color: theme.colors.danger }]}>
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>
 							{t('crypto.energy.buy.customInvalid', { min: minVolume.toLocaleString(), max: maxVolume.toLocaleString() })}
 						</Text>
 					)}
 
-					<Section title={t('crypto.energy.buy.duration')} theme={theme} />
+					<QPSectionHeader title={t('crypto.energy.buy.duration')} style={styles.section} />
 					<View style={styles.chips}>
 						{durations.map(value => (
-							<Chip key={value} theme={theme} selected={duration === value} label={t(`crypto.energy.buy.durations.${value}`)} onPress={() => setDuration(value)} />
+							<QPChip key={value} variant="solid" size="md" selected={duration === value} label={t(`crypto.energy.buy.durations.${value}`)} onPress={() => setDuration(value)} />
 						))}
 					</View>
 					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{t('crypto.energy.buy.durationHint')}</Text>
 
-					<Section title={t('crypto.energy.buy.target')} theme={theme} />
+					<QPSectionHeader title={t('crypto.energy.buy.target')} style={styles.section} />
 					<View style={styles.chips}>
-						<Chip theme={theme} selected={!useOther} label={t('crypto.energy.buy.targetSelf')} onPress={() => setUseOther(false)} />
-						<Chip theme={theme} selected={useOther} label={t('crypto.energy.buy.targetOther')} onPress={() => setUseOther(true)} />
+						<QPChip variant="solid" size="md" selected={!useOther} label={t('crypto.energy.buy.targetSelf')} onPress={() => setUseOther(false)} />
+						<QPChip variant="solid" size="md" selected={useOther} label={t('crypto.energy.buy.targetOther')} onPress={() => setUseOther(true)} />
 					</View>
 					{useOther ? (
 						<QPInput
@@ -239,15 +241,15 @@ const WalletEnergy = ({ navigation, route }: Props) => {
 						<QPAddress address={selfAddress} visible={{ head: 10, tail: 10 }} style={[textStyles.caption, { color: theme.colors.secondaryText }]} />
 					)}
 					{useOther && otherAddress.trim().length > 0 && !targetValid && (
-						<Text style={[textStyles.caption, { color: theme.colors.danger }]}>{t('crypto.energy.buy.invalidAddress')}</Text>
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>{t('crypto.energy.buy.invalidAddress')}</Text>
 					)}
 					{targetInactive && (
-						<Text style={[textStyles.caption, { color: theme.colors.danger }]}>{t('crypto.energy.buy.inactiveAddress')}</Text>
+						<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>{t('crypto.energy.buy.inactiveAddress')}</Text>
 					)}
 					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{t('crypto.energy.buy.targetHint')}</Text>
 
 					{!enoughBalance && (
-						<Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={t('crypto.energy.errors.INSUFFICIENT_BALANCE')} />
+						<QPNotice tone="danger" icon="triangle-exclamation">{t('crypto.energy.errors.INSUFFICIENT_BALANCE')}</QPNotice>
 					)}
 
 					<QPButton
@@ -259,14 +261,12 @@ const WalletEnergy = ({ navigation, route }: Props) => {
 				</>
 			)}
 
-			<View style={styles.ordersHead}>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('crypto.energy.orders.recent').toUpperCase()}</Text>
-				{recent.length > 0 && (
-					<QPPressable onPress={seeOrders} accessibilityRole="button">
-						<Text style={[textStyles.caption, { color: theme.colors.primary }]}>{t('crypto.energy.orders.seeAll')}</Text>
-					</QPPressable>
-				)}
-			</View>
+			<QPSectionHeader
+				title={t('crypto.energy.orders.recent')}
+				subtitle={t('crypto.energy.orders.seeAll')}
+				onPress={recent.length > 0 ? seeOrders : undefined}
+				style={styles.ordersHead}
+			/>
 			{recent.length === 0 ? (
 				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{t('crypto.energy.orders.empty')}</Text>
 			) : (
@@ -288,23 +288,6 @@ const WalletEnergy = ({ navigation, route }: Props) => {
 	)
 }
 
-const Section = ({ title, theme }: { title: string, theme: Theme }) => (
-	<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs, letterSpacing: 0.6, marginTop: 10 }}>
-		{title.toUpperCase()}
-	</Text>
-)
-
-const Chip = ({ theme, selected, label, onPress }: { theme: Theme, selected: boolean, label: string, onPress: () => void }) => (
-	<QPPressable
-		onPress={onPress}
-		accessibilityRole="button"
-		accessibilityState={{ selected }}
-		style={[styles.chip, selected ? { backgroundColor: theme.colors.primary } : { backgroundColor: 'transparent', borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}
-	>
-		<Text style={{ color: selected ? theme.colors.buttonText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>{label}</Text>
-	</QPPressable>
-)
-
 const AmountCard = ({ theme, selected, title, detail, volume, price, onPress }: {
 	theme: Theme, selected: boolean, title: string, detail: string, volume: string, price: number | null, onPress: () => void
 }) => (
@@ -313,15 +296,15 @@ const AmountCard = ({ theme, selected, title, detail, volume, price, onPress }: 
 		accessibilityRole="button"
 		accessibilityState={{ selected }}
 		style={[
+			surfaceCard(theme),
 			styles.amountCard,
-			{ backgroundColor: theme.colors.surface },
-			selected ? { borderWidth: 1.5, borderColor: theme.colors.primary } : !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border },
+			selected && [styles.amountSelected, { borderColor: theme.colors.primary }],
 		]}
 	>
 		<View style={styles.amountHead}>
 			<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm, flex: 1 }}>{title}</Text>
 			{typeof price === 'number' && (
-				<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{formatUsd(price)}</Text>
+				<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm, fontVariant: ['tabular-nums'] }}>{formatUsd(price)}</Text>
 			)}
 		</View>
 		<Text style={{ color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>{detail}</Text>
@@ -329,29 +312,17 @@ const AmountCard = ({ theme, selected, title, detail, volume, price, onPress }: 
 	</QPPressable>
 )
 
-const Notice = ({ theme, icon, color, text, onPress }: { theme: Theme, icon: 'circle-info' | 'triangle-exclamation' | 'clock', color: string, text: string, onPress?: () => void }) => {
-	const body = (
-		<View style={[styles.notice, { backgroundColor: color + '12' }]}>
-			<FontAwesome6 name={icon} size={14} color={color} iconStyle="solid" style={styles.noticeIcon} />
-			<Text style={[styles.noticeText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]}>{text}</Text>
-		</View>
-	)
-	return onPress ? <QPPressable onPress={onPress} accessibilityRole="button">{body}</QPPressable> : body
-}
-
 const styles = StyleSheet.create({
-	content: { gap: 10, paddingTop: 8, paddingBottom: 32 },
-	gauges: { flexDirection: 'row', gap: 10 },
+	content: { gap: 12, paddingTop: 8, paddingBottom: 32 },
+	gauges: { flexDirection: 'row', gap: 12 },
+	section: { marginTop: 8 },
 	choices: { gap: 8 },
-	amountCard: { borderRadius: 14, borderCurve: 'continuous', padding: 14, gap: 3 },
-	amountHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+	amountCard: { padding: 16, gap: 4 },
+	amountSelected: { borderWidth: 1.5 },
+	amountHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 	chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-	chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999 },
 	cta: { marginTop: 12 },
-	ordersHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22 },
-	notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	noticeIcon: { marginTop: 2 },
-	noticeText: { flex: 1 },
+	ordersHead: { marginTop: 24 },
 })
 
 export default WalletEnergy

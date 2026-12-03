@@ -9,7 +9,8 @@
  * `types/domain.ts` porque solo las consumen estas pantallas; se derivan
  * únicamente de los campos que el código de la carpeta lee.
  */
-import type { FontAwesome6BrandIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
+import type { Tone } from '../../../theme/themeUtils'
 
 /**
  * Importe tal y como llega del backend: número, decimal serializado o vacío.
@@ -107,16 +108,16 @@ export type AssistedOrder = {
 	shipping_address?: AssistedOrderAddress | null
 }
 
-/** Tienda de la portada. `icon` solo existe cuando FontAwesome6 tiene el glifo de marca. */
+/** Tienda de la portada. `icon` solo existe cuando `ui/icons/map.ts` tiene el logo de la marca. */
 export type AssistedStore = {
 	key: AssistedProvider
 	label: string
-	icon?: FontAwesome6BrandIconName
+	icon?: IconName
 	available: boolean
 }
 
 // Stores shown on the landing. `available` = purchasable today; the rest get
-// the "coming soon" tag. `icon` is a FontAwesome6 brand glyph when one exists.
+// the "coming soon" tag. `icon` is the store's logo from `ui/icons/map.ts` when one exists.
 export const STORES: AssistedStore[] = [
 	{ key: 'amazon', label: 'Amazon', icon: 'amazon', available: true },
 	{ key: 'ebay', label: 'eBay', icon: 'ebay', available: true },
@@ -149,20 +150,22 @@ export type AssistedOrderStatus = 'paid' | 'purchased' | 'delivered' | 'cancelle
 /** Metadatos de un estado: clave i18n + clave de `theme.colors`. */
 export type AssistedOrderStatusMeta = {
 	labelKey: string
-	color: 'success' | 'warning' | 'primary' | 'danger' | 'secondaryText'
+	/** Tono de `QPBadge`, con el mismo criterio que `helpers/statusTone`. */
+	tone: Tone
 }
 
 /**
  * Order status metadata. Status comes derived from the backend Cart booleans
  * (paid / purchased / delivered / cancelled). `labelKey` is an i18n key
- * resolved at render time (FulfillmentBadge); `color` is a theme.colors key.
+ * resolved at render time (FulfillmentBadge). Pagado y comprado son pasos en curso (info);
+ * solo la entrega es éxito.
  */
 export const ORDER_STATUS: Record<AssistedOrderStatus, AssistedOrderStatusMeta> = {
-	paid: { labelKey: 'assisted.status.paid', color: 'success' },
-	purchased: { labelKey: 'assisted.status.purchased', color: 'warning' },
-	delivered: { labelKey: 'assisted.status.delivered', color: 'primary' },
-	cancelled: { labelKey: 'assisted.status.cancelled', color: 'danger' },
-	pending: { labelKey: 'common.status.pending', color: 'secondaryText' },
+	paid: { labelKey: 'assisted.status.paid', tone: 'info' },
+	purchased: { labelKey: 'assisted.status.purchased', tone: 'primary' },
+	delivered: { labelKey: 'assisted.status.delivered', tone: 'success' },
+	cancelled: { labelKey: 'assisted.status.cancelled', tone: 'danger' },
+	pending: { labelKey: 'common.status.pending', tone: 'warning' },
 }
 
 // USD helper used across the assisted screens.

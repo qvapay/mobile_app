@@ -42,7 +42,7 @@
 	},
 	"amountCard": {
 		"withdraw": "Withdraw",
-		"balance": "Balance:",
+		"balance": "Balance",
 		"receive": "Receive",
 		"coinPlaceholder": "Coin",
 		"fromBalance": "From your balance",
@@ -56,7 +56,7 @@
 		"minimum": "Minimum {{sats}} sats · no fee"
 	},
 	"accountFields": {
-		"title": "Your account details:"
+		"title": "Your account details"
 	},
 	"savedMethods": {
 		"open": "Use a saved method"

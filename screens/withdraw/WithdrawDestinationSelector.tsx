@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import QPButton from '../../ui/particles/QPButton'
 import QPPressable from '../../ui/particles/QPPressable'
+import QPNotice from '../../ui/particles/QPNotice'
+import QPIconButton from '../../ui/particles/QPIconButton'
+import { tint } from '../../theme/themeUtils'
 
 import type { WithdrawDestination } from './withdrawDestination'
 import type { Theme } from '../../theme/ThemeContext'
@@ -37,25 +40,22 @@ const WithdrawDestinationSelector = ({ destination, onSelect, theme, textStyles 
 
 	if (destination === 'third_party') {
 		return (
-			<View style={[styles.blockedCard, { backgroundColor: theme.colors.danger + '15', borderColor: theme.colors.danger }]}>
-				<QPPressable variant="opacity" onPress={() => onSelect(null)} style={styles.closeButton} accessibilityLabel={t('withdraw.destination.closeAccessibility')}>
-					<FontAwesome6 name="xmark" size={18} color={theme.colors.secondaryText} iconStyle="solid" />
-				</QPPressable>
-				<FontAwesome6 name="ban" size={32} color={theme.colors.danger} iconStyle="solid" />
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText, marginTop: 12, textAlign: 'center' }]}>{t('withdraw.destination.blockedTitle')}</Text>
-				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: 4, textAlign: 'center' }]}>{t('withdraw.destination.blockedSubtitle')}</Text>
+			<View style={[styles.blockedCard, { backgroundColor: tint(theme, 'danger'), borderColor: tint(theme, 'danger', 'ring'), borderRadius: theme.borderRadius.card, padding: theme.spacing.mdl }]}>
+				<QPIconButton icon="xmark" label={t('withdraw.destination.closeAccessibility')} onPress={() => onSelect(null)} size={32} style={styles.closeButton} />
+				<QPIcon name="ban" size={28} color={theme.colors.dangerText} />
+				<Text style={[textStyles.h5, { color: theme.colors.primaryText, marginTop: theme.spacing.smd, textAlign: 'center' }]}>{t('withdraw.destination.blockedTitle')}</Text>
+				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.xs, textAlign: 'center' }]}>{t('withdraw.destination.blockedSubtitle')}</Text>
 				<QPButton
 					title={t('withdraw.destination.useMyWallet')}
 					onPress={() => onSelect('personal')}
-					style={{ marginTop: 16, width: '100%' }}
-					textStyle={{ color: theme.colors.almostWhite }}
+					style={{ marginTop: theme.spacing.md, width: '100%' }}
 				/>
 			</View>
 		)
 	}
 
-	// `as const` fija `key` a la unión de destinos y `icon` a nombres del
-	// glyphmap FA6 (ambos se pierden si se ensanchan a string)
+	// `as const` fija `key` a la unión de destinos y `icon` a `IconName`
+	// (ambos se pierden si se ensanchan a string)
 	const options = [
 		{ key: 'personal', icon: 'wallet', title: t('withdraw.destination.personalTitle'), subtitle: t('withdraw.destination.personalSubtitle') },
 		{ key: 'third_party', icon: 'users', title: t('withdraw.destination.thirdPartyTitle'), subtitle: t('withdraw.destination.thirdPartySubtitle') },
@@ -63,23 +63,25 @@ const WithdrawDestinationSelector = ({ destination, onSelect, theme, textStyles 
 
 	return (
 		<View style={styles.container}>
-			<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: 10 }]}>{t('withdraw.destination.question')}</Text>
+			<Text style={[textStyles.h5, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>{t('withdraw.destination.question')}</Text>
 			{options.map(({ key, icon, title, subtitle }) => {
 				const selected = destination === key
 				return (
 					<QPPressable
 						key={key}
 						onPress={() => onSelect(key)}
+						accessibilityRole="radio"
+						accessibilityState={{ selected }}
 						style={[
 							styles.optionCard,
-							{ backgroundColor: theme.colors.surface },
+							{ backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.card, padding: theme.spacing.md, marginBottom: theme.spacing.sm },
 							selected
 								? { borderWidth: 1.5, borderColor: theme.colors.primary }
-								: !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border },
+								: !theme.isDark && { borderWidth: 1, borderColor: theme.colors.line },
 						]}
 					>
-						<View style={[styles.iconCircle, { backgroundColor: theme.colors.primary + '20' }]}>
-							<FontAwesome6 name={icon} size={16} color={theme.colors.primary} iconStyle="solid" />
+						<View style={[styles.iconCircle, { backgroundColor: tint(theme, 'primary') }]}>
+							<QPIcon name={icon} size={16} color={theme.colors.primaryInk} />
 						</View>
 						<View style={styles.optionTexts}>
 							<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{title}</Text>
@@ -90,12 +92,7 @@ const WithdrawDestinationSelector = ({ destination, onSelect, theme, textStyles 
 			})}
 
 			{destination === 'personal' && (
-				<View style={[styles.warningStrip, { backgroundColor: theme.colors.warning + '20', borderColor: theme.colors.warning }]}>
-					<FontAwesome6 name="triangle-exclamation" size={14} color={theme.colors.warning} iconStyle="solid" />
-					<Text style={[textStyles.caption, { color: theme.colors.warning, flex: 1, marginLeft: 8 }]}>
-						{t('withdraw.destination.exchangeWarning')}
-					</Text>
-				</View>
+				<QPNotice tone="warning" size="sm">{t('withdraw.destination.exchangeWarning')}</QPNotice>
 			)}
 		</View>
 	)
@@ -108,9 +105,6 @@ const styles = StyleSheet.create({
 	optionCard: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		borderRadius: 12,
-		padding: 14,
-		marginBottom: 10,
 	},
 	iconCircle: {
 		width: 36,
@@ -125,25 +119,14 @@ const styles = StyleSheet.create({
 	},
 	blockedCard: {
 		marginTop: 20,
-		borderRadius: 12,
 		borderWidth: 1,
-		padding: 20,
 		alignItems: 'center',
 	},
 	closeButton: {
 		position: 'absolute',
-		top: 12,
-		right: 12,
+		top: 8,
+		right: 8,
 		zIndex: 1,
-		padding: 4,
-	},
-	warningStrip: {
-		flexDirection: 'row',
-		alignItems: 'flex-start',
-		borderRadius: 10,
-		borderWidth: 1,
-		padding: 10,
-		marginTop: 2,
 	},
 })
 

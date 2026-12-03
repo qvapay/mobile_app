@@ -13,26 +13,15 @@ import Animated, {
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { scaleType } from '../theme/themeUtils'
+import { scaleType, tint } from '../theme/themeUtils'
 
 // Press feedback
 import QPPressable from './particles/QPPressable'
 
 // Icons
-import FontAwesome6Icon from '@react-native-vector-icons/fontawesome6'
-import type { ComponentType } from 'react'
-import type { TextStyle } from 'react-native'
+import QPIcon from './particles/QPIcon'
+import type { IconName } from './particles/QPIcon'
 
-// Los tipos de FontAwesome6 exigen uniones literales de nombres por iconStyle;
-// aquí el nombre del círculo de peligro llega como prop libre (`icon`), así que
-// se relaja el tipo del componente en local (cast de tipos, cero runtime).
-const FontAwesome6 = FontAwesome6Icon as ComponentType<{
-	name: string
-	size?: number
-	color?: string
-	iconStyle?: 'solid' | 'regular' | 'brand'
-	style?: StyleProp<TextStyle>
-}>
 
 // Collapsed state mirrors QPButton's pill metrics so the drawer is a drop-in
 // replacement for a destructive button.
@@ -40,7 +29,7 @@ const COLLAPSED_HEIGHT = 56
 const ACTION_HEIGHT = 52
 // Squircle: mismo radio que QPButton, en todos los estados del drawer
 const BUTTON_RADIUS = 16
-const CARD_PADDING = 20
+const CARD_PADDING = 20 // theme.spacing.mdl
 const ACTION_GAP = 12
 // Duration-based spring, same feel as the original demo (dampingRatio 1 = no bounce overshoot)
 const SPRING = { dampingRatio: 1, duration: 400 }
@@ -53,7 +42,7 @@ type AlertDrawerProps = {
 	confirmLabel?: string
 	cancelLabel?: string
 	onCancel?: () => void
-	icon?: string
+	icon?: IconName
 	onBeforeExpand?: () => void | Promise<void>
 	style?: StyleProp<ViewStyle>
 }
@@ -64,7 +53,7 @@ type AlertDrawerProps = {
  * unmounts: on press it shrinks and slides into the bottom-right corner of a
  * card that expands behind it (background transparent → surface), becoming
  * the confirm button — pressing it again confirms. A neutral pill fades in at
- * the bottom-left and a ✕ at the top-right; the card content fades with
+ * the bottom-left and a close (X) at the top-right; the card content fades with
  * progress² like the original. Replaces `Alert.alert` confirmations where the
  * trigger is a full-width button (e.g. logout in Settings).
  *
@@ -81,8 +70,8 @@ type AlertDrawerProps = {
  *        crossfades from `buttonLabel` when they differ.
  * @param [props.cancelLabel] - Neutral pill label (defaults to the localized "Cancelar").
  * @param [props.onCancel] - Optional action for the neutral pill (fired after
- *        collapsing). Without it the pill is a plain cancel. The ✕ always just dismisses.
- * @param [props.icon='exclamation'] - FontAwesome6 icon inside the danger circle.
+ *        collapsing). Without it the pill is a plain cancel. The close (X) always just dismisses.
+ * @param [props.icon='exclamation'] - QPIcon (línea) inside the danger circle.
  * @param [props.onBeforeExpand] - Awaited before expanding; use it to
  *        resolve content that is only known at press time (e.g. biometrics state).
  */
@@ -103,7 +92,7 @@ const AlertDrawer = ({ buttonLabel, title, description, onConfirm, confirmLabel,
 
 	const isLight = !theme.isDark
 	const surfaceColor = theme.colors.surface
-	const borderColor = theme.colors.border
+	const borderColor = theme.colors.line
 
 	const morphedConfirmLabel = confirmLabel || buttonLabel
 	const labelsDiffer = morphedConfirmLabel !== buttonLabel
@@ -164,7 +153,7 @@ const AlertDrawer = ({ buttonLabel, title, description, onConfirm, confirmLabel,
 		onCancel?.()
 	}
 
-	const labelStyle = { fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold, color: theme.colors.almostWhite }
+	const labelStyle = { fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold, color: theme.colors.buttonText }
 
 	return (
 		<Animated.View
@@ -180,18 +169,18 @@ const AlertDrawer = ({ buttonLabel, title, description, onConfirm, confirmLabel,
 				style={[styles.card, cardAnimatedStyle]}>
 
 				<View style={styles.cardHeader}>
-					<View style={[styles.iconCircle, { borderColor: theme.colors.danger }]}>
-						<FontAwesome6 name={icon} size={18} color={theme.colors.danger} iconStyle="solid" />
+					<View style={[styles.iconCircle, { backgroundColor: tint(theme, 'danger') }]}>
+						<QPIcon name={icon} size={20} color={theme.colors.dangerText} />
 					</View>
 					<QPPressable variant="opacity" onPress={collapse} hitSlop={10} style={[styles.closeButton, { backgroundColor: theme.colors.background }]}>
-						<FontAwesome6 name="xmark" size={14} color={theme.colors.secondaryText} iconStyle="solid" />
+						<QPIcon name="xmark" size={14} color={theme.colors.secondaryText} />
 					</QPPressable>
 				</View>
 
-				<Text style={{ fontSize: theme.typography.fontSize.lg, fontFamily: theme.typography.fontFamily.semiBold, color: theme.colors.primaryText, marginTop: 16 }}>
+				<Text style={{ fontSize: theme.typography.fontSize.lg, fontFamily: theme.typography.fontFamily.semiBold, color: theme.colors.primaryText, marginTop: theme.spacing.md }}>
 					{title}
 				</Text>
-				<Text style={{ fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular, color: theme.colors.secondaryText, lineHeight: scaleType(theme, 21), marginTop: 8 }}>
+				<Text style={{ fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular, color: theme.colors.secondaryText, lineHeight: scaleType(theme, 21), marginTop: theme.spacing.sm }}>
 					{description}
 				</Text>
 
@@ -234,7 +223,7 @@ const styles: Record<
 > = {
 	container: {
 		width: '100%',
-		marginVertical: 5,
+		marginVertical: 4,
 		borderRadius: BUTTON_RADIUS,
 		borderCurve: 'continuous',
 		overflow: 'hidden',
@@ -255,7 +244,6 @@ const styles: Record<
 		width: 44,
 		height: 44,
 		borderRadius: 22,
-		borderWidth: 1.5,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},

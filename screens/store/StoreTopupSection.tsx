@@ -2,6 +2,9 @@ import { View, Text, Pressable, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
 
+import { surfaceCard } from '../../theme/themeUtils'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import CountryPicker from '../../ui/store/CountryPicker'
 import OperatorAvatar from '../../ui/store/OperatorAvatar'
 import { ROUTES } from '../../routes'
@@ -48,22 +51,15 @@ const StoreTopupSection = ({ topupCountries, topupSelected, topupBrands, onSelec
 
 	return (
 		<View style={styles.section}>
-			<View style={styles.recargasHeader}>
-				<View style={{ flex: 1 }}>
-					<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: '600' }]}>{t('store.landing.departments.topups.title')}</Text>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>
-						{topupSelected?.code === 'CU'
-							? t('store.landing.topups.cubaHint')
-							: t('store.common.latamHint')}
-					</Text>
-				</View>
-				<Pressable
-					onPress={() => navigation.navigate(ROUTES.PHONE_TOPUP_INDEX, { country: topupSelected?.code })}
-					style={[styles.miniCta, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
-				>
-					<Text style={[textStyles.caption, { color: theme.colors.primary, fontWeight: '600' }]}>{t('common.actions.seeAll')}</Text>
-				</Pressable>
-			</View>
+			<QPSectionHeader
+				title={t('store.landing.departments.topups.title')}
+				hint={topupSelected?.code === 'CU'
+					? t('store.landing.topups.cubaHint')
+					: t('store.common.latamHint')}
+				subtitle={t('common.actions.seeAll')}
+				onPress={() => navigation.navigate(ROUTES.PHONE_TOPUP_INDEX, { country: topupSelected?.code })}
+				style={styles.sectionHeader}
+			/>
 
 			{/* Country picker */}
 			<View style={{ marginBottom: 12 }}>
@@ -84,17 +80,14 @@ const StoreTopupSection = ({ topupCountries, topupSelected, topupBrands, onSelec
 							key={`${topupSelected?.code}-${b.brand}`}
 							onPress={() => goToTopupBrand(b)}
 							style={[
+								surfaceCard(theme),
 								styles.brandCell,
-								{
-									backgroundColor: theme.colors.surface,
-									width: numColumns === 2 ? '48%' : numColumns === 3 ? '31.5%' : '23%',
-								},
-								!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
+								{ width: numColumns === 2 ? '48%' : numColumns === 3 ? '31.5%' : '23%' },
 							]}
 						>
 							<OperatorAvatar brand={b.brand} logoUrl={b.logo_url} size="md" />
-							<View style={{ flex: 1, marginLeft: 10 }}>
-								<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+							<View style={styles.brandTexts}>
+								<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 									{b.brand}
 								</Text>
 								<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
@@ -105,11 +98,7 @@ const StoreTopupSection = ({ topupCountries, topupSelected, topupBrands, onSelec
 					)
 				})}
 				{topupBrands.length === 0 && (
-					<View style={[styles.empty, { backgroundColor: theme.colors.surface, width: '100%' }]}>
-						<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, textAlign: 'center' }]}>
-							{t('store.common.noOperators')}
-						</Text>
-					</View>
+					<QPEmptyState variant="card" icon="mobile-screen" title={t('store.common.noOperators')} style={styles.empty} />
 				)}
 			</View>
 		</View>
@@ -118,36 +107,20 @@ const StoreTopupSection = ({ topupCountries, topupSelected, topupBrands, onSelec
 
 const styles = StyleSheet.create({
 	section: { marginBottom: 24 },
-	miniCta: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		paddingHorizontal: 12,
-		paddingVertical: 8,
-		borderRadius: 12,
-		borderCurve: 'continuous',
-	},
-	recargasHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		marginBottom: 14,
-	},
+	sectionHeader: { marginBottom: 12 },
 	brandGrid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
 		justifyContent: 'space-between',
-		gap: 10,
+		gap: 12,
 	},
 	brandCell: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		padding: 12,
-		borderRadius: 14,
 	},
-	empty: {
-		padding: 30,
-		borderRadius: 14,
-		alignItems: 'center',
-	},
+	brandTexts: { flex: 1, marginLeft: 12 },
+	empty: { width: '100%' },
 })
 
 export default StoreTopupSection

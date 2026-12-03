@@ -355,7 +355,6 @@ const LoginScreen = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 							onChangeEmail={(value) => dispatch({ type: 'set', field: 'email', value })}
 							onChangePassword={(value) => dispatch({ type: 'set', field: 'password', value })}
 							onRestorePassword={handleRestorePassword}
-							theme={theme}
 						/>
 					)}
 				</View>

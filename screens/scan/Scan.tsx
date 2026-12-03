@@ -1,13 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { View, Text, StyleSheet, useWindowDimensions, Animated, Linking, Pressable } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import Svg, { Path } from 'react-native-svg'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '../../types/navigation'
-
-// QR Code
-import QRCodeStyled from 'react-native-qrcode-styled'
 
 // camera
 import { useBarcodeScannerOutput } from 'react-native-vision-camera-barcode-scanner'
@@ -18,11 +14,12 @@ import { useTheme } from '../../theme/ThemeContext'
 import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // UI Components
 import QPButton from '../../ui/particles/QPButton'
 import QPSwitch from '../../ui/particles/QPSwitch'
+import QPQRCode from '../../ui/particles/QPQRCode'
 import ProfileContainer from '../../ui/ProfileContainer'
 
 // Auth Context
@@ -110,17 +107,6 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 	// Brillo al máximo solo mientras se enseña el QR propio (no al escanear)
 	useMaxBrightness(viewMode === 'show')
 
-	// iOS 26+: cerrar y la linterna son botones nativos de la barra (liquid glass); el
-	// selector Escanear / Mi QR sigue siendo nuestro, centrado entre los dos
-	const insets = useSafeAreaInsets()
-	useGlassHeaderButtons(navigation, {
-		left: [{ label: t('common.actions.close'), sfSymbol: 'xmark', onPress: () => navigation.goBack() }],
-		right: [viewMode === 'scan' && {
-			label: t('navigation.headerItems.flashlight'),
-			sfSymbol: isTorchEnabled ? 'flashlight.on.fill' : 'flashlight.off.fill',
-			onPress: () => setIsTorchEnabled(prev => !prev),
-		}],
-	})
 
 	// Ref to avoid stale closure in onCodeScanned callback
 	const isScanningRef = useRef(initialMode === 'scan')
@@ -151,6 +137,8 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 
 	// Toggle camera based on mode — all setters at the call site so React batches one render
 	const handleViewModeChange = (side: 'left' | 'right' | null) => {
+		// Es un modo, no un filtro: volver a tocar el lado activo (QPSwitch responde null) no hace nada
+		if (!side) return
 		const mode = side === 'left' ? 'scan' : 'show'
 		const scanning = mode === 'scan'
 		isScanningRef.current = scanning
@@ -158,6 +146,36 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 		setIsScanning(scanning)
 		if (!scanning) { setIsTorchEnabled(false) }
 	}
+
+	// iOS 26+: cerrar y la linterna son botones nativos de la barra (liquid glass) y el
+	// selector Escanear / Mi QR va DENTRO de ella, como item `custom` junto a cerrar. Encima
+	// de la barra transparente se veía pero no recibía toques. Ancho: lo que deja la barra
+	// con cerrar + linterna (margen 20 a cada lado, 44 + 12 por botón y 8 de holgura), o
+	// iOS 27 descarta el grupo entero
+	const glassSwitchWidth = Math.max(150, Math.min(240, screenWidth - 40 - 2 * 56 - 8))
+	useGlassHeaderButtons(navigation, {
+		left: [{ label: t('common.actions.close'), sfSymbol: 'xmark', onPress: () => navigation.goBack() }],
+		right: [viewMode === 'scan' && {
+			label: t('navigation.headerItems.flashlight'),
+			sfSymbol: isTorchEnabled ? 'flashlight.on.fill' : 'flashlight.off.fill',
+			onPress: () => setIsTorchEnabled(prev => !prev),
+		}],
+		leftCustom: {
+			key: `${viewMode}|${glassSwitchWidth}|${t('misc.scan.modeSwitch.scan')}`,
+			element: (
+				<QPSwitch
+					value={viewMode === 'scan' ? 'left' : 'right'}
+					onChange={handleViewModeChange}
+					leftText={t('misc.scan.modeSwitch.scan')}
+					rightText={t('misc.scan.modeSwitch.myQr')}
+					leftColor={theme.colors.primary}
+					rightColor={theme.colors.primary}
+					bare
+					style={{ width: glassSwitchWidth, height: 44 }}
+				/>
+			),
+		},
+	})
 
 	// Handle barcode scanned
 	const handleBarcodeScanned = (data: unknown) => {
@@ -247,7 +265,6 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 					style={{ marginTop: 20, backgroundColor: 'transparent' }}
 					textStyle={{ color: theme.colors.almostWhite }}
 					icon="gear"
-					iconStyle="solid"
 					iconColor="white"
 				/>
 			</View>
@@ -301,59 +318,22 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 
 					{/* QR Code — centered in remaining space */}
 					<View style={styles.qrSection}>
-						<View style={[styles.qrCard, { backgroundColor: '#FFFFFF' }]}>
-							<QRCodeStyled
-								data={qrUrl}
-								style={{ backgroundColor: '#FFFFFF' }}
-								size={qrSize}
-								padding={8}
-								// `SVGQRCodeStyled` omite `pieceSize` de sus props (lo deriva de
-								// size/padding), así que el valor se ignora. Prop inerte
-								// pre-existente — se conserva, solo se silencia el tipo.
-								// @ts-expect-error prop derivada internamente por la librería
-								pieceSize={7}
-								isPiecesGlued
-								pieceBorderRadius={2}
-								pieceCornerType={'cut'}
-								errorCorrectionLevel={'H'}
-								backgroundColor={'#FFFFFF'}
-								color={'#000000'}
-								outerEyesOptions={{
-									borderRadius: 2,
-									color: theme.colors.primary,
-								}}
-							/>
-						</View>
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center', marginTop: 10 }]}>
+						<QPQRCode data={qrUrl} size={qrSize} level="H" />
+						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center', marginTop: 12 }]}>
 							{user?.username ? `qvapay.com/payme/${user.username}` : `qvapay.com/payme/${user?.uuid}`}
 						</Text>
 					</View>
 				</View>
 			)}
 
-			{/* === TOP BAR — always same position === */}
-			{supportsLiquidGlass ? (
-				// La barra nativa mide 44 pt bajo el área segura, igual que el selector; a
-				// cada lado, el hueco de un botón: margen 20 + botón 44 + separación 12
-				<View style={[styles.topControls, { top: insets.top, left: 76, right: 76 }]}>
-					<View style={styles.glassSwitchWrapper}>
-						<QPSwitch
-							value={viewMode === 'scan' ? 'left' : 'right'}
-							onChange={handleViewModeChange}
-							leftText={t('misc.scan.modeSwitch.scan')}
-							rightText={t('misc.scan.modeSwitch.myQr')}
-							leftColor={theme.colors.primary}
-							rightColor={theme.colors.primary}
-						/>
-					</View>
-				</View>
-			) : <View style={styles.topControls}>
+			{/* === TOP BAR (fuera de iOS 26+; ahí la ponen los items nativos de arriba) === */}
+			{supportsLiquidGlass ? null : <View style={styles.topControls}>
 				<Pressable
 					onPress={() => navigation.goBack()}
-					style={[styles.topButton, viewMode === 'show' && { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+					style={[styles.topButton, viewMode === 'show' && { backgroundColor: theme.colors.surface, borderColor: theme.colors.line }]}
 					hitSlop={10}
 				>
-					<FontAwesome6 name="arrow-left" size={20} color={viewMode === 'scan' ? 'white' : theme.colors.primaryText} iconStyle="solid" />
+					<QPIcon name="arrow-left" size={20} color={viewMode === 'scan' ? 'white' : theme.colors.primaryText} />
 				</Pressable>
 				<View style={styles.topSwitchWrapper}>
 					<QPSwitch
@@ -367,7 +347,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 				</View>
 				{viewMode === 'scan' ? (
 					<Pressable onPress={() => setIsTorchEnabled((prev) => !prev)} style={styles.topButton} hitSlop={10}>
-						<FontAwesome6 name="lightbulb" size={20} color={'white'} iconStyle="solid" />
+						<QPIcon name="lightbulb" size={20} color={'white'} />
 					</Pressable>
 				) : (<View style={{ width: 40 }} />)}
 			</View>}
@@ -400,9 +380,6 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		borderWidth: 1,
 		borderColor: 'rgba(255,255,255,0.2)',
-	},
-	glassSwitchWrapper: {
-		flex: 1,
 	},
 	topSwitchWrapper: {
 		flex: 1,
@@ -465,11 +442,6 @@ const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: 'center',
 		justifyContent: 'center',
-	},
-	qrCard: {
-		borderRadius: 16,
-		padding: 10,
-		overflow: 'hidden',
 	},
 })
 

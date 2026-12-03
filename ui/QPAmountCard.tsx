@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } 
 
 // Theme
 import { useTheme } from '../theme/ThemeContext'
-import { scaleType, useTextStyles } from '../theme/themeUtils'
+import { scaleType, tint, useTextStyles } from '../theme/themeUtils'
 
 // UI
 import { SurfaceHost, fieldFillTone, useSurfaceTone } from './SurfaceContext'
@@ -59,14 +59,14 @@ const QPAmountCard = forwardRef<TextInputInstance, Props>(({ label, hint, token,
 
 	return (
 		<SurfaceHost tone={cardTone}>
-		<View style={[styles.card, { backgroundColor: theme.colors[cardTone] }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors[cardTone] }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.lineStrong }]}>
 			<View style={styles.top}>
 				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{label}</Text>
 				{chips?.length ? (
 					<View style={styles.chips}>
 						{chips.map(chip => (
-							<Pressable key={chip.key} onPress={chip.onPress} disabled={disabled} hitSlop={6} style={[styles.chip, { backgroundColor: theme.colors.primary + '18' }]} accessibilityRole="button">
-								<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{chip.label}</Text>
+							<Pressable key={chip.key} onPress={chip.onPress} disabled={disabled} hitSlop={6} style={[styles.chip, { backgroundColor: tint(theme, 'primary') }]} accessibilityRole="button">
+								<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{chip.label}</Text>
 							</Pressable>
 						))}
 					</View>
@@ -111,11 +111,11 @@ const QPAmountCard = forwardRef<TextInputInstance, Props>(({ label, hint, token,
 })
 
 const styles = StyleSheet.create({
-	card: { borderRadius: 20, borderCurve: 'continuous', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12, gap: 6 },
+	card: { borderRadius: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, gap: 8 },
 	top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 },
-	chips: { flexDirection: 'row', gap: 6 },
-	chip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 },
-	middle: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+	chips: { flexDirection: 'row', gap: 8 },
+	chip: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+	middle: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 	input: { flex: 1, paddingVertical: 0, justifyContent: 'center' },
 	// Altura explícita: sin placeholder nativo, el TextInput vacío no tendría tamaño intrínseco
 	inputBox: { paddingVertical: 0 },

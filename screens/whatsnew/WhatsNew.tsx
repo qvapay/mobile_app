@@ -87,7 +87,7 @@ const WhatsNew = ({ navigation, route }: Props) => {
 			headerRight: () => isLast ? null : (
 				<Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)}>
 					<QPPressable variant="opacity" testID="whatsnew-skip" onPress={() => dismiss()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-						<Text style={{ color: theme.colors.primary, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium, opacity: 0.7 }}>
+						<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>
 							{t('whatsnew.common.skip')}
 						</Text>
 					</QPPressable>

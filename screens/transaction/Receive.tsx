@@ -3,24 +3,23 @@ import { View, Text, StyleSheet, Share, ScrollView, Pressable, useWindowDimensio
 import { useTranslation } from 'react-i18next'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
-// QR Code
-import QRCodeStyled from 'react-native-qrcode-styled'
-import type { ComponentProps, ComponentType } from 'react'
-
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
+import { hexToRgba, useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 
 // Auth Context
 import { useAuth } from '../../auth/AuthContext'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 // UI
 import ProfileContainer from '../../ui/ProfileContainer'
 import QPSwitch from '../../ui/particles/QPSwitch'
 import QPButton from '../../ui/particles/QPButton'
+import QPCard from '../../ui/particles/QPCard'
+import QPQRCode from '../../ui/particles/QPQRCode'
+import QPIconButton from '../../ui/particles/QPIconButton'
 import LnQrCard, { SATS_COLOR } from '../settings/subpanels/lightning/LnQrCard'
 
 // Lightning Address (compartida con Ajustes: misma clave, una petición)
@@ -34,18 +33,6 @@ import useMaxBrightness from '../../hooks/useMaxBrightness'
 
 // Tipos
 import type { RootStackParamList } from '../../types/navigation'
-
-/**
- * Dos huecos de tipos de `react-native-qrcode-styled`, ambos resueltos aquí sin
- * tocar el runtime:
- * - la variante SVG hace `Omit<PieceOptions, 'pieceSize'>` (deriva el tamaño de
- *   pieza de `size`), así que el `pieceSize` de esta pantalla se ignora;
- * - sus `QRCodeOptions` vienen de `qrcode`, que no trae tipos ni tiene
- *   `@types/qrcode` instalado, así que `errorCorrectionLevel` no es visible;
- * - `backgroundColor` solo existe en la variante canvas (aquí el fondo blanco
- *   lo pinta el `style` de la tarjeta).
- */
-const QRCode = QRCodeStyled as ComponentType<ComponentProps<typeof QRCodeStyled> & { pieceSize?: number, errorCorrectionLevel?: string, backgroundColor?: string }>
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Receive'>
 
@@ -127,21 +114,21 @@ const Receive = ({ navigation, route }: Props) => {
 							<LnQrCard address={lnAddress} hint={t('transactions.receive.lnTapToCopy')} maxSize={qrSize} />
 							{lnAddress.status !== 'active' && (
 								<Pressable onPress={openLightningSettings}>
-									<Text style={[textStyles.caption, { color: theme.colors.warning, textAlign: 'center', marginTop: 4 }]}>
+									<Text style={[textStyles.caption, { color: theme.colors.warningText, textAlign: 'center', marginTop: theme.spacing.xs }]}>
 										{t(lnAddress.status === 'paused' ? 'transactions.receive.lnPaused' : 'transactions.receive.lnBlocked')}
 									</Text>
 								</Pressable>
 							)}
 						</View>
 					) : (
-						<View style={[styles.activateCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
-							<View style={[styles.activateIcon, { backgroundColor: SATS_COLOR + '1A' }]}>
-								<FontAwesome6 name="bolt" size={22} color={SATS_COLOR} iconStyle="solid" />
+						<QPCard style={[styles.activateCard, { marginHorizontal: theme.spacing.md, marginTop: theme.spacing.smd, padding: theme.spacing.mdl, gap: theme.spacing.sm }]}>
+							<View style={[styles.activateIcon, { backgroundColor: hexToRgba(SATS_COLOR, 0.1), borderRadius: theme.borderRadius.card }]}>
+								<QPIcon name="bolt" size={22} color={SATS_COLOR} />
 							</View>
 							<Text style={[textStyles.h4, { color: theme.colors.primaryText, textAlign: 'center' }]}>{t('transactions.receive.activateTitle')}</Text>
 							<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center' }]}>{t('transactions.receive.activateText')}</Text>
 							<QPButton title={t('transactions.receive.activateButton')} icon="bolt" onPress={openLightningSettings} />
-						</View>
+						</QPCard>
 					)
 				) : (
 					<>
@@ -156,26 +143,8 @@ const Receive = ({ navigation, route }: Props) => {
 
 				{/* QR Code — tap to copy link */}
 				<View style={styles.qrSection}>
-					<Pressable onPress={() => copyTextToClipboard(qrUrl)} style={({ pressed }) => [styles.qrCard, { opacity: pressed ? 0.85 : 1 }]}>
-						<QRCode
-							data={qrUrl}
-							style={styles.qrInner}
-							size={qrSize}
-							padding={8}
-							pieceSize={7}
-							isPiecesGlued
-							pieceBorderRadius={2}
-							pieceCornerType={'cut'}
-							errorCorrectionLevel={'H'}
-							backgroundColor={'#FFFFFF'}
-							color={'#000000'}
-							outerEyesOptions={{
-								borderRadius: 2,
-								color: theme.colors.primary,
-							}}
-						/>
-					</Pressable>
-					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center', marginTop: 12 }]}>
+					<QPQRCode data={qrUrl} size={qrSize} level="H" onPress={() => copyTextToClipboard(qrUrl)} accessibilityLabel={t('transactions.receive.tapToCopy')} />
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textAlign: 'center', marginTop: theme.spacing.smd }]}>
 						{t('transactions.receive.tapToCopy')}
 					</Text>
 				</View>
@@ -185,20 +154,8 @@ const Receive = ({ navigation, route }: Props) => {
 
 			{/* Floating top bar — back + share, sit over the cover (like the Scan screen) */}
 			<View style={styles.topControls}>
-				<Pressable
-					onPress={() => navigation.goBack()}
-					style={[styles.topButton, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-					hitSlop={10}
-				>
-					<FontAwesome6 name="arrow-left" size={20} color={theme.colors.primaryText} iconStyle="solid" />
-				</Pressable>
-				<Pressable
-					onPress={handleShare}
-					style={[styles.topButton, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
-					hitSlop={10}
-				>
-					<FontAwesome6 name="share-nodes" size={20} color={theme.colors.primaryText} iconStyle="solid" />
-				</Pressable>
+				<QPIconButton icon="arrow-left" label={t('common.actions.back')} onPress={() => navigation.goBack()} variant="outline" color={theme.colors.primaryText} style={{ backgroundColor: theme.colors.surface, borderColor: theme.colors.line }} />
+				<QPIconButton icon="share-nodes" label={t('common.actions.share')} onPress={handleShare} variant="outline" color={theme.colors.primaryText} style={{ backgroundColor: theme.colors.surface, borderColor: theme.colors.line }} />
 			</View>
 		</View>
 	)
@@ -223,31 +180,14 @@ const styles = StyleSheet.create({
 		marginBottom: 4,
 	},
 	activateCard: {
-		marginHorizontal: 16,
-		marginTop: 12,
-		padding: 20,
-		borderRadius: 16,
-		borderCurve: 'continuous',
 		alignItems: 'center',
-		gap: 8,
 	},
 	activateIcon: {
 		width: 48,
 		height: 48,
-		borderRadius: 16,
-		borderCurve: 'continuous',
 		alignItems: 'center',
 		justifyContent: 'center',
 		marginBottom: 4,
-	},
-	qrCard: {
-		borderRadius: 16,
-		padding: 10,
-		overflow: 'hidden',
-		backgroundColor: '#FFFFFF',
-	},
-	qrInner: {
-		backgroundColor: '#FFFFFF',
 	},
 	topControls: {
 		position: 'absolute',
@@ -257,16 +197,6 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		justifyContent: 'space-between',
 		alignItems: 'center',
-	},
-	topButton: {
-		width: 40,
-		height: 40,
-		// Squircle proporcional (mismo lenguaje que QPButton)
-		borderRadius: 12,
-		borderCurve: 'continuous',
-		justifyContent: 'center',
-		alignItems: 'center',
-		borderWidth: 1,
 	},
 })
 

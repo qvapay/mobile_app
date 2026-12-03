@@ -9,7 +9,7 @@ import QPCoin from './particles/QPCoin'
 import Sparkline, { type SparklinePoint } from './Sparkline'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Tipos
 import type { EnrichedCoin } from '../types/domain'
@@ -67,11 +67,9 @@ const WatchlistCard = memo(({ coin, onPress }: WatchlistCardProps) => {
 					backgroundColor: theme.colors.surface,
 					transform: [{ scale: pressed ? 0.97 : 1 }],
 				},
-				// BUG pre-existente (se preserva tal cual): Theme no tiene `mode`
-				// — esta condición es siempre false y el borde light nunca pinta
 				!theme.isDark && {
 					borderWidth: 1,
-					borderColor: theme.colors.border,
+					borderColor: theme.colors.line,
 				},
 			]}
 		>
@@ -83,7 +81,7 @@ const WatchlistCard = memo(({ coin, onPress }: WatchlistCardProps) => {
 			<View style={styles.bottomRow}>
 				<View style={styles.tickerRow}>
 					<Text style={[styles.ticker, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }]}>{displayTick(coin.tick)}</Text>
-					<FontAwesome6 name={isPositive ? 'caret-up' : 'caret-down'} size={12} color={changeColor} iconStyle="solid" />
+					<QPIcon name={isPositive ? 'caret-up' : 'caret-down'} size={12} color={changeColor} />
 					<Text style={[styles.change, { color: changeColor, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }]}>{formattedChange}</Text>
 				</View>
 				<Text style={[styles.price, { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold }]}>{formattedPrice}</Text>
@@ -99,9 +97,9 @@ const styles = StyleSheet.create({
 		// `isPad` solo existe en el tipo iOS: se estrecha por `Platform.OS` (en Android es undefined, igual que en runtime)
 		flexBasis: (Platform.OS === 'ios' && Platform.isPad) ? '22%' : '46%',
 		flexGrow: 1,
-		borderRadius: 14,
-		padding: 14,
-		gap: 10,
+		borderRadius: 12,
+		padding: 12,
+		gap: 12,
 	},
 	topRow: {
 		flexDirection: 'row',

@@ -11,14 +11,18 @@ import i18n from '../../i18n'
 import { supportsLiquidGlass } from '../../helpers/liquidGlass'
 
 import { useTheme } from '../../theme/ThemeContext'
-import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
+import { createContainerStyles, createTextStyles, surfaceCard, tint } from '../../theme/themeUtils'
 
 import QPButton from '../../ui/particles/QPButton'
 import QPLoader from '../../ui/particles/QPLoader'
+import QPBadge from '../../ui/particles/QPBadge'
+import QPCard from '../../ui/particles/QPCard'
+import QPEmptyState from '../../ui/particles/QPEmptyState'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
 import OperatorAvatar from '../../ui/store/OperatorAvatar'
 import SatsDiscountRow from '../../ui/store/SatsDiscountRow'
 import PixMethodPicker from './pix/PixMethodPicker'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useAuth } from '../../auth/AuthContext'
 import { storeApi } from '../../api/storeApi'
@@ -88,30 +92,27 @@ const OfferRow = ({ offer, selected, onSelect, theme, textStyles }: OfferRowProp
 		<Pressable
 			onPress={onSelect}
 			style={[
+				surfaceCard(theme),
 				styles.offerRow,
-				selected
-					? { backgroundColor: theme.colors.primary + '12', borderWidth: 1, borderColor: theme.colors.primary }
-					: { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }) },
+				selected && { backgroundColor: tint(theme, 'primary'), borderWidth: 1, borderColor: theme.colors.primary },
 			]}
 		>
 			<View style={{ flex: 1 }}>
 				<View style={{ flexDirection: 'row', alignItems: 'center' }}>
-					<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', flexShrink: 1 }]}>
+					<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, flexShrink: 1 }]}>
 						{received || offer.brand || '—'}
 					</Text>
 					{!!offer.sub_type && (
-						<Text style={[textStyles.caption, { marginLeft: 8, color: offer.sub_type === 'DIGITAL' ? '#10b981' : '#3b82f6', fontWeight: '600' }]}>
-							{offer.sub_type}
-						</Text>
+						<QPBadge label={offer.sub_type} tone={offer.sub_type === 'DIGITAL' ? 'success' : 'info'} size="sm" style={styles.subType} />
 					)}
 				</View>
 				{secondary && (
 					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>{secondary}</Text>
 				)}
 			</View>
-			<View style={{ alignItems: 'flex-end', marginLeft: 10 }}>
-				<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, textTransform: 'uppercase', fontSize: theme.typography.fontSize.xxs }]}>{t('store.summary.youPay')}</Text>
-				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600' }]}>{priceMain}</Text>
+			<View style={styles.offerPrice}>
+				<Text style={[textStyles.kicker, { color: theme.colors.tertiaryText }]}>{t('store.summary.youPay')}</Text>
+				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>{priceMain}</Text>
 				{priceSub && (
 					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{priceSub}</Text>
 				)}
@@ -119,24 +120,6 @@ const OfferRow = ({ offer, selected, onSelect, theme, textStyles }: OfferRowProp
 		</Pressable>
 	)
 }
-
-type SummaryRowProps = {
-	label: string
-	value: string
-	bold?: boolean
-	highlight?: boolean
-	theme: Theme
-	textStyles: TextStyles
-}
-
-const SummaryRow = ({ label, value, bold, highlight, theme, textStyles }: SummaryRowProps) => (
-	<View style={styles.summaryRow}>
-		<Text style={[textStyles.caption, { color: highlight ? theme.colors.successText : theme.colors.tertiaryText, fontWeight: highlight ? '700' : '500' }]}>{label}</Text>
-		<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: bold ? '700' : '500', flexShrink: 1, textAlign: 'right' }]} numberOfLines={2}>
-			{value}
-		</Text>
-	</View>
-)
 
 function purchaseReducer(state: PurchaseState, action: PurchaseAction): PurchaseState {
 	switch (action.type) {
@@ -202,10 +185,10 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 		// Balance USD + sats de cashback (mismo pill bolt que PhoneTopupBrand)
 		const balanceNode = (
-			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 12 }}>
+			<View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginRight: theme.spacing.smd }}>
 				{sats > 0 && (
-					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-						<FontAwesome6 name="bolt" size={11} color="#F7931A" iconStyle="solid" />
+					<View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
+						<QPIcon name="bolt" size={11} color="#F7931A" />
 						<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{sats.toLocaleString()}</Text>
 					</View>
 				)}
@@ -314,13 +297,12 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 	if (offers.length === 0) {
 		return (
-			<View style={[containerStyles.subContainer, { padding: 24 }]}>
-				<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontWeight: '600' }]}>
-					{brand} · {country?.name}
-				</Text>
-				<Text style={[textStyles.h6, { color: theme.colors.tertiaryText, marginTop: 8 }]}>
-					{t('store.giftCardBrand.noActiveDenominations')}
-				</Text>
+			<View style={[containerStyles.subContainer, { justifyContent: 'center' }]}>
+				<QPEmptyState
+					icon="gift"
+					title={`${brand} · ${country?.name ?? ''}`}
+					body={t('store.giftCardBrand.noActiveDenominations')}
+				/>
 			</View>
 		)
 	}
@@ -331,8 +313,8 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 				<View style={styles.header}>
 					<OperatorAvatar brand={brand} logoUrl={brandLogo} size="lg" />
-					<View style={{ flex: 1, marginLeft: 12 }}>
-						<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: '600' }]} numberOfLines={1}>{brand}</Text>
+					<View style={styles.headerTexts}>
+						<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>{brand}</Text>
 						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
 							{country?.flag} {country?.name} · {t('store.giftCardBrand.denominationCount', { count: offers.length })}
 						</Text>
@@ -341,10 +323,10 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 				{step === 1 && (
 					<View style={styles.section}>
-						<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 10 }]}>
+						<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginBottom: theme.spacing.smd }]}>
 							{t('store.giftCardBrand.selectDenomination')}
 						</Text>
-						<View style={{ gap: 8 }}>
+						<View style={{ gap: theme.spacing.sm }}>
 							{offers.map((offer: StoreOffer, idx: number) => (
 								<OfferRow
 									key={offer.offer_id || idx}
@@ -358,8 +340,8 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 						</View>
 
 						{selectedOffer?.price_type === 'RANGE' && (
-							<View style={[styles.rangeBox, { borderWidth: 1, borderColor: theme.colors.primary + '40', backgroundColor: theme.colors.primary + '08' }]}>
-								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: 6 }]}>
+							<View style={[styles.rangeBox, { borderWidth: 1, borderColor: tint(theme, 'primary', 'ring'), backgroundColor: tint(theme, 'primary') }]}>
+								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>
 									{t('store.common.amountUsdBetween', { min: `$${selectedOffer.price_min}`, max: `$${selectedOffer.price_max}` })}
 								</Text>
 								<TextInput
@@ -368,7 +350,7 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 									keyboardType="decimal-pad"
 									placeholder={`${selectedOffer.price_min}`}
 									placeholderTextColor={theme.colors.placeholder}
-									style={[styles.rangeInput, { color: theme.colors.primaryText, backgroundColor: theme.colors.surface, fontSize: theme.typography.fontSize.md }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}
+									style={[styles.rangeInput, { color: theme.colors.primaryText, backgroundColor: theme.colors.surface, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold, borderRadius: theme.borderRadius.control }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.lineStrong }]}
 								/>
 							</View>
 						)}
@@ -377,20 +359,17 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 				{step === 2 && selectedOffer && (
 					<View style={styles.section}>
-						<View style={[styles.summary, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }]}>
-							<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 12 }]}>
-								{t('store.giftCardBrand.confirmTitle')}
-							</Text>
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.brand')} value={`${brand} (${country?.name})`} />
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.youReceive')} value={getReceivedValue(selectedOffer) || t('store.giftCardBrand.asBrandIndicates')} highlight />
+						<QPCard title={t('store.giftCardBrand.confirmTitle')}>
+							<QPKeyValueRow label={t('store.summary.brand')} value={`${brand} (${country?.name})`} />
+							<QPKeyValueRow label={t('store.summary.youReceive')} value={getReceivedValue(selectedOffer) || t('store.giftCardBrand.asBrandIndicates')} tone="success" />
 							{(() => {
 								const sendStr = formatSendValue(selectedOffer.send)
 								const received = getReceivedValue(selectedOffer)
 								return sendStr && received !== sendStr
-									? <SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.referenceValue')} value={sendStr} />
+									? <QPKeyValueRow label={t('store.summary.referenceValue')} value={sendStr} numeric />
 									: null
 							})()}
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.total')} value={`$${offerPrice.toFixed(2)} USD`} bold={!satsDiscount.enabled} />
+							<QPKeyValueRow label={t('store.summary.total')} value={`$${offerPrice.toFixed(2)} USD`} total={!satsDiscount.enabled} numeric />
 							{satsDiscount.available && (
 								<SatsDiscountRow
 									enabled={satsDiscount.enabled}
@@ -404,14 +383,14 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 							)}
 							{satsDiscount.enabled && (
 								<>
-									<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.satsDiscount')} value={`≈ −$${satsDiscount.discountUsd.toFixed(2)}`} highlight />
-									<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.youPay')} value={`≈ $${satsDiscount.cashDue.toFixed(2)} USD`} bold />
+									<QPKeyValueRow label={t('store.summary.satsDiscount')} value={`≈ −$${satsDiscount.discountUsd.toFixed(2)}`} tone="success" numeric />
+									<QPKeyValueRow label={t('store.summary.youPay')} value={`≈ $${satsDiscount.cashDue.toFixed(2)} USD`} total />
 								</>
 							)}
-							<SummaryRow theme={theme} textStyles={textStyles} label={t('store.summary.yourBalance')} value={`$${Number(user?.balance ?? 0).toFixed(2)} USD`} />
-						</View>
+							<QPKeyValueRow label={t('store.summary.yourBalance')} value={`$${Number(user?.balance ?? 0).toFixed(2)} USD`} numeric last />
+						</QPCard>
 						{!hasBalance && !pix.selected && (
-							<Text style={[textStyles.caption, { color: theme.colors.danger, marginTop: 8 }]}>
+							<Text style={[textStyles.caption, { color: theme.colors.dangerText, marginTop: theme.spacing.sm }]}>
 								{t('store.common.insufficientBalanceNote')}
 							</Text>
 						)}
@@ -420,7 +399,7 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 					</View>
 				)}
 
-				<View style={{ marginTop: 18, gap: 12 }}>
+				<View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
 					{step === 1 ? (
 						<QPButton
 							title={selectedOffer ? t('store.common.continueWithAmount', { amount: `$${offerPrice.toFixed(2)}` }) : t('store.giftCardBrand.selectDenomination')}
@@ -428,9 +407,9 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 							disabled={!selectedOffer || (selectedOffer?.price_type === 'RANGE' && !rangeAmount)}
 						/>
 					) : (
-						<View style={{ flexDirection: 'row', gap: 10 }}>
+						<View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
 							<View style={{ flex: 1 }}>
-								<QPButton title={t('store.common.back')} onPress={() => dispatchPurchase({ type: 'set', field: 'step', value: 1 })} disabled={submitting || pix.starting} />
+								<QPButton title={t('store.common.back')} variant="secondary" onPress={() => dispatchPurchase({ type: 'set', field: 'step', value: 1 })} disabled={submitting || pix.starting} />
 							</View>
 							<View style={{ flex: 2 }}>
 								{pix.selected
@@ -457,35 +436,24 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		paddingVertical: 12,
-		marginBottom: 6,
+		marginBottom: 8,
 	},
-	section: { marginBottom: 18 },
+	headerTexts: { flex: 1, marginLeft: 12 },
+	section: { marginBottom: 16 },
 	offerRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		padding: 14,
-		borderRadius: 12,
+		padding: 16,
 	},
+	subType: { marginLeft: 8 },
+	offerPrice: { alignItems: 'flex-end', marginLeft: 12 },
 	rangeBox: {
-		marginTop: 10,
+		marginTop: 12,
 		padding: 12,
-		borderRadius: 10,
+		borderRadius: 8,
 	},
 	rangeInput: {
-		padding: 10,
-		borderRadius: 8,
-		fontWeight: '600',
-	},
-	summary: {
-		padding: 16,
-		borderRadius: 14,
-	},
-	summaryRow: {
-		flexDirection: 'row',
-		justifyContent: 'space-between',
-		alignItems: 'flex-start',
-		paddingVertical: 6,
-		gap: 12,
+		padding: 12,
 	},
 })
 

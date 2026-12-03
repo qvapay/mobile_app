@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
@@ -15,7 +15,7 @@ import { useEffectiveRegistry } from '../../../wallet/registry/appRpcRouter'
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { AssetView } from '../../../wallet/assets'
 import { refreshHistoryAfterSend, useWalletAssets, WALLET_BALANCES_KEY } from './walletQueries'
-import { timeAgo, copyTextToClipboard } from '../../../helpers'
+import { timeAgo } from '../../../helpers'
 import { useExchangeOrderQuery } from './exchangeQueries'
 import { depositAmountLabel, depositViewFor, deviationBps, isDeviationNotable, isLive, orderAddressesCheck, phaseOf, stepsFor } from './exchangeModel'
 import { useFocusEffect } from '@react-navigation/native'
@@ -27,6 +27,10 @@ import type { ExchangePhase } from './exchangeModel'
 import QPButton from '../../../ui/particles/QPButton'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../../ui/particles/QPNotice'
+import QPResultHero from '../../../ui/particles/QPResultHero'
 
 // Navigation
 import { ROUTES } from '../../../routes'
@@ -83,15 +87,8 @@ const WalletExchangeStatus = ({ navigation, route }: Props) => {
 		if (toAsset) { refreshHistoryAfterSend(queryClient, toAsset.id) }
 	}, [order, toAsset, queryClient])
 
-	const copy = useCallback((value: string) => {
-		copyTextToClipboard(value, { message: t('crypto.wallet.exchange.copied') })
-	}, [t])
-
 	const phase = order ? phaseOf(order.status) : 'working'
 	const icon = ICON[phase]
-	// `successText` y no `success`: el verde menta es un color de RELLENO y sobre el fondo se
-	// lee mal como tinta. Aquí tiñe un icono y un texto, no un badge
-	const tone = icon.tone === 'success' ? theme.colors.successText : icon.tone === 'warning' ? theme.colors.warning : theme.colors.primary
 
 	/**
 	 * El hash del depósito que YA se envió. Llega por parámetro al volver del envío y se
@@ -159,7 +156,7 @@ const WalletExchangeStatus = ({ navigation, route }: Props) => {
 		})
 	}, [navigation, order, fromAsset, exactAmount])
 
-	const card = [styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]
+	const card = styles.card
 	const smallText = { fontSize: theme.typography.fontSize.xs, lineHeight: scaleType(theme, 17) }
 
 	// Solo https: es una URL que viene del servidor y se abre fuera de la app
@@ -170,100 +167,76 @@ const WalletExchangeStatus = ({ navigation, route }: Props) => {
 	return (
 		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
-			<View style={styles.hero}>
-				<View style={[styles.iconWrap, { backgroundColor: tone + '18' }]}>
-					<FontAwesome6 name={icon.name} size={28} color={tone} iconStyle="solid" />
-				</View>
-				<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>
-					{order ? t(`crypto.wallet.exchange.status.${order.status}`) : '…'}
-				</Text>
-				{!!order && (
-					<Text style={[textStyles.h5, styles.hint, { color: theme.colors.secondaryText }]}>
-						{t(`crypto.wallet.exchange.hint.${order.status}`)}
-					</Text>
-				)}
-			</View>
+			<QPResultHero
+				icon={icon.name}
+				tone={icon.tone}
+				title={order ? t(`crypto.wallet.exchange.status.${order.status}`) : '…'}
+				body={order ? t(`crypto.wallet.exchange.hint.${order.status}`) : undefined}
+				style={styles.hero}
+			/>
 
 			{/* El par, lo primero que se mira: qué sale y qué entra, con sus iconos. Es lo que
 			    SafePal y Trust ponen arriba del todo en su seguimiento. */}
 			{!!order && (
-				<View style={[card, styles.pair]}>
+				<QPCard style={styles.pair}>
 					<PairSide asset={fromAsset} amount={exactAmount} theme={theme} />
-					<FontAwesome6 name="arrow-right" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPIcon name="arrow-right" size={14} color={theme.colors.tertiaryText} />
 					<PairSide asset={toAsset} amount={order.actual_out ?? order.expected_out ?? '—'} estimated={!order.actual_out} theme={theme} />
-				</View>
+				</QPCard>
 			)}
 
 			{!!order && <Steps order={order} theme={theme} />}
 
 			{/* Lo que hay que hacer AHORA: el importe exacto y la dirección */}
 			{!!order && foreign && order.status === 'awaiting_deposit' && (
-				<View style={card}>
-					<Text testID="exchange-foreign-order" style={[smallText, { color: theme.colors.danger, fontFamily: theme.typography.fontFamily.medium }]}>
-						{t('crypto.wallet.exchange.foreignOrder')}
-					</Text>
-				</View>
+				<QPNotice tone="danger" testID="exchange-foreign-order">{t('crypto.wallet.exchange.foreignOrder')}</QPNotice>
 			)}
 
 			{!!order && deposit === 'send' && !!order.deposit_address && (
-				<View style={card}>
-					<Text style={[textStyles.h4, styles.cardTitle, { color: theme.colors.primaryText }]}>{t('crypto.wallet.exchange.depositTitle')}</Text>
-
-					<CopyRow
-						theme={theme}
+				<QPCard title={t('crypto.wallet.exchange.depositTitle')} style={card}>
+					<QPKeyValueRow
 						label={t('crypto.wallet.exchange.depositAmount')}
 						value={`${exactAmount} ${fromAsset?.symbol ?? ''}`.trim()}
-						onCopy={() => copy(exactAmount)}
+						copy={exactAmount}
+						numeric
 					/>
-					<CopyRow
-						theme={theme}
+					<QPKeyValueRow
 						label={t('crypto.wallet.exchange.depositAddress')}
 						value={order.deposit_address as string}
-						address={{ head: 10, tail: 10 }}
-						onCopy={() => copy(order.deposit_address!)}
+						address
+						copy
+						last
 					/>
 
-					<Text style={[styles.warning, smallText, { color: theme.colors.warning }]}>
+					<QPNotice tone="warning" size="sm" style={styles.warning}>
 						{t('crypto.wallet.exchange.depositWarning', { chain: fromAsset?.chainName ?? '' })}
-					</Text>
-				</View>
+					</QPNotice>
+				</QPCard>
 			)}
 
 			{/* Ya enviado: ni dirección ni botón. Solo la prueba y la instrucción de no repetir */}
 			{!!order && deposit === 'sent' && (
-				<View style={card}>
-					<Text style={[textStyles.h4, styles.cardTitle, { color: theme.colors.primaryText }]}>{t('crypto.wallet.exchange.sentTitle')}</Text>
+				<QPCard title={t('crypto.wallet.exchange.sentTitle')} style={card}>
 					{sent ? (
-						<CopyRow
-							theme={theme}
-							label={t('crypto.wallet.exchange.sentTx')}
-							value={sent}
-							hash={{ head: 10, tail: 10 }}
-							onCopy={() => copy(sent)}
-						/>
+						<QPKeyValueRow label={t('crypto.wallet.exchange.sentTx')} value={sent} mono copy copyMessage={t('crypto.wallet.exchange.copied')} last />
 					) : (
 						// Patrocinado: el hash lo pone quien paga la comisión y aún no ha llegado
 						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.exchange.depositGuard.pendingHash')}</Text>
 					)}
-					<Text style={[styles.warning, smallText, { color: theme.colors.warning }]}>
+					<QPNotice tone="warning" size="sm" style={styles.warning}>
 						{t('crypto.wallet.exchange.sentHint', { provider: order.provider_label })}
-					</Text>
-				</View>
+					</QPNotice>
+				</QPCard>
 			)}
 
 			{!!order && (
-				<View style={card}>
-					<Row theme={theme} label={t('crypto.wallet.exchange.providerLabel')} value={order.provider_label} />
+				<QPCard style={styles.rowsCard}>
+					<QPKeyValueRow label={t('crypto.wallet.exchange.providerLabel')} value={order.provider_label} />
 					{!!order.provider_order_id && (
-						<CopyRow
-							theme={theme}
-							label={t('crypto.wallet.exchange.orderId')}
-							value={order.provider_order_id}
-							onCopy={() => copy(order.provider_order_id!)}
-						/>
+						<QPKeyValueRow label={t('crypto.wallet.exchange.orderId')} value={order.provider_order_id} mono copy copyMessage={t('crypto.wallet.exchange.copied')} />
 					)}
-					<Row theme={theme} label={t('crypto.wallet.exchange.refundLabel')} value={order.refund_address as string} address={{ head: 6, tail: 6 }} />
-				</View>
+					<QPKeyValueRow label={t('crypto.wallet.exchange.refundLabel')} value={order.refund_address as string} address last />
+				</QPCard>
 			)}
 
 			{/* La tasa es flotante: una desviación grande se cuenta, no se esconde */}
@@ -290,10 +263,10 @@ const WalletExchangeStatus = ({ navigation, route }: Props) => {
 
 			{/* Las dos pruebas on-chain. El enlace sale del registry, que es donde viven las URLs */}
 			{!!order && (!!order.payin_hash || !!order.payout_hash) && (
-				<View style={card}>
-					{!!order.payin_hash && <TxRow theme={theme} label={t('crypto.wallet.exchange.payinTx')} hash={order.payin_hash} url={explorerTxUrl(registry.chains[order.from_asset.split(':')[0]], order.payin_hash)} />}
-					{!!order.payout_hash && <TxRow theme={theme} label={t('crypto.wallet.exchange.payoutTx')} hash={order.payout_hash} url={explorerTxUrl(registry.chains[order.to_asset.split(':')[0]], order.payout_hash)} />}
-				</View>
+				<QPCard style={styles.rowsCard}>
+					{!!order.payin_hash && <TxRow theme={theme} label={t('crypto.wallet.exchange.payinTx')} hash={order.payin_hash} url={explorerTxUrl(registry.chains[order.from_asset.split(':')[0]], order.payin_hash)} last={!order.payout_hash} />}
+					{!!order.payout_hash && <TxRow theme={theme} label={t('crypto.wallet.exchange.payoutTx')} hash={order.payout_hash} url={explorerTxUrl(registry.chains[order.to_asset.split(':')[0]], order.payout_hash)} last />}
+				</QPCard>
 			)}
 
 			{/* Retenida o fallida: solo el proveedor puede liberarla, y para eso necesita su
@@ -311,13 +284,13 @@ const WalletExchangeStatus = ({ navigation, route }: Props) => {
 					<QPButton
 						title={t('crypto.wallet.exchange.contactProvider', { provider: order!.provider_label })}
 						onPress={() => { Linking.openURL(supportUrl).catch(() => { }) }}
-						outlined
+						variant="secondary"
 					/>
 				)}
 				{deposit === 'send' && !!order?.deposit_address && (
 					<QPButton title={t('crypto.wallet.exchange.sendNow')} onPress={openSend} />
 				)}
-				<QPButton title={t('crypto.wallet.exchange.done')} onPress={() => navigation.popToTop()} outlined={deposit === 'send'} />
+				<QPButton title={t('crypto.wallet.exchange.done')} onPress={() => navigation.popToTop()} variant={deposit === 'send' ? 'secondary' : 'primary'} />
 			</View>
 		</ScrollView>
 	)
@@ -332,7 +305,7 @@ const Steps = ({ order, theme }: { order: NonNullable<ReturnType<typeof useExcha
 	const { t } = useTranslation()
 	const steps = stepsFor(order)
 	return (
-		<View style={[styles.card, styles.steps, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+		<QPCard style={styles.steps}>
 			{steps.map((step, index) => {
 				const color = step.done ? theme.colors.successText : step.current ? theme.colors.primary : theme.colors.secondaryText
 				return (
@@ -341,11 +314,11 @@ const Steps = ({ order, theme }: { order: NonNullable<ReturnType<typeof useExcha
 						<Text style={[styles.stepLabel, { color, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]} numberOfLines={1}>
 							{t(`crypto.wallet.exchange.steps.${step.key}`)}
 						</Text>
-						{index < steps.length - 1 && <View style={[styles.line, { backgroundColor: steps[index + 1].done ? theme.colors.success : theme.colors.border }]} />}
+						{index < steps.length - 1 && <View style={[styles.line, { backgroundColor: steps[index + 1].done ? theme.colors.success : theme.colors.line }]} />}
 					</View>
 				)
 			})}
-		</View>
+		</QPCard>
 	)
 }
 
@@ -367,62 +340,35 @@ const PairSide = ({ asset, amount, estimated, theme }: { asset?: AssetView, amou
 	)
 }
 
-/** Fila etiqueta/valor; con `address`, el valor es una dirección recortada con los extremos resaltados. */
-const Row = ({ theme, label, value, hint, address }: { theme: ReturnType<typeof useTheme>['theme'], label: string, value: string, hint?: string, address?: { head: number, tail: number } }) => {
-	const valueStyle = [styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]
-	return (
-		<View style={styles.row}>
-			<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-			{address
-				? <QPAddress address={value} visible={address} style={valueStyle} numberOfLines={1} />
-				: <Text style={valueStyle} numberOfLines={1}>{value}{hint ? ` · ${hint}` : ''}</Text>}
-		</View>
-	)
-}
-
-/** Fila que copia al tocar; con `address`, el valor se recorta y resalta como dirección; con `hash`, se recorta en mono sin resaltar. */
-const CopyRow = ({ theme, label, value, onCopy, address, hash }: { theme: ReturnType<typeof useTheme>['theme'], label: string, value: string, onCopy: () => void, address?: { head: number, tail: number }, hash?: { head: number, tail: number } }) => (
-	<QPPressable onPress={onCopy} style={styles.row} accessibilityRole="button" accessibilityLabel={label}>
-		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-		<View style={styles.copyValue}>
-			{address || hash
-				? <QPAddress address={value} visible={address ?? hash} highlight={!!address} style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]} numberOfLines={1} />
-				: <Text style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]} numberOfLines={1}>{value}</Text>}
-			<FontAwesome6 name="copy" size={13} color={theme.colors.primary} iconStyle="regular" />
-		</View>
-	</QPPressable>
-)
-
-const TxRow = ({ theme, label, hash, url }: { theme: ReturnType<typeof useTheme>['theme'], label: string, hash: string, url: string | null }) => (
-	<QPPressable onPress={() => { if (url) Linking.openURL(url) }} style={styles.row} accessibilityRole="link" disabled={!url}>
-		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-		<QPAddress address={hash} visible={{ head: 8, tail: 8 }} highlight={false} style={[styles.rowValue, { color: url ? theme.colors.primary : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]} numberOfLines={1} />
-	</QPPressable>
+/** Prueba on-chain: la fila de detalle de siempre, con el hash que abre el explorador. */
+const TxRow = ({ theme, label, hash, url, last }: { theme: ReturnType<typeof useTheme>['theme'], label: string, hash: string, url: string | null, last?: boolean }) => (
+	<QPKeyValueRow label={label} last={last}>
+		<QPPressable onPress={() => { if (url) Linking.openURL(url) }} style={styles.txLink} accessibilityRole="link" disabled={!url}>
+			<QPAddress address={hash} visible={{ head: 8, tail: 8 }} highlight={false} style={[styles.rowValue, { color: url ? theme.colors.primaryInk : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]} numberOfLines={1} />
+		</QPPressable>
+	</QPKeyValueRow>
 )
 
 const styles = StyleSheet.create({
 	content: { paddingTop: 8, paddingBottom: 16, gap: 12, flexGrow: 1 },
-	hero: { alignItems: 'center', gap: 8, paddingVertical: 12 },
-	iconWrap: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
-	hint: { textAlign: 'center', paddingHorizontal: 12 },
-	card: { borderRadius: 16, borderCurve: 'continuous', padding: 14, gap: 4 },
-	pair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 18 },
-	pairSide: { flex: 1, alignItems: 'center', gap: 6 },
+	hero: { paddingVertical: 12, paddingHorizontal: 12 },
+	card: { paddingBottom: 12 },
+	rowsCard: { paddingVertical: 4 },
+	pair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 16 },
+	pairSide: { flex: 1, alignItems: 'center', gap: 4 },
 	pairAmount: { textAlign: 'center' },
-	cardTitle: { marginBottom: 4 },
-	steps: { flexDirection: 'row', paddingVertical: 16 },
+	steps: { flexDirection: 'row' },
 	step: { flex: 1, alignItems: 'center' },
 	stepLabel: { marginTop: 6, textAlign: 'center' },
 	dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
 	// La línea une este paso con el siguiente: arranca en el centro del punto y va a la mitad del hueco
 	line: { position: 'absolute', height: 2, top: 6, left: '50%', right: '-50%', zIndex: -1 },
-	row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 7 },
-	rowValue: { flexShrink: 1, textAlign: 'right' },
-	copyValue: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-	warning: { marginTop: 8 },
+	txLink: { flex: 1 },
+	rowValue: { textAlign: 'right' },
+	warning: { marginTop: 12 },
 	notice: { textAlign: 'center', paddingHorizontal: 12 },
 	spacer: { flex: 1, minHeight: 8 },
-	actions: { gap: 10, paddingBottom: 24 },
+	actions: { gap: 8, paddingBottom: 24 },
 })
 
 export default WalletExchangeStatus

@@ -15,6 +15,9 @@ import { createContainerStyles, createTextStyles } from '../../theme/themeUtils'
 import QPKeyboardView from '../../ui/QPKeyboardView'
 import QPButton from '../../ui/particles/QPButton'
 import QPSwitch from '../../ui/particles/QPSwitch'
+import QPCard from '../../ui/particles/QPCard'
+import QPNotice from '../../ui/particles/QPNotice'
+import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
 import QPCoinPicker from '../../ui/QPCoinPicker'
 import WithdrawAmountCard from './WithdrawAmountCard'
 import WithdrawSatsCard from './WithdrawSatsCard'
@@ -222,9 +225,6 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 							disabled={!isFormValid || !usRailReady || !invoiceReady || !pin || pin.length < codeLength}
 							loading={sendingWithdraw}
 							icon="arrow-right"
-							iconStyle="solid"
-							iconColor={theme.colors.almostWhite}
-							textStyle={{ color: theme.colors.almostWhite }}
 						/>
 					) : (
 						<QPButton
@@ -257,9 +257,6 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 							}}
 							disabled={!isFormValid || !usRailReady || !invoiceReady || cipGate.blocking}
 							icon="arrow-right"
-							iconStyle="solid"
-							iconColor={theme.colors.almostWhite}
-							textStyle={{ color: theme.colors.almostWhite }}
 						/>
 					)
 				}
@@ -279,7 +276,7 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 							leftColor={theme.colors.primary}
 							rightColor="#F7931A"
 							onChange={(side) => setSource(side === 'right' ? 'satoshis' : 'balance')}
-							style={{ marginBottom: 12 }}
+							style={{ marginBottom: theme.spacing.smd }}
 						/>
 					)}
 
@@ -323,7 +320,7 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 
 					{/* Desglose del fee — misma cifra que cobrará el servidor (sin la tarifa de zonas aún, ninguna) */}
 					{!sourceSats && previewFee > 0 && !cashZone && (cashZonesStatus === 'off' || cashZonesStatus === 'ready') && (
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 6 }]}>
+						<Text style={[textStyles.caption, styles.hint, { color: theme.colors.tertiaryText }]}>
 							{selectFeePct > 0
 								? t('withdraw.index.feeWithLogistics', { fee: previewFee.toFixed(2), pct: selectFeePct })
 								: t('withdraw.index.fee', { fee: previewFee.toFixed(2) })}
@@ -373,12 +370,19 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 
 					{/* Sin la tarifa de zonas no se cotiza ni se continúa: el servidor cobraría por zona */}
 					{selectedCoin && cashZonesStatus === 'error' && (
-						<View testID="cash-zones-error" style={[styles.cashCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
-							<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t('withdraw.cashZones.loadError')}</Text>
-							<Pressable onPress={() => retryCashZones()} hitSlop={8} accessibilityRole="button" style={styles.cashRetry}>
-								<Text style={[textStyles.caption, { color: theme.colors.primary, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('common.actions.retry')}</Text>
-							</Pressable>
-						</View>
+						<QPNotice
+							tone="warning"
+							size="sm"
+							testID="cash-zones-error"
+							style={styles.cashCard}
+							action={
+								<Pressable onPress={() => retryCashZones()} hitSlop={8} accessibilityRole="button">
+									<Text style={[textStyles.caption, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('common.actions.retry')}</Text>
+								</Pressable>
+							}
+						>
+							{t('withdraw.cashZones.loadError')}
+						</QPNotice>
 					)}
 
 					{/* Cuenta de Cuba por un método de EE. UU.: a quién paga, propósito, declaraciones y factura */}
@@ -407,25 +411,17 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 
 					{/* Resumen de la entrega de efectivo: comisión base + cargo de entrega = total, y lo que se recibe */}
 					{!sourceSats && cashZone && feeBreakdown && (
-						<View style={[styles.cashCard, { backgroundColor: theme.colors.surface, gap: 4 }, !theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }]}>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText, marginBottom: 2 }]}>{t('withdraw.cashZones.summary.title')}</Text>
-							{[
-								{ key: 'base', label: t('withdraw.cashZones.summary.baseFee'), value: feeBreakdown.base },
-								{ key: 'zone', label: t('withdraw.cashZones.summary.deliveryCharge'), value: feeBreakdown.zone.total },
-								{ key: 'total', label: t('withdraw.cashZones.summary.totalFee'), value: feeBreakdown.total },
-								{ key: 'receive', label: t('withdraw.cashZones.summary.received'), value: Math.max(0, receiveUsd) },
-							].map((row) => (
-								<View key={row.key} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-									<Text style={[textStyles.caption, { color: row.key === 'receive' ? theme.colors.primaryText : theme.colors.secondaryText }]}>{row.label}</Text>
-									<Text style={[textStyles.caption, { color: row.key === 'receive' && belowZoneMin ? theme.colors.dangerText : theme.colors.primaryText }]}>${row.value.toFixed(2)}</Text>
-								</View>
-							))}
-						</View>
+						<QPCard title={t('withdraw.cashZones.summary.title')} style={[styles.cashCard, { paddingBottom: theme.spacing.xs }]}>
+							<QPKeyValueRow label={t('withdraw.cashZones.summary.baseFee')} value={`$${feeBreakdown.base.toFixed(2)}`} numeric />
+							<QPKeyValueRow label={t('withdraw.cashZones.summary.deliveryCharge')} value={`$${feeBreakdown.zone.total.toFixed(2)}`} numeric />
+							<QPKeyValueRow label={t('withdraw.cashZones.summary.totalFee')} value={`$${feeBreakdown.total.toFixed(2)}`} numeric last />
+							<QPKeyValueRow label={t('withdraw.cashZones.summary.received')} value={`$${Math.max(0, receiveUsd).toFixed(2)}`} tone={belowZoneMin ? 'danger' : undefined} total last />
+						</QPCard>
 					)}
 
 					{/* Info autoritativa de la factura escaneada (decode del backend, no crítico) */}
 					{isBTCLN && lnInfo?.kind === 'bolt11' && (
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 6 }]}>
+						<Text style={[textStyles.caption, styles.hint, { color: theme.colors.tertiaryText }]}>
 							{lnInfo.description ? t('withdraw.index.lightningDescription', { description: lnInfo.description }) : t('withdraw.index.lightningInvoice')}
 							{/* `expires_at` viaja declarado como string en el payload del decode
 							    pero la resta lo trata como epoch ms — se preserva el cálculo tal cual */}
@@ -435,26 +431,26 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 
 					{/* Lightning Address ajena: a quién se paga y entre qué montos acepta */}
 					{isBTCLN && lnInfo?.kind === 'lnaddress' && (
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 6 }]}>
+						<Text style={[textStyles.caption, styles.hint, { color: theme.colors.tertiaryText }]}>
 							{t('withdraw.index.lnAddressPreview', { address: lnInfo.address ?? '', min: Number(lnInfo.min_sat || 0).toLocaleString(), max: Number(lnInfo.max_sat || 0).toLocaleString() })}
 						</Text>
 					)}
 
 					{/* Destino rechazado por el decode; una dirección de QvaPay se TRANSFIERE (gratis e instantáneo) */}
 					{isBTCLN && lnError && (
-						<View style={{ marginTop: 8, gap: 10 }}>
-							<Text style={[textStyles.caption, { color: theme.colors.danger }]}>
+						<View style={{ marginTop: theme.spacing.sm, gap: theme.spacing.sm }}>
+							<Text style={[textStyles.caption, { color: theme.colors.dangerText }]}>
 								{lnError.code === 'LN_SELF_PAY' ? t('withdraw.index.lnSelfPay') : lnError.message}
 							</Text>
 							{lnError.code === 'LN_SELF_PAY' && (
-								<QPButton title={t('withdraw.index.transferInstead')} icon="paper-plane" onPress={() => navigation.navigate(ROUTES.SEND)} outlined />
+								<QPButton title={t('withdraw.index.transferInstead')} icon="paper-plane" onPress={() => navigation.navigate(ROUTES.SEND)} variant="secondary" />
 							)}
 						</View>
 					)}
 
 					{/* PIN/OTP Step — mismo card de confirmación que SendConfirm */}
 					{showPinStep && (
-						<View style={{ marginTop: 20 }}>
+						<View style={{ marginTop: theme.spacing.mdl }}>
 							<PinConfirmStep
 								pin={pin}
 								onChangePin={setPin}
@@ -506,9 +502,9 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 }
 
 const styles = StyleSheet.create({
-	cashCard: { marginTop: 12, padding: 12, borderRadius: 12 },
-	cashRetry: { alignSelf: 'flex-start', marginTop: 8 },
+	cashCard: { marginTop: 12 },
 	limitHint: { marginTop: 6 },
+	hint: { marginTop: 6 },
 })
 
 export default Withdraw

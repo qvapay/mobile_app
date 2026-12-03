@@ -4,10 +4,11 @@ import {
 } from 'react-native'
 import type { TextStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
-import { createTextStyles } from '../../theme/themeUtils'
+import { createContainerStyles, createTextStyles, rowDivider, tint } from '../../theme/themeUtils'
+import { useFieldFill } from '../SurfaceContext'
 
 /** Catalog country row from `/api/store/*-catalog?countries` (only the fields this picker reads). */
 export type CatalogCountry = {
@@ -48,6 +49,8 @@ const CountryPicker = ({ countries = NO_COUNTRIES, value = null, onChange = noop
 	const { theme } = useTheme()
 	// themeUtils.js aún es JS (@returns {Object}): cast estructural hasta que se tipe
 	const textStyles = createTextStyles(theme) as Record<string, TextStyle>
+	const containerStyles = createContainerStyles(theme)
+	const fieldFill = useFieldFill()
 	const { height: windowHeight } = useWindowDimensions()
 	const [open, setOpen] = useState(false)
 	const [query, setQuery] = useState('')
@@ -74,12 +77,12 @@ const CountryPicker = ({ countries = NO_COUNTRIES, value = null, onChange = noop
 				onPress={() => handleSelect(item)}
 				style={[
 					styles.row,
-					{ backgroundColor: selected ? theme.colors.primary + '15' : 'transparent' },
+					{ backgroundColor: selected ? tint(theme, 'primary') : 'transparent' },
 				]}
 			>
 				<Text style={{ fontSize: 22 }}>{item.flag}</Text>
 				<View style={{ flex: 1, marginLeft: 12 }}>
-					<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+					<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{item.name}
 					</Text>
 					{item.offer_count != null && (
@@ -89,7 +92,7 @@ const CountryPicker = ({ countries = NO_COUNTRIES, value = null, onChange = noop
 					)}
 				</View>
 				{selected && (
-					<FontAwesome6 name="check" size={14} color={theme.colors.primary} iconStyle="solid" />
+					<QPIcon name="check" size={14} color={theme.colors.primaryInk} />
 				)}
 			</Pressable>
 		)
@@ -101,15 +104,15 @@ const CountryPicker = ({ countries = NO_COUNTRIES, value = null, onChange = noop
 				onPress={() => setOpen(true)}
 				style={[
 					styles.trigger,
-					{ backgroundColor: theme.colors.surface },
-					!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
+					{ backgroundColor: fieldFill, borderRadius: theme.borderRadius.control },
+					!theme.isDark && { borderWidth: 1, borderColor: theme.colors.lineStrong },
 				]}
 			>
 				{value ? (
 					<>
-						<Text style={{ fontSize: 20, marginRight: 10 }}>{value.flag}</Text>
+						<Text style={{ fontSize: 20, marginRight: theme.spacing.smd }}>{value.flag}</Text>
 						<View style={{ flex: 1 }}>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]} numberOfLines={1}>
+							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]} numberOfLines={1}>
 								{value.name}
 							</Text>
 						</View>
@@ -117,7 +120,7 @@ const CountryPicker = ({ countries = NO_COUNTRIES, value = null, onChange = noop
 				) : (
 					<Text style={[textStyles.h6, { color: theme.colors.placeholder, flex: 1 }]}>{placeholder ?? t('ui.storeCountryPicker.placeholder')}</Text>
 				)}
-				<FontAwesome6 name="chevron-down" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+				<QPIcon name="chevron-down" size={14} color={theme.colors.tertiaryText} />
 			</Pressable>
 
 			<Modal
@@ -127,25 +130,26 @@ const CountryPicker = ({ countries = NO_COUNTRIES, value = null, onChange = noop
 				statusBarTranslucent
 				onRequestClose={() => setOpen(false)}
 			>
-				<Pressable style={styles.overlay} onPress={() => setOpen(false)}>
+				<Pressable style={containerStyles.modalOverlay} onPress={() => setOpen(false)}>
 					<Pressable
 						style={[
+							containerStyles.modalCard,
 							styles.modalCard,
-							{ backgroundColor: theme.colors.surface, maxHeight: windowHeight * 0.75 },
+							{ maxHeight: windowHeight * 0.75 },
 						]}
 						onPress={(e) => e.stopPropagation()}
 					>
-						<View style={[styles.header, !theme.isDark && { borderBottomWidth: 0.5, borderBottomColor: theme.colors.border }]}>
-							<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+						<View style={[styles.header, rowDivider(theme)]}>
+							<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 								{t('ui.storeCountryPicker.title')}
 							</Text>
 							<Pressable onPress={() => setOpen(false)} hitSlop={8}>
-								<FontAwesome6 name="xmark" size={18} color={theme.colors.tertiaryText} iconStyle="solid" />
+								<QPIcon name="xmark" size={18} color={theme.colors.tertiaryText} />
 							</Pressable>
 						</View>
 
-						<View style={[styles.searchBox, { backgroundColor: theme.colors.background }]}>
-							<FontAwesome6 name="magnifying-glass" size={14} color={theme.colors.tertiaryText} iconStyle="solid" />
+						<View style={[styles.searchBox, { backgroundColor: theme.colors.background, borderRadius: theme.borderRadius.control }]}>
+							<QPIcon name="magnifying-glass" size={14} color={theme.colors.tertiaryText} />
 							<TextInput
 								value={query}
 								onChangeText={setQuery}
@@ -183,37 +187,28 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		paddingHorizontal: 12,
 		paddingVertical: 12,
-		borderRadius: 12,
 	},
-	overlay: {
-		flex: 1,
-		backgroundColor: 'rgba(0,0,0,0.5)',
-		justifyContent: 'center',
-		alignItems: 'center',
-		padding: 20,
-	},
+	// El modal de la casa con la lista a sangre: sin el padding de `modalCard`
 	modalCard: {
-		width: '100%',
 		maxWidth: 480,
-		borderRadius: 18,
+		padding: 0,
 		overflow: 'hidden',
 	},
 	header: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		paddingHorizontal: 18,
-		paddingVertical: 14,
+		paddingHorizontal: 20,
+		paddingVertical: 16,
 	},
 	searchBox: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		marginHorizontal: 14,
+		marginHorizontal: 16,
 		marginTop: 12,
 		marginBottom: 8,
 		paddingHorizontal: 12,
 		paddingVertical: 8,
-		borderRadius: 10,
 		gap: 8,
 	},
 	searchInput: {
@@ -223,7 +218,7 @@ const styles = StyleSheet.create({
 	row: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		paddingHorizontal: 18,
+		paddingHorizontal: 20,
 		paddingVertical: 12,
 	},
 })

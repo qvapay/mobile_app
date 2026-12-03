@@ -19,7 +19,6 @@ jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../ui/particles/QPLoader', () => 'QPLoader')
 jest.mock('react-native-qrcode-styled', () => 'QRCodeStyled')
 jest.mock('../../../hooks/useMaxBrightness', () => jest.fn())
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../../helpers', () => ({ copyTextToClipboard: jest.fn() }))
 const mockDispatch = jest.fn()
 let mockPrevent

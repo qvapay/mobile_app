@@ -63,7 +63,7 @@ const PinDots = ({ ref, length = 4, code, tone, testID }: {
 		>
 			{Array.from({ length }).map((_, i) => (
 				// Al fallar, el aro vacío también se tiñe: los cuatro cuentan lo ocurrido
-				<Dot key={i} filled={i < code.length} color={color} empty={tone ?? theme.colors.border} />
+				<Dot key={i} filled={i < code.length} color={color} empty={tone ?? theme.colors.lineStrong} />
 			))}
 		</Animated.View>
 	)

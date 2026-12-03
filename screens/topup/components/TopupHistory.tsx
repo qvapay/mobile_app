@@ -1,12 +1,12 @@
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPCard from '../../../ui/particles/QPCard'
+import { QPStatusBadge } from '../../../ui/particles/QPBadge'
 
 import { timeAgo } from '../../../helpers'
 
 import type { Theme } from '../../../theme/ThemeContext'
 import type { TextStyles } from '../../../theme/themeUtils'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
 
 /** Recarga tal como la sirve `GET /topup/history`. */
 export type TopupHistoryItem = {
@@ -24,20 +24,13 @@ type TopupHistoryProps = {
 	textStyles: TextStyles
 }
 
-/** Metadatos de estado: `colorKey` indexa `theme.colors`. */
-type StatusMeta = {
-	icon: FontAwesome6SolidIconName
-	colorKey: 'success' | 'warning' | 'danger'
-	labelKey: string
-}
-
-// Estado backend → icono/color/clave de etiqueta (resuelta con t() en render).
-// Cualquier estado desconocido cae en 'pending'.
-const STATUS_META: Record<string, StatusMeta> = {
-	completed: { icon: 'circle-check', colorKey: 'success', labelKey: 'common.status.completed' },
-	processing: { icon: 'clock', colorKey: 'warning', labelKey: 'topup.history.status.processing' },
-	pending: { icon: 'clock', colorKey: 'warning', labelKey: 'common.status.pending' },
-	failed: { icon: 'circle-xmark', colorKey: 'danger', labelKey: 'topup.history.status.failed' },
+// Estado backend → clave de etiqueta (resuelta con t() en render); el color lo pone
+// `QPStatusBadge` desde `helpers/statusTone`. Cualquier estado desconocido cae en 'pending'.
+const STATUS_LABEL_KEYS: Record<string, string> = {
+	completed: 'common.status.completed',
+	processing: 'topup.history.status.processing',
+	pending: 'common.status.pending',
+	failed: 'topup.history.status.failed',
 }
 
 // Oculta el medio del número: +5355123456 → +53 5•••••56
@@ -61,44 +54,33 @@ const TopupHistory = ({ items = [], loading = false, theme, textStyles }: TopupH
 
 	return (
 		<View style={styles.section}>
-			<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600', marginBottom: 10 }]}>
+			<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginBottom: theme.spacing.smd }]}>
 				{t('topup.history.title')}
 			</Text>
 
 			{loading && items.length === 0 ? (
 				<ActivityIndicator size="small" color={theme.colors.tertiaryText} />
 			) : (
-				<View style={{ gap: 8 }}>
+				<View style={styles.list}>
 					{items.map((item) => {
-						const meta = STATUS_META[item.status as string] || STATUS_META.pending
-						const statusColor = theme.colors[meta.colorKey]
+						const status = STATUS_LABEL_KEYS[item.status as string] ? (item.status as string) : 'pending'
 						return (
-							<View
-								key={item.id}
-								style={[
-									styles.row,
-									{ backgroundColor: theme.colors.surface },
-									!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border },
-								]}
-							>
-								<FontAwesome6 name={meta.icon} size={16} color={statusColor} iconStyle="solid" />
-								<View style={{ flex: 1, marginLeft: 12 }}>
-									<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+							<QPCard key={item.id} style={styles.row}>
+								<View style={styles.grow}>
+									<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 										{maskPhone(item.phoneNumber)}
 									</Text>
-									<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>
+									<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: theme.spacing.xs }]}>
 										{item.createdAt ? timeAgo(item.createdAt) : ''}
 									</Text>
 								</View>
-								<View style={{ alignItems: 'flex-end' }}>
-									<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+								<View style={styles.aside}>
+									<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontVariant: ['tabular-nums'] }]}>
 										${item.amountCUP} CUP
 									</Text>
-									<Text style={[textStyles.caption, { color: statusColor, marginTop: 2 }]}>
-										{t(meta.labelKey)}
-									</Text>
+									<QPStatusBadge status={status} label={t(STATUS_LABEL_KEYS[status])} size="sm" />
 								</View>
-							</View>
+							</QPCard>
 						)
 					})}
 				</View>
@@ -109,14 +91,16 @@ const TopupHistory = ({ items = [], loading = false, theme, textStyles }: TopupH
 
 const styles = StyleSheet.create({
 	section: {
-		marginTop: 26,
+		marginTop: 24,
 	},
+	list: { gap: 8 },
 	row: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		padding: 14,
-		borderRadius: 12,
+		gap: 12,
 	},
+	grow: { flex: 1 },
+	aside: { alignItems: 'flex-end', gap: 4 },
 })
 
 export default TopupHistory

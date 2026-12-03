@@ -1,10 +1,10 @@
 import { Text, Pressable, StyleSheet } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../ui/particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { useTextStyles } from '../../theme/themeUtils'
 
-/** Iconos sólidos de los menús de mini-app; `star-outline` = la estrella sin rellenar. */
+/** Iconos de los menús de mini-app; `star-outline` = la estrella de «marcar como favorita». */
 export type MiniAppMenuIcon = 'share-nodes' | 'rotate-right' | 'arrow-up-right-from-square' | 'user-slash' | 'mobile-screen-button' | 'star' | 'star-outline' | 'xmark' | 'right-from-bracket'
 
 type MiniAppMenuRowProps = {
@@ -21,20 +21,20 @@ type MiniAppMenuRowProps = {
 const MiniAppMenuRow = ({ icon, label, onPress, danger = false, iconColor, testID }: MiniAppMenuRowProps) => {
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
-	const color = danger ? theme.colors.danger : theme.colors.primaryText
+	const color = danger ? theme.colors.dangerText : theme.colors.primaryText
 	return (
-		<Pressable onPress={onPress} style={styles.row} accessibilityRole="button" testID={testID}>
+		<Pressable onPress={onPress} style={[styles.row, { minHeight: theme.controlHeight.lg, gap: theme.spacing.smd }]} accessibilityRole="button" testID={testID}>
 			{icon === 'star-outline'
-				? <FontAwesome6 name="star" size={16} color={iconColor ?? color} iconStyle="regular" style={styles.icon} />
-				: <FontAwesome6 name={icon} size={16} color={iconColor ?? color} iconStyle="solid" style={styles.icon} />}
+				? <QPIcon name="star" size={16} color={iconColor ?? color} style={styles.icon} />
+				: <QPIcon name={icon} size={16} color={iconColor ?? color} style={styles.icon} />}
 			<Text style={[textStyles.h5, { color }]}>{label}</Text>
 		</Pressable>
 	)
 }
 
 const styles = StyleSheet.create({
-	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14 },
-	icon: { width: 28 },
+	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
+	icon: { width: 16 },
 })
 
 export default MiniAppMenuRow

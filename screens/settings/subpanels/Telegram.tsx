@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, tint, toneInk } from '../../../theme/themeUtils'
 
 // UI Particles
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPCard from '../../../ui/particles/QPCard'
+import QPNotice from '../../../ui/particles/QPNotice'
+import { QPBulletList } from '../../../ui/particles/QPList'
 import { toast } from 'sonner-native'
 
 // API
@@ -20,13 +23,7 @@ import useProfileRefresh from '../../../hooks/useProfileRefresh'
 import usePullRefresh from '../../../hooks/usePullRefresh'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-
-// Tipos
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
-
-/** Fila de beneficios: icono FA6 solid + copy ya resuelto. */
-type IconItem = { icon: FontAwesome6SolidIconName, text: string }
+import QPIcon from '../../../ui/particles/QPIcon'
 
 // Telegram Component
 const Telegram = () => {
@@ -141,24 +138,23 @@ const Telegram = () => {
                 </Text>
 
                 {/* Status icon */}
-                <View style={{ alignItems: 'center', paddingVertical: 30 }}>
+                <View style={{ alignItems: 'center', paddingVertical: theme.spacing.xl }}>
                     <View style={{
-                        width: 100,
-                        height: 100,
-                        borderRadius: 50,
+                        width: 64,
+                        height: 64,
+                        borderRadius: 32,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: telegram_id ? theme.colors.successFill + '20' : theme.colors.warning + '20',
+                        backgroundColor: tint(theme, telegram_id ? 'success' : 'warning'),
                     }}>
-                        <FontAwesome6
+                        <QPIcon
                             name="telegram"
-                            size={48}
-                            color={telegram_id ? theme.colors.successText : theme.colors.warning}
-                            iconStyle="brand"
+                            size={28}
+                            color={toneInk(theme, telegram_id ? 'success' : 'warning')}
                         />
                     </View>
                     {telegram_id && telegram && (
-                        <Text style={[textStyles.h2, { color: theme.colors.primaryText, marginTop: 16 }]}>
+                        <Text style={[textStyles.h3, { color: theme.colors.primaryText, marginTop: theme.spacing.md }]}>
                             @{telegram.replace('@', '')}
                         </Text>
                     )}
@@ -167,50 +163,27 @@ const Telegram = () => {
                 {telegram_id ? (
                     <>
                         {/* Benefits when connected */}
-                        <View style={containerStyles.card}>
-                            <Text style={[textStyles.h4, { marginBottom: 12 }]}>{t('settings.telegram.linked.title')}</Text>
-                            {([
-                                { icon: 'arrow-right-arrow-left', text: t('settings.telegram.linked.item1') },
-                                { icon: 'shield-halved', text: t('settings.telegram.linked.item2') },
-                                { icon: 'handshake', text: t('settings.telegram.linked.item3') },
-                            ] as IconItem[]).map((item, index) => (
-                                <View key={item.text} style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: index < 2 ? 10 : 0 }}>
-                                    <FontAwesome6 name={item.icon} size={14} color={theme.colors.successText} iconStyle="solid" />
-                                    <Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-                                        {item.text}
-                                    </Text>
-                                </View>
-                            ))}
-                        </View>
+                        <QPCard title={t('settings.telegram.linked.title')}>
+                            <QPBulletList items={[
+                                { icon: 'arrow-right-arrow-left', title: t('settings.telegram.linked.item1') },
+                                { icon: 'shield-halved', title: t('settings.telegram.linked.item2') },
+                                { icon: 'handshake', title: t('settings.telegram.linked.item3') },
+                            ]} />
+                        </QPCard>
                     </>
                 ) : (
                     <>
                         {/* Benefits when not connected */}
-                        <View style={containerStyles.card}>
-                            <Text style={[textStyles.h4, { marginBottom: 12 }]}>{t('settings.telegram.unlinked.title')}</Text>
-                            {([
-                                { icon: 'bolt', text: t('settings.telegram.unlinked.item1') },
-                                { icon: 'bell', text: t('settings.telegram.unlinked.item2') },
-                                { icon: 'handshake', text: t('settings.telegram.unlinked.item3') },
-                            ] as IconItem[]).map((item, index) => (
-                                <View key={item.text} style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: index < 2 ? 10 : 0 }}>
-                                    <FontAwesome6 name={item.icon} size={14} color={theme.colors.primary} iconStyle="solid" />
-                                    <Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-                                        {item.text}
-                                    </Text>
-                                </View>
-                            ))}
-                        </View>
+                        <QPCard title={t('settings.telegram.unlinked.title')}>
+                            <QPBulletList tone="primary" items={[
+                                { icon: 'bolt', title: t('settings.telegram.unlinked.item1') },
+                                { icon: 'bell', title: t('settings.telegram.unlinked.item2') },
+                                { icon: 'handshake', title: t('settings.telegram.unlinked.item3') },
+                            ]} />
+                        </QPCard>
 
                         {/* How it works */}
-                        <View style={[containerStyles.card, { marginTop: 10 }]}>
-                            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
-                                <FontAwesome6 name="circle-info" size={16} color={theme.colors.primary} iconStyle="solid" />
-                                <Text style={[textStyles.body, { color: theme.colors.secondaryText, marginLeft: 12, flex: 1 }]}>
-                                    {t('settings.telegram.unlinked.info')}
-                                </Text>
-                            </View>
-                        </View>
+                        <QPNotice tone="info" style={{ marginTop: theme.spacing.smd }}>{t('settings.telegram.unlinked.info')}</QPNotice>
                     </>
                 )}
 
@@ -223,8 +196,7 @@ const Telegram = () => {
                         onPress={handleRemoveTelegram}
                         loading={isLoading}
                         disabled={isLoading}
-                        style={{ backgroundColor: theme.colors.danger }}
-                        textStyle={{ color: theme.colors.almostWhite }}
+                        variant="dangerOutline"
                     />
                 ) : (
                     <QPButton
@@ -232,7 +204,6 @@ const Telegram = () => {
                         onPress={handleVerifyTelegram}
                         loading={isLoading}
                         disabled={isLoading}
-                        textStyle={{ color: theme.colors.buttonText }}
                     />
                 )}
             </View>

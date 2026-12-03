@@ -2,13 +2,12 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import { useNavigation } from '@react-navigation/native'
 import type { NavigationProp } from '@react-navigation/native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import type { Theme } from '../../../theme/ThemeContext'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -25,8 +24,10 @@ import { useSettings } from '../../../settings/SettingsContext'
 import { useAuth } from '../../../auth/AuthContext'
 
 // UI
+import QPCard from '../../../ui/particles/QPCard'
+import QPCtaCard from '../../../ui/particles/QPCtaCard'
 import QPPressable from '../../../ui/particles/QPPressable'
-import QPSkeleton from '../../../ui/particles/QPSkeleton'
+import QPSkeletonList from '../../../ui/particles/QPSkeletonList'
 import WalletCard from './WalletCard'
 import WalletBalanceCard from './components/WalletBalanceCard'
 import type { WalletAction } from './components/WalletBalanceCard'
@@ -42,20 +43,6 @@ import type { MainTabParamList, RootStackParamList } from '../../../types/naviga
 type Nav = NavigationProp<RootStackParamList & MainTabParamList>
 
 const SKELETON_ROWS = 4
-
-const AssetSkeleton = ({ theme }: { theme: Theme }) => (
-	<View style={[styles.skeletonRow, { borderBottomColor: theme.colors.border + '60' }]}>
-		<QPSkeleton width={40} height={40} borderRadius={20} />
-		<View style={styles.skeletonText}>
-			<QPSkeleton width={90} height={14} />
-			<QPSkeleton width={60} height={12} />
-		</View>
-		<View style={styles.skeletonAmounts}>
-			<QPSkeleton width={70} height={14} />
-			<QPSkeleton width={50} height={12} />
-		</View>
-	</View>
-)
 
 /**
  * Home de la wallet self-custody en el tab Crypto (patrón Trust/SafePal):
@@ -161,39 +148,30 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 
 			{/* Ganar: justo bajo la botonera, a la vista sin bajar hasta el final de la lista */}
 			{showEarn && (
-				<QPPressable
-					onPress={() => navigation.navigate(ROUTES.WALLET_EARN)}
+				<QPCtaCard
+					icon="seedling"
+					tone="success"
 					testID="wallet-home-earn"
-					style={[styles.earnCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}
-					accessibilityRole="button"
-				>
-					<View style={[styles.earnIcon, { backgroundColor: theme.colors.successText + '18' }]}>
-						<FontAwesome6 name="seedling" size={16} color={theme.colors.successText} iconStyle="solid" />
-					</View>
-					<View style={styles.earnInfo}>
-						<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md }}>{t('crypto.staking.hub.homeCardTitle')}</Text>
-						<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }} numberOfLines={1}>
-							{stakedTotal > 0 && showBalance
-								? t('crypto.staking.hub.homeCardStaked', { amount: formatUsd(stakedTotal) })
-								: t('crypto.staking.hub.homeCardSubtitle')}
-						</Text>
-					</View>
-					<FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
-				</QPPressable>
+					title={t('crypto.staking.hub.homeCardTitle')}
+					body={stakedTotal > 0 && showBalance
+						? t('crypto.staking.hub.homeCardStaked', { amount: formatUsd(stakedTotal) })
+						: t('crypto.staking.hub.homeCardSubtitle')}
+					onPress={() => navigation.navigate(ROUTES.WALLET_EARN)}
+				/>
 			)}
 
 			{!isBackedUp && <WalletCard />}
 
 			{/* Aviso fuera del héroe: el bloque saldo + botonera mide lo mismo que en el Home */}
 			{!!notice && (
-				<Text style={[styles.notice, { color: theme.colors.warning, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }]}>
+				<Text style={[styles.notice, { color: theme.colors.warningText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }]}>
 					{notice}
 				</Text>
 			)}
 
-			<View style={[styles.assetsCard, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
+			<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
 				{isLoading
-					? Array.from({ length: SKELETON_ROWS }, (_, i) => <AssetSkeleton key={i} theme={theme} />)
+					? <QPSkeletonList rows={SKELETON_ROWS} style={styles.skeleton} />
 					: visible.map((asset, index) => {
 						const stock = asset.stock && asset.contract ? stockShares(asset.contract, asset.rawAmount) : null
 						return (
@@ -210,22 +188,22 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 						)
 					})}
 
-				<View style={[styles.footerRow, { borderTopColor: theme.colors.border + '60' }]}>
+				<View style={[styles.footerRow, { borderTopColor: theme.colors.line }]}>
 					<QPPressable onPress={() => navigation.navigate(ROUTES.WALLET_MANAGE_ASSETS)} testID="wallet-home-manage" style={styles.manage} accessibilityRole="button">
-						<FontAwesome6 name="sliders" size={13} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
+						<QPIcon name="sliders" size={14} color={theme.colors.primaryInk} />
+						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
 							{t('crypto.wallet.home.manageAssets')}
 						</Text>
 					</QPPressable>
-					<View style={[styles.footerDivider, { backgroundColor: theme.colors.border + '60' }]} />
+					<View style={[styles.footerDivider, { backgroundColor: theme.colors.line }]} />
 					<QPPressable onPress={openSecurity} testID="wallet-home-security" style={styles.manage} accessibilityRole="button">
-						<FontAwesome6 name="shield-halved" size={13} color={theme.colors.primary} iconStyle="solid" />
-						<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
+						<QPIcon name="shield-halved" size={14} color={theme.colors.primaryInk} />
+						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
 							{t('crypto.wallet.home.security')}
 						</Text>
 					</QPPressable>
 				</View>
-			</View>
+			</QPCard>
 
 		</View>
 	)
@@ -234,16 +212,10 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 const styles = StyleSheet.create({
 	container: { gap: 12 },
 	notice: { textAlign: 'center', paddingHorizontal: 20 },
-	assetsCard: { borderRadius: 14, paddingHorizontal: 12, paddingTop: 2 },
 	footerRow: { flexDirection: 'row', alignItems: 'stretch', borderTopWidth: StyleSheet.hairlineWidth },
-	footerDivider: { width: StyleSheet.hairlineWidth, marginVertical: 10 },
-	manage: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14 },
-	skeletonRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-	skeletonText: { flex: 1, gap: 6 },
-	skeletonAmounts: { alignItems: 'flex-end', gap: 6 },
-	earnCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, padding: 14 },
-	earnIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-	earnInfo: { flex: 1, minWidth: 0, gap: 2 },
+	footerDivider: { width: StyleSheet.hairlineWidth, marginVertical: 12 },
+	manage: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16 },
+	skeleton: { paddingVertical: 12 },
 })
 
 export default WalletHome

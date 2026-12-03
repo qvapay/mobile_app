@@ -6,7 +6,7 @@ import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import { scheduleOnRN } from "react-native-worklets"
 import { SHEET_ENTERING, SHEET_MAX_RATIO } from '../../ui/sheetConfig'
 import { shouldDismissSheet } from '../../ui/sheetDrag'
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 import type { EdgeInsets } from "react-native-safe-area-context"
 
@@ -139,12 +139,12 @@ const P2PChatSheet = ({ visible, onClose, insets, theme, textStyles, containerSt
 						<GestureDetector gesture={dragPan}>
 							<View>
 								{/* Grabber */}
-								<View style={[styles.grabber, { backgroundColor: theme.colors.border }]} />
+								<View style={[styles.grabber, { backgroundColor: theme.colors.lineStrong, borderRadius: theme.borderRadius.full }]} />
 
 								{/* Header: contraparte + cerrar. Separación por AIRE, no por línea —
 								    la hairline solo existe en light (regla de la casa: nada de bordes
 								    sutiles sobre surface en dark) */}
-								<View style={[styles.header, !theme.isDark && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border }]}>
+								<View style={[styles.header, !theme.isDark && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.line }]}>
 									<P2PPeerRow
 										targetUser={chatPanelProps.counterparty}
 										wrapStyle={styles.headerPeer}
@@ -157,11 +157,11 @@ const P2PChatSheet = ({ visible, onClose, insets, theme, textStyles, containerSt
 									/>
 									{onMoreCounterparty ? (
 										<Pressable onPress={onMoreCounterparty} hitSlop={8} style={styles.closeButton} accessibilityRole="button" testID="chat-more">
-											<FontAwesome6 name="ellipsis" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
+											<QPIcon name="ellipsis" size={20} color={theme.colors.secondaryText} />
 										</Pressable>
 									) : null}
 									<Pressable onPress={onClose} hitSlop={8} style={styles.closeButton}>
-										<FontAwesome6 name="xmark" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
+										<QPIcon name="xmark" size={20} color={theme.colors.secondaryText} />
 									</Pressable>
 								</View>
 							</View>
@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
 	},
 	sheet: {
 		flex: 1,
-		borderTopLeftRadius: 20,
-		borderTopRightRadius: 20,
+		borderTopLeftRadius: 16,
+		borderTopRightRadius: 16,
 		borderCurve: 'continuous',
 		overflow: 'hidden',
 	},
@@ -210,23 +210,22 @@ const styles = StyleSheet.create({
 	grabber: {
 		width: 40,
 		height: 4,
-		borderRadius: 2,
 		alignSelf: 'center',
 		marginTop: 8,
-		marginBottom: 6,
+		marginBottom: 4,
 	},
 	header: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		paddingHorizontal: 12,
-		paddingVertical: 10,
+		paddingVertical: 8,
 	},
 	headerPeer: {
 		flex: 1,
 	},
 	closeButton: {
-		padding: 5,
-		marginLeft: 6,
+		padding: 4,
+		marginLeft: 8,
 	},
 	// El sheet ya pone el chrome (fondo surface, radios): el panel va plano
 	flatPanel: {
@@ -234,8 +233,6 @@ const styles = StyleSheet.create({
 		borderRadius: 0,
 		borderWidth: 0,
 		backgroundColor: 'transparent',
-		shadowOpacity: 0,
-		elevation: 0,
 	},
 })
 

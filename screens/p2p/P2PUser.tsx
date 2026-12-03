@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 // Theme
 import { useTheme } from "../../theme/ThemeContext"
-import { createTextStyles, createContainerStyles } from "../../theme/themeUtils"
+import { createTextStyles, createContainerStyles, hexToRgba, rowDivider, surfaceCard, tint, toneInk } from "../../theme/themeUtils"
 
 // API
 import usePeerProfile from "./usePeerProfile"
@@ -19,11 +19,17 @@ import P2PUserModerationSheet from "./P2PUserModerationSheet"
 // UI
 import QPAvatar from "../../ui/particles/QPAvatar"
 import QPCoin from "../../ui/particles/QPCoin"
+import QPBadge from "../../ui/particles/QPBadge"
+import QPCard from "../../ui/particles/QPCard"
+import QPEmptyState from "../../ui/particles/QPEmptyState"
+import QPIconButton from "../../ui/particles/QPIconButton"
+import QPNotice from "../../ui/particles/QPNotice"
+import QPSegmented from "../../ui/particles/QPSegmented"
 import P2POfferItem from "../../ui/P2POfferItem"
 import { createHiddenRefreshControl } from "../../ui/QPRefreshIndicator"
 
 // Icons
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6"
+import QPIcon from '../../ui/particles/QPIcon'
 
 // Routes
 import { ROUTES } from "../../routes"
@@ -39,11 +45,11 @@ import { getDateLocale } from "../../i18n"
 import type { ReactElement } from "react"
 import type { RefreshControlProps } from "react-native"
 import type { EdgeInsets } from "react-native-safe-area-context"
-import type { FontAwesome6SolidIconName } from "@react-native-vector-icons/fontawesome6"
+import type { IconName } from '../../ui/icons/map'
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import type { RootStackParamList } from "../../types/navigation"
 import type { Theme } from "../../theme/ThemeContext"
-import type { TextStyles } from "../../theme/themeUtils"
+import type { TextStyles, Tone } from "../../theme/themeUtils"
 import type { P2POffer as P2POfferModel, P2PUser as P2PUserModel } from "../../types/domain"
 import type { PeerDomain, PeerRanking, PeerRatings, PeerStats, PeerTopCoin } from "./p2pQueries"
 
@@ -169,14 +175,12 @@ const P2PUser = ({ navigation, route }: NativeStackScreenProps<RootStackParamLis
 		return (
 			<View style={[containerStyles.subContainer, { justifyContent: "center", alignItems: "center" }]}>
 				<FloatingTopBar insets={insets} theme={theme} onBack={() => navigation.goBack()} />
-				<FontAwesome6 name="circle-exclamation" size={40} color={theme.colors.danger} iconStyle="solid" />
-				<Text style={[textStyles.h4, { color: theme.colors.primaryText, marginTop: 12 }]}>{t('p2p.user.notAvailable')}</Text>
-				{failure ? <Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 4, textAlign: "center" }]}>{failure}</Text> : null}
-				{retry ? (
-					<Pressable onPress={retry} style={{ marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 14, borderCurve: 'continuous', backgroundColor: theme.colors.primary }}>
-						<Text style={[textStyles.h6, { color: theme.colors.almostWhite }]}>{t('common.actions.retry')}</Text>
-					</Pressable>
-				) : null}
+				<QPEmptyState
+					icon="circle-exclamation"
+					title={t('p2p.user.notAvailable')}
+					body={failure || undefined}
+					onRetry={retry ?? undefined}
+				/>
 			</View>
 		)
 	}
@@ -193,7 +197,7 @@ const P2PUser = ({ navigation, route }: NativeStackScreenProps<RootStackParamLis
 	return (
 		<View style={containerStyles.container}>
 			<ScrollView
-				contentContainerStyle={{ paddingBottom: 32 }}
+				contentContainerStyle={{ paddingBottom: theme.spacing.xl }}
 				refreshControl={createHiddenRefreshControl(refreshing, onRefresh) as ReactElement<RefreshControlProps>}
 				showsVerticalScrollIndicator={false}
 				contentInsetAdjustmentBehavior="never"
@@ -227,17 +231,20 @@ const P2PUser = ({ navigation, route }: NativeStackScreenProps<RootStackParamLis
 				{/* Bloqueo en cualquier sentido: el servidor ya oculta las ofertas del uno al otro;
 				    aquí se dice por qué y, si fui yo, se puede deshacer */}
 				{(moderation.blocked || moderation.blockedBy) && (
-					<View style={[styles.blockBanner, { backgroundColor: theme.colors.danger + "1A" }]} testID="block-banner">
-						<FontAwesome6 name="user-slash" size={14} color={theme.colors.danger} iconStyle="solid" />
-						<Text style={[textStyles.h7, { color: theme.colors.danger, flex: 1 }]}>
-							{moderation.blocked ? t('p2p.moderation.blockedBanner') : t('p2p.moderation.blockedByBanner')}
-						</Text>
-						{moderation.blocked && (
+					<QPNotice
+						tone="danger"
+						size="sm"
+						icon="user-slash"
+						style={styles.blockBanner}
+						testID="block-banner"
+						action={moderation.blocked ? (
 							<Pressable onPress={() => moderation.open("unblock")} hitSlop={8} accessibilityRole="button">
-								<Text style={[textStyles.h7, { color: theme.colors.danger, fontFamily: "Rubik-Medium" }]}>{t('p2p.moderation.unblockShort')}</Text>
+								<Text style={[textStyles.h7, { color: theme.colors.dangerText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('p2p.moderation.unblockShort')}</Text>
 							</Pressable>
-						)}
-					</View>
+						) : undefined}
+					>
+						{moderation.blocked ? t('p2p.moderation.blockedBanner') : t('p2p.moderation.blockedByBanner')}
+					</QPNotice>
 				)}
 
 				<PeerStatCards
@@ -249,33 +256,22 @@ const P2PUser = ({ navigation, route }: NativeStackScreenProps<RootStackParamLis
 				/>
 
 				{/* Tabs */}
-				<View style={[styles.tabsRow, { borderBottomColor: theme.colors.border }]}>
-					{TABS.map((tab) => {
-						const count = tab.id === "offers" ? offersCount : tab.id === "reviews" ? reviewsCount : null
-						const isActive = activeTab === tab.id
-						return (
-							<Pressable key={tab.id} onPress={() => setActiveTab(tab.id)} style={[styles.tabButton, isActive && { borderBottomColor: theme.colors.primary }]}>
-								{/* Keep fontFamily stable across states — changing weight reflows the
-								    label width and looks like the text shrinks when switching tabs. */}
-								<Text style={[textStyles.h6, { color: isActive ? theme.colors.primary : theme.colors.secondaryText }]}>
-									{t(`p2p.user.tabs.${tab.id}`)}
-								</Text>
-								{count !== null ? (
-									<View style={[styles.tabCount, { backgroundColor: isActive ? theme.colors.primary + "22" : theme.colors.elevation }]}>
-										<Text style={[textStyles.h7, { color: isActive ? theme.colors.primary : theme.colors.secondaryText }]}>{count}</Text>
-									</View>
-								) : null}
-							</Pressable>
-						)
-					})}
-				</View>
+				<QPSegmented
+					variant="underline"
+					style={styles.tabsRow}
+					value={activeTab}
+					onChange={setActiveTab}
+					options={TABS.map(tab => ({
+						value: tab.id,
+						label: t(`p2p.user.tabs.${tab.id}`),
+						badge: tab.id === "offers" ? offersCount : tab.id === "reviews" ? reviewsCount : undefined,
+					}))}
+				/>
 
 				{/* Tab content */}
-				<View style={{ paddingHorizontal: 12, marginTop: 12 }}>
+				<View style={{ paddingHorizontal: 16, marginTop: 16 }}>
 					{activeTab === "offers" && (
 						<OffersTab
-							theme={theme}
-							textStyles={textStyles}
 							offers={activeOffers}
 							navigation={navigation}
 							username={user?.username}
@@ -343,14 +339,14 @@ const P2PUser = ({ navigation, route }: NativeStackScreenProps<RootStackParamLis
  */
 const NAME_BADGES = [
 	{ key: 'kyc', field: 'kyc', icon: 'circle-check', size: 16, tone: 'primary' },
-	{ key: 'gold', field: 'golden_check', icon: 'crown', size: 14, tone: 'gold' },
-	{ key: 'vip', field: 'vip', icon: 'gem', size: 14, tone: 'primary' },
+	{ key: 'gold', field: 'golden_check', icon: 'crown', size: 16, tone: 'gold' },
+	{ key: 'vip', field: 'vip', icon: 'gem', size: 16, tone: 'primary' },
 ] as const
 
 const PeerNameBadges = ({ theme, user }: { theme: Theme, user?: PeerUser }) => (
 	<>
 		{NAME_BADGES.filter(badge => user?.[badge.field]).map(badge => (
-			<FontAwesome6 key={badge.key} name={badge.icon} size={badge.size} color={theme.colors[badge.tone]} iconStyle="solid" />
+			<QPIcon key={badge.key} name={badge.icon} size={badge.size} color={badge.tone === 'gold' ? theme.colors.gold : theme.colors.primaryInk} />
 		))}
 	</>
 )
@@ -361,34 +357,38 @@ const PeerNameBadges = ({ theme, user }: { theme: Theme, user?: PeerUser }) => (
  */
 const VERIF_CHIPS = [
 	{ key: 'phone', field: 'phone_verified', icon: 'phone', labelKey: 'p2p.user.chips.phone' },
-	{ key: 'telegram', field: 'telegram_verified', icon: 'telegram', brand: true, label: 'Telegram' },
-	{ key: 'twitter', field: 'twitter', icon: 'x-twitter', brand: true, label: 'X' },
+	{ key: 'telegram', field: 'telegram_verified', icon: 'telegram', label: 'Telegram' },
+	{ key: 'twitter', field: 'twitter', icon: 'x-twitter', label: 'X' },
 ] as const
 
-const PeerVerifChips = ({ theme, user }: { theme: Theme, user?: PeerUser }) => {
+const PeerVerifChips = ({ user }: { user?: PeerUser }) => {
 
 	const { t } = useTranslation()
 
 	return (
 		<View style={styles.verifRow}>
 			{VERIF_CHIPS.filter(chip => user?.[chip.field]).map(chip => (
-				<VerifChip key={chip.key} theme={theme} icon={chip.icon} brand={'brand' in chip} label={'labelKey' in chip ? t(chip.labelKey) : chip.label} />
+				<QPBadge key={chip.key} pill size="sm" icon={chip.icon} label={'labelKey' in chip ? t(chip.labelKey) : chip.label} />
 			))}
 		</View>
 	)
 }
 
-/** Enlaces sociales del dominio verificado; sin ninguno, la fila no se pinta. */
+/**
+ * Enlaces sociales del dominio verificado; sin ninguno, la fila no se pinta. Las marcas no
+ * se traducen: solo «Sitio web» lleva clave.
+ */
 const SOCIAL_LINKS = [
-	{ key: 'website', field: 'website', icon: 'globe', href: (handle: string) => handle },
-	{ key: 'twitter', field: 'twitter', icon: 'x-twitter', brand: true, href: (handle: string) => `https://x.com/${handle}` },
-	{ key: 'instagram', field: 'instagram', icon: 'instagram', brand: true, href: (handle: string) => `https://instagram.com/${handle}` },
-	{ key: 'telegram', field: 'telegram', icon: 'telegram', brand: true, href: (handle: string) => `https://t.me/${handle}` },
-	{ key: 'whatsapp', field: 'whatsapp', icon: 'whatsapp', brand: true, href: (handle: string) => `https://wa.me/${handle}` },
+	{ key: 'website', field: 'website', icon: 'globe', labelKey: 'p2p.user.social.website', href: (handle: string) => handle },
+	{ key: 'twitter', field: 'twitter', icon: 'x-twitter', label: 'X', href: (handle: string) => `https://x.com/${handle}` },
+	{ key: 'instagram', field: 'instagram', icon: 'instagram', label: 'Instagram', href: (handle: string) => `https://instagram.com/${handle}` },
+	{ key: 'telegram', field: 'telegram', icon: 'telegram', label: 'Telegram', href: (handle: string) => `https://t.me/${handle}` },
+	{ key: 'whatsapp', field: 'whatsapp', icon: 'whatsapp', label: 'WhatsApp', href: (handle: string) => `https://wa.me/${handle}` },
 ] as const
 
-const PeerSocialLinks = ({ theme, domain }: { theme: Theme, domain?: PeerDomain | null }) => {
+const PeerSocialLinks = ({ domain }: { domain?: PeerDomain | null }) => {
 
+	const { t } = useTranslation()
 	const links = SOCIAL_LINKS.flatMap(link => {
 		const handle = domain?.[link.field]
 		return handle ? [{ ...link, url: link.href(handle) }] : []
@@ -397,7 +397,18 @@ const PeerSocialLinks = ({ theme, domain }: { theme: Theme, domain?: PeerDomain 
 
 	return (
 		<View style={styles.socialRow}>
-			{links.map(link => <SocialBtn key={link.key} theme={theme} icon={link.icon} brand={'brand' in link} url={link.url} />)}
+			{links.map(link => (
+				<QPIconButton
+					key={link.key}
+					icon={link.icon}
+					label={'labelKey' in link ? t(link.labelKey) : link.label}
+					variant="outline"
+					tone="neutral"
+					size={32}
+					round
+					onPress={() => Linking.openURL(link.url).catch(() => { })}
+				/>
+			))}
 		</View>
 	)
 }
@@ -412,14 +423,14 @@ const PeerIdentity = ({ theme, textStyles, user, stats, domain }: { theme: Theme
 	const { t } = useTranslation()
 
 	return (
-		<View style={{ alignItems: "center", paddingHorizontal: 16, marginTop: 54 }}>
-			<View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
-				<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: "700" }]}>{displayName(user)}</Text>
+		<View style={styles.identity}>
+			<View style={styles.nameRow}>
+				<Text style={[textStyles.h3, { color: theme.colors.primaryText }]}>{displayName(user)}</Text>
 				<PeerNameBadges theme={theme} user={user} />
 			</View>
 			<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 2 }]}>@{user?.username}</Text>
 
-			<PeerVerifChips theme={theme} user={user} />
+			<PeerVerifChips user={user} />
 
 			{user?.bio ? (
 				<Text style={[textStyles.body, { color: theme.colors.primaryText, textAlign: "center", marginTop: 12, paddingHorizontal: 8 }]}>
@@ -429,12 +440,12 @@ const PeerIdentity = ({ theme, textStyles, user, stats, domain }: { theme: Theme
 
 			{/* Inline stats row */}
 			<View style={styles.inlineStatsRow}>
-				<InlineStat theme={theme} icon="star" color={theme.colors.warning} value={Number(stats.averageRating || 0).toFixed(2)} label={t('p2p.user.inline.rating')} />
-				<InlineStat theme={theme} icon="handshake" color={theme.colors.primary} value={stats.completedP2P || 0} label={t('p2p.user.inline.ops')} />
-				<InlineStat theme={theme} icon="calendar" color={theme.colors.secondaryText} value={formatJoinDate(user?.createdAt as string | undefined)} label={t('p2p.user.inline.since')} />
+				<InlineStat theme={theme} textStyles={textStyles} icon="star-solid" color={theme.colors.warning} value={Number(stats.averageRating || 0).toFixed(2)} label={t('p2p.user.inline.rating')} />
+				<InlineStat theme={theme} textStyles={textStyles} icon="handshake" color={theme.colors.primaryInk} value={stats.completedP2P || 0} label={t('p2p.user.inline.ops')} />
+				<InlineStat theme={theme} textStyles={textStyles} icon="calendar" color={theme.colors.secondaryText} value={formatJoinDate(user?.createdAt as string | undefined)} label={t('p2p.user.inline.since')} />
 			</View>
 
-			<PeerSocialLinks theme={theme} domain={domain} />
+			<PeerSocialLinks domain={domain} />
 		</View>
 	)
 }
@@ -445,114 +456,109 @@ const PeerStatCards = ({ theme, textStyles, stats, viewerGold, onPressUnlock }: 
 	const { t } = useTranslation()
 
 	return (
-		<View style={styles.cardsGrid}>
-		<StatCard
-			theme={theme}
-			textStyles={textStyles}
-			label={t('p2p.user.cards.operations')}
-			value={Number(stats.completedP2P || 0).toLocaleString(getDateLocale())}
-			icon="arrows-rotate"
-			color={theme.colors.primary}
-		/>
-		<GoldGateCard
-			theme={theme}
-			textStyles={textStyles}
-			unlocked={viewerGold}
-			label={t('p2p.user.cards.volume')}
-			message={t('p2p.user.cards.goldOnly')}
-			sublabel={t('p2p.user.cards.unlockMetrics')}
-			onPressLocked={onPressUnlock}
-			unlockedCard={(
-				<StatCard
-					theme={theme}
-					textStyles={textStyles}
-					label={t('p2p.user.cards.volume')}
-					value={formatUSD(stats.totalVolume)}
-					sublabel={(stats.volume30d as number) > 0 ? t('p2p.user.cards.volume30d', { amount: formatUSD(stats.volume30d) }) : null}
-					icon="wallet"
-					color={theme.colors.gold}
-				/>
-			)}
-		/>
-		<StatCard
-			theme={theme}
-			textStyles={textStyles}
-			label={t('p2p.user.cards.completionRate')}
-			value={`${stats.completionRate || 0}%`}
-			sublabel={(stats.total as number) > 0 ? `${stats.completed}/${stats.total}` : t('p2p.user.cards.noOps')}
-			icon="circle-check"
-			color={theme.colors.successText}
-		/>
-		<StatCard
-			theme={theme}
-			textStyles={textStyles}
-			label={t('p2p.user.cards.ratings')}
-			value={Number(stats.ratersCount || 0).toLocaleString(getDateLocale())}
-			sublabel={(stats.averageRating as number) > 0 ? `★ ${stats.averageRating}` : t('p2p.user.cards.noData')}
-			icon="star"
-			color={theme.colors.warning}
-		/>
-	</View>
+		<View style={[styles.cardsGrid, styles.cardsGridPage]}>
+			<StatCard
+				theme={theme}
+				textStyles={textStyles}
+				label={t('p2p.user.cards.operations')}
+				value={Number(stats.completedP2P || 0).toLocaleString(getDateLocale())}
+				icon="arrows-rotate"
+				tone="primary"
+			/>
+			<GoldGateCard
+				theme={theme}
+				textStyles={textStyles}
+				unlocked={viewerGold}
+				label={t('p2p.user.cards.volume')}
+				message={t('p2p.user.cards.goldOnly')}
+				sublabel={t('p2p.user.cards.unlockMetrics')}
+				onPressLocked={onPressUnlock}
+				unlockedCard={(
+					<StatCard
+						theme={theme}
+						textStyles={textStyles}
+						label={t('p2p.user.cards.volume')}
+						value={formatUSD(stats.totalVolume)}
+						sublabel={(stats.volume30d as number) > 0 ? t('p2p.user.cards.volume30d', { amount: formatUSD(stats.volume30d) }) : null}
+						icon="wallet"
+						tone="gold"
+					/>
+				)}
+			/>
+			<StatCard
+				theme={theme}
+				textStyles={textStyles}
+				label={t('p2p.user.cards.completionRate')}
+				value={`${stats.completionRate || 0}%`}
+				sublabel={(stats.total as number) > 0 ? `${stats.completed}/${stats.total}` : t('p2p.user.cards.noOps')}
+				icon="circle-check"
+				tone="success"
+			/>
+			<StatCard
+				theme={theme}
+				textStyles={textStyles}
+				label={t('p2p.user.cards.ratings')}
+				value={Number(stats.ratersCount || 0).toLocaleString(getDateLocale())}
+				sublabel={(stats.averageRating as number) > 0 ? String(stats.averageRating) : t('p2p.user.cards.noData')}
+				sublabelIcon={(stats.averageRating as number) > 0 ? "star-solid" : undefined}
+				icon="star"
+				tone="warning"
+			/>
+		</View>
 	)
 }
 
 
-// Floating back + share + ⋯ (reportar · bloquear) buttons overlaid on the cover (Scan-style top controls)
-const FloatingTopBar = ({ insets, theme: _theme, onBack, onShare, onMore, moreLabel }: { insets: EdgeInsets, theme: Theme, onBack: () => void, onShare?: () => void, onMore?: () => void, moreLabel?: string }) => supportsLiquidGlass ? null : (
-	<View style={[styles.floatingTopBar, { top: insets.top + 6 }]} pointerEvents="box-none">
-		<Pressable onPress={onBack} style={styles.floatingBtn} hitSlop={10}>
-			<FontAwesome6 name="arrow-left" size={18} color="white" iconStyle="solid" />
-		</Pressable>
-		<View style={styles.floatingRight}>
-			{onShare ? (
-				<Pressable onPress={onShare} style={styles.floatingBtn} hitSlop={10}>
-					<FontAwesome6 name="share-nodes" size={18} color="white" iconStyle="solid" />
-				</Pressable>
-			) : null}
-			{onMore ? (
-				<Pressable onPress={onMore} style={styles.floatingBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={moreLabel} testID="profile-more">
-					<FontAwesome6 name="ellipsis" size={18} color="white" iconStyle="solid" />
-				</Pressable>
-			) : null}
-		</View>
-	</View>
-)
-
-const VerifChip = ({ theme, icon, brand, label }: { theme: Theme, icon: string, brand?: boolean, label: string }) => (
-	<View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 12, backgroundColor: theme.colors.surface, borderWidth: 0.5, borderColor: theme.colors.border }}>
-		{/* `icon` alterna glifos sólidos y de marca: fuera de ambos unions */}
-		<FontAwesome6 name={icon as FontAwesome6SolidIconName} size={10} color={theme.colors.secondaryText} iconStyle={(brand ? "brand" : "solid") as "solid"} />
-		<Text style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.secondaryText, fontFamily: "Rubik-Medium" }}>{label}</Text>
-	</View>
-)
-
-const InlineStat = ({ theme, icon, color, value, label }: { theme: Theme, icon: FontAwesome6SolidIconName, color: string, value: number | string, label: string }) => (
-	<View style={{ flex: 1, alignItems: "center" }}>
-		<View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-			<FontAwesome6 name={icon} size={12} color={color} iconStyle="solid" />
-			<Text style={{ fontSize: theme.typography.fontSize.sm, fontFamily: "Rubik-Bold", color: theme.colors.primaryText }}>{String(value)}</Text>
-		</View>
-		<Text style={{ fontSize: theme.typography.fontSize.xxs, color: theme.colors.secondaryText, marginTop: 2, textTransform: "uppercase", letterSpacing: 0.5 }}>{label}</Text>
-	</View>
-)
-
-const SocialBtn = ({ theme, icon, brand, url }: { theme: Theme, icon: string, brand?: boolean, url: string }) => (
-	<Pressable onPress={() => Linking.openURL(url).catch(() => { })} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: theme.colors.surface, borderWidth: 0.5, borderColor: theme.colors.border, alignItems: "center", justifyContent: "center" }} >
-		<FontAwesome6 name={icon as FontAwesome6SolidIconName} size={14} color={theme.colors.primaryText} iconStyle={(brand ? "brand" : "solid") as "solid"} />
-	</Pressable>
-)
-
-const StatCard = ({ theme, textStyles, label, value, sublabel, icon, color }: { theme: Theme, textStyles: TextStyles, label: string, value: number | string, sublabel?: string | null, icon: FontAwesome6SolidIconName, color?: string }) => (
-	<View style={[styles.statCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-		<View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-			<Text style={{ fontSize: theme.typography.fontSize.xxs, color: theme.colors.secondaryText, textTransform: "uppercase", letterSpacing: 0.5, fontFamily: "Rubik-Medium" }}>{label}</Text>
-			<View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: (color || theme.colors.primary) + "22", alignItems: "center", justifyContent: "center" }}>
-				<FontAwesome6 name={icon} size={12} color={color || theme.colors.primary} iconStyle="solid" />
+// Floating back + share + ⋯ (reportar · bloquear) buttons overlaid on the cover (Scan-style top controls).
+// El velo negro de cada botón es funcional: la portada puede ser de cualquier color
+const FloatingTopBar = ({ insets, theme: _theme, onBack, onShare, onMore, moreLabel }: { insets: EdgeInsets, theme: Theme, onBack: () => void, onShare?: () => void, onMore?: () => void, moreLabel?: string }) => {
+	const { t } = useTranslation()
+	if (supportsLiquidGlass) return null
+	return (
+		<View style={[styles.floatingTopBar, { top: insets.top + 6 }]} pointerEvents="box-none">
+			<QPIconButton icon="arrow-left" label={t('common.actions.back')} onPress={onBack} color="white" style={styles.floatingBtn} />
+			<View style={styles.floatingRight}>
+				{onShare ? (
+					<QPIconButton icon="share-nodes" label={t('common.actions.share')} onPress={onShare} color="white" style={styles.floatingBtn} />
+				) : null}
+				{onMore ? (
+					<QPIconButton icon="ellipsis" label={moreLabel ?? t('p2p.moderation.more')} onPress={onMore} color="white" style={styles.floatingBtn} testID="profile-more" />
+				) : null}
 			</View>
 		</View>
-		<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: "700", marginTop: 6 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+	)
+}
+
+const InlineStat = ({ theme, textStyles, icon, color, value, label }: { theme: Theme, textStyles: TextStyles, icon: IconName, color: string, value: number | string, label: string }) => (
+	<View style={styles.inlineStat}>
+		<View style={styles.inlineStatValue}>
+			<QPIcon name={icon} size={14} color={color} />
+			<Text style={[textStyles.figure, { color: theme.colors.primaryText }]}>{String(value)}</Text>
+		</View>
+		<Text style={[textStyles.kicker, { color: theme.colors.secondaryText, marginTop: 2 }]}>{label}</Text>
+	</View>
+)
+
+/** Tono de una métrica: los del sistema, más el oro de GOLD (color de marca fijo). */
+type StatTone = Tone | 'gold'
+
+const statInk = (theme: Theme, tone: StatTone) => tone === 'gold' ? theme.colors.gold : toneInk(theme, tone)
+const statTint = (theme: Theme, tone: StatTone) => tone === 'gold' ? hexToRgba(theme.colors.gold, theme.isDark ? 0.16 : 0.14) : tint(theme, tone)
+
+const StatCard = ({ theme, textStyles, label, value, sublabel, sublabelIcon, icon, tone = 'primary' }: { theme: Theme, textStyles: TextStyles, label: string, value: number | string, sublabel?: string | null, sublabelIcon?: IconName, icon: IconName, tone?: StatTone }) => (
+	<View style={[surfaceCard(theme), styles.statCard]}>
+		<View style={styles.statHead}>
+			<Text style={[textStyles.kicker, styles.statLabel, { color: theme.colors.secondaryText }]} numberOfLines={1}>{label}</Text>
+			<View style={[styles.statIcon, { backgroundColor: statTint(theme, tone), borderRadius: theme.borderRadius.control }]}>
+				<QPIcon name={icon} size={14} color={statInk(theme, tone)} />
+			</View>
+		</View>
+		<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontVariant: ["tabular-nums"], marginTop: 8 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
 		{sublabel ? (
-			<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginTop: 2 }]} numberOfLines={1}>{sublabel}</Text>
+			<View style={styles.statSub}>
+				{sublabelIcon ? <QPIcon name={sublabelIcon} size={12} color={theme.colors.warning} /> : null}
+				<Text style={[textStyles.h7, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{sublabel}</Text>
+			</View>
 		) : null}
 	</View>
 )
@@ -563,19 +569,16 @@ const HazteGoldPill = ({ theme, onPress, compact = false }: { theme: Theme, onPr
 	return (
 		<Pressable
 			onPress={onPress}
-			style={{
-				flexDirection: "row",
-				alignItems: "center",
-				gap: 6,
+			accessibilityRole="button"
+			style={[styles.goldPill, {
 				backgroundColor: theme.colors.gold,
-				paddingHorizontal: compact ? 10 : 14,
-				paddingVertical: compact ? 5 : 7,
-				borderRadius: 20,
-				alignSelf: "center",
-			}}
+				height: compact ? theme.controlHeight.xs : theme.controlHeight.sm,
+				paddingHorizontal: compact ? 12 : 16,
+				borderRadius: theme.borderRadius.full,
+			}]}
 		>
-			<FontAwesome6 name="crown" size={compact ? 10 : 12} color={theme.colors.almostBlack} iconStyle="solid" />
-			<Text style={{ color: theme.colors.almostBlack, fontFamily: "Rubik-Bold", fontSize: theme.typography.fontSize.xs }}>
+			<QPIcon name="crown" size={compact ? 12 : 14} color={theme.colors.almostBlack} />
+			<Text style={{ color: theme.colors.almostBlack, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>
 				{t('p2p.user.goldPill')}
 			</Text>
 		</Pressable>
@@ -586,14 +589,14 @@ const HazteGoldPill = ({ theme, onPress, compact = false }: { theme: Theme, onPr
 const GoldGateCard = ({ theme, textStyles, unlocked, unlockedCard, label, message, sublabel, onPressLocked }: { theme: Theme, textStyles: TextStyles, unlocked: boolean, unlockedCard: ReactElement, label: string, message: string, sublabel?: string, onPressLocked: () => void }) => {
 	if (unlocked) return unlockedCard
 	return (
-		<View style={[styles.statCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.gold + "55" }) }]}>
-			<View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-				<Text style={{ fontSize: theme.typography.fontSize.xxs, color: theme.colors.gold, textTransform: "uppercase", letterSpacing: 0.5, fontFamily: "Rubik-Medium" }} numberOfLines={1}>{label}</Text>
-				<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: theme.colors.gold + "22", alignItems: "center", justifyContent: "center" }}>
-					<FontAwesome6 name="crown" size={11} color={theme.colors.gold} iconStyle="solid" />
+		<View style={[surfaceCard(theme), styles.statCard, !theme.isDark && { borderColor: hexToRgba(theme.colors.gold, 0.33) }]}>
+			<View style={styles.statHead}>
+				<Text style={[textStyles.kicker, styles.statLabel, { color: theme.colors.gold }]} numberOfLines={1}>{label}</Text>
+				<View style={[styles.statIcon, { backgroundColor: statTint(theme, 'gold'), borderRadius: theme.borderRadius.control }]}>
+					<QPIcon name="crown" size={14} color={theme.colors.gold} />
 				</View>
 			</View>
-			<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: "700", marginTop: 6, textAlign: "center" }]} numberOfLines={2}>
+			<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: 8, textAlign: "center" }]} numberOfLines={2}>
 				{message}
 			</Text>
 			{sublabel ? (
@@ -613,18 +616,18 @@ const GoldGateCard = ({ theme, textStyles, unlocked, unlockedCard, label, messag
 const GoldWall = ({ theme, textStyles, unlocked, children, message, sublabel, onPress, minHeight = 220 }: { theme: Theme, textStyles: TextStyles, unlocked: boolean, children: ReactElement, message: string, sublabel?: string, onPress: () => void, minHeight?: number }) => {
 	if (unlocked) return children
 	return (
-		<View style={{ position: "relative", minHeight, borderRadius: 12, overflow: "hidden" }}>
+		<View style={{ position: "relative", minHeight, borderRadius: theme.borderRadius.card, overflow: "hidden" }}>
 			{/* Real content, dimmed + non-interactive */}
 			<View pointerEvents="none" style={{ opacity: 0.18 }}>
 				{children}
 			</View>
-			{/* Dark gradient-like overlay */}
-			<View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(14,14,28,0.72)", borderRadius: 12 }]} />
+			{/* Velo oscuro: funcional, el texto del muro tiene que leerse sobre el contenido atenuado */}
+			<View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(14,14,28,0.72)" }]} />
 			{/* CTA */}
 			<View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", paddingHorizontal: 20 }]}>
 				<View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-					<FontAwesome6 name="crown" size={16} color={theme.colors.gold} iconStyle="solid" />
-					<Text style={[textStyles.h5, { color: theme.colors.almostWhite, fontWeight: "700", textAlign: "center" }]}>
+					<QPIcon name="crown" size={16} color={theme.colors.gold} />
+					<Text style={[textStyles.h5, { color: theme.colors.almostWhite, textAlign: "center" }]}>
 						{message}
 					</Text>
 				</View>
@@ -633,7 +636,7 @@ const GoldWall = ({ theme, textStyles, unlocked, children, message, sublabel, on
 						{sublabel}
 					</Text>
 				) : null}
-				<View style={{ marginTop: 10 }}>
+				<View style={{ marginTop: 12 }}>
 					<HazteGoldPill theme={theme} onPress={onPress} />
 				</View>
 			</View>
@@ -647,29 +650,21 @@ const Stars = ({ value, size = 14 }: { value: number | string | null | undefined
 	return (
 		<View style={{ flexDirection: "row", gap: 2 }}>
 			{[1, 2, 3, 4, 5].map((i) => (
-				<FontAwesome6
+				<QPIcon
 					key={i}
-					name="star"
+					name="star-solid"
 					size={size}
-					color={i <= rounded ? theme.colors.warning : theme.colors.border}
-					iconStyle="solid"
+					color={i <= rounded ? theme.colors.warning : theme.colors.lineStrong}
 				/>
 			))}
 		</View>
 	)
 }
 
-const OffersTab = ({ theme, textStyles, offers, navigation, username }: { theme: Theme, textStyles: TextStyles, offers: P2POfferModel[], navigation: RootNav, username?: string }) => {
+const OffersTab = ({ offers, navigation, username }: { offers: P2POfferModel[], navigation: RootNav, username?: string }) => {
 	const { t } = useTranslation()
 	if (!offers || offers.length === 0) {
-		return (
-			<View style={[styles.emptyCard, { ...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }) }]}>
-				<FontAwesome6 name="rectangle-list" size={28} color={theme.colors.secondaryText} iconStyle="solid" />
-				<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 8, textAlign: "center" }]}>
-					{t('p2p.user.offersEmpty', { username })}
-				</Text>
-			</View>
-		)
+		return <QPEmptyState variant="card" icon="rectangle-list" title={t('p2p.user.offersEmpty', { username })} />
 	}
 	return (
 		<View style={{ gap: 4 }}>
@@ -680,17 +675,20 @@ const OffersTab = ({ theme, textStyles, offers, navigation, username }: { theme:
 
 const Distribution = ({ theme, textStyles, distribution, total }: { theme: Theme, textStyles: TextStyles, distribution?: Record<number | string, number>, total: number }) => {
 	return (
-		<View style={{ gap: 6 }}>
+		<View style={{ gap: 8 }}>
 			{[5, 4, 3, 2, 1].map((r) => {
 				const n = distribution?.[r] || 0
 				const pct = total > 0 ? (n / total) * 100 : 0
 				return (
-					<View key={r} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-						<Text style={[textStyles.h7, { color: theme.colors.secondaryText, width: 20 }]}>{r}★</Text>
-						<View style={{ flex: 1, height: 6, backgroundColor: theme.colors.elevation, borderRadius: 3, overflow: "hidden" }}>
+					<View key={r} style={styles.distRow}>
+						<View style={styles.distLabel}>
+							<Text style={[textStyles.h7, { color: theme.colors.secondaryText, fontVariant: ["tabular-nums"] }]}>{r}</Text>
+							<QPIcon name="star-solid" size={10} color={theme.colors.secondaryText} />
+						</View>
+						<View style={[styles.bar, { height: 6, backgroundColor: theme.colors.elevation, borderRadius: theme.borderRadius.full }]}>
 							<View style={{ width: `${pct}%`, height: "100%", backgroundColor: theme.colors.warning }} />
 						</View>
-						<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, width: 28, textAlign: "right" }]}>{n}</Text>
+						<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, width: 28, textAlign: "right", fontVariant: ["tabular-nums"] }]}>{n}</Text>
 					</View>
 				)
 			})}
@@ -698,34 +696,39 @@ const Distribution = ({ theme, textStyles, distribution, total }: { theme: Theme
 	)
 }
 
+/** Fecha y estrellas de una valoración, a la derecha de su fila. */
+const RatingAside = ({ theme, textStyles, rating, date }: { theme: Theme, textStyles: TextStyles, rating: number, date?: string }) => (
+	<View style={{ alignItems: "flex-end" }}>
+		<Stars value={rating} size={12} />
+		<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginTop: 2, fontSize: theme.typography.fontSize.xxs }]}>{formatRatingDate(date)}</Text>
+	</View>
+)
+
 const RatingRow = ({ theme, textStyles, rating, date, user, onPress }: { theme: Theme, textStyles: TextStyles, rating: number, date?: string, user?: P2PUserModel | null, onPress?: (user: P2PUserModel) => void }) => {
 	const { t } = useTranslation()
 	return (
 		<Pressable
 			disabled={!user || !onPress}
 			onPress={() => user && onPress && onPress(user)}
-			style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}
+			style={styles.ratingRow}
 		>
-			<View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+			<View style={styles.ratingWho}>
 				{user ? (
 					<>
 						<QPAvatar user={user} size={32} />
 						<View style={{ flex: 1 }}>
-							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: "600" }]} numberOfLines={1}>{displayName(user)}</Text>
+							<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={1}>{displayName(user)}</Text>
 							<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]} numberOfLines={1}>@{user.username}</Text>
 						</View>
 					</>
 				) : (
 					<>
-						<View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.elevation }} />
+						<View style={[styles.avatarStub, { backgroundColor: theme.colors.elevation }]} />
 						<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>{t('p2p.user.reviews.deletedUser')}</Text>
 					</>
 				)}
 			</View>
-			<View style={{ alignItems: "flex-end" }}>
-				<Stars value={rating} size={12} />
-				<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginTop: 2, fontSize: theme.typography.fontSize.xxs }]}>{formatRatingDate(date)}</Text>
-			</View>
+			<RatingAside theme={theme} textStyles={textStyles} rating={rating} date={date} />
 		</Pressable>
 	)
 }
@@ -739,22 +742,23 @@ const ReviewsTab = ({ theme, textStyles, received, sent, averageRating, isSelf, 
 		<View style={{ gap: 12 }}>
 
 			{/* Mode switcher */}
-			<View style={{ flexDirection: "row", gap: 8 }}>
-				<Pressable onPress={() => setMode("received")} style={[styles.modePill, { backgroundColor: mode === "received" ? theme.colors.primary : theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-					<Text style={[textStyles.h7, { color: mode === "received" ? theme.colors.almostWhite : theme.colors.primaryText, fontWeight: "600" }]}>{t('p2p.user.reviews.received', { total: received.total || 0 })}</Text>
-				</Pressable>
-				<Pressable onPress={() => setMode("sent")} style={[styles.modePill, { backgroundColor: mode === "sent" ? theme.colors.primary : theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-					<Text style={[textStyles.h7, { color: mode === "sent" ? theme.colors.almostWhite : theme.colors.primaryText, fontWeight: "600" }]}>{t('p2p.user.reviews.sent', { total: sent.total || 0 })}</Text>
-				</Pressable>
-			</View>
+			<QPSegmented
+				size="sm"
+				value={mode}
+				onChange={setMode}
+				options={[
+					{ value: "received", label: t('p2p.user.reviews.received', { total: received.total || 0 }) },
+					{ value: "sent", label: t('p2p.user.reviews.sent', { total: sent.total || 0 }) },
+				]}
+			/>
 
 			{mode === "received" ? (
 				<>
 					{received.total > 0 ? (
-						<View style={[styles.sectionCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
+						<QPCard>
 							<View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
-								<View style={{ alignItems: "center", paddingRight: 14, borderRightWidth: 0.5, borderRightColor: theme.colors.border }}>
-									<Text style={[textStyles.h1, { color: theme.colors.primaryText, fontWeight: "800" }]}>{avg.toFixed(2)}</Text>
+								<View style={[styles.avgBlock, { borderRightColor: theme.colors.line }]}>
+									<Text style={[textStyles.h1, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.bold, fontVariant: ["tabular-nums"] }]}>{avg.toFixed(2)}</Text>
 									<Stars value={avg} size={16} />
 									<Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginTop: 4 }]}>
 										{t('p2p.user.reviews.count', { count: received.total })}
@@ -764,52 +768,39 @@ const ReviewsTab = ({ theme, textStyles, received, sent, averageRating, isSelf, 
 									<Distribution theme={theme} textStyles={textStyles} distribution={received.distribution} total={received.total} />
 								</View>
 							</View>
-						</View>
+						</QPCard>
 					) : (
-						<View style={[styles.emptyCard, { ...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }) }]}>
-							<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: "center" }]}>
-								{t('p2p.user.reviews.none')}
-							</Text>
-						</View>
+						<QPEmptyState variant="card" icon="star" title={t('p2p.user.reviews.none')} />
 					)}
 
-					<View style={[styles.sectionCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-						<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: "700" }]}>{t('p2p.user.reviews.latestTitle')}</Text>
-						<Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginTop: 2 }]}>
-							{t('p2p.user.reviews.scoreOnly')}
-						</Text>
-						<View style={{ marginTop: 6 }}>
-							{received.items?.length > 0 ? (
-								received.items.map((r) => (
-									<View key={r.id} style={{ borderTopWidth: 0.5, borderTopColor: theme.colors.border }}>
-										{isSelf
-											? <RatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} user={r.rater} onPress={onPressUser} />
-											: <AnonymousRatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} />}
-									</View>
-								))
-							) : (
-								<Text style={[textStyles.h7, { color: theme.colors.secondaryText, textAlign: "center", paddingVertical: 16 }]}>{t('p2p.user.reviews.emptyList')}</Text>
-							)}
-						</View>
-					</View>
-				</>
-			) : (
-				<View style={[styles.sectionCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: "700" }]}>{t('p2p.user.reviews.sentTitle')}</Text>
-					<View style={{ marginTop: 6 }}>
-						{sent.items?.length > 0 ? (
-							sent.items.map((r) => (
-								<View key={r.id} style={{ borderTopWidth: 0.5, borderTopColor: theme.colors.border }}>
+					<QPCard title={t('p2p.user.reviews.latestTitle')} subtitle={t('p2p.user.reviews.scoreOnly')}>
+						{received.items?.length > 0 ? (
+							received.items.map((r, i) => (
+								<View key={r.id} style={rowDivider(theme, i === received.items.length - 1)}>
 									{isSelf
-										? <RatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} user={r.rated} onPress={onPressUser} />
+										? <RatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} user={r.rater} onPress={onPressUser} />
 										: <AnonymousRatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} />}
 								</View>
 							))
 						) : (
-							<Text style={[textStyles.h7, { color: theme.colors.secondaryText, textAlign: "center", paddingVertical: 16 }]}>{t('p2p.user.reviews.sentEmpty')}</Text>
+							<Text style={[textStyles.h7, styles.listEmpty, { color: theme.colors.secondaryText }]}>{t('p2p.user.reviews.emptyList')}</Text>
 						)}
-					</View>
-				</View>
+					</QPCard>
+				</>
+			) : (
+				<QPCard title={t('p2p.user.reviews.sentTitle')}>
+					{sent.items?.length > 0 ? (
+						sent.items.map((r, i) => (
+							<View key={r.id} style={rowDivider(theme, i === sent.items.length - 1)}>
+								{isSelf
+									? <RatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} user={r.rated} onPress={onPressUser} />
+									: <AnonymousRatingRow theme={theme} textStyles={textStyles} rating={r.rating} date={r.created_at} />}
+							</View>
+						))
+					) : (
+						<Text style={[textStyles.h7, styles.listEmpty, { color: theme.colors.secondaryText }]}>{t('p2p.user.reviews.sentEmpty')}</Text>
+					)}
+				</QPCard>
 			)}
 		</View>
 	)
@@ -818,17 +809,14 @@ const ReviewsTab = ({ theme, textStyles, received, sent, averageRating, isSelf, 
 const AnonymousRatingRow = ({ theme, textStyles, rating, date }: { theme: Theme, textStyles: TextStyles, rating: number, date?: string }) => {
 	const { t } = useTranslation()
 	return (
-		<View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 }}>
-			<View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-				<View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.elevation, alignItems: "center", justifyContent: "center" }}>
-					<FontAwesome6 name="lock" size={12} color={theme.colors.secondaryText} iconStyle="solid" />
+		<View style={styles.ratingRow}>
+			<View style={styles.ratingWho}>
+				<View style={[styles.avatarStub, { backgroundColor: theme.colors.elevation }]}>
+					<QPIcon name="lock" size={14} color={theme.colors.secondaryText} />
 				</View>
 				<Text style={[textStyles.h7, { color: theme.colors.secondaryText, fontStyle: "italic" }]}>{t('p2p.user.reviews.privateUser')}</Text>
 			</View>
-			<View style={{ alignItems: "flex-end" }}>
-				<Stars value={rating} size={12} />
-				<Text style={[textStyles.h7, { color: theme.colors.tertiaryText, marginTop: 2, fontSize: theme.typography.fontSize.xxs }]}>{formatRatingDate(date)}</Text>
-			</View>
+			<RatingAside theme={theme} textStyles={textStyles} rating={rating} date={date} />
 		</View>
 	)
 }
@@ -841,11 +829,11 @@ const StatsTab = ({ theme, textStyles, ranking, stats, topCoins, viewerGold, onP
 	return (
 		<View style={{ gap: 12 }}>
 
-			<View style={[styles.cardsGrid, { paddingHorizontal: 0, marginTop: 0 }]}>
+			<View style={styles.cardsGrid}>
 				<MiniCard theme={theme} textStyles={textStyles} label={t('p2p.user.stats.uniquePeers')} value={Number(ranking?.unique_peers || 0).toLocaleString(getDateLocale())} icon="users" />
 				<MiniCard theme={theme} textStyles={textStyles} label={t('p2p.user.stats.avgClose')} value={formatMinutes(ranking?.avg_completion_time)} icon="stopwatch" />
 				<MiniCard theme={theme} textStyles={textStyles} label={t('p2p.user.stats.ops30d')} value={Number(stats.operations30d || 0).toLocaleString(getDateLocale())} icon="chart-line" />
-				<MiniCard theme={theme} textStyles={textStyles} label={t('p2p.user.stats.cancellation')} value={`${stats.cancellationRate || 0}%`} icon="ban" color={theme.colors.danger} />
+				<MiniCard theme={theme} textStyles={textStyles} label={t('p2p.user.stats.cancellation')} value={`${stats.cancellationRate || 0}%`} icon="ban" color={theme.colors.dangerText} />
 			</View>
 
 			<GoldWall
@@ -857,45 +845,41 @@ const StatsTab = ({ theme, textStyles, ranking, stats, topCoins, viewerGold, onP
 				onPress={onPressUnlock}
 				minHeight={300}
 			>
-				<View style={[styles.sectionCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontWeight: "700" }]}>{t('p2p.user.stats.topCoinsTitle')}</Text>
-					<Text style={[textStyles.h7, { color: theme.colors.secondaryText, marginTop: 2, marginBottom: 8 }]}>
-						{t('p2p.user.stats.topCoinsSubtitle')}
-					</Text>
-					{topCoins.length > 0 ? topCoins.map((c) => {
+				<QPCard title={t('p2p.user.stats.topCoinsTitle')} subtitle={t('p2p.user.stats.topCoinsSubtitle')}>
+					{topCoins.length > 0 ? topCoins.map((c, i) => {
 						const pct = (c.count / maxCount) * 100
 						return (
-							<View key={c.tick} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, borderTopWidth: 0.5, borderTopColor: theme.colors.border }}>
+							<View key={c.tick} style={[styles.coinRow, rowDivider(theme, i === topCoins.length - 1)]}>
 								<QPCoin coin={c.logo || c.tick} size={28} />
 								<View style={{ flex: 1 }}>
 									<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: "600" }]} numberOfLines={1}>{c.name}</Text>
-										<Text style={[textStyles.h7, { color: theme.colors.secondaryText }]}>{t('p2p.user.stats.coinMeta', { ops: c.count, volume: formatUSD(c.volume) })}</Text>
+										<Text style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={1}>{c.name}</Text>
+										<Text style={[textStyles.h7, { color: theme.colors.secondaryText, fontVariant: ["tabular-nums"] }]}>{t('p2p.user.stats.coinMeta', { ops: c.count, volume: formatUSD(c.volume) })}</Text>
 									</View>
-									<View style={{ height: 5, backgroundColor: theme.colors.elevation, borderRadius: 3, marginTop: 4, overflow: "hidden" }}>
+									<View style={[styles.bar, { height: 4, marginTop: 4, backgroundColor: theme.colors.elevation, borderRadius: theme.borderRadius.full }]}>
 										<View style={{ width: `${pct}%`, height: "100%", backgroundColor: theme.colors.primary }} />
 									</View>
 								</View>
 							</View>
 						)
 					}) : (
-						<Text style={[textStyles.h7, { color: theme.colors.secondaryText, textAlign: "center", paddingVertical: 12 }]}>
+						<Text style={[textStyles.h7, styles.listEmpty, { color: theme.colors.secondaryText }]}>
 							{t('p2p.user.stats.noCompletedOps')}
 						</Text>
 					)}
-				</View>
+				</QPCard>
 			</GoldWall>
 		</View>
 	)
 }
 
-const MiniCard = ({ theme, textStyles, label, value, icon, color }: { theme: Theme, textStyles: TextStyles, label: string, value: number | string, icon: FontAwesome6SolidIconName, color?: string }) => (
-	<View style={[styles.statCard, { backgroundColor: theme.colors.surface, ...(!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border }) }]}>
-		<View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-			<Text style={{ fontSize: theme.typography.fontSize.xxs, color: theme.colors.secondaryText, textTransform: "uppercase", letterSpacing: 0.5, fontFamily: "Rubik-Medium" }} numberOfLines={1}>{label}</Text>
-			<FontAwesome6 name={icon} size={12} color={color || theme.colors.secondaryText} iconStyle="solid" />
+const MiniCard = ({ theme, textStyles, label, value, icon, color }: { theme: Theme, textStyles: TextStyles, label: string, value: number | string, icon: IconName, color?: string }) => (
+	<View style={[surfaceCard(theme), styles.statCard]}>
+		<View style={styles.statHead}>
+			<Text style={[textStyles.kicker, styles.statLabel, { color: theme.colors.secondaryText }]} numberOfLines={1}>{label}</Text>
+			<QPIcon name={icon} size={14} color={color || theme.colors.secondaryText} />
 		</View>
-		<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontWeight: "700", marginTop: 4 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+		<Text style={[textStyles.h4, { color: theme.colors.primaryText, fontVariant: ["tabular-nums"], marginTop: 4 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
 	</View>
 )
 
@@ -915,9 +899,21 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	identity: {
+		alignItems: "center",
+		paddingHorizontal: 16,
+		marginTop: 54,
+	},
+	nameRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		flexWrap: "wrap",
+		justifyContent: "center",
+	},
 	verifRow: {
 		flexDirection: "row",
-		gap: 6,
+		gap: 8,
 		marginTop: 8,
 		flexWrap: "wrap",
 		justifyContent: "center",
@@ -925,8 +921,17 @@ const styles = StyleSheet.create({
 	inlineStatsRow: {
 		flexDirection: "row",
 		marginTop: 16,
-		paddingVertical: 10,
+		paddingVertical: 8,
 		width: "100%",
+		gap: 4,
+	},
+	inlineStat: {
+		flex: 1,
+		alignItems: "center",
+	},
+	inlineStatValue: {
+		flexDirection: "row",
+		alignItems: "center",
 		gap: 4,
 	},
 	socialRow: {
@@ -938,52 +943,96 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		flexWrap: "wrap",
 		gap: 8,
-		paddingHorizontal: 12,
+	},
+	cardsGridPage: {
+		paddingHorizontal: 16,
 		marginTop: 16,
 	},
 	statCard: {
 		flexBasis: "48%",
 		flexGrow: 1,
 		minWidth: 140,
-		borderRadius: 12,
 		padding: 12,
 	},
-	tabsRow: {
+	statHead: {
 		flexDirection: "row",
-		marginTop: 18,
-		marginHorizontal: 12,
-		borderBottomWidth: 0.5,
-	},
-	tabButton: {
-		flexDirection: "row",
+		justifyContent: "space-between",
 		alignItems: "center",
-		gap: 6,
-		paddingVertical: 12,
-		paddingHorizontal: 4,
-		marginRight: 20,
-		borderBottomWidth: 2,
-		borderBottomColor: "transparent",
+		gap: 8,
 	},
-	tabCount: {
-		paddingHorizontal: 8,
-		paddingVertical: 1,
-		borderRadius: 10,
+	statLabel: {
+		flexShrink: 1,
 	},
-	emptyCard: {
-		borderStyle: "dashed",
-		borderRadius: 12,
-		padding: 24,
+	statIcon: {
+		width: 28,
+		height: 28,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	sectionCard: {
-		borderRadius: 12,
-		padding: 14,
+	statSub: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
+		marginTop: 2,
 	},
-	modePill: {
-		paddingHorizontal: 12,
-		paddingVertical: 6,
+	goldPill: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "center",
+		gap: 8,
+	},
+	tabsRow: {
+		marginTop: 20,
+		marginHorizontal: 16,
+	},
+	avgBlock: {
+		alignItems: "center",
+		paddingRight: 16,
+		borderRightWidth: StyleSheet.hairlineWidth,
+	},
+	distRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	distLabel: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 2,
+		width: 24,
+	},
+	bar: {
+		flex: 1,
+		overflow: "hidden",
+	},
+	ratingRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		paddingVertical: 12,
+	},
+	ratingWho: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		flex: 1,
+	},
+	avatarStub: {
+		width: 32,
+		height: 32,
 		borderRadius: 16,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	listEmpty: {
+		textAlign: "center",
+		paddingVertical: 16,
+	},
+	coinRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 8,
 	},
 	floatingTopBar: {
 		position: "absolute",
@@ -994,28 +1043,15 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 	floatingBtn: {
-		width: 40,
-		height: 40,
-		borderRadius: 16,
-		borderCurve: 'continuous',
 		backgroundColor: "rgba(0,0,0,0.4)",
-		justifyContent: "center",
-		alignItems: "center",
 	},
 	floatingRight: {
 		flexDirection: "row",
 		gap: 8,
 	},
 	blockBanner: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
 		marginHorizontal: 16,
-		marginTop: 10,
-		paddingHorizontal: 12,
-		paddingVertical: 10,
-		borderRadius: 12,
-		borderCurve: 'continuous',
+		marginTop: 12,
 	},
 })
 

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { Theme } from '../../../theme/ThemeContext'
-import { monoFont, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { monoFont, scaleType, toneInk, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -44,6 +44,10 @@ import type { ChainKind } from '../../../wallet/registry/types'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
+import QPCard from '../../../ui/particles/QPCard'
+import QPKeyValueRow from '../../../ui/particles/QPKeyValueRow'
+import QPNotice from '../../../ui/particles/QPNotice'
+import type { NoticeTone } from '../../../ui/particles/QPNotice'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 import QPCheckbox from '../../../ui/particles/QPCheckbox'
@@ -59,14 +63,9 @@ import type { EnergyPriceRow, SponsorChain } from '../../../types/domain'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WalletSendConfirm'>
 
-/** Fila etiqueta/valor; con `address`, el valor se pinta con los extremos resaltados. */
-const Row = ({ label, value, theme, mono, address, last }: { label: string, value: string, theme: Theme, mono?: boolean, address?: boolean, last?: boolean }) => (
-	<View style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '60' }]}>
-		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{label}</Text>
-		{address
-			? <QPAddress selectable address={value} style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: mono ? theme.typography.fontSize.xs : theme.typography.fontSize.sm }]} />
-			: <Text selectable style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: mono ? theme.typography.fontSize.xs : theme.typography.fontSize.sm }]}>{value}</Text>}
-	</View>
+/** Dirección de una fila del resumen: seleccionable, con los extremos resaltados. */
+const AddressValue = ({ theme, value }: { theme: Theme, value: string }) => (
+	<QPAddress selectable address={value} style={[styles.rowValue, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }]} />
 )
 
 /**
@@ -280,7 +279,6 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 			/>
 
 			<SendNotices
-				theme={theme}
 				prepared={prepared}
 				symbol={asset.symbol}
 				fee={fee}
@@ -295,10 +293,9 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 				error={phase === 'error' ? error : null}
 			/>
 
-			<GaslessNotice state={gasless.state} sponsored={sponsored} chain={sponsorChainFor(asset)} theme={theme} onGold={() => navigation.navigate(ROUTES.GOLD_CHECK)} />
+			<GaslessNotice state={gasless.state} sponsored={sponsored} chain={sponsorChainFor(asset)} onGold={() => navigation.navigate(ROUTES.GOLD_CHECK)} />
 
 			<EnergyNotice
-				theme={theme}
 				// Sin sesión solo sobrevive el aviso de ancho de banda: ofrecer un alquiler que no se puede pagar es ruido
 				decision={isAuthenticated || energy?.decision.reason === 'no' ? energy?.decision ?? null : null}
 				fee={fee}
@@ -309,7 +306,7 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 				onRent={() => setRentOpen(true)}
 			/>
 
-			<Notice theme={theme} icon="shield-halved" color={theme.colors.secondaryText} text={t('crypto.wallet.send.irreversible')} />
+			<Notice icon="shield-halved" tone="neutral" text={t('crypto.wallet.send.irreversible')} />
 
 			<View style={styles.spacer} />
 
@@ -324,7 +321,7 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 						loading={phase === 'preparing' || busy || checkingDeposit}
 					/>
 				)}
-				<QPButton title={t('crypto.wallet.send.back')} onPress={() => navigation.goBack()} outlined disabled={busy} />
+				<QPButton title={t('crypto.wallet.send.back')} onPress={() => navigation.goBack()} variant="secondary" disabled={busy} />
 			</View>
 
 			<WalletAuthModal visible={tx.authVisible} subtitle={authSubtitle} onClose={tx.closeAuth} onAuthorized={onAuthorized} />
@@ -376,15 +373,15 @@ const SendSummaryCard = ({ theme, to, from, phase, prepared, feeEstimated, feeMa
 	const showFeeLimit = feeMax !== null && feeMax > feeEstimated
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-			<Row theme={theme} label={t('crypto.wallet.send.toLabel')} value={to} mono address />
-			<Row theme={theme} label={t('crypto.wallet.send.fromLabel')} value={from} mono address />
-			<Row theme={theme} label={t('crypto.wallet.send.networkFee')} value={networkFee} />
+		<QPCard style={{ paddingVertical: theme.spacing.xs }}>
+			<QPKeyValueRow label={t('crypto.wallet.send.toLabel')}><AddressValue theme={theme} value={to} /></QPKeyValueRow>
+			<QPKeyValueRow label={t('crypto.wallet.send.fromLabel')}><AddressValue theme={theme} value={from} /></QPKeyValueRow>
+			<QPKeyValueRow label={t('crypto.wallet.send.networkFee')} value={networkFee} numeric />
 			<SendFeeTiers prepared={prepared} feeTier={feeTier} onPick={onPickTier} busy={busy} fee={fee} theme={theme} />
 
-			{showFeeLimit && <Row theme={theme} label={t('crypto.wallet.send.feeLimit')} value={fee(feeMax)} />}
-			<Row theme={theme} label={t('crypto.wallet.send.total')} value={total} last />
-		</View>
+			{showFeeLimit && <QPKeyValueRow label={t('crypto.wallet.send.feeLimit')} value={fee(feeMax)} numeric />}
+			<QPKeyValueRow label={t('crypto.wallet.send.total')} value={total} total last />
+		</QPCard>
 	)
 }
 
@@ -429,8 +426,8 @@ const SendFeeTiers = ({ prepared, feeTier, onPick, busy, fee, theme }: { prepare
  * Lo que conviene saber antes de firmar: peculiaridades de la red (barrido de BTC, alta de
  * cuenta), falta de nativo para la comisión y el error del último intento.
  */
-const SendNotices = ({ theme, prepared, symbol, fee, feeEstimated, insufficientNative, needed, have, nativeSymbol, network, sendsNative, nativeElsewhere, error }: {
-	theme: Theme, prepared: PreparedSend | null, symbol: string, fee: (value: bigint) => string, feeEstimated: bigint,
+const SendNotices = ({ prepared, symbol, fee, feeEstimated, insufficientNative, needed, have, nativeSymbol, network, sendsNative, nativeElsewhere, error }: {
+	prepared: PreparedSend | null, symbol: string, fee: (value: bigint) => string, feeEstimated: bigint,
 	insufficientNative: boolean, needed: string, have: string, nativeSymbol: string,
 	/** Red del activo que se envía: la comisión se paga en SU nativo. */
 	network: string,
@@ -452,19 +449,19 @@ const SendNotices = ({ theme, prepared, symbol, fee, feeEstimated, insufficientN
 	return (
 		<>
 			{prepared?.kind === 'btc' && prepared.inner.selection.sendAll && (
-				<Notice theme={theme} icon="circle-info" color={theme.colors.primary} text={t('crypto.wallet.send.btcSendAll', { fee: displayAmount(formatUnits(feeEstimated, 8)) })} />
+				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.btcSendAll', { fee: displayAmount(formatUnits(feeEstimated, 8)) })} />
 			)}
 			{!!prepared?.summary.activatesAccount && (
-				<Notice theme={theme} icon="circle-info" color={theme.colors.primary} text={t('crypto.wallet.send.activatesAccount')} />
+				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.activatesAccount')} />
 			)}
 			{!!prepared?.summary.accountCreationFee && (
-				<Notice theme={theme} icon="circle-info" color={theme.colors.primary} text={t('crypto.wallet.send.createsTokenAccount', { symbol, fee: fee(prepared.summary.accountCreationFee) })} />
+				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.createsTokenAccount', { symbol, fee: fee(prepared.summary.accountCreationFee) })} />
 			)}
 			{insufficientNative && (
-				<Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={shortfall} />
+				<Notice icon="triangle-exclamation" tone="danger" text={shortfall} />
 			)}
 			{!!error && (
-				<Notice theme={theme} icon="triangle-exclamation" color={theme.colors.danger} text={error} />
+				<Notice icon="triangle-exclamation" tone="danger" text={error} />
 			)}
 		</>
 	)
@@ -478,26 +475,25 @@ const SendNotices = ({ theme, prepared, symbol, fee, feeEstimated, insufficientN
  * cuando agotó la cuota se le dice a qué hora vuelve. Un `disabled` —el producto apagado
  * o el backend caído— se calla: no hay nada que el usuario pueda hacer al respecto.
  */
-const GaslessNotice = ({ state, sponsored, chain, theme, onGold }: { state: GaslessState, sponsored: boolean, chain: SponsorChain | null, theme: Theme, onGold: () => void }) => {
+const GaslessNotice = ({ state, sponsored, chain, onGold }: { state: GaslessState, sponsored: boolean, chain: SponsorChain | null, onGold: () => void }) => {
 
 	const { t } = useTranslation()
 
 	if (state.phase === 'pending') {
-		return <Notice theme={theme} icon="circle-info" color={theme.colors.primary} text={t('crypto.wallet.send.gasless.pending')} />
+		return <Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.gasless.pending')} />
 	}
 
 	// El gratis no salió y no se gastó nada: el resumen ya enseña la comisión de verdad
 	if (state.phase === 'failed') {
-		return <Notice theme={theme} icon="circle-info" color={theme.colors.warning} text={t('crypto.wallet.send.gasless.failed')} />
+		return <Notice icon="circle-info" tone="warning" text={t('crypto.wallet.send.gasless.failed')} />
 	}
 
 	if (sponsored) {
 		const notice = sponsoredNotice(state.remainingToday)
 		return (
 			<Notice
-				theme={theme}
 				icon="circle-info"
-				color={theme.colors.successText}
+				tone="success"
 				text={notice === 'remaining'
 					? t('crypto.wallet.send.gasless.remaining', { count: state.remainingToday })
 					: t('crypto.wallet.send.gasless.lastFree')}
@@ -508,14 +504,14 @@ const GaslessNotice = ({ state, sponsored, chain, theme, onGold }: { state: Gasl
 	if (state.phase !== 'ineligible') { return null }
 
 	if (state.reason === 'not_gold') {
-		return <Notice theme={theme} icon="circle-info" color={theme.colors.gold} text={t(chain === 'bsc' ? 'crypto.wallet.send.gasless.goldHookBsc' : 'crypto.wallet.send.gasless.goldHook')} action={t('crypto.wallet.send.gasless.goldCta')} onPress={onGold} />
+		return <Notice icon="crown" tone="warning" text={t(chain === 'bsc' ? 'crypto.wallet.send.gasless.goldHookBsc' : 'crypto.wallet.send.gasless.goldHook')} action={t('crypto.wallet.send.gasless.goldCta')} onPress={onGold} />
 	}
 	if (state.reason === 'quota_exhausted') {
 		const time = state.renewsAt ? new Date(state.renewsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '00:00'
-		return <Notice theme={theme} icon="circle-info" color={theme.colors.secondaryText} text={t('crypto.wallet.send.gasless.exhausted', { time })} />
+		return <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.gasless.exhausted', { time })} />
 	}
 	if (state.reason === 'wallet_not_registered') {
-		return <Notice theme={theme} icon="circle-info" color={theme.colors.secondaryText} text={t('crypto.wallet.send.gasless.walletNotRegistered')} />
+		return <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.gasless.walletNotRegistered')} />
 	}
 	// `disabled`: no hay nada que contar ni nada que el usuario pueda hacer
 	return null
@@ -562,22 +558,22 @@ const useEnergyOffer = ({ prepared, nativeBalanceSun, sentNativeSun, trxPriceUsd
  * Una vez comprada la energía para este envío, el aviso no vuelve a
  * ofrecerla: el nodo puede tardar en verla y reofrecerla sería un doble cobro.
  */
-const EnergyNotice = ({ theme, decision, fee, phase, rented, slow, pending, onRent }: {
-	theme: Theme, decision: RentalDecision | null, fee: (value: bigint) => string,
+const EnergyNotice = ({ decision, fee, phase, rented, slow, pending, onRent }: {
+	decision: RentalDecision | null, fee: (value: bigint) => string,
 	phase: SendPhase, rented: boolean, slow: boolean, pending: boolean, onRent: () => void
 }) => {
 
 	const { t } = useTranslation()
 
 	if (phase === 'waitingEnergy') {
-		return <Notice theme={theme} icon="bolt" color={theme.colors.primary} text={t('crypto.wallet.send.energy.waiting')} />
+		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.waiting')} />
 	}
 	if (slow) {
-		return <Notice theme={theme} icon="bolt" color={theme.colors.primary} text={t('crypto.wallet.send.energy.waitingSlow')} />
+		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.waitingSlow')} />
 	}
 	// Solo mientras el envío siga quemando TRX: con la energía ya entregada no hay nada que decir
 	if (pending && decision && decision.reason !== 'no') {
-		return <Notice theme={theme} icon="bolt" color={theme.colors.primary} text={t('crypto.wallet.send.energy.pendingOrder')} />
+		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.pendingOrder')} />
 	}
 	if (!decision || rented) { return null }
 
@@ -585,9 +581,8 @@ const EnergyNotice = ({ theme, decision, fee, phase, rented, slow, pending, onRe
 		if (decision.why !== 'bandwidth' || !decision.trxShortSun) { return null }
 		return (
 			<Notice
-				theme={theme}
 				icon="triangle-exclamation"
-				color={theme.colors.warning}
+				tone="warning"
 				text={t('crypto.wallet.send.energy.bandwidth', { needed: fee(decision.trxShortSun) })}
 			/>
 		)
@@ -600,7 +595,7 @@ const EnergyNotice = ({ theme, decision, fee, phase, rented, slow, pending, onRe
 			: t('crypto.wallet.send.energy.unblocks', { burn: formatUsd(decision.burnUsd), volume: decision.volume.toLocaleString(), price: formatUsd(decision.rentUsd) })
 
 	return (
-		<Notice theme={theme} icon="bolt" color={theme.colors.warning} text={text} action={t('crypto.wallet.send.energy.cta')} onPress={onRent} />
+		<Notice icon="bolt" tone="warning" text={text} action={t('crypto.wallet.send.energy.cta')} onPress={onRent} />
 	)
 }
 
@@ -619,22 +614,18 @@ const RecipientNotice = ({ theme, verdict, kind, to, checked, onToggle, disabled
 	const { t } = useTranslation()
 
 	if (verdict?.kind === 'new') {
-		return remindNew ? <Notice theme={theme} icon="circle-info" color={theme.colors.secondaryText} text={t('crypto.wallet.send.recipient.new')} /> : null
+		return remindNew ? <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.recipient.new')} /> : null
 	}
 	if (!verdict || !isBlockingVerdict(verdict)) { return null }
 
 	// Solo una dirección propia prueba cuál es la buena: con una de fuera, el aviso no señala ninguna
 	const certain = isCertainLookalike(verdict)
-	const ink = theme.colors.dangerText
-	const text = { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }
+	const ink = toneInk(theme, 'danger')
+	const text = { color: ink, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }
 
 	return (
-		<View style={[styles.notice, { backgroundColor: theme.colors.danger + '14' }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.danger + '55' }]} accessibilityRole="alert">
-			<FontAwesome6 name="triangle-exclamation" size={14} color={ink} iconStyle="solid" style={styles.noticeIcon} />
-			<View style={styles.noticeBody}>
-				<Text style={[text, { color: ink, fontFamily: theme.typography.fontFamily.semiBold }]}>
-					{verdict.kind === 'poisoner' ? t('crypto.wallet.send.recipient.poisonerTitle') : certain ? t('crypto.wallet.send.recipient.ownTitle') : t('crypto.wallet.send.recipient.twinTitle')}
-				</Text>
+		<QPNotice tone="danger" icon="triangle-exclamation" title={verdict.kind === 'poisoner' ? t('crypto.wallet.send.recipient.poisonerTitle') : certain ? t('crypto.wallet.send.recipient.ownTitle') : t('crypto.wallet.send.recipient.twinTitle')}>
+			<View style={[styles.noticeBody, { gap: theme.spacing.sm, marginTop: 2 }]}>
 				<Text style={text}>
 					{verdict.kind === 'poisoner' ? t('crypto.wallet.send.recipient.poisoner') : certain ? t('crypto.wallet.send.recipient.own') : verdict.known ? t('crypto.wallet.send.recipient.twin') : t('crypto.wallet.send.recipient.similar')}
 				</Text>
@@ -656,7 +647,7 @@ const RecipientNotice = ({ theme, verdict, kind, to, checked, onToggle, disabled
 					<Text style={[text, styles.noticeText, { fontFamily: theme.typography.fontFamily.medium }]}>{t('crypto.wallet.send.recipient.checked')}</Text>
 				</QPPressable>
 			</View>
-		</View>
+		</QPNotice>
 	)
 }
 
@@ -666,29 +657,32 @@ const DiffLine = ({ theme, label, diff }: { theme: Theme, label: string, diff: A
 		<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>{label}</Text>
 		<Text selectable style={[monoFont(theme), { color: theme.colors.primaryText, fontSize: theme.typography.fontSize.xs }]}>
 			{diff.head}
-			<Text style={[monoFont(theme, { fontWeight: '600' }), styles.recipientDiff, { color: theme.colors.dangerText }]}>{diff.middle}</Text>
+			<Text style={[monoFont(theme, { fontFamily: theme.typography.fontFamily.semiBold }), styles.recipientDiff, { color: theme.colors.dangerText }]}>{diff.middle}</Text>
 			{diff.tail}
 		</Text>
 	</View>
 )
 
-const Notice = ({ theme, icon, color, text, action, onPress }: {
-	theme: Theme, icon: 'circle-info' | 'triangle-exclamation' | 'shield-halved' | 'bolt', color: string, text: string,
+/** Aviso de la pantalla sobre `QPNotice`; con `action`, el enlace que propone hacer algo va debajo. */
+const Notice = ({ icon, tone, text, action, onPress }: {
+	icon: IconName, tone: NoticeTone, text: string,
 	/** Con `action` el aviso deja de ser informativo y propone hacer algo. */
 	action?: string, onPress?: () => void
-}) => (
-	<View style={[styles.notice, { backgroundColor: color + '12' }]}>
-		<FontAwesome6 name={icon} size={14} color={color} iconStyle="solid" style={styles.noticeIcon} />
-		<View style={styles.noticeBody}>
-			<Text style={[styles.noticeText, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]}>{text}</Text>
-			{!!action && !!onPress && (
+}) => {
+	const { theme } = useTheme()
+	if (!action || !onPress) { return <QPNotice tone={tone} icon={icon}>{text}</QPNotice> }
+	const ink = toneInk(theme, tone === 'info' ? 'primary' : tone)
+	return (
+		<QPNotice tone={tone} icon={icon}>
+			<View style={[styles.noticeBody, { gap: theme.spacing.sm }]}>
+				<Text style={{ color: ink, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }}>{text}</Text>
 				<QPPressable onPress={onPress} accessibilityRole="button" style={styles.noticeAction}>
-					<Text style={{ color, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{action}</Text>
+					<Text style={{ color: ink, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{action}</Text>
 				</QPPressable>
-			)}
-		</View>
-	</View>
-)
+			</View>
+		</QPNotice>
+	)
+}
 
 /** Mensaje legible según la capa que falló (verificación, nodos, nodo concreto). */
 const describeError = (err: unknown, t: (key: string, opts?: Record<string, unknown>) => string): string => {
@@ -722,21 +716,17 @@ const styles = StyleSheet.create({
 	spacer: { flex: 1 },
 	hero: { alignItems: 'center', gap: 6, paddingBottom: 8 },
 	heroAmount: { marginTop: 8 },
-	card: { borderRadius: 14, paddingHorizontal: 14 },
-	row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 12 },
-	rowValue: { flex: 1, textAlign: 'right' },
-	tiers: { flexDirection: 'row', gap: 8, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'transparent' },
-	tier: { flex: 1, borderRadius: 12, borderCurve: 'continuous', paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center', gap: 2 },
-	notice: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, alignItems: 'flex-start' },
-	noticeIcon: { marginTop: 2 },
-	noticeBody: { flex: 1, gap: 8 },
+	rowValue: { flexShrink: 1, textAlign: 'right' },
+	tiers: { flexDirection: 'row', gap: 8, paddingVertical: 12 },
+	tier: { flex: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 8, alignItems: 'center', gap: 2 },
+	noticeBody: { flex: 1 },
 	noticeText: { flex: 1 },
 	noticeAction: { alignSelf: 'flex-start', paddingVertical: 2 },
 	recipientCompare: { gap: 8 },
 	recipientLine: { gap: 2 },
 	recipientDiff: { textDecorationLine: 'underline' },
 	recipientCheck: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
-	actions: { gap: 10, marginTop: 8 },
+	actions: { gap: 8, marginTop: 8 },
 })
 
 export default WalletSendConfirm

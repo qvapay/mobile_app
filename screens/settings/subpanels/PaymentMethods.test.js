@@ -9,7 +9,6 @@ jest.mock('../../../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../../../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../ui/particles/QPInput', () => 'QPInput')
 jest.mock('../../../ui/particles/QPLoader', () => 'QPLoader')

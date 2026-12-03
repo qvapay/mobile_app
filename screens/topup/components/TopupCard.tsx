@@ -2,6 +2,7 @@ import { Text, Pressable, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
 import type { Theme } from '../../../theme/ThemeContext'
+import { surfaceCard, tint } from '../../../theme/themeUtils'
 import type { TextStyles } from '../../../theme/themeUtils'
 
 type TopupCardProps = {
@@ -29,14 +30,13 @@ const TopupCard = ({ label, price, selected, unavailable = false, onPress, theme
 		onPress={onPress}
 		disabled={unavailable}
 		style={[
+			surfaceCard(theme),
 			styles.card,
-			selected
-				? { backgroundColor: theme.colors.primary + '12', borderWidth: 1.5, borderColor: theme.colors.primary }
-				: { backgroundColor: theme.colors.surface, borderWidth: 1.5, borderColor: 'transparent', ...(!theme.isDark && { borderWidth: 1, borderColor: theme.colors.border }) },
+			selected && { backgroundColor: tint(theme, 'primary'), borderWidth: 1, borderColor: theme.colors.primary },
 			unavailable && { opacity: 0.4 },
 		]}
 	>
-		<Text style={[textStyles.h4, { color: selected ? theme.colors.primary : theme.colors.primaryText, fontWeight: '600' }]}>
+		<Text style={[textStyles.h4, { color: selected ? theme.colors.primaryInk : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 			{label}
 		</Text>
 		{price ? (
@@ -45,7 +45,7 @@ const TopupCard = ({ label, price, selected, unavailable = false, onPress, theme
 			<ActivityIndicator size="small" color={theme.colors.tertiaryText} style={{ marginTop: 4 }} />
 		)}
 		{unavailable && (
-			<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 2 }]}>{t('topup.card.unavailable')}</Text>
+			<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 4 }]}>{t('topup.card.unavailable')}</Text>
 		)}
 	</Pressable>
 	)
@@ -56,9 +56,8 @@ const styles = StyleSheet.create({
 		flexBasis: '47%',
 		flexGrow: 1,
 		alignItems: 'center',
-		paddingVertical: 18,
+		paddingVertical: 20,
 		paddingHorizontal: 12,
-		borderRadius: 14,
 	},
 })
 

@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../../ui/particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../../../theme/ThemeContext'
+import { surfaceCard } from '../../../../../theme/themeUtils'
 
 // UI
 import QPPressable from '../../../../../ui/particles/QPPressable'
@@ -25,14 +26,14 @@ const SwapRouteRow = ({ route, onPress }: { route: ExchangeRouteSummary, onPress
 	const small = { fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }
 
 	const body = (
-		<View style={[styles.row, { backgroundColor: theme.colors.surface }, !theme.isDark && { borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border }]}>
-			<FontAwesome6 name="route" size={13} color={theme.colors.primary} iconStyle="solid" />
+		<View style={[surfaceCard(theme), styles.row]}>
+			<QPIcon name="route" size={14} color={theme.colors.primaryInk} />
 			<Text style={[small, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.exchange.routes.label')}</Text>
 			<View style={styles.texts}>
 				<Text style={[small, styles.title, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]} numberOfLines={1}>{route.title}</Text>
 				{!!route.caption && <Text style={[small, styles.caption, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{route.caption}</Text>}
 			</View>
-			{route.canChoose && <FontAwesome6 name="chevron-right" size={11} color={theme.colors.secondaryText} iconStyle="solid" />}
+			{route.canChoose && <QPIcon name="chevron-right" size={11} color={theme.colors.secondaryText} />}
 		</View>
 	)
 
@@ -46,7 +47,7 @@ const SwapRouteRow = ({ route, onPress }: { route: ExchangeRouteSummary, onPress
 }
 
 const styles = StyleSheet.create({
-	row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 12, borderCurve: 'continuous' },
+	row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 12 },
 	texts: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6 },
 	title: { flexShrink: 1 },
 	caption: { flexShrink: 1 },

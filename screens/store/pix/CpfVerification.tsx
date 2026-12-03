@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useFocusEffect } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import LottieView from 'lottie-react-native'
 
 // Theme
@@ -107,8 +107,8 @@ const CpfVerification = ({ navigation }: NativeStackScreenProps<RootStackParamLi
 			<QPKeyboardView actions={<QPButton title={t('common.actions.continue')} onPress={() => navigation.goBack()} testID="cpf-continue" />}>
 				<View style={styles.centered}>
 					<LottieView source={require('../../../assets/lotties/verified.json')} autoPlay loop={false} style={styles.lottie} />
-					<Text style={[textStyles.h3, styles.text, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 12 }]}>{t('store.pix.cpf.verified.title')}</Text>
-					<Text style={[textStyles.h5, styles.text, { color: theme.colors.secondaryText, marginTop: 6 }]} testID="cpf-masked">{maskCpf(view.last2)}</Text>
+					<Text style={[textStyles.h3, styles.text, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: 12 }]}>{t('store.pix.cpf.verified.title')}</Text>
+					<Text style={[textStyles.h5, styles.text, { color: theme.colors.secondaryText, marginTop: 8 }]} testID="cpf-masked">{maskCpf(view.last2)}</Text>
 					<Text style={[textStyles.h6, styles.text, { color: theme.colors.tertiaryText, marginTop: 12 }]}>{t('store.pix.cpf.verified.body')}</Text>
 				</View>
 			</QPKeyboardView>
@@ -127,8 +127,8 @@ const CpfVerification = ({ navigation }: NativeStackScreenProps<RootStackParamLi
 		return (
 			<QPKeyboardView actions={action !== 'none' ? <QPButton title={t(`store.pix.cpf.actions.${action}`)} onPress={runAction} testID="cpf-block-action" /> : undefined}>
 				<View style={styles.centered}>
-					<FontAwesome6 name="circle-info" size={28} color={theme.colors.warning} iconStyle="solid" />
-					<Text style={[textStyles.h5, styles.text, { color: theme.colors.primaryText, marginTop: 14 }]} testID="cpf-blocked">{message}</Text>
+					<QPIcon name="circle-info" size={28} color={theme.colors.warningText} />
+					<Text style={[textStyles.h5, styles.text, { color: theme.colors.primaryText, marginTop: 16 }]} testID="cpf-blocked">{message}</Text>
 				</View>
 			</QPKeyboardView>
 		)
@@ -136,7 +136,7 @@ const CpfVerification = ({ navigation }: NativeStackScreenProps<RootStackParamLi
 
 	return (
 		<QPKeyboardView actions={<QPButton title={sending ? t('store.pix.cpf.verifying') : t('store.pix.cpf.button')} onPress={verify} disabled={!valid || sending} loading={sending} testID="cpf-submit" />}>
-			<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontWeight: '600', marginTop: 16 }]}>{t('store.pix.cpf.title')}</Text>
+			<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, marginTop: 16 }]}>{t('store.pix.cpf.title')}</Text>
 			<Text style={[textStyles.h6, { color: theme.colors.secondaryText, marginTop: 8, marginBottom: 20 }]}>{t('store.pix.cpf.hint')}</Text>
 			<QPInput
 				prelabel={t('store.pix.cpf.label')}

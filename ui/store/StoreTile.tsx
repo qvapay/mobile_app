@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import FastImage from '@d11/react-native-fast-image'
 
 import QPPressable from '../particles/QPPressable'
+import QPIcon from '../particles/QPIcon'
 import OperatorAvatar from './OperatorAvatar'
 import { useTheme } from '../../theme/ThemeContext'
-import { createTextStyles } from '../../theme/themeUtils'
+import { createTextStyles, surfaceCard } from '../../theme/themeUtils'
 import { mediaUrl } from '../../helpers/mediaUrl'
 
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
@@ -48,7 +49,6 @@ const StoreTile = ({ store, onPress, style }: Props) => {
 	const cover = mediaUrl(store?.banner) || mediaUrl(store?.product_images?.[0])
 	const rating = store?.rating_avg != null && Number(store.rating_avg) > 0 ? Number(store.rating_avg).toFixed(1) : null
 	const meta = [
-		rating ? `★ ${rating}` : null,
 		store?.product_count ? t('ui.storeTile.products', { count: store.product_count }) : null,
 		store?.sales_count ? t('ui.storeTile.sales', { count: store.sales_count }) : null,
 	].filter(Boolean).join(' · ')
@@ -57,9 +57,8 @@ const StoreTile = ({ store, onPress, style }: Props) => {
 		<QPPressable
 			onPress={onPress}
 			style={[
+				surfaceCard(theme),
 				styles.tile,
-				{ backgroundColor: theme.colors.surface },
-				!theme.isDark && { borderWidth: 0.5, borderColor: theme.colors.border },
 				style,
 			]}
 		>
@@ -79,12 +78,23 @@ const StoreTile = ({ store, onPress, style }: Props) => {
 				</View>
 			</View>
 			<View style={styles.body}>
-				<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontWeight: '600' }]}>
+				<Text numberOfLines={1} style={[textStyles.h6, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 					{store?.name}
 				</Text>
-				<Text numberOfLines={1} style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
-					{meta || t('ui.storeTile.verified')}
-				</Text>
+				<View style={styles.meta}>
+					{rating ? (
+						<>
+							<QPIcon name="star-solid" size={11} color={theme.colors.warning} />
+							<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>{rating}</Text>
+							{meta ? <Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>·</Text> : null}
+						</>
+					) : null}
+					{meta || !rating ? (
+						<Text numberOfLines={1} style={[textStyles.caption, styles.metaText, { color: theme.colors.tertiaryText }]}>
+							{meta || t('ui.storeTile.verified')}
+						</Text>
+					) : null}
+				</View>
 			</View>
 		</QPPressable>
 	)
@@ -92,7 +102,6 @@ const StoreTile = ({ store, onPress, style }: Props) => {
 
 const styles = StyleSheet.create({
 	tile: {
-		borderRadius: 14,
 		overflow: 'hidden',
 	},
 	cover: {
@@ -101,21 +110,27 @@ const styles = StyleSheet.create({
 	// El logo pisa el cover a mitad (estilo perfil): -22 = mitad del md (44).
 	logoRow: {
 		marginTop: -22,
-		paddingHorizontal: 10,
+		paddingHorizontal: 12,
 	},
 	logoRing: {
 		width: 52,
 		height: 52,
-		borderRadius: 15,
+		borderRadius: 14,
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
 	body: {
-		paddingHorizontal: 10,
+		paddingHorizontal: 12,
 		paddingTop: 4,
-		paddingBottom: 10,
+		paddingBottom: 12,
 		gap: 2,
 	},
+	meta: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 4,
+	},
+	metaText: { flexShrink: 1 },
 })
 
 export default StoreTile

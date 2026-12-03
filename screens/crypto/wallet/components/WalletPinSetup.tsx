@@ -94,7 +94,7 @@ const WalletPinSetup = ({ onDone, ownerProof = false }: Props) => {
 				)}
 			</View>
 
-			<Text testID="wallet-pin-error" style={[textStyles.h6, styles.centered, styles.error, { color: theme.colors.danger }]}>{error || ' '}</Text>
+			<Text testID="wallet-pin-error" style={[textStyles.h6, styles.centered, styles.error, { color: theme.colors.dangerText }]}>{error || ' '}</Text>
 		</View>
 	)
 }

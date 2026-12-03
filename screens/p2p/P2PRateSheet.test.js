@@ -9,8 +9,9 @@ jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPInput', () => 'QPInput')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../ui/particles/QPRate', () => 'QPRate')
+// El chip del sistema de diseño lee el tema del contexto: aquí no hay provider
+jest.mock('../../ui/particles/QPChip', () => 'QPChip')
 jest.mock('../../ui/QPKeyboardAvoidingView', () => 'QPKeyboardAvoidingView')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 // El Modal de RN como host plano: el mock del preset no pinta nada con visible=false y la puerta necesita verlo
 jest.mock('react-native/Libraries/Modal/Modal', () => ({ __esModule: true, default: 'Modal' }))
 

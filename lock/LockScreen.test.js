@@ -19,7 +19,6 @@ jest.mock('react-native/Libraries/Modal/Modal', () => ({ __esModule: true, defau
 jest.mock('../ui/particles/QPAvatar', () => 'QPAvatar')
 jest.mock('../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../ui/particles/FaceIDIcon', () => 'FaceIDIcon')
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() } }))
 // Alto de la ventana configurable por test (modo compacto)
 const mockWindow = { width: 390, height: 844, scale: 3, fontScale: 1 }

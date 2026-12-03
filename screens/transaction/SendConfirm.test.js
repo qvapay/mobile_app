@@ -23,7 +23,6 @@ jest.mock('./TransferSummaryCards', () => 'TransferSummaryCards')
 jest.mock('../../api/userApi', () => ({ userApi: { searchUser: jest.fn() } }))
 jest.mock('../../api/transferApi', () => ({ transferApi: { transferMoney: jest.fn() } }))
 jest.mock('../../api/withdrawApi', () => ({ withdrawApi: { requestPin: jest.fn() } }))
-jest.mock('@react-native-vector-icons/fontawesome6', () => 'FontAwesome6')
 // Gate de KYC en passthrough — su lógica se prueba en hooks/useKycGate.test.js
 jest.mock('../../hooks/useKycGate', () => ({
 	__esModule: true,

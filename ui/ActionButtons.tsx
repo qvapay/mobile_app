@@ -26,7 +26,7 @@ import QPActionTile, { ACTION_ROW_HEIGHT } from './particles/QPActionTile'
 import type { ActionTileItem } from './particles/QPActionTile'
 
 // Icons
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from './particles/QPIcon'
 
 // Routes
 import { ROUTES } from '../routes'
@@ -81,7 +81,7 @@ const SavingsPill = ({ icon, label, onPress, index, pageProgress, theme }: TileP
 	return (
 		<Animated.View style={[styles.tileSlot, style]}>
 			<QPPressable onPress={onPress} style={[styles.pill, { backgroundColor: theme.colors.successFill }]}>
-				<FontAwesome6 name={icon} size={18} color={theme.colors.successFillText} iconStyle="solid" />
+				<QPIcon name={icon} size={18} color={theme.colors.successFillText} />
 				<Text style={[styles.pillLabel, { color: theme.colors.successFillText, fontSize: theme.typography.fontSize.md, fontFamily: theme.typography.fontFamily.semiBold }]}>
 					{label}
 				</Text>

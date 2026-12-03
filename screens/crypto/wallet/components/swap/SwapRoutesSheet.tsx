@@ -1,15 +1,16 @@
 import { memo } from 'react'
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../../../ui/particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 // Theme
 import { useTheme } from '../../../../../theme/ThemeContext'
-import { useTextStyles } from '../../../../../theme/themeUtils'
+import { surfaceCard, tint, useTextStyles } from '../../../../../theme/themeUtils'
 
 // UI
 import QPSheet from '../../../../../ui/QPSheet'
 import QPPressable from '../../../../../ui/particles/QPPressable'
+import QPBadge from '../../../../../ui/particles/QPBadge'
 import { SHEET_MAX_RATIO } from '../../../../../ui/sheetConfig'
 
 // Model
@@ -60,10 +61,11 @@ const RouteRow = memo(({ item, onPick }: { item: ExchangeRouteItem, onPick: (pro
 			onPress={() => { if (!item.disabled) { onPick(item.provider) } }}
 			disabled={item.disabled}
 			style={[
+				surfaceCard(theme),
 				styles.row,
+				{ padding: theme.spacing.smd },
 				item.disabled && styles.disabled,
-				{ backgroundColor: item.selected ? theme.colors.primary + '14' : theme.colors.surface },
-				item.selected && [styles.selected, { borderColor: theme.colors.primary }],
+				item.selected && [styles.selected, { backgroundColor: tint(theme, 'primary'), borderColor: theme.colors.primary }],
 			]}
 			accessibilityRole="button"
 			accessibilityState={{ selected: item.selected, disabled: item.disabled }}
@@ -72,23 +74,19 @@ const RouteRow = memo(({ item, onPick }: { item: ExchangeRouteItem, onPick: (pro
 			<View style={styles.top}>
 				<View style={styles.name}>
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{item.label}</Text>
-					{item.badges.map(badge => (
-						<View key={badge} style={[styles.badge, { backgroundColor: theme.colors.success + '26' }]}>
-							<Text style={{ color: theme.colors.successText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }}>{badge}</Text>
-						</View>
-					))}
+					{item.badges.map(badge => <QPBadge key={badge} label={badge} tone="success" size="sm" pill />)}
 				</View>
 				{!!item.receive && <Text style={[textStyles.h4, styles.receive, { color: theme.colors.primaryText }]} numberOfLines={1}>{item.receive}</Text>}
 			</View>
 
 			<View style={styles.bottom}>
-				<Text style={[textStyles.h6, styles.detail, { color: item.disabled ? theme.colors.warning : theme.colors.secondaryText }]} numberOfLines={1}>{item.detail}</Text>
+				<Text style={[textStyles.h6, styles.detail, { color: item.disabled ? theme.colors.warningText : theme.colors.secondaryText }]} numberOfLines={1}>{item.detail}</Text>
 				{!!item.delta && <Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{item.delta}</Text>}
 			</View>
 
 			{!!item.custody && (
 				<View style={styles.custody}>
-					<FontAwesome6 name="building-columns" size={10} color={theme.colors.tertiaryText} iconStyle="solid" />
+					<QPIcon name="building-columns" size={10} color={theme.colors.tertiaryText} />
 					<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]} numberOfLines={1}>{item.custody}</Text>
 				</View>
 			)}
@@ -98,17 +96,16 @@ const RouteRow = memo(({ item, onPick }: { item: ExchangeRouteItem, onPick: (pro
 
 const styles = StyleSheet.create({
 	list: { gap: 8, paddingBottom: 4 },
-	row: { padding: 12, gap: 4, borderRadius: 16, borderCurve: 'continuous' },
+	row: { gap: 4 },
 	disabled: { opacity: 0.5 },
 	selected: { borderWidth: 1 },
 	top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
 	name: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-	badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
 	receive: { textAlign: 'right' },
 	bottom: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
 	detail: { flexShrink: 1 },
-	custody: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
-	footnote: { textAlign: 'center', marginTop: 10, paddingHorizontal: 8 },
+	custody: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+	footnote: { textAlign: 'center', marginTop: 12, paddingHorizontal: 8 },
 })
 
 export default SwapRoutesSheet

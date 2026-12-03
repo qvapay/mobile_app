@@ -8,9 +8,6 @@ jest.mock('react-native-svg', () => ({
 	default: 'Svg',
 	Polyline: 'Polyline',
 	Polygon: 'Polygon',
-	Defs: 'Defs',
-	LinearGradient: 'LinearGradient',
-	Stop: 'Stop',
 }))
 
 import React from 'react'
@@ -44,19 +41,18 @@ test('a flat series stays flat instead of dividing by zero', () => {
 	expect(line.props.points).toBe('2,30 40,30 78,30')
 })
 
-test('the gradient fill polygon closes along the bottom edge', () => {
+test('the flat fill polygon closes along the bottom edge', () => {
 	const tree = renderSpark({ data: series(0, 10) })
 	const polygon = tree.root.findByType('Polygon')
 	expect(polygon.props.points).toBe('2,30 78,2 78,32 2,32')
-	expect(polygon.props.fill).toBe('url(#sparkFill)')
+	// Relleno plano y tenue: nada de degradado (sistema de diseño, máx. 8 %)
+	expect(polygon.props.fillOpacity).toBeLessThanOrEqual(0.08)
 })
 
-test('color drives both the stroke and the gradient stops', () => {
+test('color drives both the stroke and the flat fill', () => {
 	const tree = renderSpark({ data: series(1, 2), color: '#DB253E' })
 	expect(tree.root.findByType('Polyline').props.stroke).toBe('#DB253E')
-	for (const stop of tree.root.findAllByType('Stop')) {
-		expect(stop.props.stopColor).toBe('#DB253E')
-	}
+	expect(tree.root.findByType('Polygon').props.fill).toBe('#DB253E')
 })
 
 test('honors custom dimensions', () => {

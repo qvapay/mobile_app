@@ -3,13 +3,14 @@ import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
 import { FlashList } from '@shopify/flash-list'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
+import type { IconName } from '../../../ui/icons/map'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
 import type { Theme } from '../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { tint, toneInk, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import type { Tone } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -47,7 +48,9 @@ import { timeAgo } from '../../../helpers'
 import { ADDRESS_SLOT, InlineAddress } from '../../../ui/particles/QPAddress'
 import QPFitText from '../../../ui/particles/QPFitText'
 import QPPressable from '../../../ui/particles/QPPressable'
-import QPSkeleton from '../../../ui/particles/QPSkeleton'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
+import QPSkeletonList from '../../../ui/particles/QPSkeletonList'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 
@@ -60,7 +63,7 @@ import type { WalletTx } from '../../../types/domain'
 type Props = NativeStackScreenProps<RootStackParamList, 'WalletAsset'>
 
 
-const DIRECTION_ICON: Record<WalletTx['direction'], FontAwesome6SolidIconName> = {
+const DIRECTION_ICON: Record<WalletTx['direction'], IconName> = {
 	in: 'arrow-down',
 	out: 'arrow-up',
 	self: 'arrows-rotate',
@@ -82,8 +85,8 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 	// Meter en staking, salir o votar NO es dinero que se fue: sigue siendo del usuario (sin signo, color neutro)
 	const staked = isNeutralStakeActivity(activity)
 	// Comisión: fila atenuada (no es dinero que fue a nadie, se quemó en la red)
-	const tint = failed ? theme.colors.danger : isFee || spoof ? theme.colors.secondaryText : staked ? theme.colors.primary : tx.direction === 'in' ? theme.colors.successText : theme.colors.primaryText
-	const iconColor = failed ? theme.colors.danger : spoof ? theme.colors.warning : isFee ? theme.colors.secondaryText : tx.direction === 'in' ? theme.colors.successText : theme.colors.primary
+	const amountColor = failed ? theme.colors.dangerText : isFee || spoof ? theme.colors.secondaryText : staked ? theme.colors.primaryInk : tx.direction === 'in' ? theme.colors.successText : theme.colors.primaryText
+	const iconTone: Tone = failed ? 'danger' : spoof ? 'warning' : isFee ? 'neutral' : tx.direction === 'in' ? 'success' : 'primary'
 	const counterpart = tx.direction === 'in' ? tx.from : tx.to
 	// Con nombre en el registry, el nombre; si no, la dirección (en mono, dentro de la frase)
 	const counterpartName = counterpart ? names?.[counterpart] ?? null : null
@@ -91,9 +94,9 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 	const sign = staked || spoof ? '' : tx.direction === 'in' ? '+' : tx.direction === 'out' ? '−' : ''
 
 	return (
-		<QPPressable onPress={() => onPress(tx)} style={[styles.txRow, { borderBottomColor: theme.colors.border + '40' }]}>
-			<View style={[styles.txIcon, { backgroundColor: iconColor + '18' }]}>
-				<FontAwesome6 name={failed ? 'xmark' : spoof ? 'triangle-exclamation' : activity ? STAKE_ACTIVITY_ICON[activity] : isFee ? 'fire' : DIRECTION_ICON[tx.direction]} size={14} color={iconColor} iconStyle="solid" />
+		<QPPressable onPress={() => onPress(tx)} style={[styles.txRow, { borderBottomColor: theme.colors.line }]}>
+			<View style={[styles.txIcon, { backgroundColor: tint(theme, iconTone) }]}>
+				<QPIcon name={failed ? 'xmark' : spoof ? 'triangle-exclamation' : activity ? STAKE_ACTIVITY_ICON[activity] : isFee ? 'fire' : DIRECTION_ICON[tx.direction]} size={16} color={toneInk(theme, iconTone)} />
 			</View>
 			<View style={styles.txInfo}>
 				<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }} numberOfLines={1}>
@@ -109,11 +112,11 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 				</Text>
 			</View>
 			<View style={styles.txAmounts}>
-				<Text style={{ color: tint, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md }} numberOfLines={1}>
+				<Text style={{ color: amountColor, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.md, fontVariant: ['tabular-nums'] }} numberOfLines={1}>
 					{sign}{displayAmount(tx.amount)} {tx.symbol}
 				</Text>
 				{tx.status !== 'confirmed' && (
-					<Text style={[{ color: failed ? theme.colors.danger : theme.colors.warning, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }, styles.txSub]}>
+					<Text style={[{ color: failed ? theme.colors.dangerText : theme.colors.warningText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }, styles.txSub]}>
 						{t(`crypto.wallet.asset.status.${tx.status}`)}
 					</Text>
 				)}
@@ -125,17 +128,17 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 /** Atajo al detalle de mercado en la cabecera (Android e iOS anteriores a 26). */
 const MarketButton = ({ label, color, onPress }: { label: string, color: string, onPress: () => void }) => (
 	<Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label}>
-		<FontAwesome6 name="chart-line" size={18} color={color} iconStyle="solid" />
+		<QPIcon name="chart-line" size={18} color={color} />
 	</Pressable>
 )
 
-type ActionProps = { icon: FontAwesome6SolidIconName, label: string, onPress: () => void, dimmed?: boolean, theme: Theme, testID?: string }
+type ActionProps = { icon: IconName, label: string, onPress: () => void, dimmed?: boolean, theme: Theme, testID?: string }
 
 const Action = ({ icon, label, onPress, dimmed, theme, testID }: ActionProps) => {
 	const color = dimmed ? theme.colors.tertiaryText : theme.colors.primaryText
 	return (
 		<QPPressable onPress={onPress} testID={testID} style={[styles.action, { backgroundColor: theme.colors.elevation }]} accessibilityRole="button" accessibilityLabel={label}>
-			<FontAwesome6 name={icon} size={17} color={color} iconStyle="solid" />
+			<QPIcon name={icon} size={17} color={color} />
 			<Text numberOfLines={1} style={{ color, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.medium }}>{label}</Text>
 		</QPPressable>
 	)
@@ -361,33 +364,30 @@ const WalletAsset = ({ navigation, route }: Props) => {
 				)}
 			</View>
 
-			<Text style={[textStyles.h3, styles.sectionTitle, { color: theme.colors.primaryText }]}>{t('crypto.wallet.asset.activity')}</Text>
+			<QPSectionHeader title={t('crypto.wallet.asset.activity')} style={styles.sectionTitle} />
 
 			{historyNeedsAccount && <AccountUpsellCard variant="history" />}
 
 			{history.isInitialLoading && (
-				<View style={styles.historySkeleton}>
-					{[0, 1, 2].map(i => <QPSkeleton key={i} width="100%" height={48} borderRadius={12} />)}
-				</View>
+				<QPSkeletonList rows={3} style={styles.historySkeleton} />
 			)}
 
 			{historyUnavailable && (
-				<View style={[styles.emptyBox, { backgroundColor: theme.colors.surface }]}>
-					<FontAwesome6 name="clock-rotate-left" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
-					<Text style={[textStyles.h5, styles.emptyText, { color: theme.colors.secondaryText }]}>
-						{t(historyStatus === 503 || historyStatus === 404 ? 'crypto.wallet.asset.historyUnavailable' : 'crypto.wallet.asset.historyError')}
-					</Text>
-					<QPPressable onPress={() => openUrl(address ? explorerAddressUrl(chain, address) : null)} style={styles.emptyCta}>
-						<Text style={{ color: theme.colors.primary, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>{t('crypto.wallet.asset.openExplorer')}</Text>
-					</QPPressable>
-				</View>
+				<QPEmptyState
+					variant="card"
+					icon="clock-rotate-left"
+					title={t(historyStatus === 503 || historyStatus === 404 ? 'crypto.wallet.asset.historyUnavailable' : 'crypto.wallet.asset.historyError')}
+					style={styles.emptyBox}
+					action={(
+						<QPPressable onPress={() => openUrl(address ? explorerAddressUrl(chain, address) : null)} style={styles.emptyCta}>
+							<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>{t('crypto.wallet.asset.openExplorer')}</Text>
+						</QPPressable>
+					)}
+				/>
 			)}
 
 			{history.isReady && !history.isError && allItems.length === 0 && !hasMore && (
-				<View style={[styles.emptyBox, { backgroundColor: theme.colors.surface }]}>
-					<FontAwesome6 name="inbox" size={20} color={theme.colors.secondaryText} iconStyle="solid" />
-					<Text style={[textStyles.h5, styles.emptyText, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.asset.empty', { symbol: asset.symbol })}</Text>
-				</View>
+				<QPEmptyState variant="card" icon="inbox" title={t('crypto.wallet.asset.empty', { symbol: asset.symbol })} style={styles.emptyBox} />
 			)}
 		</View>
 	)
@@ -404,9 +404,9 @@ const WalletAsset = ({ navigation, route }: Props) => {
 					<>
 						{hiddenDustCount > 0 && (
 							<QPPressable onPress={() => setRevealDust(true)} style={styles.dustRow} accessibilityRole="button">
-								<FontAwesome6 name="eye-slash" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />
+								<QPIcon name="eye-slash" size={12} color={theme.colors.tertiaryText} />
 								<Text style={[textStyles.h6, { color: theme.colors.tertiaryText }]}>{t('crypto.wallet.asset.dustHidden', { count: hiddenDustCount })}</Text>
-								<Text style={[textStyles.h6, { color: theme.colors.primary }]}>{t('crypto.wallet.asset.dustShow')}</Text>
+								<Text style={[textStyles.h6, { color: theme.colors.primaryInk }]}>{t('crypto.wallet.asset.dustShow')}</Text>
 							</QPPressable>
 						)}
 						{isLoadingMore && allItems.length > 0 && <ActivityIndicator style={styles.footer} color={theme.colors.primary} />}
@@ -430,11 +430,10 @@ const styles = StyleSheet.create({
 	actions: { flexDirection: 'row', gap: 10, height: 56 },
 	tronWarning: { marginBottom: 16 },
 	action: { flex: 1, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 5 },
-	sectionTitle: { marginTop: 24, marginBottom: 6 },
-	historySkeleton: { gap: 10, marginTop: 6 },
-	emptyBox: { alignItems: 'center', gap: 10, padding: 20, borderRadius: 14, marginTop: 6 },
-	emptyText: { textAlign: 'center' },
-	emptyCta: { paddingVertical: 6, paddingHorizontal: 12 },
+	sectionTitle: { marginTop: 24, marginBottom: 8 },
+	historySkeleton: { marginTop: 8 },
+	emptyBox: { paddingVertical: 20, marginTop: 8 },
+	emptyCta: { paddingVertical: 4, paddingHorizontal: 12 },
 	txRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
 	// Indicador de estado, no acción: círculo (el squircle queda para botones)
 	txIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

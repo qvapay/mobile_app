@@ -6,19 +6,22 @@ import { useNavigation } from '@react-navigation/native'
 import type { NavigationProp } from '@react-navigation/native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { FlashList } from '@shopify/flash-list'
-import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import QPIcon from '../../../ui/particles/QPIcon'
 import LottieView from 'lottie-react-native'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import { toast } from 'sonner-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
+import { hexToRgba, rowDivider, tint, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
 import QPLoader from '../../../ui/particles/QPLoader'
 import QPPressable from '../../../ui/particles/QPPressable'
+import QPEmptyState from '../../../ui/particles/QPEmptyState'
+import QPNotice from '../../../ui/particles/QPNotice'
+import { QPBulletList } from '../../../ui/particles/QPList'
 import QPKeyboardView from '../../../ui/QPKeyboardView'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 
@@ -39,7 +42,7 @@ import { ROUTES } from '../../../routes'
 import type { RootStackParamList, SettingsStackParamList } from '../../../types/navigation'
 import type { LightningAddressAction, LightningAddressState, LightningPayment, LnReceiveUnit } from '../../../types/domain'
 import type { ApiResult } from '../../../types/api'
-import type { FontAwesome6SolidIconName } from '@react-native-vector-icons/fontawesome6'
+import type { IconName } from '../../../ui/icons/map'
 
 type Props = NativeStackScreenProps<SettingsStackParamList, 'LightningAddress'>
 
@@ -117,9 +120,11 @@ const LightningAddress = ({ navigation }: Props) => {
 	if (!state) {
 		return (
 			<View style={[containerStyles.subContainer, styles.centered]}>
-				<FontAwesome6 name="bolt" size={40} color={theme.colors.tertiaryText} iconStyle="solid" />
-				<Text style={[textStyles.body, { color: theme.colors.secondaryText, textAlign: 'center' }]}>{t('settings.lightningAddress.loadFailed')}</Text>
-				<QPButton title={t('settings.lightningAddress.retry')} onPress={() => query.refetch()} outlined />
+				<QPEmptyState
+					icon="bolt"
+					title={t('settings.lightningAddress.loadFailed')}
+					action={<QPButton title={t('settings.lightningAddress.retry')} onPress={() => query.refetch()} size="md" />}
+				/>
 			</View>
 		)
 	}
@@ -132,11 +137,11 @@ const LightningAddress = ({ navigation }: Props) => {
 			<View style={[containerStyles.subContainer, { justifyContent: 'space-between' }]}>
 				<View>
 					<Header t={t} textStyles={textStyles} theme={theme} />
-					<HeroIcon color={theme.colors.tertiaryText} background={theme.colors.surface} />
+					<HeroIcon color={theme.colors.tertiaryText} background={tint(theme, 'neutral')} />
 					<View style={containerStyles.card}>
 						<Text style={[textStyles.body, { color: theme.colors.primaryText, textAlign: 'center' }]}>{message}</Text>
 					</View>
-					<Benefits t={t} theme={theme} textStyles={textStyles} containerStyles={containerStyles} />
+					<Benefits t={t} containerStyles={containerStyles} />
 				</View>
 				{state.reason_code === 'KYC' && (
 					<View style={containerStyles.bottomButtonContainer}>
@@ -172,7 +177,7 @@ const LightningAddress = ({ navigation }: Props) => {
 	const blocked = address.status === 'blocked'
 	const showReceive = !blocked && (receive.sats_available || receive.as === 'sats')
 	const statusKey = state.receiving ? 'receiving' : paused ? 'paused' : blocked ? 'blocked' : 'notReceiving'
-	const statusColor = state.receiving ? theme.colors.successText : blocked ? theme.colors.danger : theme.colors.warning
+	const statusColor = state.receiving ? theme.colors.successText : blocked ? theme.colors.dangerText : theme.colors.warningText
 
 	const chooseUnit = (unit: LnReceiveUnit) => {
 		if (unit === receive.as) return
@@ -182,7 +187,7 @@ const LightningAddress = ({ navigation }: Props) => {
 	const header = (
 		<View>
 			{celebrating && (
-				<View style={[containerStyles.card, styles.celebrate, { borderColor: SATS_COLOR + '66', borderWidth: 1 }]}>
+				<View style={[containerStyles.card, styles.celebrate, { borderColor: hexToRgba(SATS_COLOR, 0.4), borderWidth: 1 }]}>
 					<Text style={[textStyles.h3, { color: theme.colors.primaryText }]}>{t('settings.lightningAddress.celebrate.title')}</Text>
 					<Text style={[textStyles.body, { color: theme.colors.secondaryText }]}>{t('settings.lightningAddress.celebrate.text')}</Text>
 					<QPButton title={t('settings.lightningAddress.celebrate.share')} icon="share-nodes" onPress={share} />
@@ -204,7 +209,7 @@ const LightningAddress = ({ navigation }: Props) => {
 
 			<View style={styles.buttons}>
 				<View style={styles.button}><QPButton title={t('settings.lightningAddress.card.copy')} icon="copy" onPress={() => copyTextToClipboard(address.address)} /></View>
-				<View style={styles.button}><QPButton title={t('settings.lightningAddress.card.share')} icon="share-nodes" onPress={share} outlined /></View>
+				<View style={styles.button}><QPButton title={t('settings.lightningAddress.card.share')} icon="share-nodes" onPress={share} variant="secondary" /></View>
 			</View>
 
 			{showReceive && (
@@ -224,9 +229,7 @@ const LightningAddress = ({ navigation }: Props) => {
 						selected={receive.as === 'sats'} disabled={!!busy || !receive.sats_available} onPress={() => chooseUnit('sats')} theme={theme} textStyles={textStyles}
 					/>
 					{receive.as === 'sats' && receive.effective !== 'sats' && (
-						<View style={[styles.notice, { backgroundColor: theme.colors.warning + '14' }]}>
-							<Text style={[textStyles.caption, { color: theme.colors.primaryText }]}>{t('settings.lightningAddress.receive.unavailableNow')}</Text>
-						</View>
+						<QPNotice tone="warning" size="sm" style={styles.notice}>{t('settings.lightningAddress.receive.unavailableNow')}</QPNotice>
 					)}
 				</View>
 			)}
@@ -334,30 +337,27 @@ const Header = ({ t, textStyles, theme }: Styles & { t: Tr }) => (
 const HeroIcon = ({ color, background }: { color: string, background: string }) => (
 	<View style={styles.hero}>
 		<View style={[styles.heroCircle, { backgroundColor: background }]}>
-			<FontAwesome6 name="bolt" size={48} color={color} iconStyle="solid" />
+			<QPIcon name="bolt" size={28} color={color} />
 		</View>
 	</View>
 )
 
-const BENEFITS: { key: string, icon: FontAwesome6SolidIconName }[] = [
+const BENEFITS: { key: string, icon: IconName }[] = [
 	{ key: 'anyWallet', icon: 'globe' },
 	{ key: 'instant', icon: 'bolt' },
 	{ key: 'unit', icon: 'arrows-rotate' },
 ]
 
-const Benefits = ({ t, theme, textStyles, containerStyles }: Styles & { t: Tr, containerStyles: ReturnType<typeof useContainerStyles> }) => (
+const Benefits = ({ t, containerStyles }: { t: Tr, containerStyles: ReturnType<typeof useContainerStyles> }) => (
 	<View style={containerStyles.card}>
-		{BENEFITS.map((b, i) => (
-			<View key={b.key} style={[styles.benefit, i < BENEFITS.length - 1 && styles.benefitGap]}>
-				<View style={[styles.benefitIcon, { backgroundColor: SATS_COLOR + '1A' }]}>
-					<FontAwesome6 name={b.icon} size={14} color={SATS_COLOR} iconStyle="solid" />
-				</View>
-				<View style={styles.benefitTexts}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{t(`settings.lightningAddress.activate.benefits.${b.key}.title`)}</Text>
-					<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{t(`settings.lightningAddress.activate.benefits.${b.key}.text`)}</Text>
-				</View>
-			</View>
-		))}
+		<QPBulletList
+			tone="warning"
+			items={BENEFITS.map(b => ({
+				icon: b.icon,
+				title: t(`settings.lightningAddress.activate.benefits.${b.key}.title`),
+				body: t(`settings.lightningAddress.activate.benefits.${b.key}.text`),
+			}))}
+		/>
 	</View>
 )
 
@@ -375,8 +375,8 @@ const ActivateView = ({ state, busy, onActivate }: { state: LightningAddressStat
 	return (
 		<QPKeyboardView actions={<QPButton title={t('settings.lightningAddress.activate.button')} icon="bolt" onPress={() => onActivate(normalized)} loading={busy} disabled={busy || invalid} />}>
 			<Header t={t} textStyles={textStyles} theme={theme} />
-			<HeroIcon color={SATS_COLOR} background={SATS_COLOR + '1A'} />
-			<Benefits t={t} theme={theme} textStyles={textStyles} containerStyles={containerStyles} />
+			<HeroIcon color={SATS_COLOR} background={hexToRgba(SATS_COLOR, 0.12)} />
+			<Benefits t={t} containerStyles={containerStyles} />
 			<View style={[containerStyles.card, styles.activateCard]}>
 				<SurfaceHost tone="surface">
 					<Text style={textStyles.h4}>{t('settings.lightningAddress.activate.title')}</Text>
@@ -388,17 +388,17 @@ const ActivateView = ({ state, busy, onActivate }: { state: LightningAddressStat
 	)
 }
 
-const ReceiveOption = ({ icon, title, text, selected, disabled, onPress, theme, textStyles }: Styles & { icon: FontAwesome6SolidIconName, title: string, text: string, selected: boolean, disabled: boolean, onPress: () => void }) => (
+const ReceiveOption = ({ icon, title, text, selected, disabled, onPress, theme, textStyles }: Styles & { icon: IconName, title: string, text: string, selected: boolean, disabled: boolean, onPress: () => void }) => (
 	<QPPressable
 		onPress={disabled ? undefined : onPress}
 		accessibilityRole="radio"
 		accessibilityState={{ selected, disabled }}
-		style={[styles.option, { borderColor: selected ? theme.colors.primary : theme.colors.border + '80', backgroundColor: selected ? theme.colors.primary + '10' : 'transparent' }, disabled && !selected && { opacity: 0.5 }]}
+		style={[styles.option, { borderColor: selected ? theme.colors.primary : theme.colors.lineStrong, backgroundColor: selected ? tint(theme, 'primary') : 'transparent' }, disabled && !selected && { opacity: 0.5 }]}
 	>
 		<View style={styles.optionHeader}>
-			<FontAwesome6 name={icon} size={14} color={selected ? theme.colors.primary : theme.colors.secondaryText} iconStyle="solid" />
+			<QPIcon name={icon} size={16} color={selected ? theme.colors.primaryInk : theme.colors.secondaryText} />
 			<Text style={[textStyles.h5, { color: theme.colors.primaryText, flex: 1 }]}>{title}</Text>
-			{selected && <FontAwesome6 name="circle-check" size={16} color={theme.colors.primary} iconStyle="solid" />}
+			{selected && <QPIcon name="circle-check" size={16} color={theme.colors.primaryInk} />}
 		</View>
 		<Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{text}</Text>
 	</QPPressable>
@@ -411,43 +411,39 @@ const Limit = ({ label, value, theme, textStyles }: Styles & { label: string, va
 	</View>
 )
 
-const ActionRow = ({ icon, tint, title, subtitle, loading, onPress, theme, textStyles, last }: Styles & { icon: FontAwesome6SolidIconName, tint?: string, title: string, subtitle?: string, loading?: boolean, onPress: () => void, last?: boolean }) => (
-	<QPPressable onPress={loading ? undefined : onPress} style={[styles.actionRow, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border + '80' }]}>
-		<View style={[styles.actionIcon, { backgroundColor: (tint || theme.colors.primary) + '15' }]}>
-			<FontAwesome6 name={icon} size={14} color={tint || theme.colors.primary} iconStyle="solid" />
+const ActionRow = ({ icon, tint: brandTint, title, subtitle, loading, onPress, theme, textStyles, last }: Styles & { icon: IconName, tint?: string, title: string, subtitle?: string, loading?: boolean, onPress: () => void, last?: boolean }) => (
+	<QPPressable onPress={loading ? undefined : onPress} style={[styles.actionRow, rowDivider(theme, last)]}>
+		<View style={[styles.actionIcon, { backgroundColor: brandTint ? hexToRgba(brandTint, 0.12) : tint(theme, 'primary') }]}>
+			<QPIcon name={icon} size={16} color={brandTint || theme.colors.primaryInk} />
 		</View>
 		<View style={styles.actionTexts}>
 			<Text style={[textStyles.h5, { color: theme.colors.primaryText }]}>{title}</Text>
 			{!!subtitle && <Text style={[textStyles.caption, { color: theme.colors.secondaryText }]}>{subtitle}</Text>}
 		</View>
 		{/* QPLoader es el Lottie de pantalla completa (200×200 con fondo): en una fila va el spinner pequeño */}
-		{loading ? <ActivityIndicator size="small" color={theme.colors.primary} /> : <FontAwesome6 name="chevron-right" size={12} color={theme.colors.tertiaryText} iconStyle="solid" />}
+		{loading ? <ActivityIndicator size="small" color={theme.colors.primary} /> : <QPIcon name="chevron-right" size={12} color={theme.colors.tertiaryText} />}
 	</QPPressable>
 )
 
 const styles = StyleSheet.create({
 	centered: { alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 24 },
 	hero: { alignItems: 'center', paddingVertical: 24 },
-	heroCircle: { width: 100, height: 100, borderRadius: 50, alignItems: 'center', justifyContent: 'center' },
-	benefit: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-	benefitGap: { marginBottom: 12 },
-	benefitIcon: { width: 32, height: 32, borderRadius: 10, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-	benefitTexts: { flex: 1, gap: 2 },
+	heroCircle: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
 	activateCard: { gap: 8 },
 	celebrate: { gap: 8 },
-	qrSection: { alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 16 },
+	qrSection: { alignItems: 'center', gap: 12, paddingTop: 8, paddingBottom: 16 },
 	status: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 	statusDot: { width: 8, height: 8, borderRadius: 4 },
-	buttons: { flexDirection: 'row', gap: 10, marginBottom: 6 },
+	buttons: { flexDirection: 'row', gap: 12, marginBottom: 8 },
 	button: { flex: 1 },
-	option: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 6, marginTop: 8 },
+	option: { borderWidth: 1.5, borderRadius: 12, padding: 12, gap: 4, marginTop: 8 },
 	optionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-	notice: { padding: 10, borderRadius: 10, marginTop: 10 },
+	notice: { marginTop: 12 },
 	limits: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
 	limit: { flex: 1, gap: 2 },
 	actionsCard: { paddingVertical: 4 },
 	actionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-	actionIcon: { width: 32, height: 32, borderRadius: 10, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+	actionIcon: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
 	actionTexts: { flex: 1, gap: 2 },
 	paymentsTitle: { marginTop: 12, marginBottom: 4 },
 	listContent: { paddingBottom: 40 },
