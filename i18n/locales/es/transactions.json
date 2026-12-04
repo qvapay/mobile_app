@@ -88,6 +88,8 @@
 		"note": "Nota",
 		"date": "Fecha",
 		"download": "Descargar",
+		"repeat": "Repetir",
+		"repeatA11y": "Enviar otra vez ${{amount}} a {{name}}",
 		"toasts": {
 			"tokenFailed": "No se pudo obtener el token de autenticación",
 			"successTitle": "Éxito",

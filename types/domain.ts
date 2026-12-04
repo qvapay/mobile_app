@@ -558,6 +558,8 @@ export type Transaction = {
 	status: TransactionStatus
 	created_at: string
 	updated_at: string
+	/** Referencia del origen; una transferencia entre usuarios es `TRANSFER_TO_<id>` (invitación: `INVITE_TRANSFER_<id>`). */
+	remote_id?: string | null
 
 	// Relaciones, forma LISTA (PascalCase)
 	User?: EmbeddedUser | null

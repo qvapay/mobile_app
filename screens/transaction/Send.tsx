@@ -79,7 +79,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Send'>
 
 /**
  * Send-money screen: pick a recipient, amount and an optional note or sticker.
- * Route params: `send_amount` (from Keypad) and `user_uuid` (from QR scan / deep links).
+ * Route params: `send_amount` (from Keypad), `user_uuid` (from QR scan / deep links) and
+ * `description` (all three prefilled when repeating a transfer from its detail screen).
  * The recipient carousel merges latest sent transfers, saved contacts and synced device
  * contacts (deduped, with live online status); users are searched via `userApi.searchUser`.
  * Stickers persist inside the description as `:sticker:<name>` (helpers/stickers).
@@ -94,10 +95,10 @@ const Send = ({ navigation, route }: Props) => {
 	const textStyles = createTextStyles(theme)
 	const containerStyles = createContainerStyles(theme)
 	// Params from route
-	const { send_amount, user_uuid = null } = route.params || {}
+	const { send_amount, user_uuid = null, description: initialDescription } = route.params || {}
 
 	// Transfer form (amount + message) — same-named setters keep call sites unchanged
-	const [form, dispatchForm] = useReducer(setFieldReducer<SendForm>, { amount: send_amount || '', description: '' })
+	const [form, dispatchForm] = useReducer(setFieldReducer<SendForm>, { amount: send_amount || '', description: initialDescription || '' })
 	const { amount, description } = form
 	const setAmount = (value: string) => dispatchForm({ type: 'set', field: 'amount', value })
 	const setDescription = (value: string) => dispatchForm({ type: 'set', field: 'description', value })
