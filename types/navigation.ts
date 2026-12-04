@@ -92,7 +92,8 @@ export type RootStackParamList = {
 
 	// ── Dinero: enviar / recibir / pagar ──────────────────────────────────
 	/** `user_uuid` admite uuid O username (Scan manda username en QR de perfil). */
-	Send: { user_uuid?: string, send_amount?: string } | undefined
+	/** `description`: nota inicial (al repetir una transferencia desde su detalle). */
+	Send: { user_uuid?: string, send_amount?: string, description?: string } | undefined
 	SendConfirm: { user_uuid: string, send_amount: string, description?: string }
 	/** `amount`/`recipient` se mandan pero la pantalla solo lee `description` y `duplicate` (el servidor devolvió un envío ya hecho). */
 	SendSuccess: { amount?: string, recipient?: Record<string, unknown>, description?: string, duplicate?: boolean } | undefined

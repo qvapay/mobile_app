@@ -137,6 +137,18 @@ describe('recipient from route params', () => {
 		expect(tree.root.findByType('QPAmountCard').props.amount).toBe('25')
 		expect(sendButton(tree).props.title).toBe('Enviar $25')
 	})
+
+	test('repeating a transfer prefills recipient, amount and note, which travel to SendConfirm', async () => {
+		const tree = await renderSend({ user_uuid: 'u-9', send_amount: '12.5', description: 'alquiler' })
+		expect(tree.root.findByType('QPInput').props.value).toBe('alquiler')
+		expect(sendButton(tree).props.disabled).toBe(false)
+		await act(async () => { sendButton(tree).props.onPress() })
+		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.SEND_CONFIRM, {
+			user_uuid: 'u-9',
+			send_amount: '12.5',
+			description: 'alquiler',
+		})
+	})
 })
 
 describe('send-button gating', () => {

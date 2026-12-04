@@ -25,6 +25,10 @@ import { openAuthedFile } from '../../helpers/openAuthedFile'
 
 // Helpers
 import { getShortDateTime, statusText, getFirstChunk } from '../../helpers'
+import { displayName } from '../../helpers/displayName'
+
+// Routes
+import { ROUTES } from '../../routes'
 
 // Toast
 import { toast } from 'sonner-native'
@@ -51,6 +55,7 @@ import QPEmptyState from '../../ui/particles/QPEmptyState'
 import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import { QPStatusBadge } from '../../ui/particles/QPBadge'
 import RelatedTransactionCards from './RelatedTransactionCards'
+import { repeatTransferParams } from './repeatTransfer'
 import QPFitText from '../../ui/particles/QPFitText'
 
 // Tipos
@@ -207,6 +212,14 @@ const Transaction = ({ route, navigation }: Props) => {
 	// Get the other user (not the current user)
 	const otherUser = isPaidByMe ? transactionDetails.user : transactionDetails.paid_by
 
+	// «Repetir»: solo en una transferencia que YO envié a otro usuario; abre Send
+	// relleno y el envío sigue pasando por SendConfirm + PIN. `push` y no
+	// `navigate`: con un Send debajo en la pila, navigate volvería a él y sus
+	// params iniciales no se leerían
+	const repeatParams = repeatTransferParams(transactionDetails, user?.uuid, { isGold: !!user?.golden_check })
+	const handleRepeat = () => { if (repeatParams) navigation.push(ROUTES.SEND, repeatParams) }
+	const showDownload = !!((transactionDetails.user && transactionDetails.paid_by) || transactionDetails.withdraw)
+
 	// Format amount
 	// Los decimales del backend viajan como string o number (alias Decimal)
 	const amountFloat = parseFloat(transactionDetails.amount as string)
@@ -289,16 +302,29 @@ const Transaction = ({ route, navigation }: Props) => {
 
 				<RelatedTransactionCards t={transactionDetails} navigation={navigation} />
 
-				{/* Action Buttons - only for transfers between users or withdrawals.
-				    marginTop auto + flexGrow en el contentContainer: con espacio libre el
-				    botón baja al fondo (con safe area); con contenido largo fluye normal. */}
-				{((transactionDetails.user && transactionDetails.paid_by) || transactionDetails.withdraw) && (
+				{/* Action Buttons - repetir (transferencias enviadas) y el comprobante
+				    (transferencias entre usuarios o retiros). marginTop auto + flexGrow en
+				    el contentContainer: con espacio libre los botones bajan al fondo (con
+				    safe area); con contenido largo fluyen normal. */}
+				{(repeatParams || showDownload) && (
 					<View style={[containerStyles.bottomButtonContainer, { marginTop: 'auto', paddingBottom: insets.bottom + theme.spacing.md }]}>
-						<QPButton
-							title={t('transactions.detail.download')}
-							icon="download"
-							onPress={handleDownloadPDF}
-						/>
+						{repeatParams && (
+							<QPButton
+								title={t('transactions.detail.repeat')}
+								icon="repeat"
+								onPress={handleRepeat}
+								accessibilityLabel={otherUser ? t('transactions.detail.repeatA11y', { amount: repeatParams.send_amount, name: displayName(otherUser) }) : undefined}
+								testID="transaction-repeat"
+							/>
+						)}
+						{showDownload && (
+							<QPButton
+								title={t('transactions.detail.download')}
+								icon="download"
+								variant={repeatParams ? 'secondary' : undefined}
+								onPress={handleDownloadPDF}
+							/>
+						)}
 					</View>
 				)}
 
