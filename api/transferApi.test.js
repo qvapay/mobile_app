@@ -131,7 +131,7 @@ describe('transferApi.transferMoney', () => {
 			description: 'July salary',
 			to: 'ceo@qvapay.com',
 			pin: '1111',
-		})
+		}, undefined)
 		expect(result).toEqual({ success: true, data: transaction, status: 200 })
 	})
 
@@ -150,7 +150,7 @@ describe('transferApi.transferMoney', () => {
 			description: '',
 			to: 'username',
 			pin: '0123',
-		})
+		}, undefined)
 	})
 
 	test('returns the API error on failure (e.g. wrong PIN)', async () => {
@@ -203,7 +203,19 @@ describe('transferApi.transferMoney', () => {
 			idempotencyKey: 'attempt-abc123',
 		})
 
-		expect(apiClient.post).toHaveBeenCalledWith('/transaction/transfer', expect.objectContaining({ idempotency_key: 'attempt-abc123' }))
+		expect(apiClient.post).toHaveBeenCalledWith('/transaction/transfer', expect.objectContaining({ idempotency_key: 'attempt-abc123' }), undefined)
+	})
+
+	test('without timeoutMs the request keeps the client timeout; with it, it travels as axios config', async () => {
+		apiClient.post.mockResolvedValue({ data: {}, status: 200 })
+
+		await transferApi.transferMoney({ amount: 1, description: 'x', to: 'user', pin: '1111' })
+		await transferApi.transferMoney({ amount: 1, description: 'x', to: 'user', pin: '1111', timeoutMs: 12000 })
+
+		expect(apiClient.post.mock.calls[0][2]).toBeUndefined()
+		expect(apiClient.post.mock.calls[1][2]).toEqual({ timeout: 12000 })
+		// El tope no viaja en el cuerpo
+		expect(apiClient.post.mock.calls[1][1]).not.toHaveProperty('timeoutMs')
 	})
 
 	test('omits idempotency_key from the body when no key is passed', async () => {
