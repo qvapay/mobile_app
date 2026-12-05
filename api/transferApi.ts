@@ -24,6 +24,8 @@ export type TransferMoneyInput = {
 	idempotencyKey?: string
 	/** Certificación CACR cuando el destinatario es nacional cubano (ver `ofacCheck`). */
 	compliance?: OfacCompliancePayload | null
+	/** Tope de la petición en ms (por defecto el del cliente, 20 s). Los reintentos tras un fallo de red van con menos. */
+	timeoutMs?: number
 }
 
 export const transferApi = {
@@ -135,6 +137,7 @@ export const transferApi = {
 	 *   a retried request that already completed returns the ORIGINAL transaction
 	 *   with `duplicate: true`, and a retry while the original is in flight gets
 	 *   `409 { code: 'DUPLICATE_REQUEST' }` (see `helpers/idempotency.js`)
+	 * @param {number} [data.timeoutMs] - Request timeout override (the silent retries after a network failure use a shorter one)
 	 * @returns {Promise<Object>} `{ success, data?, error?, details?, status? }` — `data` is the created transaction
 	 *
 	 * Example request body:
@@ -145,7 +148,7 @@ export const transferApi = {
 	 *   "pin": "1111"
 	 * }
 	 */
-	transferMoney: async ({ amount, description, to, pin, idempotencyKey, compliance }: TransferMoneyInput): Promise<ApiResult<Transaction>> => {
+	transferMoney: async ({ amount, description, to, pin, idempotencyKey, compliance, timeoutMs }: TransferMoneyInput): Promise<ApiResult<Transaction>> => {
 
 		try {
 			const response = await apiClient.post('/transaction/transfer', {
@@ -155,7 +158,7 @@ export const transferApi = {
 				pin: pin.toString(),
 				...(idempotencyKey && { idempotency_key: idempotencyKey }),
 				...(compliance && { compliance }),
-			})
+			}, timeoutMs ? { timeout: timeoutMs } : undefined)
 
 			return {
 				success: true,

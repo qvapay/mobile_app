@@ -33,7 +33,10 @@
 			"transactionFailed": "No se pudo completar la transacción",
 			"sendingInProgress": "Enviando el pago, espera la respuesta antes de salir",
 			"unexpectedError": "Error inesperado al procesar la transacción",
-			"attestationRequired": "Debes completar la certificación OFAC para esta transferencia"
+			"attestationRequired": "Debes completar la certificación OFAC para esta transferencia",
+			"confirmingSend": "Confirmando tu envío, no cierres la app…",
+			"unconfirmedTitle": "No pudimos confirmar el envío",
+			"unconfirmedBody": "Puede que ya se haya enviado. Revisa tus movimientos antes de repetirlo: si lo repites con los mismos datos, no se cobra dos veces."
 		}
 	},
 	"sendSuccess": {
