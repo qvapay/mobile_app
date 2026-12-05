@@ -184,8 +184,8 @@ apiClient.interceptors.response.use(
 					// isAuthenticated=true) and logs the user out on the next cold start.
 					// The screen handles these.
 					break
-				case 500:
-					return Promise.reject({ message: i18n.t('errors.server') })
+			case 500:
+				return Promise.reject({ message: i18n.t('errors.server'), status: 500 })
 				default:
 					break
 			}
