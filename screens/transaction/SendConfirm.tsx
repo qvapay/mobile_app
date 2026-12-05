@@ -52,7 +52,11 @@ import { getActiveSession } from '../../nearby/session'
 // Idempotencia: la clave va atada a los datos del envío (destinatario, importe,
 // concepto), no a la pantalla — salir y volver con el mismo envío sin confirmar
 // reutiliza la clave, y solo un 2xx la suelta
-import { runIdempotent, isDuplicateReplay, isNetworkFailure, safeRetryHint } from '../../helpers/idempotency'
+import { runIdempotent, retryOnNetworkFailure, isDuplicateReplay, isNetworkFailure } from '../../helpers/idempotency'
+
+// Tope de cada reintento tras un fallo de red: al servidor le basta con 1–2 s, y si la
+// red sigue caída no tiene sentido hacer esperar otros 20 s por intento
+const RETRY_TIMEOUT_MS = 12000
 
 // Tipos
 import type { SendCarouselUser } from './sendQueries'
@@ -233,15 +237,23 @@ const SendConfirm = ({ navigation, route }: Props) => {
 			// El render corta antes con `if (!recipientUser)`, pero el estrechamiento
 			// no alcanza a este handler (se define arriba del guard)
 			const to = recipientUser!.uuid
-			// Ante el 409 "en proceso" o un 429 se espera y reintenta una vez con la MISMA clave
-			const result = await runIdempotent('transfer', { to, amount: String(send_amount), description }, (idempotencyKey) => transferApi.transferMoney({
-				amount: send_amount,
-				description: description,
-				to,
-				pin: pin,
-				idempotencyKey,
-				compliance: complianceRef.current,
-			}))
+			// Ante el 409 "en proceso" o un 429 se espera y reintenta una vez con la MISMA clave.
+			// Ante un fallo de red (la respuesta no llegó) se repite en silencio con la misma clave:
+			// el servidor devuelve el envío si ya se hizo (`duplicate: true`) o lo hace si no llegó
+			let retried = false
+			const result = await runIdempotent('transfer', { to, amount: String(send_amount), description }, async (idempotencyKey) => {
+				const run = await retryOnNetworkFailure((attempt) => transferApi.transferMoney({
+					amount: send_amount,
+					description: description,
+					to,
+					pin: pin,
+					idempotencyKey,
+					compliance: complianceRef.current,
+					timeoutMs: attempt > 0 ? RETRY_TIMEOUT_MS : undefined,
+				}), { onRetry: (attempt) => { if (attempt === 1) { toast(t('transactions.sendConfirm.toasts.confirmingSend')) } } })
+				if (run.retried) { retried = true }
+				return run.result
+			})
 
 			if (result.success) {
 				complianceRef.current = null
@@ -256,7 +268,9 @@ const SendConfirm = ({ navigation, route }: Props) => {
 				// replace: SendConfirm sale de la pila y el atrás del éxito no puede volver
 				// a ella. `amount`/`recipient` son params muertos (SendSuccess solo lee
 				// `description` y `duplicate`), modelados en navigation.ts tal cual viajan
-				navigation.replace(ROUTES.SEND_SUCCESS, { amount: send_amount, recipient: recipientUser as Record<string, unknown>, description: description, duplicate: isDuplicateReplay(result) })
+				// Un `duplicate` tras el reintento silencioso es ESTE envío, que llegó aunque su
+				// respuesta se perdiera: se celebra como uno normal, no como «ya se había hecho»
+				navigation.replace(ROUTES.SEND_SUCCESS, { amount: send_amount, recipient: recipientUser as Record<string, unknown>, description: description, duplicate: isDuplicateReplay(result) && !retried })
 			} else if (isAttestationRequiredError((result.details as { code?: unknown } | undefined)?.code)) {
 				// El backend exige la certificación: vuelta a Continuar ⇒ modal
 				complianceRef.current = null
@@ -264,7 +278,8 @@ const SendConfirm = ({ navigation, route }: Props) => {
 				setPin('')
 				toast.error(t('transactions.common.errorTitle'), { description: result.error || t('transactions.sendConfirm.toasts.attestationRequired') })
 			} else if (isNetworkFailure(result)) {
-				toast.error(t('transactions.sendConfirm.toasts.networkErrorTitle'), { description: `${result.error || t('errors.network')}. ${safeRetryHint()}` })
+				// Ni los reintentos tuvieron respuesta: no sabemos si salió. Nunca «falló»
+				toast.error(t('transactions.sendConfirm.toasts.unconfirmedTitle'), { description: t('transactions.sendConfirm.toasts.unconfirmedBody') })
 			} else {
 				toast.error(t('transactions.sendConfirm.toasts.transactionErrorTitle'), { description: result.error || t('transactions.sendConfirm.toasts.transactionFailed') })
 			}

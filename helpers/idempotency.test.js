@@ -16,6 +16,8 @@ import {
 	isIdempotencyKeyReused,
 	isDuplicateReplay,
 	runIdempotent,
+	retryOnNetworkFailure,
+	NETWORK_RETRY_DELAYS_MS,
 	duplicateNotice,
 	PAYLOAD_KEY_TTL_MS,
 } from './idempotency'
@@ -344,5 +346,39 @@ describe('transferencias (SendConfirm)', () => {
 		await runIdempotent('transfer', transfer, call)
 
 		expect(call.mock.calls[1][0]).not.toBe(call.mock.calls[0][0])
+	})
+})
+
+describe('retryOnNetworkFailure', () => {
+
+	const net = { success: false, error: 'red' }
+	const ok = { success: true, status: 200, data: { transaction: 'tx-1', duplicate: true } }
+
+	test('no repite si hubo respuesta (éxito o error del servidor)', async () => {
+		const call = jest.fn().mockResolvedValueOnce({ success: false, status: 400, error: 'PIN' })
+		const out = await retryOnNetworkFailure(call, { delaysMs: [0, 0] })
+		expect(call).toHaveBeenCalledTimes(1)
+		expect(out.retried).toBe(false)
+	})
+
+	test('repite tras un fallo de red y devuelve lo que diga el servidor', async () => {
+		const onRetry = jest.fn()
+		const call = jest.fn().mockResolvedValueOnce(net).mockResolvedValueOnce(ok)
+		const out = await retryOnNetworkFailure(call, { delaysMs: [0, 0], onRetry })
+		expect(call).toHaveBeenCalledTimes(2)
+		expect(call.mock.calls.map(c => c[0])).toEqual([0, 1])
+		expect(onRetry).toHaveBeenCalledWith(1)
+		expect(out).toEqual({ result: ok, retried: true })
+	})
+
+	test('se rinde tras tantos reintentos como pausas', async () => {
+		const call = jest.fn().mockResolvedValue(net)
+		const out = await retryOnNetworkFailure(call, { delaysMs: [0, 0] })
+		expect(call).toHaveBeenCalledTimes(3)
+		expect(out).toEqual({ result: net, retried: true })
+	})
+
+	test('la primera pausa respeta el límite de 1 envío cada 5 s', () => {
+		expect(NETWORK_RETRY_DELAYS_MS[0]).toBeGreaterThan(5000)
 	})
 })

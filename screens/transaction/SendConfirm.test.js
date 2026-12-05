@@ -230,20 +230,50 @@ describe('transfer execution', () => {
 		expect(navigation.replace).not.toHaveBeenCalled()
 	})
 
-	test('a network failure (no HTTP status) promises a safe retry and keeps the SAME idempotency key', async () => {
-		transferApi.transferMoney.mockResolvedValue({ success: false, error: 'No se ha podido conectar con el servidor' })
+	const NETWORK_FAILURE = { success: false, error: 'No se ha podido conectar con el servidor' }
+	const keysSent = () => transferApi.transferMoney.mock.calls.map(([args]) => args.idempotencyKey)
+
+	test('a lost response is retried silently with the SAME key, and the replay counts as this send', async () => {
+		transferApi.transferMoney
+			.mockResolvedValueOnce(NETWORK_FAILURE)
+			.mockResolvedValueOnce({ success: true, data: { transaction: 'tx-1', duplicate: true } })
 		const tree = await renderConfirm()
 		await pressContinuar(tree)
 		await enterPin(tree, '1234')
-		expect(toast.error).toHaveBeenCalledWith('Error de red', {
-			description: 'No se ha podido conectar con el servidor. Puedes reintentar sin riesgo de duplicar la operación.',
-		})
-		// Retry the same attempt (the pin state is unchanged, so submit via the
-		// button): the key must not rotate on failure
-		await act(async () => { buttonByTitle(tree, 'Confirmar Envío').props.onPress() })
-		const keys = transferApi.transferMoney.mock.calls.map(([args]) => args.idempotencyKey)
-		expect(keys).toHaveLength(2)
+		// Sin respuesta: aviso y espera antes de repetir (el servidor limita a 1 envío cada 5 s)
+		expect(toast).toHaveBeenCalledWith('Confirmando tu envío, no cierres la app…')
+		expect(transferApi.transferMoney).toHaveBeenCalledTimes(1)
+		expect(navigation.replace).not.toHaveBeenCalled()
+		await act(async () => { await jest.advanceTimersByTimeAsync(5200) })
+		expect(transferApi.transferMoney).toHaveBeenCalledTimes(2)
+		const keys = keysSent()
 		expect(keys[1]).toBe(keys[0])
+		// El primero va con el tope del cliente; el reintento, con uno más corto
+		expect(transferApi.transferMoney.mock.calls[0][0].timeoutMs).toBeUndefined()
+		expect(transferApi.transferMoney.mock.calls[1][0].timeoutMs).toBe(12000)
+		// `duplicate` tras el reintento es ESTE envío: éxito normal, sin «ya se había hecho»
+		expect(navigation.replace).toHaveBeenCalledWith(ROUTES.SEND_SUCCESS, expect.objectContaining({ duplicate: false }))
+		expect(toast.error).not.toHaveBeenCalled()
+	})
+
+	test('when no attempt gets a response it says the send is unconfirmed (never failed) and keeps the key', async () => {
+		transferApi.transferMoney.mockResolvedValue(NETWORK_FAILURE)
+		const tree = await renderConfirm()
+		await pressContinuar(tree)
+		await enterPin(tree, '1234')
+		await act(async () => { await jest.advanceTimersByTimeAsync(5200) })
+		await act(async () => { await jest.advanceTimersByTimeAsync(8000) })
+		expect(transferApi.transferMoney).toHaveBeenCalledTimes(3)
+		expect(toast.error).toHaveBeenCalledTimes(1)
+		expect(toast.error).toHaveBeenCalledWith('No pudimos confirmar el envío', {
+			description: 'Puede que ya se haya enviado. Revisa tus movimientos antes de repetirlo: si lo repites con los mismos datos, no se cobra dos veces.',
+		})
+		expect(navigation.replace).not.toHaveBeenCalled()
+		// Repetirlo a mano (el PIN sigue puesto) tampoco rota la clave: un fallo no la suelta
+		await act(async () => { buttonByTitle(tree, 'Confirmar Envío').props.onPress() })
+		const keys = keysSent()
+		expect(keys).toHaveLength(4)
+		expect(new Set(keys).size).toBe(1)
 	})
 
 	test('a thrown transfer error toasts its message', async () => {

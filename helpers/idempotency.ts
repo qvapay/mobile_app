@@ -76,6 +76,37 @@ export async function callWithDuplicateRetry<T extends ApiResult>(fn: () => Prom
 export function isNetworkFailure(result: ApiResult | null | undefined): boolean { return !!result && !result.success && result.status == null }
 
 /**
+ * Pausas antes de cada reintento silencioso tras un fallo de red. La primera
+ * respeta el límite de 1 envío cada 5 s de la ruta, que el servidor comprueba
+ * ANTES que la clave (un reintento inmediato recibiría un 429).
+ */
+export const NETWORK_RETRY_DELAYS_MS = [5200, 8000]
+
+/**
+ * Repite una operación de dinero mientras falle por la red (sin respuesta del
+ * servidor), con la MISMA clave, que `call` ya lleva. Medido en dic 2026: en
+ * datos móviles el servidor responde en 1–2 s pero la respuesta a veces no
+ * llega al teléfono; la app esperaba sus 20 s y enseñaba «falló» con el dinero
+ * enviado. El reintento pregunta por ESA operación: si llegó y se hizo, vuelve
+ * la original con `duplicate: true`; si no llegó, se hace ahora. Nunca duplica.
+ *
+ * @param call - Llamada al servidor; recibe el número de intento (0 = el primero).
+ * @param opts - `delaysMs`: pausa antes de cada reintento; `onRetry`: aviso antes de cada uno.
+ * @returns El resultado final y si hubo al menos un reintento.
+ */
+export async function retryOnNetworkFailure<T extends ApiResult>(call: (attempt: number) => Promise<T>, { delaysMs = NETWORK_RETRY_DELAYS_MS, onRetry }: { delaysMs?: number[], onRetry?: (attempt: number) => void } = {}): Promise<{ result: T, retried: boolean }> {
+	let result = await call(0)
+	let attempt = 0
+	while (isNetworkFailure(result) && attempt < delaysMs.length) {
+		onRetry?.(attempt + 1)
+		await new Promise<void>((resolve) => setTimeout(resolve, delaysMs[attempt]))
+		attempt++
+		result = await call(attempt)
+	}
+	return { result, retried: attempt > 0 }
+}
+
+/**
  * Copy sugerido para fallos de red en operaciones con clave estable.
  * Función (no const de módulo) para que el texto se resuelva en el idioma
  * activo en call time y no quede congelado en el del arranque.
