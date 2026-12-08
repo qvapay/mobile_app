@@ -206,7 +206,8 @@
 	},
 	"applyModal": {
 		"title": "Aceitar a oferta",
-		"body": "Tem certeza de que quer aceitar esta oferta?"
+		"body": "Tem certeza de que quer aceitar esta oferta?",
+		"cashPlace": "A entrega é em {{place}}."
 	},
 	"editModal": {
 		"title": "Editar oferta",

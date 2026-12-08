@@ -206,7 +206,8 @@
 	},
 	"applyModal": {
 		"title": "Aplicar a la oferta",
-		"body": "¿Estás seguro de que quieres aplicar a esta oferta?"
+		"body": "¿Estás seguro de que quieres aplicar a esta oferta?",
+		"cashPlace": "La entrega es en {{place}}."
 	},
 	"editModal": {
 		"title": "Editar Oferta",

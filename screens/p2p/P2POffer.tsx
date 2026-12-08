@@ -53,6 +53,7 @@ import P2PUserModerationSheet from "./P2PUserModerationSheet"
 import useUserModeration from "./useUserModeration"
 import { isBlockRestrictionError } from "./userModeration"
 import { isTradeRoomStatus, tradeHeaderModel } from "./p2pTradeRoom"
+import { offerPlaceText } from "./p2pOfferCard"
 
 import type { ReactElement } from "react"
 import type { RefreshControlProps } from "react-native"
@@ -391,6 +392,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 					onConfirm={handleApplyConfirm}
 					loading={loading.apply}
 					flexible={isFlexible && rawP2p ? { offer: rawP2p, amount: applyAmount, setAmount: setApplyAmount, balance: Number(user?.balance ?? 0) } : null}
+					place={offerPlaceText(rawP2p ?? p2p)}
 					theme={theme}
 					textStyles={textStyles}
 					containerStyles={containerStyles}

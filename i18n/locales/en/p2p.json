@@ -206,7 +206,8 @@
 	},
 	"applyModal": {
 		"title": "Apply to the offer",
-		"body": "Are you sure you want to apply to this offer?"
+		"body": "Are you sure you want to apply to this offer?",
+		"cashPlace": "Delivery is in {{place}}."
 	},
 	"editModal": {
 		"title": "Edit Offer",

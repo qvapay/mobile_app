@@ -163,7 +163,8 @@
 			"min_trustscore": "TrustScore {{value}}+"
 		},
 		"promoted": "Destaque",
-		"promotedHint": "Espaço pago: a QvaPay não endossa esta oferta"
+		"promotedHint": "Espaço pago: a QvaPay não endossa esta oferta",
+		"cashPlace": "Dinheiro em {{place}}"
 	},
 	"phoneInput": {
 		"placeholder": "Número de telefone"

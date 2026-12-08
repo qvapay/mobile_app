@@ -163,7 +163,8 @@
 			"min_trustscore": "TrustScore {{value}}+"
 		},
 		"promoted": "Featured",
-		"promotedHint": "Paid placement: QvaPay doesn't endorse this offer"
+		"promotedHint": "Paid placement: QvaPay doesn't endorse this offer",
+		"cashPlace": "Cash in {{place}}"
 	},
 	"phoneInput": {
 		"placeholder": "Phone number"

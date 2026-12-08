@@ -163,7 +163,8 @@
 			"min_trustscore": "TrustScore {{value}}+"
 		},
 		"promoted": "Promocionado",
-		"promotedHint": "Espacio pagado: QvaPay no avala esta oferta"
+		"promotedHint": "Espacio pagado: QvaPay no avala esta oferta",
+		"cashPlace": "Efectivo en {{place}}"
 	},
 	"phoneInput": {
 		"placeholder": "Número de teléfono"

@@ -88,3 +88,20 @@ export const formatStamp = (date: string | null | undefined): string | null => {
 	const p = (n: number) => String(n).padStart(2, '0')
 	return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
+
+/**
+ * Texto que se pinta tal cual, o null. Defensa ante un campo que llegue con otra forma:
+ * un objeto dentro de un <Text> tumba la lista entera del mercado (pasó con `bank` el
+ * 22–23 nov 2026).
+ */
+const labelText = (value: unknown): string | null => {
+	if (typeof value !== 'string') return null
+	const text = value.trim()
+	return text ? text : null
+}
+
+/** Lugar del efectivo («Playa, La Habana»), o null. Nunca `place_detail`, que es un objeto. */
+export const offerPlaceText = (offer: Pick<P2POffer, 'place'> | null | undefined): string | null => labelText(offer?.place)
+
+/** Banco de la tarjeta cubana («BANDEC»), o null. */
+export const offerBankText = (offer: Pick<P2POffer, 'bank'> | null | undefined): string | null => labelText(offer?.bank)
