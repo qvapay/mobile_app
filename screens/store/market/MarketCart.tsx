@@ -98,7 +98,7 @@ const ConfirmModal = ({ visible, paying, total, count, addressSummary, onPay, on
 			body={t('market.cart.confirm.body', { amount: money(total), count })}
 			actions={(
 				<>
-					<QPButton title={t('market.cart.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} size="lg" />
+					<QPButton title={t('market.cart.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} size="lg" hold />
 					<QPButton title={t('common.actions.cancel')} onPress={onClose} disabled={paying} variant="ghost" size="lg" />
 				</>
 			)}

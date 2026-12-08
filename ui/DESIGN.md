@@ -98,7 +98,7 @@ el concepto exacto se usa el más cercano de la propia librería (como la web: i
 | Conmutador / pestañas | `QPSegmented` (`variant="pill" \| "underline"`); dos lados con color (compra/venta, PIN/OTP): `QPSwitch` | tabs a mano |
 | Casilla | `QPCheckbox` (presentacional: la fila lleva el toque y `accessibilityRole="checkbox"`) | |
 | Opción única | `QPRadio selected` (presentacional: la fila lleva el toque y `accessibilityRole="radio"`) | `circle`/`circle-dot` como icono |
-| Botón | `QPButton` `variant` `primary \| secondary \| soft \| ghost \| danger \| dangerOutline \| success`, `size` `sm \| md \| lg \| xl` | `textStyle` para cambiar colores |
+| Botón | `QPButton` `variant` `primary \| secondary \| soft \| ghost \| danger \| dangerOutline \| success`, `size` `sm \| md \| lg \| xl`; `hold` en el botón FINAL de una operación de dinero (mantener ~1,2 s: se rellena y vibra; reglas en `ui/holdToConfirm.ts`) | `textStyle` para cambiar colores; un toque que mueve dinero |
 | Botón de icono | `QPIconButton` (`label` obligatorio; `size` en px: `28 \| 32 \| 40 \| 56`) | |
 | Modal centrado | `QPDialog` (siempre pasa por `useModalGate`; `iconNode`, `showClose`, `onDismissed`) | `<Modal>` + overlay + tarjeta a mano |
 | Confirmar una acción | `QPConfirmDialog` (`tone="danger"` si es irreversible) | `Alert.alert` en dinero |

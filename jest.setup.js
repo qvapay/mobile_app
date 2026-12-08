@@ -41,3 +41,8 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 // QPIcon (Lineicons por react-native-svg) como nodo host plano: las suites buscan iconos por
 // `findAllByType('QPIcon')` y su `name`, sin montar SVG. Su propia suite lo desmockea.
 jest.mock('./ui/particles/QPIcon', () => 'QPIcon')
+
+// Vibración: módulo nativo (TurboModule) que no existe en Jest. QPButton la importa (botones
+// `hold`), así que cualquier suite que pinte un botón real la necesita. Las suites que asertan
+// vibraciones la vuelven a mockear con su propio `jest.fn()`
+jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() }, trigger: jest.fn() }))

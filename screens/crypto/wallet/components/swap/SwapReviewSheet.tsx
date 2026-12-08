@@ -74,7 +74,7 @@ const SwapReviewSheet = ({ visible, title, from, to, rate, badge, rows, notice, 
 				{children}
 
 				<View style={styles.actions}>
-					<QPButton title={confirmLabel} onPress={onConfirm} disabled={confirmDisabled || busy} loading={busy} />
+					<QPButton title={confirmLabel} onPress={onConfirm} disabled={confirmDisabled || busy} loading={busy} hold />
 				</View>
 			</QPSheetScroll>
 		</SwapSheet>
