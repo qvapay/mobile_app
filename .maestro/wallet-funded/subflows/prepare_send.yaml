@@ -1,0 +1,38 @@
+# Desde la ficha de un activo: Enviar → destino TO y cantidad AMOUNT → Continuar → espera
+# a que la confirmación tenga veredicto y la captura (SHOT_*). NO toca «Confirmar»
+appId: com.qvapay
+---
+- tapOn:
+    id: "asset-action-send"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-to"
+    timeout: 10000
+- tapOn:
+    id: "wallet-send-to"
+- inputText: ${TO}
+- tapOn:
+    id: "wallet-send-amount"
+- inputText: ${AMOUNT}
+- takeScreenshot: ${SHOT}_1_form
+# Continuar va en el pie, encima del teclado: no hace falta cerrarlo (hideKeyboard en
+# Android pulsa atrás si el teclado ya no está)
+- tapOn:
+    id: "wallet-send-continue"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-confirm"
+    timeout: 10000
+# La tx se construye contra la red (y el patrocinio se pide a qpweb): se espera a un
+# veredicto. Sin ninguno en 45 s, la captura enseña en qué se quedó
+- extendedWaitUntil:
+    visible:
+      id: "send-no-gas|send-error|energy-offer|energy-bandwidth|gasless-sponsored|gasless-not-gold|gasless-not-registered|gasless-exhausted|gasless-failed"
+    timeout: 45000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${SHOT}_2_confirm
+- scroll
+- takeScreenshot: ${SHOT}_3_confirm_notices

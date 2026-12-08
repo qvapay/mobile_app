@@ -1,0 +1,39 @@
+# USDT en BNB Chain sin BNB. Prepara (NUNCA firma) un envío de 1 USDT.
+# Sin sesión: ningún aviso de envío patrocinado y, si falta BNB, Confirmar
+# apagado. Con sesión: alguno de los avisos del patrocinio (gratis, «hazte GOLD», cupo
+# agotado, wallet sin registrar) y su captura
+appId: com.qvapay
+env:
+  PIN: "1234"
+  TO: "${typeof TO_EVM !== 'undefined' ? TO_EVM : '0x000000000000000000000000000000000000dEaD'}"
+  AMOUNT: "1"
+  SHOT: "03_bsc"
+---
+- runFlow: subflows/open_wallet.yaml
+- runFlow:
+    file: subflows/open_asset.yaml
+    env:
+      ASSET: "bsc:0x55d398326f99059fF775485246999027B3197955"
+- takeScreenshot: 03_bsc_0_asset
+- runFlow: subflows/prepare_send.yaml
+- runFlow:
+    when:
+      true: ${!output.session}
+    commands:
+      - assertNotVisible:
+          id: "gasless-sponsored|gasless-not-gold|gasless-not-registered|gasless-exhausted"
+- runFlow:
+    when:
+      visible:
+        id: "send-no-gas"
+    commands:
+      - assertVisible:
+          id: "send-confirm"
+          enabled: false
+- runFlow:
+    when:
+      true: ${output.session}
+    commands:
+      - assertVisible:
+          id: "gasless-sponsored|gasless-not-gold|gasless-not-registered|gasless-exhausted|gasless-failed|gasless-pending"
+- runFlow: subflows/leave_confirm.yaml

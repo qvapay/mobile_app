@@ -1,0 +1,32 @@
+# Abre la ficha del activo ASSET (`wallet-asset-<id>`, p. ej. tron:TR7NH…) desde la home.
+# La lista se reordena mientras llegan los saldos y un toque puede caer en otra fila: si
+# no se abrió la ficha, se vuelve y se reintenta
+appId: com.qvapay
+---
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "asset-action-send"
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: "wallet-action-send"
+          commands:
+            - back
+      - runFlow:
+          file: ../../wallet-guest/subflows/scroll_down_to.yaml
+          env:
+            TARGET: "wallet-asset-${ASSET}"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "wallet-asset-${ASSET}"
+      - extendedWaitUntil:
+          visible:
+            id: "asset-action-send"
+          timeout: 8000
+          optional: true
+- assertVisible:
+    id: "asset-action-send"

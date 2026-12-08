@@ -1,0 +1,104 @@
+# Solo con GUEST_CREATE=1, GUEST_EMAIL (un correo que exista: qpweb rechaza los de
+# example.com) y SIN sesión: crea UN pedido real sin pagar (eSIM más barata de
+# España, COIN = USDT en TRON por defecto; USDTBSC para BNB Chain) y abre «Pagar con mi
+# wallet»: la confirmación lleva el importe exacto y la dirección del pedido. NUNCA firma;
+# el pedido vence solo
+appId: com.qvapay
+env:
+  PIN: "1234"
+  COIN: "${typeof GUEST_COIN !== 'undefined' ? GUEST_COIN : 'USDT'}"
+---
+- runFlow:
+    when:
+      true: ${typeof GUEST_CREATE !== 'undefined' && GUEST_CREATE == '1' && typeof GUEST_EMAIL !== 'undefined'}
+    commands:
+      - runFlow: subflows/open_wallet.yaml
+      - runFlow:
+          when:
+            true: ${!output.session}
+          commands:
+            - tapOn:
+                id: "guest-tab-store"
+            - extendedWaitUntil:
+                visible:
+                  id: "store-department-esim"
+                timeout: 20000
+            - tapOn:
+                id: "store-department-esim"
+                retryTapIfNoChange: true
+            - extendedWaitUntil:
+                visible:
+                  id: "esim-search"
+                timeout: 20000
+            - tapOn:
+                id: "esim-search"
+            - inputText: "Espa"
+            - hideKeyboard
+            - tapOn:
+                id: "esim-country-ES"
+            - extendedWaitUntil:
+                visible:
+                  id: "esim-offer-0"
+                timeout: 20000
+            - tapOn:
+                id: "esim-offer-0"
+            - tapOn:
+                id: "esim-continue"
+            - extendedWaitUntil:
+                visible:
+                  id: "guest-email"
+                timeout: 10000
+            - tapOn:
+                id: "guest-email"
+            - eraseText: 60
+            - inputText: ${GUEST_EMAIL}
+            - hideKeyboard
+            - tapOn:
+                id: "guest-coin"
+                retryTapIfNoChange: true
+            - tapOn:
+                id: "asset-option-asset:USDT"
+            - tapOn:
+                id: "asset-option-${COIN}"
+            - runFlow:
+                file: ../wallet-guest/subflows/scroll_down_to.yaml
+                env:
+                  TARGET: "guest-create-order"
+            - takeScreenshot: 05_order_summary
+            - tapOn:
+                id: "guest-create-order"
+            - extendedWaitUntil:
+                visible:
+                  id: "guest-checkout"
+                timeout: 60000
+            - takeScreenshot: 05_checkout
+            - runFlow:
+                file: ../wallet-guest/subflows/scroll_down_to.yaml
+                env:
+                  TARGET: "guest-pay-wallet"
+            - takeScreenshot: 05_checkout_pay_wallet
+            - tapOn:
+                id: "guest-pay-wallet"
+            - extendedWaitUntil:
+                visible:
+                  id: "wallet-send-confirm"
+                timeout: 15000
+            - extendedWaitUntil:
+                visible:
+                  id: "send-no-gas|send-error|energy-bandwidth"
+                timeout: 45000
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: 05_pay_confirm
+            - scroll
+            - takeScreenshot: 05_pay_confirm_notices
+            - assertVisible:
+                id: "send-confirm"
+                enabled: false
+            - tapOn:
+                id: "send-back"
+            - extendedWaitUntil:
+                visible:
+                  id: "guest-checkout"
+                timeout: 10000

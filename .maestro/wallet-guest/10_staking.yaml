@@ -80,6 +80,13 @@ env:
           id: "wallet-home-earn"
       - waitForAnimationToEnd:
           timeout: 3000
+      # Earn tarda en pintar sus filas y, mientras entra, Maestro aún ve la wallet de
+      # debajo: sin esperar, la vuelta siguiente buscaba "Ganar" encima de Earn
+      - extendedWaitUntil:
+          visible:
+            id: "earn-asset-solana:native"
+          timeout: 8000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: "earn-asset-solana:native"

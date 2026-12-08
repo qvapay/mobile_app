@@ -1,0 +1,32 @@
+# Address poisoning real: tras recibir TRX, la cuenta recibió polvo (unos sun) desde una
+# dirección que imita el FINAL de la que mandó el dinero. Prepara (NUNCA firma) un envío de
+# 1 TRX a esa dirección y comprueba el aviso de destinatario sospechoso, con Confirmar apagado.
+# Solo con POISON_TRON (la dirección del polvo en el historial de esta wallet). Captura
+# también el historial de TRX para ver cómo sale el polvo
+appId: com.qvapay
+env:
+  PIN: "1234"
+  TO: "${typeof POISON_TRON !== 'undefined' ? POISON_TRON : ''}"
+  AMOUNT: "1"
+  SHOT: "07_poison"
+---
+- runFlow:
+    when:
+      true: ${typeof POISON_TRON !== 'undefined'}
+    commands:
+      - runFlow: subflows/open_wallet.yaml
+      - runFlow:
+          file: subflows/open_asset.yaml
+          env:
+            ASSET: "tron:native"
+      # Sin `scroll`: con poca actividad la página no desplaza y el gesto abre una fila
+      - takeScreenshot: 07_poison_0_history
+      - runFlow: subflows/prepare_send.yaml
+      - extendedWaitUntil:
+          visible:
+            id: "recipient-poisoner|recipient-lookalike"
+          timeout: 20000
+      - assertVisible:
+          id: "send-confirm"
+          enabled: false
+      - runFlow: subflows/leave_confirm.yaml

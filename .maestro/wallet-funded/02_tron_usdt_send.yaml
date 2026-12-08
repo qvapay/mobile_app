@@ -1,0 +1,50 @@
+# USDT en TRON sin TRX. Prepara (NUNCA firma) un envío de 1 USDT.
+# Sin sesión: sin oferta de energía (se paga con saldo QvaPay) ni aviso de ancho de banda; si
+# falta TRX, Confirmar apagado. Con sesión: si hay oferta de energía, abre el alquiler, captura el
+# precio y cancela (no compra)
+appId: com.qvapay
+env:
+  PIN: "1234"
+  TO: "${typeof TO_TRON !== 'undefined' ? TO_TRON : 'T9yD14Nj9j7xAB4dbGeiX9h8upfCg3PBbY'}"
+  AMOUNT: "1"
+  SHOT: "02_tron"
+---
+- runFlow: subflows/open_wallet.yaml
+- runFlow:
+    file: subflows/open_asset.yaml
+    env:
+      ASSET: "tron:TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+- takeScreenshot: 02_tron_0_asset
+- runFlow: subflows/prepare_send.yaml
+- runFlow:
+    when:
+      true: ${!output.session}
+    commands:
+      - assertNotVisible:
+          id: "energy-offer|energy-bandwidth"
+# Con cualquier aviso de que falta TRX (o de que la cuenta no está activada), no se firma
+- runFlow:
+    when:
+      visible:
+        id: "send-no-gas"
+    commands:
+      - assertVisible:
+          id: "send-confirm"
+          enabled: false
+- runFlow:
+    when:
+      visible:
+        id: "energy-offer-action"
+    commands:
+      - tapOn:
+          id: "energy-offer-action"
+      - extendedWaitUntil:
+          visible:
+            id: "energy-rent-confirm"
+            enabled: true
+          timeout: 20000
+          optional: true
+      - takeScreenshot: 02_tron_4_energy_quote
+      - tapOn:
+          id: "energy-rent-cancel"
+- runFlow: subflows/leave_confirm.yaml

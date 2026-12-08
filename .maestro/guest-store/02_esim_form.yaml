@@ -1,0 +1,86 @@
+# eSIM sin cuenta: buscar España → elegir un plan → correo → USDT → red TRON →
+# resumen con el total y lo que hay que pagar. Se para ANTES del captcha: no crea nada
+appId: com.qvapay
+---
+- extendedWaitUntil:
+    visible:
+      id: "store-department-esim"
+    timeout: 10000
+- tapOn:
+    id: "store-department-esim"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "esim-search"
+    timeout: 20000
+- tapOn:
+    id: "esim-search"
+- inputText: "Espa"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "esim-country-ES"
+    timeout: 5000
+- tapOn:
+    id: "esim-country-ES"
+- extendedWaitUntil:
+    visible:
+      id: "esim-offer-0"
+    timeout: 20000
+- tapOn:
+    id: "esim-offer-0"
+- tapOn:
+    id: "esim-continue"
+- extendedWaitUntil:
+    visible:
+      id: "guest-purchase"
+    timeout: 10000
+- takeScreenshot: 02_esim_step2
+
+# Correo y moneda: USDT (familia) → USDT en TRON (red)
+- tapOn:
+    id: "guest-email"
+- inputText: "maestro@example.com"
+- hideKeyboard
+- tapOn:
+    id: "guest-coin"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "asset-option-asset:USDT"
+    timeout: 5000
+- tapOn:
+    id: "asset-option-asset:USDT"
+- extendedWaitUntil:
+    visible:
+      id: "asset-option-USDT"
+    timeout: 5000
+- tapOn:
+    id: "asset-option-USDT"
+- extendedWaitUntil:
+    visible:
+      id: "guest-coin-network"
+    timeout: 5000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "guest-create-order"
+- assertVisible:
+    id: "guest-total"
+- assertVisible:
+    id: "guest-pay-amount"
+- takeScreenshot: 02_esim_summary
+
+# De vuelta a la tienda sin crear nada
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+    env:
+      TO: "EsimIndex"
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+    env:
+      TO: "GuestTabs"
+- extendedWaitUntil:
+    visible:
+      id: "store-department-esim"
+    timeout: 10000

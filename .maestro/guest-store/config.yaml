@@ -1,0 +1,16 @@
+# Maestro — compra sin cuenta, contra la API de producción (la build de dev cae a
+# producción sola a los 15 s si la LAN no responde).
+# Correr: npm run e2e:guest-store  (o: maestro --device <id> test .maestro/guest-store)
+# Variables opcionales:
+#   GUEST_CODE / GUEST_EMAIL  → 03 sigue un pedido real y abre su pago
+#   GUEST_CREATE=1 + GUEST_EMAIL → 04 crea UN pedido real sin pagar (captcha incluido; vence
+#                                 solo). Un correo que exista: qpweb rechaza los de example.com
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_entry
+    - 02_esim_form
+    - 03_track_order
+    - 04_create_order
