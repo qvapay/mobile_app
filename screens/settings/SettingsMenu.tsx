@@ -93,7 +93,9 @@ type ItemStatus = { verified?: boolean, pill?: string }
 const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 
 	// Contexts
-	const { user, logout, updateUser } = useAuth()
+	const { user, logout, updateUser, isAuthenticated } = useAuth()
+	// «Mi QR» es el cobro de la cuenta QvaPay (payme): en el modo wallet, sin sesión, no hay cuenta
+	const hasAccountQr = isAuthenticated && !!user
 	const { updateSettings } = useSettings()
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -109,7 +111,7 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 	// en el resto, los flotantes del final del render
 	useGlassHeaderButtons(navigation, {
 		left: [{ label: t('common.actions.close'), sfSymbol: 'xmark', onPress: () => navigation.goBack() }],
-		right: [{ label: t('misc.scan.modeSwitch.myQr'), sfSymbol: 'qrcode', onPress: () => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'show' }) }],
+		right: [hasAccountQr && { label: t('misc.scan.modeSwitch.myQr'), sfSymbol: 'qrcode', onPress: () => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'show' }) }],
 	})
 
 	// Buscador del menú: filtra título RESUELTO (los title del catálogo son
@@ -382,9 +384,9 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 			<Pressable onPress={() => navigation.goBack()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.actions.close')} style={{ position: 'absolute', top: insets.top + 8, left: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: theme.isDark ? 0 : 1, borderColor: theme.colors.line, justifyContent: 'center', alignItems: 'center' }}>
 				<QPIcon name="xmark" size={18} color={theme.colors.primaryText} />
 			</Pressable>
-			<Pressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'show' })} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('misc.scan.modeSwitch.myQr')} style={{ position: 'absolute', top: insets.top + 8, right: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: theme.isDark ? 0 : 1, borderColor: theme.colors.line, justifyContent: 'center', alignItems: 'center' }}>
+			{hasAccountQr && <Pressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'show' })} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('misc.scan.modeSwitch.myQr')} style={{ position: 'absolute', top: insets.top + 8, right: 16, width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: theme.colors.surface, borderWidth: theme.isDark ? 0 : 1, borderColor: theme.colors.line, justifyContent: 'center', alignItems: 'center' }}>
 				<QPIcon name="qrcode" size={18} color={theme.colors.primaryText} />
-			</Pressable>
+			</Pressable>}
 			</>}
 
 		</View>
