@@ -110,6 +110,7 @@ el concepto exacto se usa el más cercano de la propia librería (como la web: i
 | Cabecera de sección | `QPSectionHeader` (`kicker`, `hint`, `action`, `variant="kicker"` para grupos de ajustes) | `sectionTitle` locales |
 | Esqueleto de lista | `QPSkeletonList` | `[0..n].map(QPSkeleton)` |
 | Campo | `QPInput`, `QPCodeInput`, `QPAmountCard`, `QPPhoneInput` | |
+| Elegir de una lista (provincia, municipio…) | `QPSelectField` (aspecto de `QPInput`) + `OptionPickerModal` (`searchable`) | `Pressable` con chevron a mano |
 
 ## Fuera el «slop»
 

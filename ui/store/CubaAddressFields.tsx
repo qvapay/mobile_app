@@ -1,58 +1,18 @@
 import { useMemo, useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import QPIcon from '../particles/QPIcon'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { useTextStyles } from '../../theme/themeUtils'
-import { useFieldFill } from '../SurfaceContext'
 
 import QPInput from '../particles/QPInput'
-import QPPressable from '../particles/QPPressable'
+import QPSelectField from '../particles/QPSelectField'
 import OptionPickerModal from '../OptionPickerModal'
 
 import { CU_PROVINCES } from './cubaGeo'
 import { CU_ID_LENGTH, canonicalMunicipality, identificationMessage, identificationProblem, isCubanProvince, municipalitiesOf, normPlace, normalizeIdentification, provinceName } from './cubaAddress'
 
 import type { AddressForm } from './shippingAddress'
-
-type SelectFieldProps = {
-	label: string
-	value: string
-	placeholder: string
-	disabled?: boolean
-	onPress: () => void
-	testID?: string
-}
-
-/** Campo de selección con el aspecto de QPInput (alto 50, borde de 1 pt, relleno del anfitrión). */
-const SelectField = ({ label, value, placeholder, disabled, onPress, testID }: SelectFieldProps) => {
-	const { theme } = useTheme()
-	const textStyles = useTextStyles(theme)
-	const fill = useFieldFill()
-	// Mismo borde en reposo que QPInput: transparente en dark, `lineStrong` en light
-	const borderColor = theme.isDark ? 'transparent' : theme.colors.lineStrong
-	return (
-		<View>
-			<Text style={[styles.label, { color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.regular }]}>{label}</Text>
-			<QPPressable
-				variant="opacity"
-				disabled={disabled}
-				onPress={onPress}
-				accessibilityRole="button"
-				accessibilityLabel={label}
-				accessibilityState={{ disabled: !!disabled }}
-				testID={testID}
-				style={[styles.select, { backgroundColor: fill, borderColor }, disabled && styles.disabled]}
-			>
-				<Text style={[textStyles.h6, styles.flex, { color: value ? theme.colors.primaryText : theme.colors.tertiaryText }]} numberOfLines={1}>
-					{value || placeholder}
-				</Text>
-				<QPIcon name="chevron-down" size={12} color={theme.colors.secondaryText} />
-			</QPPressable>
-		</View>
-	)
-}
 
 type Props = {
 	/** Current form values. */
@@ -127,7 +87,7 @@ const CubaAddressFields = ({ form, onChange, provinces = null, municipalities = 
 				maxLength={40}
 			/>
 
-			<SelectField
+			<QPSelectField
 				label={t('ui.newAddressForm.cuba.province')}
 				value={province ? provinceName(province) : ''}
 				placeholder={t('ui.newAddressForm.statePlaceholder')}
@@ -135,7 +95,7 @@ const CubaAddressFields = ({ form, onChange, provinces = null, municipalities = 
 				testID="cuba-address-province"
 			/>
 			<View>
-				<SelectField
+				<QPSelectField
 					label={t('ui.newAddressForm.cuba.municipality')}
 					value={municipality}
 					placeholder={province ? t('ui.newAddressForm.statePlaceholder') : t('ui.newAddressForm.cuba.provinceFirst')}
@@ -213,18 +173,6 @@ const CubaAddressFields = ({ form, onChange, provinces = null, municipalities = 
 const styles = StyleSheet.create({
 	fields: { gap: 10 },
 	flex: { flex: 1 },
-	label: { marginBottom: 5 },
-	select: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 10,
-		paddingHorizontal: 15,
-		height: 50,
-		borderRadius: 8,
-		borderWidth: 1,
-		marginVertical: 5,
-	},
-	disabled: { opacity: 0.5 },
 	helper: { marginTop: 2 },
 	idFooter: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 2 },
 })
