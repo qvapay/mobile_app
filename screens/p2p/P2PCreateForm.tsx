@@ -11,6 +11,8 @@ import QPSwitch from '../../ui/particles/QPSwitch'
 import QPBadge from '../../ui/particles/QPBadge'
 import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import P2PApplicantRequirementsPicker from './P2PApplicantRequirementsPicker'
+import P2PCashPlaceFields from './P2PCashPlaceFields'
+import type { CashPlaceKeys } from './p2pCashPlace'
 import { activeRequirementsCount, P2P_MESSAGE_MAX } from './p2pApplicantRequirements'
 import { applyAmount, applyRate, applyReceive, receiveDecimals } from './p2pCreateRate'
 import type { RateFields } from './p2pCreateRate'
@@ -31,6 +33,11 @@ type P2PCreateFormProps = {
 	/** Valores tecleados, indexados por la clave normalizada del nombre del campo. */
 	workingForm: Record<string, string>
 	onChangeWorkingField: (key: string, value: string) => void
+	/**
+	 * Moneda de efectivo: claves de Provincia y Municipio, que se eligen del catálogo del país
+	 * (`P2PCashPlaceFields`) en vez de escribirse. null = todos los campos de texto, como siempre.
+	 */
+	cashPlace?: CashPlaceKeys | null
 	onOpenCoinPicker: () => void
 	onLaunchSavedMethods: () => void
 	/** Puede publicar por rango (KYC aprobado, mismo gate que `canCreateFlexibleOffers` de qpweb). */
@@ -51,7 +58,7 @@ import { displayTick } from '../../helpers/displayTick'
 // account fields, advanced options and the optional GOLD custom message.
 const PERCENT_CHIPS = [25, 50, 100] as const
 
-const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm, onChangeWorkingField, onOpenCoinPicker, onLaunchSavedMethods, canCreateFlexible, onRevealAdvanced, user, theme, textStyles, containerStyles }: P2PCreateFormProps) => {
+const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm, onChangeWorkingField, cashPlace = null, onOpenCoinPicker, onLaunchSavedMethods, canCreateFlexible, onRevealAdvanced, user, theme, textStyles, containerStyles }: P2PCreateFormProps) => {
 
 	const { t } = useTranslation()
 	const { type, amount, receive, rate, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
@@ -64,6 +71,11 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 	const revealPending = useRef(false)
 
 	const balance = Number(user?.balance) || 0
+
+	// Posición del primero de los campos de lugar (efectivo): ahí van los dos selectores
+	const cashPlaceAt = cashPlace
+		? workingFields.findIndex(f => [cashPlace.provinceKey, cashPlace.municipalityKey].includes(keyFromFieldName(f.name)))
+		: -1
 
 	// Importe, recibido y tasa se mueven juntos (reglas en p2pCreateRate): solo se
 	// escribe lo que cambió
@@ -208,8 +220,25 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 						)}
 					/>
 
-					{workingFields.map((field) => {
+					{workingFields.map((field, index) => {
 						const key = keyFromFieldName(field.name)
+						// Provincia + municipio: los dos selectores van donde estaba el primero de los dos campos
+						if (cashPlace && (key === cashPlace.provinceKey || key === cashPlace.municipalityKey)) {
+							if (index !== cashPlaceAt) return null
+							return (
+								<P2PCashPlaceFields
+									key="cash-place"
+									province={workingForm[cashPlace.provinceKey] || ''}
+									municipality={workingForm[cashPlace.municipalityKey] || ''}
+									onChange={(place) => {
+										onChangeWorkingField(cashPlace.provinceKey, place.province)
+										onChangeWorkingField(cashPlace.municipalityKey, place.municipality)
+									}}
+									theme={theme}
+									textStyles={textStyles}
+								/>
+							)
+						}
 						return (
 							<QPInput
 								key={key}

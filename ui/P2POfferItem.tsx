@@ -42,6 +42,7 @@ import { isFlexibleOffer, offerRate } from '../screens/p2p/p2pFlexible'
 import {
 	formatRate, formatUsd, formatCoinAmount, rateDeviation, formatDeviation,
 	cardAction, viewerPays, remainingPct, activeRequirements, formatStamp,
+	offerBankText, offerPlaceText,
 } from '../screens/p2p/p2pOfferCard'
 import type { CardAction, RateTrend } from '../screens/p2p/p2pOfferCard'
 import { activePause } from '../screens/p2p/p2pPause'
@@ -132,6 +133,9 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 	const myOrder = offer.my_order || null
 	const flexible = isFlexibleOffer(offer)
 	const coinName = offer.Coin?.name || displayTick(offer.coin)
+	// Banco (tarjeta cubana) y lugar (efectivo): texto del servidor, nunca un objeto en un <Text>
+	const bank = offerBankText(offer)
+	const place = offerPlaceText(offer)
 	const small = theme.typography.fontSize.xxs
 
 	// Tasa y desviación frente al promedio de su moneda
@@ -225,11 +229,18 @@ const P2POfferItem = ({ offer, navigation, show_buttons = true, show_user = true
 						</Text>
 						<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular }}>/ USD</Text>
 					</View>
-					{/* Banco del método (CUP y similares): aparece en cuanto el backend mande `bank` */}
-					{!!offer.bank && (
+					{/* Banco de la tarjeta cubana (BANK_CUP y similares) */}
+					{!!bank && (
 						<View style={styles.coinLine}>
 							<QPIcon name="building-columns" size={small} color={theme.colors.secondaryText} />
-							<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, flexShrink: 1 }} numberOfLines={1}>{offer.bank}</Text>
+							<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, flexShrink: 1 }} numberOfLines={1}>{bank}</Text>
+						</View>
+					)}
+					{/* Lugar del efectivo (USD/CUP/EUR CASH): visible antes de aplicar; los datos de entrega siguen en `details` */}
+					{!!place && (
+						<View style={styles.coinLine} accessible accessibilityLabel={t('ui.offerItem.cashPlace', { place })}>
+							<QPIcon name="location-dot" size={small} color={theme.colors.secondaryText} />
+							<Text style={{ color: theme.colors.secondaryText, fontSize: theme.typography.fontSize.xs, fontFamily: theme.typography.fontFamily.regular, flexShrink: 1 }} numberOfLines={1}>{place}</Text>
 						</View>
 					)}
 				</View>

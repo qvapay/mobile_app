@@ -150,6 +150,35 @@ describe('rendered content', () => {
 		expect(plainText(renderItem(makeOffer({ bank: 'BANDEC' })))).toContain('BANDEC')
 		expect(renderItem(makeOffer()).root.findAllByType('QPIcon').some(i => i.props.name === 'building-columns')).toBe(false)
 	})
+
+	test('una oferta de efectivo enseña su lugar, con la etiqueta accesible', () => {
+		const cash = makeOffer({
+			coin: 'USDCASH',
+			Coin: { name: 'USD CASH', logo: 'usdcash' },
+			place: 'Playa, La Habana',
+			place_detail: { province_code: 'LHA', province: 'La Habana', municipality: 'Playa' },
+		})
+		const tree = renderItem(cash)
+		expect(plainText(tree)).toContain('Playa, La Habana')
+		expect(tree.root.findAllByType('QPIcon').some(i => i.props.name === 'location-dot')).toBe(true)
+		expect(tree.root.findAll(n => n.props?.accessibilityLabel === 'Efectivo en Playa, La Habana').length).toBeGreaterThan(0)
+	})
+
+	test('una oferta de tarjeta enseña el banco y no un lugar', () => {
+		const tree = renderItem(makeOffer({ bank: 'BANDEC', bank_id: 'BANDEC', place: null, place_detail: null }))
+		const icons = tree.root.findAllByType('QPIcon').map(i => i.props.name)
+		expect(icons).toContain('building-columns')
+		expect(icons).not.toContain('location-dot')
+	})
+
+	test('un lugar o un banco que llegan como objeto no se pintan (ni tumban la card)', () => {
+		const detail = { province_code: 'LHA', province: 'La Habana', municipality: 'Playa' }
+		const tree = renderItem(makeOffer({ place: detail, bank: { id: 'BPA' } }))
+		const icons = tree.root.findAllByType('QPIcon').map(i => i.props.name)
+		expect(icons).not.toContain('location-dot')
+		expect(icons).not.toContain('building-columns')
+		expect(plainText(tree)).not.toContain('La Habana')
+	})
 })
 
 describe('ofertas por rango', () => {

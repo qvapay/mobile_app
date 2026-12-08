@@ -5,6 +5,7 @@
 import {
 	formatRate, formatUsd, formatCoinAmount, rateDeviation, formatDeviation,
 	cardAction, viewerPays, remainingPct, activeRequirements, formatStamp,
+	offerPlaceText, offerBankText,
 } from './p2pOfferCard'
 
 describe('formatos', () => {
@@ -94,5 +95,32 @@ describe('por rango y requisitos', () => {
 		expect(activeRequirements({ min_rating: 4.5, min_completed: 10, min_trustscore: 0 })).toEqual([['min_completed', 10], ['min_rating', 4.5]])
 		expect(activeRequirements({ min_completed: 0 })).toBeNull()
 		expect(activeRequirements(null)).toBeNull()
+	})
+})
+
+describe('lugar del efectivo y banco', () => {
+
+	test('el lugar se pinta tal cual, recortado', () => {
+		expect(offerPlaceText({ place: 'Playa, La Habana' })).toBe('Playa, La Habana')
+		expect(offerPlaceText({ place: '  Holguín ' })).toBe('Holguín')
+	})
+
+	test('sin un string no vacío no hay lugar', () => {
+		expect(offerPlaceText({ place: '' })).toBeNull()
+		expect(offerPlaceText({ place: '   ' })).toBeNull()
+		expect(offerPlaceText({ place: null })).toBeNull()
+		expect(offerPlaceText({})).toBeNull()
+		expect(offerPlaceText(null)).toBeNull()
+		expect(offerPlaceText(undefined)).toBeNull()
+		expect(offerPlaceText({ place: 42 })).toBeNull()
+		// place_detail colado en place: un objeto en un <Text> tumba la lista
+		expect(offerPlaceText({ place: { province_code: 'LHA', province: 'La Habana', municipality: 'Playa' } })).toBeNull()
+	})
+
+	test('el banco pasa por la misma defensa', () => {
+		expect(offerBankText({ bank: 'BANDEC' })).toBe('BANDEC')
+		expect(offerBankText({ bank: '' })).toBeNull()
+		expect(offerBankText({ bank: { id: 'BPA' } })).toBeNull()
+		expect(offerBankText(undefined)).toBeNull()
 	})
 })

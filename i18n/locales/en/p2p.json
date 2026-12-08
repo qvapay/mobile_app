@@ -84,7 +84,15 @@
 			"goldOnly": "GOLD only",
 			"goldOnlyHint": "Exclusive to GOLD users",
 			"activeCount_one": "{{count}} active",
-			"activeCount_other": "{{count}} active"
+			"activeCount_other": "{{count}} active",
+			"place": {
+				"province": "Province",
+				"municipality": "Municipality",
+				"provinceFirst": "Choose the province first",
+				"provinceTitle": "Province",
+				"municipalityTitle": "Municipality in {{province}}",
+				"visibility": "The province and municipality show in the market. The rest of the details are only shown to whoever takes the offer."
+			}
 		},
 		"toasts": {
 			"incompleteTitle": "Missing information",
@@ -206,7 +214,8 @@
 	},
 	"applyModal": {
 		"title": "Apply to the offer",
-		"body": "Are you sure you want to apply to this offer?"
+		"body": "Are you sure you want to apply to this offer?",
+		"cashPlace": "Delivery is in {{place}}."
 	},
 	"editModal": {
 		"title": "Edit Offer",

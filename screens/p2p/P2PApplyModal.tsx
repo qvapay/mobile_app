@@ -25,19 +25,25 @@ type P2PApplyModalProps = {
 		setAmount: (value: string) => void
 		balance: number
 	} | null
+	/** Lugar del efectivo («Playa, La Habana»): se dice en el momento de decidir. */
+	place?: string | null
 	theme: Theme
 	textStyles: TextStyles
 	containerStyles: ContainerStyles
 }
 
 // Confirmation modal before applying to an offer (prevents accidental taps).
-const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, theme, textStyles }: P2PApplyModalProps) => {
+const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, place = null, theme, textStyles }: P2PApplyModalProps) => {
 
 	const { t } = useTranslation()
 
 	const offer = flexible?.offer
 	const check = flexible && offer ? checkTakeAmount(flexible.amount, offer, flexible.balance) : null
 	const bounds = offer ? takeBounds(offer) : null
+	const question = flexible && bounds
+		? t('p2p.flexible.apply.body', { min: formatCents(bounds.minCents), max: formatCents(bounds.maxCents) })
+		: t('p2p.applyModal.body')
+	const body = place ? `${question} ${t('p2p.applyModal.cashPlace', { place })}` : question
 
 	return (
 		<QPDialog
@@ -46,9 +52,7 @@ const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, 
 			dismissable={!loading}
 			icon="handshake"
 			title={flexible ? t('p2p.flexible.apply.title') : t('p2p.applyModal.title')}
-			body={flexible && bounds
-				? t('p2p.flexible.apply.body', { min: formatCents(bounds.minCents), max: formatCents(bounds.maxCents) })
-				: t('p2p.applyModal.body')}
+			body={body}
 			actionsRow
 			actions={(
 				<>

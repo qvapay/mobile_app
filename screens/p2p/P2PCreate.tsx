@@ -42,6 +42,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import type { RootStackParamList } from "../../types/navigation"
 import type { Coin, CoinWorkingField, P2POffer } from "../../types/domain"
 import { detailsToForm, methodsForCoin, unwrapMethodsPayload } from "../withdraw/paymentMethodDetails"
+import { cashPlaceKeys, catalogCashPlace } from "./p2pCashPlace"
 import type { SavedPaymentMethod } from "../withdraw/paymentMethodDetails"
 
 /** Estado del formulario de creación (montos como string: son inputs). */
@@ -184,6 +185,9 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 		} catch (e) { return [] }
 	}, [selectedCoin])
 
+	// Efectivo (USD/CUP/EUR CASH): provincia y municipio se eligen del catálogo del país
+	const cashPlace = useMemo(() => cashPlaceKeys(selectedCoin?.tick, workingFields), [selectedCoin, workingFields])
+
 	// Handle publish
 	const handlePublish = async () => {
 
@@ -305,7 +309,15 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 	// Apply saved method into working form (misma lógica que la edición en Ajustes)
 	const handleSelectSavedMethod = (method: SavedPaymentMethod) => {
 		try {
-			setWorkingForm(detailsToForm(method?.details ?? method?.Details, workingFields))
+			const next = detailsToForm(method?.details ?? method?.Details, workingFields)
+			if (cashPlace) {
+				// Un método guardado a mano («Habana», «10 de octubre») llega con los nombres del
+				// catálogo; lo que no se reconoce queda vacío y se elige en el selector
+				const place = catalogCashPlace({ province: next[cashPlace.provinceKey], municipality: next[cashPlace.municipalityKey] })
+				next[cashPlace.provinceKey] = place.province
+				next[cashPlace.municipalityKey] = place.municipality
+			}
+			setWorkingForm(next)
 			setShowSavedMethods(false)
 		} catch (e) { toast.error((e as Error).message || t('p2p.create.toasts.methodApplyFailed')) }
 	}
@@ -338,6 +350,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 					workingFields={workingFields}
 					workingForm={workingForm}
 					onChangeWorkingField={(key, value) => setWorkingForm((prev) => ({ ...prev, [key]: value }))}
+					cashPlace={cashPlace}
 					onOpenCoinPicker={() => setShowCoinPicker(true)}
 					onLaunchSavedMethods={lauchSavedPaymentMethods}
 					canCreateFlexible={canCreateFlexible}

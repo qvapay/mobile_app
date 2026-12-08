@@ -665,10 +665,30 @@ export type P2POffer = {
 	requirements_missing?: { key: keyof P2PRequirements, required: number, actual: number }[]
 	/** Lista con `my`: la parte que YO tomé de una oferta por rango (su estado manda en la card). */
 	my_order?: { uuid: string, amount: Decimal, receive: Decimal, status: P2POrderStatus, created_at: string } | null
-	/** Banco del método (CUP y similares). Hueco reservado: el backend aún no lo envía. */
+	/** Banco de la tarjeta cubana: texto para pintar tal cual (lista y detalle). */
 	bank?: string | null
+	/** Clave estable del banco de la tarjeta cubana. */
+	bank_id?: 'BANDEC' | 'BPA' | 'METROPOLITANO' | null
+	/**
+	 * Lugar del efectivo (USDCASH, CUPCASH, EURCASH): texto para pintar tal cual
+	 * («Playa, La Habana», «Holguín» o solo la provincia). null fuera de efectivo o si el
+	 * servidor no reconoce el lugar. Llega a cualquiera que vea la oferta; la dirección,
+	 * el nombre y el carnet siguen solo en `details`.
+	 */
+	place?: string | null
+	/** Partes del lugar del efectivo. Es un OBJETO: nunca dentro de un <Text> (se pinta `place`). */
+	place_detail?: P2POfferPlace | null
 	/** Detalle y lista con `my`: la pausa vigente, o null. La oferta sigue `open`. */
 	pause?: P2POfferPause | null
+}
+
+/** Municipio y provincia de una oferta de efectivo (`scripts/p2p/offer-place.ts` de qpweb). */
+export type P2POfferPlace = {
+	/** Código de 3 letras: `LHA`, `MTZ`, `VCL`… */
+	province_code: string
+	province: string
+	/** null si solo se reconoció la provincia. */
+	municipality: string | null
 }
 
 /** Pausa de una oferta: fuera del mercado y sin poder tomarse (`POST /p2p/{uuid}/pause`). */

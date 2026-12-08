@@ -32,6 +32,7 @@ import QPQRCode from './QPQRCode'
 import QPIconButton from './QPIconButton'
 import { QPBulletList, QPStepList } from './QPList'
 import QPRadio from './QPRadio'
+import QPSelectField from './QPSelectField'
 
 const theme = createTheme(false)
 
@@ -227,5 +228,30 @@ describe('QPRadio', () => {
 		const on = await render(<QPRadio selected testID="r" />)
 		expect(flat(byId(on, 'r')).borderColor).toBe(theme.colors.primary)
 		expect(byId(on, 'r').children).toHaveLength(1)
+	})
+})
+
+describe('QPSelectField', () => {
+	test('placeholder when empty; value, label and a11y when chosen; tap opens the list', async () => {
+		const onPress = jest.fn()
+		const empty = await render(<QPSelectField value="" placeholder="Provincia" onPress={onPress} testID="s" />)
+		expect(texts(empty)).toEqual(['Provincia'])
+		expect(byId(empty, 's').props.accessibilityLabel).toBe('Provincia')
+		await tap(pressables(empty)[0])
+		expect(onPress).toHaveBeenCalledTimes(1)
+
+		const chosen = await render(<QPSelectField label="Provincia" value="La Habana" placeholder="Elige" onPress={onPress} testID="s" />)
+		expect(texts(chosen)).toEqual(['Provincia', 'La Habana'])
+		expect(byId(chosen, 's').props.accessibilityValue).toEqual({ text: 'La Habana' })
+		// Campo como QPInput: radio de control y borde lineStrong en claro
+		expect(flat(byId(chosen, 's'))).toMatchObject({ borderRadius: theme.borderRadius.control, borderWidth: 1, borderColor: theme.colors.lineStrong, height: 50 })
+	})
+
+	test('disabled does not open the list', async () => {
+		const onPress = jest.fn()
+		const tree = await render(<QPSelectField value="" placeholder="Municipio" disabled onPress={onPress} testID="s" />)
+		expect(byId(tree, 's').props.accessibilityState).toEqual({ disabled: true })
+		await tap(pressables(tree)[0])
+		expect(onPress).not.toHaveBeenCalled()
 	})
 })
