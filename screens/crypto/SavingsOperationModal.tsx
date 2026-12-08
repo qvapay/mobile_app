@@ -108,6 +108,7 @@ const SavingsOperationModal = ({ operation, amount, loading, available, onChange
 						title={t(ui.titleKey)}
 						icon={ui.icon}
 						onPress={onSubmit}
+						hold
 						loading={loading}
 						disabled={loading || !amount || parseAmountInput(amount) < 1}
 					/>

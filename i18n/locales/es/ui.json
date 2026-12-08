@@ -1,4 +1,8 @@
 {
+	"holdButton": {
+		"hint": "Mantén pulsado",
+		"a11yHint": "Mantén pulsado hasta que se llene para confirmar."
+	},
 	"cipNotice": {
 		"title": "Completa los datos de tu cuenta",
 		"blocked": {

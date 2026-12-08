@@ -15,7 +15,7 @@ env:
       id: "wallet-only"
     timeout: 30000
 - runFlow:
-    file: subflows/scroll_down_to.yaml
+    file: subflows/scroll_wallet_home_to.yaml
     env:
       TARGET: "wallet-home-security"
 - waitForAnimationToEnd:

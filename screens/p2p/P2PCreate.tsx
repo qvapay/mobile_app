@@ -334,6 +334,8 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 					<QPButton
 						title={buttonText}
 						onPress={handlePublish}
+						// Publicar una venta bloquea el saldo que se vende
+						hold={type === 'sell'}
 						disabled={selectedCoin === null || amount === "" || receive === "" || isSending || cipGate.blocking}
 						loading={isSending}
 						variant={type === "buy" ? "success" : "danger"}

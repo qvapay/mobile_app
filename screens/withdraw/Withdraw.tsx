@@ -222,13 +222,17 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 						<QPButton
 							title={sourceSats ? t('withdraw.index.redeemButton', { sats: (Number(amountSats) || 0).toLocaleString() }) : t('withdraw.index.withdrawButton', { amount: amountQUSD, currency })}
 							onPress={handleWithdraw}
+							hold
 							disabled={!isFormValid || !usRailReady || !invoiceReady || !pin || pin.length < codeLength}
 							loading={sendingWithdraw}
 							icon="arrow-right"
 						/>
 					) : (
+						// El PIN se envía solo al teclear el último dígito: el gesto que compromete el
+						// dinero es este, el que lo abre
 						<QPButton
 							title={t('common.actions.continue')}
+							hold
 							onPress={async () => {
 								// Cuenta de Cuba por un método de EE. UU.: se resuelve EN EL TOQUE (la query pudo no
 								// haber llegado). Si falla, el servidor lo exige igual y su 400 trae el formulario.

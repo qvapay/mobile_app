@@ -58,6 +58,7 @@ jest.mock('react-native-device-info', () => ({ getVersion: () => '0.0.0' }))
 jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../wallet/WalletContext', () => ({ useWallet: jest.fn() }))
+jest.mock('../store/guest/guestQueries', () => ({ useGuestConfigQuery: jest.fn() }))
 jest.mock('../../assets/images/coins/btc.svg', () => 'BtcSvg')
 jest.mock('../../assets/images/coins/eth.svg', () => 'EthSvg')
 jest.mock('../../assets/images/coins/usdt.svg', () => 'UsdtSvg')
@@ -69,6 +70,7 @@ import React from 'react'
 import { act, create } from 'react-test-renderer'
 import { useSettings } from '../../settings/SettingsContext'
 import { useWallet } from '../../wallet/WalletContext'
+import { useGuestConfigQuery } from '../store/guest/guestQueries'
 import { ROUTES } from '../../routes'
 import WelcomeScreen from './Welcome'
 import WelcomeKinetic from './WelcomeKinetic'
@@ -90,6 +92,7 @@ beforeEach(() => {
 	jest.useFakeTimers()
 	useSettings.mockReturnValue({ updateSetting })
 	useWallet.mockReturnValue({ hasWallet: false })
+	useGuestConfigQuery.mockReturnValue({ data: undefined })
 	updateSetting.mockResolvedValue()
 })
 
@@ -117,27 +120,44 @@ describe('hero Kinetic', () => {
 })
 
 describe('acciones', () => {
-	test('Comenzar navega a Login y Crear cuenta a Register', () => {
-		const tree = renderWelcome()
-		act(() => { button(tree, 'Comenzar').props.onPress() })
-		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.LOGIN_SCREEN)
-		act(() => { button(tree, 'Crear cuenta').props.onPress() })
-		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.REGISTER_SCREEN)
-	})
+	const link = (tree, testID) => tree.root.findAllByType('QPPressable').find((p) => p.props.testID === testID)
+	const OPEN_CONFIG = { enabled: true, coins: [{ tick: 'USDT' }], captcha: { site_key: 'k' }, sources: ['topup'] }
 
-	test('Solo quiero una wallet abre el alta sin cuenta', () => {
+	test('Crear mi wallet es lo primero y abre el alta sin cuenta', () => {
 		const tree = renderWelcome()
-		const link = tree.root.findAllByType('QPPressable').find((p) => p.findAllByType('Text').some((t) => t.props.children === 'Solo quiero una wallet'))
-		act(() => { link.props.onPress() })
+		const primary = tree.root.findAllByType('QPButton')[0]
+		expect(primary.props.title).toBe('Crear mi wallet')
+		expect(primary.props.testID).toBe('welcome-wallet-link')
+		act(() => { primary.props.onPress() })
 		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.WALLET_ONBOARDING, { guest: true })
 	})
 
-	test('con la wallet ya en el teléfono, el enlace entra directo al modo wallet', () => {
+	test('con la wallet ya en el teléfono, el primario entra directo a la pestaña Wallet', () => {
 		useWallet.mockReturnValue({ hasWallet: true })
 		const tree = renderWelcome()
-		const link = tree.root.findAllByType('QPPressable').find((p) => p.findAllByType('Text').some((t) => t.props.children === 'Abrir mi wallet'))
-		act(() => { link.props.onPress() })
-		expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: ROUTES.WALLET_ONLY }] })
+		act(() => { button(tree, 'Abrir mi wallet').props.onPress() })
+		expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: ROUTES.GUEST_TABS, params: { screen: ROUTES.WALLET_ONLY } }] })
+	})
+
+	test('Comprar sin cuenta entra a la pestaña Tienda', () => {
+		useGuestConfigQuery.mockReturnValue({ data: OPEN_CONFIG })
+		const tree = renderWelcome()
+		act(() => { button(tree, 'Comprar sin cuenta').props.onPress() })
+		expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: ROUTES.GUEST_TABS, params: { screen: ROUTES.GUEST_STORE } }] })
+	})
+
+	test('con la compra sin cuenta apagada no se ofrece', () => {
+		useGuestConfigQuery.mockReturnValue({ data: { ...OPEN_CONFIG, enabled: false } })
+		const tree = renderWelcome()
+		expect(button(tree, 'Comprar sin cuenta')).toBeUndefined()
+	})
+
+	test('iniciar sesión y crear cuenta quedan como enlaces', () => {
+		const tree = renderWelcome()
+		act(() => { link(tree, 'welcome-login').props.onPress() })
+		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.LOGIN_SCREEN)
+		act(() => { link(tree, 'welcome-register').props.onPress() })
+		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.REGISTER_SCREEN)
 	})
 
 	test('el long-press del headline re-arma el onboarding y resetea a Onboard', async () => {

@@ -21,6 +21,8 @@ export type QPConfirmDialogProps = {
 	confirmLabel: string
 	cancelLabel?: string
 	loading?: boolean
+	/** La acción mueve dinero: el botón de confirmar se mantiene en vez de tocarse (`QPButton hold`). */
+	hold?: boolean
 	testID?: string
 }
 
@@ -29,7 +31,7 @@ export type QPConfirmDialogProps = {
  * opcional y dos botones, el principal del tono de la acción y «Volver» de contorno. Mientras
  * `loading`, no se cierra ni tocando fuera ni con atrás.
  */
-const QPConfirmDialog = ({ visible, onClose, onConfirm, title, body, icon, tone = 'primary', warning, confirmLabel, cancelLabel, loading = false, testID }: QPConfirmDialogProps) => {
+const QPConfirmDialog = ({ visible, onClose, onConfirm, title, body, icon, tone = 'primary', warning, confirmLabel, cancelLabel, loading = false, hold = false, testID }: QPConfirmDialogProps) => {
 	const { t } = useTranslation()
 	const variant = tone === 'danger' ? 'danger' : tone === 'success' ? 'success' : 'primary'
 	return (
@@ -46,7 +48,7 @@ const QPConfirmDialog = ({ visible, onClose, onConfirm, title, body, icon, tone 
 			actions={(
 				<>
 					<QPButton title={cancelLabel ?? t('common.actions.back')} onPress={onClose} variant="secondary" size="lg" disabled={loading} style={styles.flex} testID={testID ? `${testID}-cancel` : undefined} />
-					<QPButton title={confirmLabel} onPress={onConfirm} variant={variant} size="lg" loading={loading} disabled={loading} style={styles.flex} testID={testID ? `${testID}-confirm` : undefined} />
+					<QPButton title={confirmLabel} onPress={onConfirm} variant={variant} size="lg" loading={loading} disabled={loading} hold={hold} style={styles.flex} testID={testID ? `${testID}-confirm` : undefined} />
 				</>
 			)}
 		>

@@ -288,6 +288,7 @@
 				"unknown": "Couldn’t send. Please try again.",
 				"noGasForFee": "You need {{needed}} {{symbol}} on the {{network}} network for the fee and have {{have}}. Deposit {{symbol}} over the {{network}} network.",
 				"noGasElsewhere": "Your {{symbol}} on {{other}} can't be used here: each network charges its fee from its own balance.",
+				"tronInactive": "Your TRON account isn't activated yet: it activates on its own when it receives TRX. Deposit at least {{needed}} {{symbol}} over the TRON network to pay the fee.",
 				"amountPlusFee": "The amount plus the fee add up to {{needed}} {{symbol}} and you have {{have}}. Go back and tap MAX, or send a little less.",
 				"expired": "The transaction expired before it was sent. Tap Retry to prepare it again.",
 				"unconfirmed": "We couldn't confirm whether your previous send went through. Don't send it again yet: it may still arrive. Tap Retry in a few seconds to check.",
@@ -651,6 +652,16 @@
 				"title": "Create your QvaPay account",
 				"body": "Transaction history, swaps, P2P and TRON energy. Your wallet stays the same.",
 				"cta": "Create account"
+			},
+			"empty": {
+				"title": "Your wallet, on this phone",
+				"body": "Hold, send and swap crypto without an account. Your keys live only here.",
+				"cta": "Create my wallet"
+			},
+			"restore": {
+				"title": "Restore your wallet",
+				"body": "There's a wallet on this phone that can't be opened. Enter its phrase to get it back.",
+				"cta": "Restore"
 			}
 		},
 		"tronControl": {

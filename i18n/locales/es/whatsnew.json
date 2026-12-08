@@ -38,5 +38,16 @@
 			"body": "Si eres persona de EE. UU. y tienes GOLD, verifica tu SSN en Datos personales y deposita con tarjeta o PayPal hasta $500 cada 30 días.",
 			"cta": "Verificar mi SSN"
 		}
+	},
+	"v4_2_0": {
+		"esim": {
+			"title": "eSIM para viajar",
+			"body": "Compra datos móviles para más de 190 países y regiones. Se instala en un momento, sin cambiar de chip."
+		},
+		"guestStore": {
+			"title": "La tienda, también sin cuenta",
+			"body": "Quien no tiene cuenta ya puede comprar recargas y eSIM en la app y pagar con cripto. Si tienes una wallet en el teléfono, paga desde ella.",
+			"cta": "Ver las eSIM"
+		}
 	}
 }

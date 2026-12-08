@@ -77,7 +77,9 @@
 		"topupCatalogLoadFailed": "Couldn't load the top-up catalog",
 		"topupMissingData": "Missing top-up data",
 		"topupPurchaseFailed": "Couldn't complete the top-up",
-		"purchaseDetailLoadFailed": "Couldn't load the details"
+		"purchaseDetailLoadFailed": "Couldn't load the details",
+		"esimCatalogLoadFailed": "Couldn't load the eSIM catalog",
+		"esimPurchaseFailed": "Couldn't buy the eSIM"
 	},
 	"shop": {
 		"productLinkMissing": "Paste the product link",
@@ -149,5 +151,12 @@
 		"checkoutFailed": "Couldn't start the PIX payment",
 		"statusFailed": "Couldn't get the payment status",
 		"cancelFailed": "Couldn't cancel the PIX"
+	},
+	"guest": {
+		"configFailed": "Couldn't open the store",
+		"orderFailed": "Couldn't create the order",
+		"orderLoadFailed": "Couldn't check the order",
+		"deliveryFailed": "Couldn't open the delivery",
+		"refundFailed": "Couldn't save the address"
 	}
 }

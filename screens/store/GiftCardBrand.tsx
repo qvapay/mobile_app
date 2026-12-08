@@ -35,6 +35,14 @@ import useSatsDiscount from './useSatsDiscount'
 import type { StorePurchaseResult } from './useSatsDiscount'
 import usePixPayment from './pix/usePixPayment'
 
+// Compra sin cuenta (en cripto)
+import GuestPurchaseSection from './guest/GuestPurchaseSection'
+import type { GuestProduct } from './guest/GuestPurchaseSection'
+import { useGuestConfigQuery } from './guest/guestQueries'
+import { guestBaseUsd, guestOfferKey, isGuestBrandBlocked, rangeAmountProblem } from './guest/guestRules'
+import QPNotice from '../../ui/particles/QPNotice'
+import { ROUTES } from '../../routes'
+
 import type { Theme } from '../../theme/ThemeContext'
 import type { TextStyles } from '../../theme/themeUtils'
 import type { RootStackParamList } from '../../types/navigation'
@@ -140,6 +148,9 @@ function purchaseReducer(state: PurchaseState, action: PurchaseAction): Purchase
  * `POST /store/voucher/purchase` (RANGE offers add a user-typed `amount` + service fee).
  * The user's balance renders in the header — iOS 26 liquid-glass via
  * `unstable_headerRightItems`, with a `headerRight` fallback for Android.
+ *
+ * Sin sesión (solo Android: en iOS no hay gift cards) el paso 2 es la compra en cripto
+ * (`GuestPurchaseSection`), y las marcas de `brand_block` dicen que solo se venden con cuenta.
  */
 const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'GiftCardBrand'>) => {
 
@@ -150,7 +161,8 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 	}
 
 	const { t } = useTranslation()
-	const { user } = useAuth()
+	const { user, isAuthenticated } = useAuth()
+	const guest = !isAuthenticated
 	const { theme } = useTheme()
 	const containerStyles = createContainerStyles(theme)
 	const textStyles = createTextStyles(theme)
@@ -171,6 +183,10 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 	const loading = detailQuery.isPending
 	const [submitting, setSubmitting] = useState(false)
 
+	// Sin cuenta, algunas marcas solo se venden con cuenta (`brand_block` de `/guest/config`)
+	const guestConfig = useGuestConfigQuery({ enabled: guest })
+	const guestBlocked = guest && isGuestBrandBlocked(brand, guestConfig.data?.brand_block)
+
 	// El toast solo cuando no hay NADA que pintar
 	useEffect(() => {
 		if (detailQuery.isError && !detailQuery.data) {
@@ -179,6 +195,8 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 	}, [detailQuery.isError, detailQuery.data, detailQuery.error])
 
 	useLayoutEffect(() => {
+		// Sin cuenta no hay saldo que enseñar
+		if (guest) { navigation.setOptions({ headerTitle: brand || '' }); return }
 		const raw = parseFloat((user?.balance || 0) as string)
 		if (Number.isNaN(raw)) return
 		const sats = Number(user?.satoshis || 0)
@@ -209,15 +227,16 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 				}],
 			}),
 		})
-	}, [navigation, user?.balance, user?.satoshis, theme, textStyles.h5, textStyles.h6, brand])
+	}, [navigation, guest, user?.balance, user?.satoshis, theme, textStyles.h5, textStyles.h6, brand])
 
 	const offerPrice = useMemo(() => {
 		if (!selectedOffer) return 0
+		if (guest) return guestBaseUsd(selectedOffer, Number(rangeAmount.replace(',', '.'))) ?? 0
 		if (selectedOffer.price_type === 'FIXED') return Number(selectedOffer.price)
 		const baseUsd = parseFloat(rangeAmount) || 0
 		const fee = Number(selectedOffer.service_fee_pct || 0)
 		return baseUsd + (baseUsd * fee) / 100
-	}, [selectedOffer, rangeAmount])
+	}, [selectedOffer, rangeAmount, guest])
 
 	// Descuento en sats: estimado client-side, el server recalcula fresh en la compra.
 	// cashDue == offerPrice cuando el toggle está apagado.
@@ -226,6 +245,11 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 
 	const handleContinue = useCallback(() => {
 		if (!selectedOffer) { toast.error(i18n.t('store.giftCardBrand.selectDenomination')); return }
+		if (guestBlocked) return
+		if (guest && selectedOffer.price_type === 'RANGE' && rangeAmountProblem(rangeAmount, selectedOffer)) {
+			toast.error(i18n.t('store.toasts.amountBetween', { min: `$${Number(selectedOffer.price_min || 0)}`, max: `$${Number(selectedOffer.price_max || 0)}` }))
+			return
+		}
 		if (selectedOffer.price_type === 'RANGE') {
 			const min = Number(selectedOffer.price_min || 0)
 			const max = Number(selectedOffer.price_max || 0)
@@ -233,7 +257,7 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 			if (!amt || amt < min || amt > max) { toast.error(i18n.t('store.toasts.amountBetween', { min: `$${min}`, max: `$${max}` })); return }
 		}
 		dispatchPurchase({ type: 'set', field: 'step', value: 2 })
-	}, [selectedOffer, rangeAmount])
+	}, [selectedOffer, rangeAmount, guest, guestBlocked])
 
 	// Los campos de la compra: los mismos con saldo y con PIX. `offer_id`/`country`/`brand` son
 	// opcionales en los tipos del catálogo pero el endpoint los exige; quien llama garantiza que
@@ -250,7 +274,7 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 	const pix = usePixPayment({
 		surface: 'voucher',
 		base: offerPrice,
-		enabled: step === 2 && !!selectedOffer,
+		enabled: !guest && step === 2 && !!selectedOffer,
 		buildBody: purchaseFields,
 		doneDepth: 2,
 		onChoose: turnSatsOff,
@@ -286,6 +310,15 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 			toast.error(i18n.t('store.toasts.error'), { description: res.error })
 		}
 	}, [selectedOffer, hasBalance, purchaseFields, satsDiscount, offerPrice, navigation, refreshProfile])
+
+	// Sin cuenta: lo que identifica la tarjeta ante el servidor
+	const guestProduct = useMemo((): GuestProduct | null => (selectedOffer ? {
+		offer_id: selectedOffer.offer_id,
+		country: String(countryCode || '').toUpperCase(),
+		brand,
+		...(selectedOffer.price_type === 'RANGE' ? { amount: Number(rangeAmount.replace(',', '.')) } : {}),
+	} : null), [selectedOffer, countryCode, brand, rangeAmount])
+	const guestKey = guestProduct ? guestOfferKey({ source: 'voucher', country: guestProduct.country, offerId: guestProduct.offer_id }) : ''
 
 	if (loading) {
 		return (
@@ -339,6 +372,18 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 							))}
 						</View>
 
+						{guestBlocked && (
+							<QPNotice
+								tone="warning"
+								title={t('store.guest.purchase.brandBlocked.title')}
+								style={{ marginTop: theme.spacing.md }}
+								action={<QPButton title={t('store.guest.purchase.brandBlocked.cta')} size="sm" variant="secondary" onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN)} />}
+								testID="guest-brand-blocked"
+							>
+								{t('store.guest.purchase.brandBlocked.body')}
+							</QPNotice>
+						)}
+
 						{selectedOffer?.price_type === 'RANGE' && (
 							<View style={[styles.rangeBox, { borderWidth: 1, borderColor: tint(theme, 'primary', 'ring'), backgroundColor: tint(theme, 'primary') }]}>
 								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginBottom: theme.spacing.sm }]}>
@@ -357,7 +402,23 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 					</View>
 				)}
 
-				{step === 2 && selectedOffer && (
+				{step === 2 && selectedOffer && guest && guestProduct && (
+					<GuestPurchaseSection
+						source="voucher"
+						product={guestProduct}
+						baseUsd={offerPrice > 0 ? offerPrice : null}
+						offerKey={guestKey}
+						onBack={() => dispatchPurchase({ type: 'set', field: 'step', value: 1 })}
+						summary={(
+							<>
+								<QPKeyValueRow label={t('store.summary.brand')} value={`${brand} (${country?.name})`} />
+								<QPKeyValueRow label={t('store.summary.youReceive')} value={getReceivedValue(selectedOffer) || t('store.giftCardBrand.asBrandIndicates')} tone="success" />
+							</>
+						)}
+					/>
+				)}
+
+				{step === 2 && selectedOffer && !guest && (
 					<View style={styles.section}>
 						<QPCard title={t('store.giftCardBrand.confirmTitle')}>
 							<QPKeyValueRow label={t('store.summary.brand')} value={`${brand} (${country?.name})`} />
@@ -399,12 +460,13 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 					</View>
 				)}
 
-				<View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
+				{/* Sin cuenta, el paso 2 trae sus propios botones */}
+				{!(guest && step === 2) && <View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
 					{step === 1 ? (
 						<QPButton
 							title={selectedOffer ? t('store.common.continueWithAmount', { amount: `$${offerPrice.toFixed(2)}` }) : t('store.giftCardBrand.selectDenomination')}
 							onPress={handleContinue}
-							disabled={!selectedOffer || (selectedOffer?.price_type === 'RANGE' && !rangeAmount)}
+							disabled={!selectedOffer || guestBlocked || (selectedOffer?.price_type === 'RANGE' && !rangeAmount)}
 						/>
 					) : (
 						<View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
@@ -418,6 +480,7 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 										<QPButton
 											title={submitting ? t('store.common.processing') : t('common.actions.confirm')}
 											onPress={handleConfirm}
+											hold
 											disabled={submitting || !hasBalance}
 											loading={submitting}
 										/>
@@ -425,7 +488,7 @@ const GiftCardBrand = ({ navigation, route }: NativeStackScreenProps<RootStackPa
 							</View>
 						</View>
 					)}
-				</View>
+				</View>}
 			</ScrollView>
 		</View>
 	)

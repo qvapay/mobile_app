@@ -69,6 +69,7 @@ const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, 
 							title={flexible ? t('p2p.flexible.apply.confirm') : t('p2p.actionBar.apply')}
 							onPress={onConfirm}
 							icon="check"
+							hold
 							loading={loading}
 							disabled={loading || (!!check && !check.ok)}
 						/>

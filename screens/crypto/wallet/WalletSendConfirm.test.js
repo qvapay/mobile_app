@@ -20,6 +20,7 @@ jest.mock('./usePendingEnergyOrder', () => ({ __esModule: true, default: jest.fn
 jest.mock('./historyCache', () => ({ loadHistoryCache: jest.fn() }))
 jest.mock('./exchangeDeposit', () => ({ markDepositSent: jest.fn(), markDepositAttempt: jest.fn(async () => {}), clearDepositSent: jest.fn(async () => {}) }))
 jest.mock('./depositGuard', () => ({ checkDeposit: jest.fn() }))
+jest.mock('../../store/guest/guestDepositGuard', () => ({ checkGuestDeposit: jest.fn(), guestDepositKey: (code) => `guest:${code}` }))
 jest.mock('sonner-native', () => ({ toast: Object.assign(jest.fn(), { error: jest.fn(), success: jest.fn() }) }))
 jest.mock('@react-native-clipboard/clipboard', () => ({ __esModule: true, default: { setString: jest.fn() } }))
 jest.mock('react-native-haptic-feedback', () => ({ __esModule: true, default: { trigger: jest.fn() } }))
@@ -43,6 +44,7 @@ import { toast } from 'sonner-native'
 import useWalletSendTx from './useWalletSendTx'
 import { clearDepositSent, markDepositAttempt, markDepositSent } from './exchangeDeposit'
 import { checkDeposit } from './depositGuard'
+import { checkGuestDeposit } from '../../store/guest/guestDepositGuard'
 import { ROUTES } from '../../../routes'
 import WalletSendConfirm from './WalletSendConfirm'
 
@@ -436,6 +438,63 @@ describe('depósito de un intercambio', () => {
 	})
 })
 
+// ── Pagar un pedido sin cuenta con la wallet ─────────────────────────────────
+// El pedido espera UN pago exacto a una dirección de un solo uso: misma guarda que un depósito
+describe('pago de un pedido sin cuenta', () => {
+	const CODE = 'QPO-ABCD-EFGH-JKMN'
+	const press = () => act(async () => { await confirmButton().props.onPress() })
+	const engineArgs = () => useWalletSendTx.mock.calls[useWalletSendTx.mock.calls.length - 1][0]
+
+	test('importe exacto, nota por pedido y sin el recordatorio de dirección nueva', async () => {
+		await render(BOB, { guestOrderCode: CODE })
+		expect(engineArgs().exact).toBe(true)
+		expect(hasText('Es la primera vez')).toBe(false)
+		const ref = { kind: 'evm', chainKey: 'bsc', hash: '0xhash', from: '0xFROM', nonce: 7 }
+		await engineArgs().onAttempt('0xhash', ref)
+		expect(markDepositAttempt).toHaveBeenCalledWith(`guest:${CODE}`, '0xhash', ref)
+		engineArgs().onDropped()
+		expect(clearDepositSent).toHaveBeenCalledWith(`guest:${CODE}`)
+	})
+
+	test('con el pedido esperando el pago a esa dirección: abre el PIN', async () => {
+		checkGuestDeposit.mockResolvedValue({ allowed: true })
+		await render(BOB, { guestOrderCode: CODE })
+		await press()
+		expect(checkGuestDeposit).toHaveBeenCalledWith(CODE, { to: BOB, kind: 'evm' })
+		expect(checkDeposit).not.toHaveBeenCalled()
+		expect(openAuth).toHaveBeenCalledTimes(1)
+	})
+
+	test('ya salió un pago, o el pedido ya no lo espera: sin PIN y de vuelta al pedido', async () => {
+		checkGuestDeposit.mockResolvedValue({ allowed: false, reason: 'sent', txid: '0xabc' })
+		await render(BOB, { guestOrderCode: CODE })
+		await press()
+		expect(openAuth).not.toHaveBeenCalled()
+		expect(toast).toHaveBeenCalledWith('Ya enviaste el pago de este pedido desde tu wallet.')
+		expect(navigation.popTo).toHaveBeenCalledWith(ROUTES.GUEST_CHECKOUT, { code: CODE })
+	})
+
+	test('si no se pudo comprobar, o el pedido cobra en otra dirección: no se firma y no se va a ninguna parte', async () => {
+		checkGuestDeposit.mockResolvedValue({ allowed: false, reason: 'unknown' })
+		await render(BOB, { guestOrderCode: CODE })
+		await press()
+		expect(toast.error).toHaveBeenCalledWith('No pudimos comprobar el pedido. Inténtalo de nuevo.')
+		checkGuestDeposit.mockResolvedValue({ allowed: false, reason: 'foreign' })
+		await press()
+		expect(toast.error).toHaveBeenCalledWith('El pedido no cobra en esta dirección. No se ha firmado nada.')
+		expect(openAuth).not.toHaveBeenCalled()
+		expect(navigation.popTo).not.toHaveBeenCalled()
+	})
+
+	test('al salir se anota como enviado y se vuelve al pedido', async () => {
+		await render(BOB, { guestOrderCode: CODE })
+		act(() => { engineArgs().onSent('0xhash') })
+		expect(markDepositSent).toHaveBeenCalledWith(`guest:${CODE}`, '0xhash')
+		expect(navigation.popTo).toHaveBeenCalledWith(ROUTES.GUEST_CHECKOUT, { code: CODE })
+		expect(navigation.replace).not.toHaveBeenCalled()
+	})
+})
+
 // ── Un alquiler de energía ya cobrado no se vuelve a ofrecer (N-02) ───────────
 describe('energía ya alquilada antes de abrir la pantalla', () => {
 	const TRON_ME = 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8'
@@ -502,5 +561,43 @@ describe('energía ya alquilada antes de abrir la pantalla', () => {
 		engine()
 		await render(BOB)
 		expect(usePendingEnergyOrder).toHaveBeenCalledWith(null)
+	})
+
+	// Sin nada de nativo (una wallet que solo recibió USDT): «falta TRX» sale siempre
+	const NO_GAS = 'Necesitas'
+	const BANDWIDTH = 'para el ancho de banda'
+	const INACTIVE = 'Tu cuenta de TRON aún no está activada'
+	const withoutNative = () => useWalletAssets.mockReturnValue({ all: [USDT_BSC, { ...BNB, amount: '0', rawAmount: '0', amountLabel: '0' }, USDT_ETH] })
+	const tronResources = (over) => ({ energy: 0n, energyLimit: 0n, freeBandwidth: 0n, freeBandwidthLimit: 600n, stakedBandwidth: 0n, stakedBandwidthLimit: 0n, ...over })
+	const engineWith = (resources) => engine({ prepared: { ...PREPARED_TRON, inner: { ...PREPARED_TRON.inner, resources } } })
+
+	test('cuenta sin activar (recibir USDT no la activa): un solo aviso, que se activa al recibir TRX; ni alquiler ni ancho de banda', async () => {
+		withoutNative()
+		engineWith(tronResources({ freeBandwidthLimit: 0n }))
+		await render(BOB)
+		expect(hasText(INACTIVE)).toBe(true)
+		expect(hasText(NO_GAS)).toBe(false)
+		expect(hasText(BANDWIDTH)).toBe(false)
+		// Alquilar no la desbloquea: sin cuota de ancho de banda, la energía sola no basta
+		expect(hasText(OFFER)).toBe(false)
+		expect(confirmButton().props.disabled).toBe(true)
+	})
+
+	test('activada, con la banda del día gastada y con sesión: el aviso de ancho de banda explica por qué no hay alquiler', async () => {
+		withoutNative()
+		engineWith(tronResources())
+		await render(BOB)
+		expect(hasText(NO_GAS)).toBe(true)
+		expect(hasText(BANDWIDTH)).toBe(true)
+		expect(hasText(INACTIVE)).toBe(false)
+	})
+
+	test('lo mismo sin sesión: solo «falta TRX», que ya incluye la banda (no hay alquiler que explicar)', async () => {
+		mockAuth = { user: null, isAuthenticated: false }
+		withoutNative()
+		engineWith(tronResources())
+		await render(BOB)
+		expect(hasText(NO_GAS)).toBe(true)
+		expect(hasText(BANDWIDTH)).toBe(false)
 	})
 })

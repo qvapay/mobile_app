@@ -1,0 +1,15 @@
+# Como scroll_down_to, para una fila de la pestaña Wallet de GuestTabs: la barra de
+# pestañas flota encima del contenido y Maestro da por visible una fila que asoma
+# por debajo de ella, así que tocar su centro caía en la pestaña Tienda. Una bajada
+# más la sube por encima de la barra (la pestaña reserva ese hueco al final)
+appId: com.qvapay
+---
+- runFlow:
+    file: scroll_down_to.yaml
+    env:
+      TARGET: ${TARGET}
+- scroll
+- extendedWaitUntil:
+    visible:
+      id: ${TARGET}
+    timeout: 5000

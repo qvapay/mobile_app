@@ -273,6 +273,7 @@ const Pay = ({ route, navigation }: Props) => {
 						<>
 							<QPButton
 								title={t('transactions.pay.payButton', { amount: amountFixed })}
+								hold
 								icon="lock"
 								onPress={handlePay}
 								loading={paying}

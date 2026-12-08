@@ -1,0 +1,64 @@
+# SOLO con GUEST_CREATE=1 y GUEST_EMAIL (un correo que exista: qpweb rechaza los de
+# example.com): crea UN pedido real sin pagar (eSIM más barata de
+# España, USDT en TRON). Pasa el captcha en su WebView y llega a la pantalla de pago:
+# QR, monto, código y cuenta atrás. El pedido vence solo si no se paga
+appId: com.qvapay
+---
+- runFlow:
+    when:
+      true: ${typeof GUEST_CREATE !== 'undefined' && GUEST_CREATE == '1' && typeof GUEST_EMAIL !== 'undefined'}
+    commands:
+      - tapOn:
+          id: "store-department-esim"
+          retryTapIfNoChange: true
+      - extendedWaitUntil:
+          visible:
+            id: "esim-search"
+          timeout: 20000
+      - tapOn:
+          id: "esim-search"
+      - inputText: "Espa"
+      - hideKeyboard
+      - tapOn:
+          id: "esim-country-ES"
+      - extendedWaitUntil:
+          visible:
+            id: "esim-offer-0"
+          timeout: 20000
+      - tapOn:
+          id: "esim-offer-0"
+      - tapOn:
+          id: "esim-continue"
+      - extendedWaitUntil:
+          visible:
+            id: "guest-email"
+          timeout: 10000
+      - tapOn:
+          id: "guest-email"
+      - inputText: ${GUEST_EMAIL}
+      - hideKeyboard
+      - tapOn:
+          id: "guest-coin"
+          retryTapIfNoChange: true
+      - tapOn:
+          id: "asset-option-asset:USDT"
+      - tapOn:
+          id: "asset-option-USDT"
+      - runFlow:
+          file: ../wallet-guest/subflows/scroll_down_to.yaml
+          env:
+            TARGET: "guest-create-order"
+      - tapOn:
+          id: "guest-create-order"
+      # Captcha: suele resolverse solo; la hoja tiene su propio tope de 30 s
+      - extendedWaitUntil:
+          visible:
+            id: "guest-checkout"
+          timeout: 60000
+      - assertVisible:
+          id: "guest-qr"
+      - assertVisible:
+          id: "guest-countdown"
+      - assertVisible:
+          id: "guest-checkout-code"
+      - takeScreenshot: 04_checkout

@@ -1,10 +1,11 @@
-# Borrar la wallet (PIN + confirmación) devuelve a Welcome
+# Borrar la wallet (PIN + confirmación) deja la pestaña Wallet vacía (la Tienda sigue
+# sirviendo sin wallet), con la invitación a crear otra
 appId: com.qvapay
 env:
   PIN: "1234"
 ---
 - runFlow:
-    file: subflows/scroll_down_to.yaml
+    file: subflows/scroll_wallet_home_to.yaml
     env:
       TARGET: "wallet-home-security"
 - waitForAnimationToEnd:
@@ -39,16 +40,16 @@ env:
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible:
-      id: "welcome-wallet-link"
+      id: "wallet-only-create"
     timeout: 30000
-- takeScreenshot: 07_welcome_after_delete
+- takeScreenshot: 07_empty_wallet_after_delete
 
 # Sin cuenta, borrar la wallet borra también su PIN: una alta nueva vuelve a
 # pedir "Crea tu PIN" (si no, la wallet nueva quedaría tras el PIN viejo)
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    id: "welcome-wallet-link"
+    id: "wallet-only-create"
     retryTapIfNoChange: true
 - runFlow: subflows/dismiss_logbox.yaml
 - waitForAnimationToEnd:

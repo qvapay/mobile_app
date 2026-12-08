@@ -253,6 +253,7 @@ const Row = memo(({ option, selected, onPick }: { option: QPAssetOption, selecte
 			accessibilityRole="button"
 			accessibilityState={{ selected, disabled }}
 			accessibilityLabel={option.title}
+			testID={`asset-option-${option.id}`}
 		>
 			{option.monogram || option.iconName
 				? <Tile monogram={option.monogram} iconName={option.iconName} color={option.tint} theme={theme} />

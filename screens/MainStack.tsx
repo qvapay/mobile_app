@@ -1,30 +1,17 @@
 import { useMemo } from 'react'
-import { Pressable, View, Text, Image, type ImageSourcePropType } from 'react-native'
+import { Pressable, View, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { supportsLiquidGlass } from '../helpers/liquidGlass'
 
-// Tab Navigators: native for iOS 26+ (liquid glass), JS-based for Android and older iOS
-// (ahí la barra es `GlassTabBar`, la emulación flotante de la nativa)
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable'
-import type { BottomTabBarProps, BottomTabNavigationOptions, BottomTabTypeBag } from '@react-navigation/bottom-tabs'
-import type { TypedNavigator } from '@react-navigation/native'
+// Pestañas: navigator nativo en iOS 26+ y JS con GlassTabBar en el resto (ui/tabs/appTabs)
+import { createAppTabNavigator, glassTabBarProps, hapticTabListeners, tabIcon } from '../ui/tabs/appTabs'
+import type { TabIconConfig } from '../ui/tabs/appTabs'
+import type { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs'
 import type { MainTabParamList, RootStackParamList } from '../types/navigation'
 
-/**
- * Los dos navigators (nativo iOS 26+ vs JS) tienen tipos distintos, así que el
- * ternario se tipa por el JS-based: es el que fija el contrato de
- * `Tab.Navigator`/`Tab.Screen` sobre MainTabParamList. `Config = undefined`
- * selecciona la variante dinámica de TypedNavigator (la de `<Tab.Screen>`),
- * no la estática de `createBottomTabNavigator({ screens })`.
- */
-const Tab = (supportsLiquidGlass
-	? createNativeBottomTabNavigator()
-	: createBottomTabNavigator<MainTabParamList>()
-) as unknown as TypedNavigator<BottomTabTypeBag<MainTabParamList>, undefined>
+const Tab = createAppTabNavigator<MainTabParamList>()
 
 // Routes
 import { ROUTES } from '../routes'
@@ -50,55 +37,25 @@ import { useSettings } from '../settings/SettingsContext'
 import HeaderIdentity from '../ui/HeaderIdentity'
 import ErrorBoundary from '../ui/ErrorBoundary'
 import { BottomBarProvider } from '../ui/BottomBarContext'
-import GlassTabBar from '../ui/GlassTabBar'
 
 // Icons
 import QPIcon from '../ui/particles/QPIcon'
-import type { IconName } from '../ui/icons/map'
 
 // Tipos
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 type MainStackProps = NativeStackScreenProps<RootStackParamList, 'MainStack'>
 
-/**
- * Icono de un tab por plataforma: SF Symbol en iOS 26+, QPIcon (Lineicons) en el resto.
- * Con `image` (PNG monocromo blanco sobre transparente, 30pt @1x/@2x/@3x) el
- * icono custom gana en las DOS plataformas: el tab bar nativo lo tiñe como
- * template y en el JS se tiñe con `tintColor`.
- */
-type TabIconConfig = { ios: string, android: IconName, label: string, image?: ImageSourcePropType }
-
 // Tab icon config per screen: iOS uses sfSymbol, Android (y iOS < 26) uses QPIcon
 const TAB_ICONS: Record<string, TabIconConfig> = {
-	[ROUTES.HOME_SCREEN]: { ios: 'wallet.pass.fill', android: 'wallet', label: 'Inicio' },
-	[ROUTES.CRYPTO_SCREEN]: { ios: 'bitcoinsign.circle.fill', android: 'bitcoin-sign', label: 'Cripto' },
-	[ROUTES.KEYPAD_SCREEN]: { ios: 'dollarsign.circle.fill', android: 'dollar-sign', label: 'Enviar', image: require('../assets/images/tabs/qusd.png') },
-	[ROUTES.P2P_SCREEN]: { ios: 'person.2.fill', android: 'people-group', label: 'P2P' },
-	[ROUTES.STORE_SCREEN]: { ios: 'storefront.fill', android: 'store', label: 'Tienda' },
+	[ROUTES.HOME_SCREEN]: { ios: 'wallet.pass.fill', android: 'wallet' },
+	[ROUTES.CRYPTO_SCREEN]: { ios: 'bitcoinsign.circle.fill', android: 'bitcoin-sign' },
+	[ROUTES.KEYPAD_SCREEN]: { ios: 'dollarsign.circle.fill', android: 'dollar-sign', image: require('../assets/images/tabs/qusd.png') },
+	[ROUTES.P2P_SCREEN]: { ios: 'person.2.fill', android: 'people-group' },
+	[ROUTES.STORE_SCREEN]: { ios: 'storefront.fill', android: 'store' },
 }
 
-const getTabIcon = (routeName: string) => {
-	const config = TAB_ICONS[routeName]
-	if (supportsLiquidGlass) {
-		return config.image
-			? { type: 'image', source: config.image, tinted: true }
-			: { type: 'sfSymbol', name: config.ios }
-	}
-	if (config.image) {
-		const source = config.image
-		return ({ color, size }: { color: string, size?: number }) => {
-			const side = (size || 22) + 6
-			return <Image source={source} style={{ width: side, height: side, tintColor: color }} resizeMode="contain" />
-		}
-	}
-	return ({ color, size }: { color: string, size?: number }) => (
-		<QPIcon name={config.android} size={size || 22} color={color} />
-	)
-}
-
-/** `tabBar` del navigator JS (iOS < 26 y Android). Identidad estable: no se recrea por render. */
-const renderGlassTabBar = (props: BottomTabBarProps) => <GlassTabBar {...props} />
+const getTabIcon = (routeName: string) => tabIcon(TAB_ICONS[routeName])
 
 // Main Stack
 const MainStack = ({ navigation }: MainStackProps) => {
@@ -224,6 +181,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 	const cryptoOptions = useMemo(() => ({
 		tabBarLabel: showLabels ? t('navigation.tabs.crypto') : '',
 		tabBarAccessibilityLabel: t('navigation.tabs.crypto'),
+		tabBarButtonTestID: 'main-tab-crypto',
 		tabBarIcon: getTabIcon(ROUTES.CRYPTO_SCREEN),
 		// Android fallback
 		headerRight: () => (
@@ -315,10 +273,6 @@ const MainStack = ({ navigation }: MainStackProps) => {
 		}),
 	}), [showLabels, containerStyles, theme, navigation, t])
 
-	const hapticTabListeners = useMemo(() => ({
-		tabPress: () => ReactNativeHapticFeedback.trigger('impactLight', { enableVibrateFallback: true, ignoreAndroidSystemSettings: false }),
-	}), [])
-
 	// Safety check for user data (after all hooks)
 	if (!isAuthenticated || !user) { return null }
 
@@ -329,7 +283,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 					initialRouteName={ROUTES.HOME_SCREEN}
 					backBehavior='initialRoute'
 					screenOptions={screenOptions}
-					{...(supportsLiquidGlass ? {} : { tabBar: renderGlassTabBar })}
+					{...glassTabBarProps}
 				>
 
 					<Tab.Screen

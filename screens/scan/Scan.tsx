@@ -77,7 +77,7 @@ const buildScanLayout = (screenWidth: number, screenHeight: number) => {
 const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Scan'>) => {
 
 	// User
-	const { user } = useAuth()
+	const { user, isAuthenticated } = useAuth()
 
 	// Idioma activo
 	const { t } = useTranslation()
@@ -99,7 +99,11 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 	const { hasPermission, requestPermission } = useCameraPermission()
 
 	// State
-	const initialMode = route.params?.view || 'scan'
+	// «Mi QR» es el cobro de la CUENTA QvaPay (payme/<usuario>): sin sesión no hay cuenta que
+	// cobrar (salía un payme vacío), y desde Enviar de la wallet non-custodial lo que se busca es
+	// una dirección on-chain, no el saldo custodiado. En esos casos la pantalla solo escanea
+	const canShowMyQr = isAuthenticated && !!user && route.params?.returnTo !== 'WalletSend'
+	const initialMode = canShowMyQr ? route.params?.view || 'scan' : 'scan'
 	const [isScanning, setIsScanning] = useState(initialMode === 'scan')
 	const [isTorchEnabled, setIsTorchEnabled] = useState(false)
 	const [viewMode, setViewMode] = useState(initialMode) // 'scan' | 'show'
@@ -160,7 +164,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 			sfSymbol: isTorchEnabled ? 'flashlight.on.fill' : 'flashlight.off.fill',
 			onPress: () => setIsTorchEnabled(prev => !prev),
 		}],
-		leftCustom: {
+		leftCustom: canShowMyQr ? {
 			key: `${viewMode}|${glassSwitchWidth}|${t('misc.scan.modeSwitch.scan')}`,
 			element: (
 				<QPSwitch
@@ -174,7 +178,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 					style={{ width: glassSwitchWidth, height: 44 }}
 				/>
 			),
-		},
+		} : null,
 	})
 
 	// Handle barcode scanned
@@ -336,14 +340,14 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 					<QPIcon name="arrow-left" size={20} color={viewMode === 'scan' ? 'white' : theme.colors.primaryText} />
 				</Pressable>
 				<View style={styles.topSwitchWrapper}>
-					<QPSwitch
+					{canShowMyQr && <QPSwitch
 						value={viewMode === 'scan' ? 'left' : 'right'}
 						onChange={handleViewModeChange}
 						leftText={t('misc.scan.modeSwitch.scan')}
 						rightText={t('misc.scan.modeSwitch.myQr')}
 						leftColor={theme.colors.primary}
 						rightColor={theme.colors.primary}
-					/>
+					/>}
 				</View>
 				{viewMode === 'scan' ? (
 					<Pressable onPress={() => setIsTorchEnabled((prev) => !prev)} style={styles.topButton} hitSlop={10}>

@@ -50,6 +50,10 @@
 			"giftCards": {
 				"title": "Tarjetas de regalo",
 				"subtitle": "+100 marcas"
+			},
+			"esim": {
+				"title": "eSIM",
+				"subtitle": "Datos para viajar"
 			}
 		},
 		"giftCards": {
@@ -293,6 +297,234 @@
 				"SDN_BLOCKED": "No disponible para esta cuenta.",
 				"STAFF_ACCOUNT": "No disponible para esta cuenta."
 			}
+		}
+	},
+	"guest": {
+		"landing": {
+			"subtitle": "Sin cuenta. Pagas con {{coins}}"
+		},
+		"closed": {
+			"title": "La compra sin cuenta no está disponible ahora",
+			"body": "Vuelve en un rato o inicia sesión para comprar con tu saldo."
+		},
+		"purchase": {
+			"title": "Paga con cripto, sin cuenta",
+			"emailLabel": "Tu correo",
+			"emailPlaceholder": "tu@correo.com",
+			"emailHint": "Ahí te llegan el código del pedido y la entrega.",
+			"emailInvalid": "Escribe un correo válido.",
+			"coinLabel": "Pagas con",
+			"chooseCoin": "Elige moneda",
+			"chooseNetwork": "Elige la red de {{asset}}",
+			"nameLabel": "Nombre",
+			"lastnameLabel": "Apellidos",
+			"phoneLabel": "Teléfono de contacto",
+			"extraFieldsHint": "Esta oferta necesita tus datos para entregarla.",
+			"total": "Total",
+			"youPay": "Pagas aprox.",
+			"quoteNote": "El monto exacto sale al crear el pedido. Tendrás {{minutes}} minutos para pagarlo.",
+			"overMax": "El máximo sin cuenta es {{max}} por pedido.",
+			"cta": "Crear pedido",
+			"creating": "Creando pedido…",
+			"pendingExisting": {
+				"title": "Ya tienes este pedido sin pagar",
+				"body": "Ábrelo para pagarlo en vez de crear otro.",
+				"cta": "Ver pedido"
+			},
+			"brandBlocked": {
+				"title": "Esta tarjeta solo se vende con cuenta",
+				"body": "Inicia sesión para comprarla con tu saldo.",
+				"cta": "Iniciar sesión"
+			},
+			"retrying": "Sin respuesta. Reintentando…",
+			"networksCount_one": "{{count}} red",
+			"networksCount_other": "{{count}} redes"
+		},
+		"captcha": {
+			"title": "Un momento",
+			"body": "Comprobamos que no eres un robot.",
+			"timeout": "No pudimos hacer la comprobación.",
+			"retry": "Reintentar",
+			"openWeb": "Comprar en la web"
+		},
+		"checkout": {
+			"order": "Pedido {{code}}",
+			"copyCode": "Copiar código",
+			"sendExactly": "Envía exactamente",
+			"toAddress": "A esta dirección",
+			"lightningInvoice": "Factura Lightning",
+			"network": "Red",
+			"memo": "Memo (obligatorio)",
+			"memoWarning": "Sin este memo no podemos identificar tu pago.",
+			"exactWarning": "Envía el monto exacto por {{network}}. Otra red o un monto menor pueden retrasar la entrega o perderse.",
+			"expiresIn": "Vence en {{time}}",
+			"expiredGrace": "El plazo terminó. Si ya enviaste el pago, aún puede entrar.",
+			"payWithWallet": "Pagar con mi wallet",
+			"openLightningWallet": "Abrir en mi wallet",
+			"seen": "Pago recibido. Esperando confirmaciones…",
+			"walletSent": "Pago enviado desde tu wallet. Esperando a la red…",
+			"emailNote": "Te avisamos a {{email}}.",
+			"total": "Total",
+			"received": "Recibido",
+			"titles": {
+				"pending": "Esperando tu pago",
+				"processing": "Preparando tu compra",
+				"delivered": "Tu compra está lista",
+				"expired": "Pedido vencido",
+				"refund_due": "Te devolvemos el dinero",
+				"refunded": "Dinero devuelto"
+			},
+			"bodies": {
+				"processing": "Ya tenemos tu pago. En unos minutos está lista.",
+				"expired": "No recibimos el pago a tiempo. Si lo enviaste tarde, escríbenos con el código del pedido.",
+				"delivered": "Abre la entrega para ver tus códigos."
+			},
+			"viewDelivery": "Ver entrega",
+			"loadFailed": "No pudimos consultar el pedido.",
+			"support": "Escribir a soporte",
+			"product": "Producto"
+		},
+		"delivery": {
+			"title": "Tu entrega",
+			"voucher": "Código",
+			"epin": "PIN",
+			"confirmation": "Confirmación",
+			"redeem": "Canjear",
+			"topupDone": "La recarga ya está en el número terminado en {{last4}}.",
+			"topupDoneNoPhone": "La recarga ya está entregada."
+		},
+		"refund": {
+			"title": "¿Dónde te devolvemos el dinero?",
+			"body": "Escribe una dirección de {{network}}: ahí te devolvemos lo que pagaste.",
+			"addressLabel": "Dirección de {{network}}",
+			"lightningLabel": "Tu Lightning Address",
+			"lightningHint": "Una Lightning Address (tu@wallet.com), no una factura: una factura caduca antes del reembolso.",
+			"useMine": "Usar mi wallet",
+			"save": "Guardar dirección",
+			"saved": "Dirección guardada. Te avisaremos cuando salga el reembolso.",
+			"change": "Cambiar dirección",
+			"addressSet": "Ya tenemos tu dirección. Te avisaremos cuando salga el reembolso.",
+			"problems": {
+				"empty": "Escribe una dirección.",
+				"too_long": "Es demasiado larga.",
+				"format": "No parece una dirección de {{network}}."
+			},
+			"reasons": {
+				"underpaid": "Llegó menos de lo pedido.",
+				"price_up": "El precio subió antes de que llegara el pago.",
+				"offer_unavailable": "La oferta se agotó.",
+				"provider_failed": "El proveedor no pudo entregarla.",
+				"provider_rejected": "El proveedor rechazó la compra.",
+				"late_payment": "El pago llegó tarde.",
+				"staff": "Lo decidió el equipo de soporte."
+			},
+			"refunded": "Te devolvimos {{usd}}.",
+			"txid": "Transacción"
+		},
+		"orders": {
+			"title": "Mis pedidos",
+			"openCount_one": "{{count}} pedido en curso",
+			"openCount_other": "{{count}} pedidos en curso",
+			"allDone": "Pedidos hechos sin cuenta en este teléfono",
+			"empty": {
+				"title": "Aún no tienes pedidos",
+				"body": "Lo que compres sin cuenta se guarda en este teléfono. También te llega por correo."
+			},
+			"track": "Seguir un pedido",
+			"trackBody": "Escribe el código que te llegó por correo y el correo con que hiciste el pedido.",
+			"codeLabel": "Código del pedido",
+			"codePlaceholder": "QPO-XXXX-XXXX-XXXX",
+			"codeInvalid": "El código tiene la forma QPO-XXXX-XXXX-XXXX.",
+			"trackCta": "Buscar pedido",
+			"forget": "Quitar de la lista",
+			"forgetBody": "El pedido sigue existiendo: lo puedes volver a seguir con su código.",
+			"accountRow": "Pedidos sin cuenta",
+			"accountRowBody": "Lo que compraste en este teléfono sin iniciar sesión",
+			"statuses": {
+				"pending": "Sin pagar",
+				"processing": "En proceso",
+				"delivered": "Entregado",
+				"expired": "Vencido",
+				"refund_due": "Reembolso pendiente",
+				"refunded": "Reembolsado"
+			}
+		},
+		"errors": {
+			"badRequest": "Revisa los datos marcados.",
+			"captchaFailed": "La comprobación caducó. Vuelve a intentarlo.",
+			"emailInvalid": "Ese correo no sirve para recibir el pedido. Usa otro.",
+			"fieldsRequired": "Esta oferta necesita tus datos para entregarla.",
+			"orderLimit": "El máximo sin cuenta es {{limit}} por pedido.",
+			"dailyLimit": "Superas el tope sin cuenta de {{limit}} en 24 horas.",
+			"openOrders": "Tienes demasiados pedidos sin pagar. Paga uno o deja que venza antes de crear otro.",
+			"rateLimited": "Demasiados intentos. Espera unos minutos.",
+			"offerUnavailable": "Esta oferta ya no está disponible.",
+			"promoSoldOut": "Esta promoción se agotó.",
+			"brandBlocked": "Esta tarjeta solo se vende con cuenta.",
+			"coinNotAllowed": "Esa moneda ya no se acepta. Elige otra.",
+			"priceUnavailable": "Ahora no tenemos precio para esa moneda. Elige otra.",
+			"paymentUnavailable": "No pudimos generar la dirección de pago. Prueba con otra moneda.",
+			"storeBusy": "La tienda está ocupada. Prueba en un rato.",
+			"storeOff": "La compra sin cuenta no está disponible ahora.",
+			"regionUnavailable": "La compra sin cuenta no está disponible en tu región.",
+			"orderNotFound": "No encontramos ese pedido.",
+			"accessDenied": "El correo no coincide con el del pedido.",
+			"notDelivered": "El pedido aún no está entregado.",
+			"deliveryUnavailable": "La entrega no está disponible. Escríbenos con el código del pedido.",
+			"notRefundable": "Este pedido ya no admite cambios de dirección.",
+			"refundAddressInvalid": "Esa dirección no vale para esta red.",
+			"noAnswer": "No sabemos si el pedido se creó. Revisa tu correo: si te llegó un código, ábrelo en Seguir un pedido."
+		},
+		"walletGuard": {
+			"alreadySent": "Ya enviaste el pago de este pedido desde tu wallet.",
+			"closed": "Este pedido ya no espera un pago.",
+			"checkFailed": "No pudimos comprobar el pedido. Inténtalo de nuevo.",
+			"foreign": "El pedido no cobra en esta dirección. No se ha firmado nada."
+		}
+	},
+	"esim": {
+		"index": {
+			"subtitle": "Datos móviles para viajar, sin cambiar de chip.",
+			"search": "Buscar país",
+			"from": "Desde {{price}}",
+			"plans_one": "{{count}} plan",
+			"plans_other": "{{count}} planes",
+			"empty": "No hay eSIM disponibles ahora."
+		},
+		"country": {
+			"empty": "No hay planes para este país ahora.",
+			"region": "Cobertura: {{region}}",
+			"compatible": "Tu teléfono tiene que admitir eSIM y estar liberado.",
+			"choosePlan": "Elige un plan",
+			"allRegions": "Todas"
+		},
+		"buy": {
+			"summary": "Resumen",
+			"plan": "Plan",
+			"country": "País",
+			"price": "Precio",
+			"balance": "Tu saldo",
+			"insufficient": "No te alcanza el saldo.",
+			"cta": "Comprar eSIM",
+			"confirmTitle": "¿Comprar esta eSIM?",
+			"confirmBody": "Se cobrarán {{price}} de tu saldo.",
+			"success": "eSIM comprada",
+			"region": "Cobertura"
+		},
+		"install": {
+			"title": "Instala tu eSIM",
+			"preparing": "Estamos preparando tu eSIM…",
+			"preparingBody": "Suele tardar unos segundos. Esta pantalla se actualiza sola.",
+			"scan": "Escanea este QR con la cámara de otro teléfono o desde los ajustes de datos móviles: Añadir eSIM.",
+			"installHere": "Instalar en este iPhone",
+			"manual": "Instalación manual",
+			"smdp": "Dirección SM-DP+",
+			"activationCode": "Código de activación",
+			"confirmationCode": "Código de confirmación",
+			"iccid": "ICCID",
+			"guide": "Ver guía de instalación",
+			"androidSteps": "En Ajustes > Conexiones > Administrador de SIM > Añadir eSIM, escanea el QR o escribe los códigos.",
+			"oneTime": "Una eSIM se instala una sola vez. Si la borras del teléfono, no se puede volver a instalar."
 		}
 	}
 }

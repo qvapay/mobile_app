@@ -77,7 +77,9 @@
 		"topupCatalogLoadFailed": "Não foi possível obter o catálogo de recargas",
 		"topupMissingData": "Faltam dados para a recarga",
 		"topupPurchaseFailed": "Não foi possível realizar a recarga",
-		"purchaseDetailLoadFailed": "Não foi possível obter os detalhes"
+		"purchaseDetailLoadFailed": "Não foi possível obter os detalhes",
+		"esimCatalogLoadFailed": "Não foi possível obter o catálogo de eSIM",
+		"esimPurchaseFailed": "Não foi possível comprar o eSIM"
 	},
 	"shop": {
 		"productLinkMissing": "Cole o link do produto",
@@ -149,5 +151,12 @@
 		"checkoutFailed": "Não foi possível iniciar o pagamento com PIX",
 		"statusFailed": "Não foi possível obter o status do pagamento",
 		"cancelFailed": "Não foi possível cancelar o PIX"
+	},
+	"guest": {
+		"configFailed": "Não foi possível abrir a loja",
+		"orderFailed": "Não foi possível criar o pedido",
+		"orderLoadFailed": "Não foi possível consultar o pedido",
+		"deliveryFailed": "Não foi possível abrir a entrega",
+		"refundFailed": "Não foi possível salvar o endereço"
 	}
 }

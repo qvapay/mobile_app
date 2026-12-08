@@ -14,6 +14,7 @@ import { useWallet } from '../../../wallet/WalletContext'
 import { toast } from 'sonner-native'
 import { clearDepositSent, markDepositAttempt, markDepositSent } from './exchangeDeposit'
 import { checkDeposit } from './depositGuard'
+import { checkGuestDeposit, guestDepositKey } from '../../store/guest/guestDepositGuard'
 import type { SentRef } from './sentRef'
 import { useEffectiveRegistry } from '../../../wallet/registry/appRpcRouter'
 import { addressForKind, assetPrice, nativeAssetId } from '../../../wallet/assets'
@@ -83,10 +84,16 @@ const AddressValue = ({ theme, value }: { theme: Theme, value: string }) => (
  * esperándolo (`checkDeposit`): un segundo depósito no se cambia, se queda a la
  * espera de una devolución manual. La nota de que salió se escribe al difundir
  * (no al confirmarse) y se borra solo si consta que no entró.
+ *
+ * El pago de un pedido sin cuenta (`guestOrderCode`) sigue el mismo camino: importe exacto,
+ * nota `guest:<código>` y comprobación previa (`checkGuestDeposit`: sin pago previo, el pedido
+ * aún sin pagar y a ESA dirección). Al salir vuelve al pedido.
  */
 const WalletSendConfirm = ({ navigation, route }: Props) => {
 
-	const { assetId, to, amount, exchangeUuid } = route.params
+	const { assetId, to, amount, exchangeUuid, guestOrderCode } = route.params
+	// La nota del depósito: la del intercambio o la del pedido sin cuenta
+	const depositKey = exchangeUuid ?? (guestOrderCode ? guestDepositKey(guestOrderCode) : null)
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
@@ -117,14 +124,20 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 			navigation.popTo(ROUTES.WALLET_EXCHANGE_STATUS, { uuid: exchangeUuid, sentTxid: txid })
 			return
 		}
+		// El pago de un pedido sin cuenta: de vuelta al pedido, que verá entrar el pago
+		if (guestOrderCode) {
+			markDepositSent(guestDepositKey(guestOrderCode), txid)
+			navigation.popTo(ROUTES.GUEST_CHECKOUT, { code: guestOrderCode })
+			return
+		}
 		navigation.replace(ROUTES.WALLET_SEND_SUCCESS, { assetId, txid, amount, to })
-	}, [navigation, assetId, amount, to, exchangeUuid])
+	}, [navigation, assetId, amount, to, exchangeUuid, guestOrderCode])
 
 	// Depósito de un intercambio: la nota se escribe en cuanto la firma va a salir hacia la
 	// red (si la respuesta se pierde, el envío pudo entrar igual) y se retira solo si consta
 	// que no entró ni entrará
-	const onDepositAttempt = useCallback((txid: string | null, ref: SentRef | null) => markDepositAttempt(exchangeUuid!, txid, ref), [exchangeUuid])
-	const onDepositDropped = useCallback(() => { clearDepositSent(exchangeUuid!) }, [exchangeUuid])
+	const onDepositAttempt = useCallback((txid: string | null, ref: SentRef | null) => markDepositAttempt(depositKey!, txid, ref), [depositKey])
+	const onDepositDropped = useCallback(() => { clearDepositSent(depositKey!) }, [depositKey])
 
 	// Patrocinio: QvaPay paga el fee de un GOLD en USDT/USDC de Solana y USDT de BSC. Si
 	// hay permiso, la tx se construye con su pagador (Solana) o con gasPrice 0 (BSC) y la
@@ -135,7 +148,7 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 	const tx = useWalletSendTx({
 		asset, chain, addresses, to, amount, assetId, onSent, describeError: describe, sponsor: gasless.bridge, sponsorResolver: gasless.resolver,
 		// Un depósito tiene que llegar por el importe EXACTO de la orden: en Bitcoin, nada de «enviar todo»
-		...(exchangeUuid && { onAttempt: onDepositAttempt, onDropped: onDepositDropped, exact: true }),
+		...(depositKey && { onAttempt: onDepositAttempt, onDropped: onDepositDropped, exact: true }),
 	})
 	const { phase, prepared, error, feeTier, busy } = tx
 
@@ -149,10 +162,21 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 	const [checkingDeposit, setCheckingDeposit] = useState(false)
 	const { openAuth } = tx
 	const confirm = useCallback(async () => {
-		if (!exchangeUuid) { openAuth(); return }
+		if (!exchangeUuid && !guestOrderCode) { openAuth(); return }
 		if (checkingDeposit) return
 		setCheckingDeposit(true)
 		try {
+			if (guestOrderCode) {
+				if (!asset) return
+				const guestCheck = await checkGuestDeposit(guestOrderCode, { to, kind: asset.kind })
+				if (guestCheck.allowed) { openAuth(); return }
+				if (guestCheck.reason === 'unknown') { toast.error(t('store.guest.walletGuard.checkFailed')); return }
+				if (guestCheck.reason === 'foreign') { toast.error(t('store.guest.walletGuard.foreign')); return }
+				toast(t(guestCheck.reason === 'sent' ? 'store.guest.walletGuard.alreadySent' : 'store.guest.walletGuard.closed'))
+				navigation.popTo(ROUTES.GUEST_CHECKOUT, { code: guestOrderCode })
+				return
+			}
+			if (!exchangeUuid) return
 			const check = await checkDeposit(exchangeUuid, { to, own: ownAddress })
 			if (check.allowed) { openAuth(); return }
 			// Si no se pudo comprobar no se firma: reintentar es gratis, un doble depósito no
@@ -162,7 +186,7 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 			toast(t(check.reason === 'sent' ? 'crypto.wallet.exchange.depositGuard.alreadySent' : 'crypto.wallet.exchange.depositGuard.closed'))
 			navigation.popTo(ROUTES.WALLET_EXCHANGE_STATUS, { uuid: exchangeUuid, ...(check.reason === 'sent' && check.txid ? { sentTxid: check.txid } : {}) })
 		} finally { setCheckingDeposit(false) }
-	}, [exchangeUuid, checkingDeposit, openAuth, navigation, t, to, ownAddress])
+	}, [exchangeUuid, guestOrderCode, asset, checkingDeposit, openAuth, navigation, t, to, ownAddress])
 
 	// Cuánto exige la red y si el nativo alcanza para pagarlo
 	const { feeEstimated, feeMax, sentNative, feeRequired, insufficientNative } = sendFeeState({
@@ -232,6 +256,10 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 	const fee = (value: bigint) => t('crypto.wallet.send.feeNative', { amount: displayAmount(formatUnits(value, nativeDecimals)), symbol: nativeSymbol })
 	// Sin nativo para la comisión, el aviso dice en QUÉ RED hace falta: ETH lo es de Ethereum y
 	// de Base, y a quien lo tiene en la otra «te falta ETH» le parece un fallo de la app
+	// Una cuenta TRON que nunca recibió TRX no está activada: la red no le da cuota diaria de
+	// ancho de banda (600 en una activada). Recibir USDT no la activa, y entonces lo que hay que
+	// decir es que se activa sola al recibir TRX, no que falte ancho de banda
+	const tronInactive = prepared?.kind === 'tron' && prepared.inner.resources.freeBandwidthLimit === 0n
 	const nativeElsewhere = insufficientNative && asset.contract !== null
 		? all.find(other => other.contract === null && other.symbol === nativeSymbol && other.chainKey !== asset.chainKey && parseUnitsSafe(other.amount, other.decimals) > 0n)?.chainName ?? null
 		: null
@@ -241,7 +269,7 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 		: `${displayAmount(verifiedAmount)} ${asset.symbol} + ${fee(feeEstimated)}`
 
 	return (
-		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} testID="wallet-send-confirm">
 
 			<View style={styles.hero}>
 				<QPAssetIcon logoTick={asset.logoTick} networkTick={asset.networkTick} size={56} ringColor={theme.colors.background} />
@@ -275,7 +303,7 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 				disabled={busy}
 				// La dirección de un depósito de intercambio la genera el proveedor dentro de la app:
 				// no hay "la que te dieron" con la que compararla. Los avisos que bloquean se quedan
-				remindNew={!exchangeUuid}
+				remindNew={!exchangeUuid && !guestOrderCode}
 			/>
 
 			<SendNotices
@@ -290,14 +318,17 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 				network={asset.chainName}
 				sendsNative={asset.contract === null}
 				nativeElsewhere={nativeElsewhere}
+				tronInactive={tronInactive}
 				error={phase === 'error' ? error : null}
 			/>
 
 			<GaslessNotice state={gasless.state} sponsored={sponsored} chain={sponsorChainFor(asset)} onGold={() => navigation.navigate(ROUTES.GOLD_CHECK)} />
 
 			<EnergyNotice
-				// Sin sesión solo sobrevive el aviso de ancho de banda: ofrecer un alquiler que no se puede pagar es ruido
-				decision={isAuthenticated || energy?.decision.reason === 'no' ? energy?.decision ?? null : null}
+				// Sin sesión no se ofrece alquilar (se paga con saldo QvaPay), y el aviso de ancho de banda
+				// siempre llega junto al de «falta TRX», que ya lo incluye en la comisión. Con la cuenta sin
+				// activar, ese aviso explica la causa: la banda gratis llega al activarla
+				decision={isAuthenticated && !tronInactive ? energy?.decision ?? null : null}
 				fee={fee}
 				phase={phase}
 				rented={tx.energyRented}
@@ -312,16 +343,18 @@ const WalletSendConfirm = ({ navigation, route }: Props) => {
 
 			<View style={styles.actions}>
 				{phase === 'error' ? (
-					<QPButton title={t('crypto.wallet.send.retry')} onPress={tx.retry} />
+					<QPButton title={t('crypto.wallet.send.retry')} onPress={tx.retry} testID="send-retry" />
 				) : (
 					<QPButton
 						title={t(CONFIRM_LABEL[phase] ?? 'crypto.wallet.send.confirm')}
 						onPress={confirm}
 						disabled={phase !== 'ready' || insufficientNative || recipientBlocks}
 						loading={phase === 'preparing' || busy || checkingDeposit}
+						hold
+						testID="send-confirm"
 					/>
 				)}
-				<QPButton title={t('crypto.wallet.send.back')} onPress={() => navigation.goBack()} variant="secondary" disabled={busy} />
+				<QPButton title={t('crypto.wallet.send.back')} onPress={() => navigation.goBack()} variant="secondary" disabled={busy} testID="send-back" />
 			</View>
 
 			<WalletAuthModal visible={tx.authVisible} subtitle={authSubtitle} onClose={tx.closeAuth} onAuthorized={onAuthorized} />
@@ -426,7 +459,7 @@ const SendFeeTiers = ({ prepared, feeTier, onPick, busy, fee, theme }: { prepare
  * Lo que conviene saber antes de firmar: peculiaridades de la red (barrido de BTC, alta de
  * cuenta), falta de nativo para la comisión y el error del último intento.
  */
-const SendNotices = ({ prepared, symbol, fee, feeEstimated, insufficientNative, needed, have, nativeSymbol, network, sendsNative, nativeElsewhere, error }: {
+const SendNotices = ({ prepared, symbol, fee, feeEstimated, insufficientNative, needed, have, nativeSymbol, network, sendsNative, nativeElsewhere, tronInactive, error }: {
 	prepared: PreparedSend | null, symbol: string, fee: (value: bigint) => string, feeEstimated: bigint,
 	insufficientNative: boolean, needed: string, have: string, nativeSymbol: string,
 	/** Red del activo que se envía: la comisión se paga en SU nativo. */
@@ -435,13 +468,17 @@ const SendNotices = ({ prepared, symbol, fee, feeEstimated, insufficientNative, 
 	sendsNative: boolean,
 	/** Otra red donde el usuario SÍ tiene ese mismo nativo (ETH en Base, p. ej.), o null. */
 	nativeElsewhere: string | null,
+	/** Cuenta TRON sin activar: el TRX que falta, además, la activa. */
+	tronInactive: boolean,
 	error: string | null
 }) => {
 
 	const { t } = useTranslation()
 	const shortfall = sendsNative
 		? t('crypto.wallet.send.errors.amountPlusFee', { needed, have, symbol: nativeSymbol })
-		: [
+		: tronInactive
+			? t('crypto.wallet.send.errors.tronInactive', { needed, symbol: nativeSymbol })
+			: [
 			t('crypto.wallet.send.errors.noGasForFee', { needed, have, symbol: nativeSymbol, network }),
 			nativeElsewhere ? t('crypto.wallet.send.errors.noGasElsewhere', { symbol: nativeSymbol, network, other: nativeElsewhere }) : '',
 		].filter(Boolean).join(' ')
@@ -452,16 +489,16 @@ const SendNotices = ({ prepared, symbol, fee, feeEstimated, insufficientNative, 
 				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.btcSendAll', { fee: displayAmount(formatUnits(feeEstimated, 8)) })} />
 			)}
 			{!!prepared?.summary.activatesAccount && (
-				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.activatesAccount')} />
+				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.activatesAccount')} testID="send-activates-account" />
 			)}
 			{!!prepared?.summary.accountCreationFee && (
-				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.createsTokenAccount', { symbol, fee: fee(prepared.summary.accountCreationFee) })} />
+				<Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.createsTokenAccount', { symbol, fee: fee(prepared.summary.accountCreationFee) })} testID="send-creates-token-account" />
 			)}
 			{insufficientNative && (
-				<Notice icon="triangle-exclamation" tone="danger" text={shortfall} />
+				<Notice icon="triangle-exclamation" tone="danger" text={shortfall} testID="send-no-gas" />
 			)}
 			{!!error && (
-				<Notice icon="triangle-exclamation" tone="danger" text={error} />
+				<Notice icon="triangle-exclamation" tone="danger" text={error} testID="send-error" />
 			)}
 		</>
 	)
@@ -480,12 +517,12 @@ const GaslessNotice = ({ state, sponsored, chain, onGold }: { state: GaslessStat
 	const { t } = useTranslation()
 
 	if (state.phase === 'pending') {
-		return <Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.gasless.pending')} />
+		return <Notice icon="circle-info" tone="info" text={t('crypto.wallet.send.gasless.pending')} testID="gasless-pending" />
 	}
 
 	// El gratis no salió y no se gastó nada: el resumen ya enseña la comisión de verdad
 	if (state.phase === 'failed') {
-		return <Notice icon="circle-info" tone="warning" text={t('crypto.wallet.send.gasless.failed')} />
+		return <Notice icon="circle-info" tone="warning" text={t('crypto.wallet.send.gasless.failed')} testID="gasless-failed" />
 	}
 
 	if (sponsored) {
@@ -497,6 +534,7 @@ const GaslessNotice = ({ state, sponsored, chain, onGold }: { state: GaslessStat
 				text={notice === 'remaining'
 					? t('crypto.wallet.send.gasless.remaining', { count: state.remainingToday })
 					: t('crypto.wallet.send.gasless.lastFree')}
+				testID="gasless-sponsored"
 			/>
 		)
 	}
@@ -504,14 +542,14 @@ const GaslessNotice = ({ state, sponsored, chain, onGold }: { state: GaslessStat
 	if (state.phase !== 'ineligible') { return null }
 
 	if (state.reason === 'not_gold') {
-		return <Notice icon="crown" tone="warning" text={t(chain === 'bsc' ? 'crypto.wallet.send.gasless.goldHookBsc' : 'crypto.wallet.send.gasless.goldHook')} action={t('crypto.wallet.send.gasless.goldCta')} onPress={onGold} />
+		return <Notice icon="crown" tone="warning" text={t(chain === 'bsc' ? 'crypto.wallet.send.gasless.goldHookBsc' : 'crypto.wallet.send.gasless.goldHook')} action={t('crypto.wallet.send.gasless.goldCta')} onPress={onGold} testID="gasless-not-gold" />
 	}
 	if (state.reason === 'quota_exhausted') {
 		const time = state.renewsAt ? new Date(state.renewsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '00:00'
-		return <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.gasless.exhausted', { time })} />
+		return <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.gasless.exhausted', { time })} testID="gasless-exhausted" />
 	}
 	if (state.reason === 'wallet_not_registered') {
-		return <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.gasless.walletNotRegistered')} />
+		return <Notice icon="circle-info" tone="neutral" text={t('crypto.wallet.send.gasless.walletNotRegistered')} testID="gasless-not-registered" />
 	}
 	// `disabled`: no hay nada que contar ni nada que el usuario pueda hacer
 	return null
@@ -566,14 +604,14 @@ const EnergyNotice = ({ decision, fee, phase, rented, slow, pending, onRent }: {
 	const { t } = useTranslation()
 
 	if (phase === 'waitingEnergy') {
-		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.waiting')} />
+		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.waiting')} testID="energy-waiting" />
 	}
 	if (slow) {
-		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.waitingSlow')} />
+		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.waitingSlow')} testID="energy-slow" />
 	}
 	// Solo mientras el envío siga quemando TRX: con la energía ya entregada no hay nada que decir
 	if (pending && decision && decision.reason !== 'no') {
-		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.pendingOrder')} />
+		return <Notice icon="bolt" tone="info" text={t('crypto.wallet.send.energy.pendingOrder')} testID="energy-pending-order" />
 	}
 	if (!decision || rented) { return null }
 
@@ -584,6 +622,7 @@ const EnergyNotice = ({ decision, fee, phase, rented, slow, pending, onRent }: {
 				icon="triangle-exclamation"
 				tone="warning"
 				text={t('crypto.wallet.send.energy.bandwidth', { needed: fee(decision.trxShortSun) })}
+				testID="energy-bandwidth"
 			/>
 		)
 	}
@@ -595,7 +634,7 @@ const EnergyNotice = ({ decision, fee, phase, rented, slow, pending, onRent }: {
 			: t('crypto.wallet.send.energy.unblocks', { burn: formatUsd(decision.burnUsd), volume: decision.volume.toLocaleString(), price: formatUsd(decision.rentUsd) })
 
 	return (
-		<Notice icon="bolt" tone="warning" text={text} action={t('crypto.wallet.send.energy.cta')} onPress={onRent} />
+		<Notice icon="bolt" tone="warning" text={text} action={t('crypto.wallet.send.energy.cta')} onPress={onRent} testID="energy-offer" />
 	)
 }
 
@@ -624,7 +663,7 @@ const RecipientNotice = ({ theme, verdict, kind, to, checked, onToggle, disabled
 	const text = { color: ink, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }
 
 	return (
-		<QPNotice tone="danger" icon="triangle-exclamation" title={verdict.kind === 'poisoner' ? t('crypto.wallet.send.recipient.poisonerTitle') : certain ? t('crypto.wallet.send.recipient.ownTitle') : t('crypto.wallet.send.recipient.twinTitle')}>
+		<QPNotice tone="danger" icon="triangle-exclamation" testID={`recipient-${verdict.kind}`} title={verdict.kind === 'poisoner' ? t('crypto.wallet.send.recipient.poisonerTitle') : certain ? t('crypto.wallet.send.recipient.ownTitle') : t('crypto.wallet.send.recipient.twinTitle')}>
 			<View style={[styles.noticeBody, { gap: theme.spacing.sm, marginTop: 2 }]}>
 				<Text style={text}>
 					{verdict.kind === 'poisoner' ? t('crypto.wallet.send.recipient.poisoner') : certain ? t('crypto.wallet.send.recipient.own') : verdict.known ? t('crypto.wallet.send.recipient.twin') : t('crypto.wallet.send.recipient.similar')}
@@ -664,19 +703,21 @@ const DiffLine = ({ theme, label, diff }: { theme: Theme, label: string, diff: A
 )
 
 /** Aviso de la pantalla sobre `QPNotice`; con `action`, el enlace que propone hacer algo va debajo. */
-const Notice = ({ icon, tone, text, action, onPress }: {
+const Notice = ({ icon, tone, text, action, onPress, testID }: {
 	icon: IconName, tone: NoticeTone, text: string,
+	/** Para los E2E: la acción, si la hay, lleva el mismo con `-action`. */
+	testID?: string,
 	/** Con `action` el aviso deja de ser informativo y propone hacer algo. */
 	action?: string, onPress?: () => void
 }) => {
 	const { theme } = useTheme()
-	if (!action || !onPress) { return <QPNotice tone={tone} icon={icon}>{text}</QPNotice> }
+	if (!action || !onPress) { return <QPNotice tone={tone} icon={icon} testID={testID}>{text}</QPNotice> }
 	const ink = toneInk(theme, tone === 'info' ? 'primary' : tone)
 	return (
-		<QPNotice tone={tone} icon={icon}>
+		<QPNotice tone={tone} icon={icon} testID={testID}>
 			<View style={[styles.noticeBody, { gap: theme.spacing.sm }]}>
 				<Text style={{ color: ink, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm, lineHeight: scaleType(theme, 20) }}>{text}</Text>
-				<QPPressable onPress={onPress} accessibilityRole="button" style={styles.noticeAction}>
+				<QPPressable onPress={onPress} accessibilityRole="button" style={styles.noticeAction} testID={testID ? `${testID}-action` : undefined}>
 					<Text style={{ color: ink, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.sm }}>{action}</Text>
 				</QPPressable>
 			</View>

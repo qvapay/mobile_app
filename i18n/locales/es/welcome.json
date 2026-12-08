@@ -15,12 +15,13 @@
 		}
 	},
 	"actions": {
-		"start": "Comenzar",
 		"createAccount": "Crear cuenta",
-		"walletOnly": "Solo quiero una wallet",
 		"openWallet": "Abrir mi wallet",
 		"terms": "Al continuar, aceptas nuestros <0>Términos y Condiciones</0>",
-		"confirmPendingEmail": "Confirma tu cuenta {{email}}"
+		"confirmPendingEmail": "Confirma tu cuenta {{email}}",
+		"createWallet": "Crear mi wallet",
+		"guestStore": "Comprar sin cuenta",
+		"signIn": "Iniciar sesión"
 	},
 	"onboard": {
 		"steps": {

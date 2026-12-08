@@ -1,0 +1,60 @@
+# «Mis pedidos» sin pedidos → «Seguir un pedido». Con GUEST_CODE y GUEST_EMAIL
+# abre ese pedido real (estado, código y, si está pendiente, QR y cuenta atrás)
+appId: com.qvapay
+---
+- tapOn:
+    id: "guest-store-orders-header"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "guest-orders-empty"
+    timeout: 10000
+- tapOn:
+    id: "guest-track-open"
+- extendedWaitUntil:
+    visible:
+      id: "guest-track-code"
+    timeout: 5000
+- takeScreenshot: 03_track_form
+- runFlow:
+    when:
+      true: ${typeof GUEST_CODE !== 'undefined' && typeof GUEST_EMAIL !== 'undefined'}
+    commands:
+      - tapOn:
+          id: "guest-track-code"
+      - inputText: ${GUEST_CODE}
+      - tapOn:
+          id: "guest-track-email"
+      - eraseText: 60
+      - inputText: ${GUEST_EMAIL}
+      - hideKeyboard
+      - tapOn:
+          id: "guest-track-submit"
+      - extendedWaitUntil:
+          visible:
+            id: "guest-checkout-code"
+          timeout: 20000
+      - takeScreenshot: 03_tracked_order
+      # Con una wallet en el teléfono y una moneda que firma, se ofrece pagar desde ella
+      - runFlow:
+          when:
+            visible:
+              id: "guest-pay-wallet"
+          commands:
+            - takeScreenshot: 03_pay_with_wallet
+      - runFlow:
+          file: ../wallet-guest/subflows/header_back.yaml
+          env:
+            TO: "GuestOrders"
+      - extendedWaitUntil:
+          visible:
+            id: "guest-order-0"
+          timeout: 10000
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+    env:
+      TO: "GuestTabs"
+- extendedWaitUntil:
+    visible:
+      id: "guest-store-orders-header"
+    timeout: 10000

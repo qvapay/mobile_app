@@ -36,6 +36,11 @@ import type { PixPurchaseFields } from './pix/usePixPayment'
 
 // Destinatario de recargas a Cuba (US persons, requisito del CCO)
 import { useOfacChecks } from '../../hooks/useOfacQueries'
+
+// Compra sin cuenta (en cripto)
+import GuestPurchaseSection from './guest/GuestPurchaseSection'
+import type { GuestProduct } from './guest/GuestPurchaseSection'
+import { guestBaseUsd, guestOfferKey, isGuestComboGold, rangeAmountProblem } from './guest/guestRules'
 import { isValidRecipientName, normalizeRecipientName, RECIPIENT_NAME_MAX } from '../../helpers/ofacCompliance'
 
 import type { RootStackParamList } from '../../types/navigation'
@@ -72,6 +77,10 @@ function setFieldReducer(state: PurchaseState, action: PurchaseAction): Purchase
  * The destination country is locked to the brand's — numbers are built as E.164 from the
  * catalog dial code and validated against the catalog regex. Balance (USD + sats) shows
  * in the header: iOS 26 liquid-glass `unstable_headerRightItems`, `headerRight` on Android.
+ *
+ * Sin sesión el paso 1 es el mismo (sin los combos con GOLD, que sin cuenta no tienen a quién
+ * dárselo) y el paso 2 es la compra en cripto (`GuestPurchaseSection`): sin saldo, sats, PIX
+ * ni la consulta OFAC de la cuenta.
  */
 const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'PhoneTopupBrand'>) => {
 
@@ -82,17 +91,19 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 	}
 
 	const { t } = useTranslation()
-	const { user } = useAuth()
+	const { user, isAuthenticated } = useAuth()
+	const guest = !isAuthenticated
 	const { theme } = useTheme()
 	const containerStyles = createContainerStyles(theme)
 	const textStyles = createTextStyles(theme)
 	const contentPadding = useContentPadding()
-	const isGold = user?.golden_check
+	const isGold = guest ? false : user?.golden_check
 
 	// Fetched brand data (same-named setters keep every call site unchanged)
 	// Detalle del operador en React Query (clave país+marca)
 	const detailQuery = useTopupBrandDetailQuery(countryCode, brandSlug)
-	const offers = detailQuery.data?.offers || []
+	const allOffers = detailQuery.data?.offers
+	const offers = useMemo(() => (guest ? (allOffers || []).filter(o => !isGuestComboGold(o.name)) : allOffers || []), [allOffers, guest])
 	const brand = detailQuery.data?.brand || brandSlug
 	const brandLogo = detailQuery.data?.brand_logo_url || null
 	// Only fall back to the fetched country when the route didn't supply one
@@ -117,7 +128,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 	const [recipientName, setRecipientName] = useState('')
 	const [checkingRecipient, setCheckingRecipient] = useState(false)
 	const recipientValid = isValidRecipientName(recipientName)
-	useEffect(() => { prefetchUsPerson() }, [prefetchUsPerson])
+	useEffect(() => { if (!guest) prefetchUsPerson() }, [guest, prefetchUsPerson])
 
 	// El toast solo cuando no hay NADA que pintar
 	useEffect(() => {
@@ -127,6 +138,8 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 	}, [detailQuery.isError, detailQuery.data, detailQuery.error])
 
 	useLayoutEffect(() => {
+		// Sin cuenta no hay saldo que enseñar
+		if (guest) { navigation.setOptions({ headerTitle: '' }); return }
 		const usd = parseFloat((user?.balance || 0) as string)
 		if (Number.isNaN(usd)) return
 		const sats = Number(user?.satoshis || 0)
@@ -156,7 +169,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 				}],
 			}),
 		})
-	}, [navigation, user?.balance, user?.satoshis, theme, textStyles.h5, textStyles.h6, brand])
+	}, [navigation, guest, user?.balance, user?.satoshis, theme, textStyles.h5, textStyles.h6, brand])
 
 	// País bloqueado al del brand — el wizard de un operador no debería permitir
 	// cambiar el destino (Cubacel = CU, Telcel = MX, etc.). Construimos el E.164
@@ -176,6 +189,8 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 
 	const offerPrice = useMemo(() => {
 		if (!selectedOffer) return 0
+		// Sin cuenta: precio de lista (nunca el GOLD) y el monto de rango con su cargo
+		if (guest) return guestBaseUsd(selectedOffer, Number(rangeAmount.replace(',', '.'))) ?? 0
 		if (selectedOffer.source === 'cuba') {
 			return isGold && selectedOffer.gold_price ? Number(selectedOffer.gold_price) : Number(selectedOffer.price)
 		}
@@ -183,7 +198,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 		const baseUsd = parseFloat(rangeAmount) || 0
 		const feePct = Number(selectedOffer.service_fee_pct || 0)
 		return baseUsd + (baseUsd * feePct) / 100
-	}, [selectedOffer, rangeAmount, isGold])
+	}, [selectedOffer, rangeAmount, isGold, guest])
 
 	// Descuento en sats: estimado client-side, el server recalcula fresh en la compra.
 	// cashDue == offerPrice cuando el toggle está apagado.
@@ -192,13 +207,17 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 
 	const handleContinue = useCallback(async () => {
 		if (!phoneValid || !selectedOffer) { toast.error(i18n.t('store.topupBrand.toasts.selectPlanAndNumber')); return }
+		if (guest && selectedOffer.price_type === 'RANGE' && rangeAmountProblem(rangeAmount, selectedOffer)) {
+			toast.error(i18n.t('store.toasts.amountBetween', { min: `$${Number(selectedOffer.price_min || 0)}`, max: `$${Number(selectedOffer.price_max || 0)}` }))
+			return
+		}
 		if (selectedOffer.price_type === 'RANGE') {
 			const min = Number(selectedOffer.price_min || 0)
 			const max = Number(selectedOffer.price_max || 0)
 			const amt = parseFloat(rangeAmount)
 			if (!amt || amt < min || amt > max) { toast.error(i18n.t('store.toasts.amountBetween', { min: `$${min}`, max: `$${max}` })); return }
 		}
-		if (selectedOffer.source === 'cuba') {
+		if (selectedOffer.source === 'cuba' && !guest) {
 			setCheckingRecipient(true)
 			setNeedsRecipient(await resolveUsPerson())
 			setCheckingRecipient(false)
@@ -206,7 +225,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 			setNeedsRecipient(false)
 		}
 		setStep(2)
-	}, [phoneValid, selectedOffer, rangeAmount, resolveUsPerson])
+	}, [phoneValid, selectedOffer, rangeAmount, resolveUsPerson, guest])
 
 	// Los campos de la compra: los mismos con saldo y con PIX
 	const withRecipient = selectedOffer?.source === 'cuba' && needsRecipient
@@ -236,7 +255,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 	const pix = usePixPayment({
 		surface: selectedOffer?.source === 'cuba' ? 'cuba' : 'topup',
 		base: offerPrice,
-		enabled: step === 2 && !!selectedOffer,
+		enabled: !guest && step === 2 && !!selectedOffer,
 		excluded: selectedOffer?.source === 'cuba' && !selectedOffer.external,
 		buildBody: buildPixBody,
 		doneDepth: 2,
@@ -282,6 +301,17 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 			toast.error(i18n.t('store.toasts.error'), { description: res.error })
 		}
 	}, [selectedOffer, hasBalance, withRecipient, recipientValid, cubaFields, topupFields, satsDiscount, offerPrice, navigation, refreshProfile])
+
+	// Sin cuenta: lo que identifica la recarga ante el servidor
+	const cubaOffer = selectedOffer?.source === 'cuba'
+	const guestProduct = useMemo((): GuestProduct | null => (selectedOffer ? {
+		...(cubaOffer ? { phone_package_id: String(selectedOffer.phone_package_id) } : { offer_id: selectedOffer.offer_id }),
+		country: cubaOffer ? 'CU' : String(countryCode || '').toUpperCase(),
+		brand: typeof brand === 'string' ? brand : undefined,
+		phone_number: fullPhoneNumber,
+		...(selectedOffer.price_type === 'RANGE' ? { amount: Number(rangeAmount.replace(',', '.')) } : {}),
+	} : null), [selectedOffer, cubaOffer, countryCode, brand, fullPhoneNumber, rangeAmount])
+	const guestKey = guestProduct ? guestOfferKey({ source: 'topup', country: guestProduct.country, offerId: guestProduct.offer_id, phonePackageId: guestProduct.phone_package_id, phoneNumber: fullPhoneNumber }) : ''
 
 	if (loading) {
 		return (
@@ -337,7 +367,27 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 					/>
 				)}
 
-				{step === 2 && selectedOffer && (
+				{step === 2 && selectedOffer && guest && guestProduct && (
+					<GuestPurchaseSection
+						source="topup"
+						product={guestProduct}
+						baseUsd={offerPrice > 0 ? offerPrice : null}
+						offerKey={guestKey}
+						onBack={() => setStep(1)}
+						summary={(
+							<>
+								<QPKeyValueRow label={t('store.summary.operator')} value={`${brand} (${country?.name})`} />
+								<QPKeyValueRow label={t('store.summary.number')} value={fullPhoneNumber} numeric />
+								<QPKeyValueRow label={t('store.summary.plan')} value={(selectedOffer.name || selectedOffer.notes || '—') as string} />
+								{selectedOffer.sent_benefits && (
+									<QPKeyValueRow label={t('store.summary.benefits')} value={selectedOffer.sent_benefits} />
+								)}
+							</>
+						)}
+					/>
+				)}
+
+				{step === 2 && selectedOffer && !guest && (
 					<View style={styles.section}>
 						<QPCard title={t('store.topupBrand.confirmTitle')}>
 							<QPKeyValueRow label={t('store.summary.operator')} value={`${brand} (${country?.name})`} />
@@ -395,7 +445,8 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 					</View>
 				)}
 
-				<View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
+				{/* Sin cuenta, el paso 2 trae sus propios botones */}
+				{!(guest && step === 2) && <View style={{ marginTop: theme.spacing.mdl, gap: theme.spacing.smd }}>
 					{step === 1 ? (
 						<QPButton
 							title={selectedOffer && phoneValid ? t('store.common.continueWithAmount', { amount: `$${offerPrice.toFixed(2)}` }) : t('store.topupBrand.selectPlanAndNumberCta')}
@@ -415,6 +466,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 										<QPButton
 											title={submitting ? t('store.common.processing') : t('common.actions.confirm')}
 											onPress={handleConfirm}
+											hold
 											disabled={submitting || !hasBalance || (withRecipient && !recipientValid)}
 											loading={submitting}
 										/>
@@ -422,7 +474,7 @@ const PhoneTopupBrand = ({ navigation, route }: NativeStackScreenProps<RootStack
 							</View>
 						</View>
 					)}
-				</View>
+				</View>}
 			</ScrollView>
 		</View>
 	)

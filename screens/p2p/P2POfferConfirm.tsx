@@ -92,6 +92,8 @@ const P2POfferConfirm = ({ action, onClose, onConfirm, p2p, counterparty, isOrde
 			title={copy.title ?? ''}
 			confirmLabel={copy.confirmLabel ?? ''}
 			loading={!!copy.loading}
+			// Liberar entrega el dinero a la otra parte; marcar pagado o cancelar no mueven saldo
+			hold={shown === 'received'}
 			testID="p2p-confirm"
 		/>
 	)

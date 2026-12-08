@@ -119,7 +119,7 @@ const ConfirmPurchaseModal = ({ visible, paying, total, addressSummary, onPay, o
 			body={t('assisted.checkout.confirmBody', { amount: money(total) })}
 			actions={(
 				<>
-					<QPButton title={t('assisted.checkout.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} size="lg" />
+					<QPButton title={t('assisted.checkout.payAmount', { amount: money(total) })} onPress={onPay} loading={paying} size="lg" hold />
 					<QPButton title={t('common.actions.cancel')} onPress={onClose} disabled={paying} variant="ghost" size="lg" />
 				</>
 			)}

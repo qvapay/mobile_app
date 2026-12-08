@@ -363,6 +363,7 @@ const WalletStakeAction = ({ navigation, route }: Props) => {
 						title={t(CONFIRM_LABEL[phase] ?? 'crypto.staking.confirm.confirm')}
 						onPress={tx.openAuth}
 						disabled={phase !== 'ready'}
+						hold
 						loading={phase === 'preparing' || busy}
 						testID="stake-confirm"
 					/>
