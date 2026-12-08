@@ -1,0 +1,44 @@
+# El escáner que abre Enviar de la wallet solo escanea: sin el selector «Mi QR», que enseña el
+# cobro de la CUENTA QvaPay (payme) y no una dirección de la wallet (sin sesión salía vacío).
+# Sin capturas a propósito: con la cámara encendida saldría lo que el teléfono tenga delante.
+# Necesita el permiso de cámara concedido (sin él la pantalla solo pide el permiso)
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow: subflows/open_wallet.yaml
+- runFlow:
+    file: subflows/open_asset.yaml
+    env:
+      ASSET: "tron:TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+- tapOn:
+    id: "asset-action-send"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-scan"
+    timeout: 15000
+- tapOn:
+    id: "wallet-send-scan"
+- extendedWaitUntil:
+    visible:
+      text: "Place the QR code inside the frame|Coloca el QR code dentro del marco|Posicione o QR Code dentro do quadro"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertNotVisible:
+    text: "My QR|Mi QR|Meu QR"
+# Vuelve a la home de la wallet
+- back
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-scan"
+    timeout: 10000
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: "wallet-action-send"
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 2000

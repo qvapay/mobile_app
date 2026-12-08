@@ -97,7 +97,7 @@ import NearbyPay from './screens/nearby/NearbyPay'
 import Savings from './screens/crypto/Savings'
 import CoinDetail from './screens/crypto/CoinDetail'
 import WalletOnboarding from './screens/crypto/wallet/WalletOnboarding'
-import WalletOnly from './screens/crypto/wallet/WalletOnly'
+import GuestTabs from './screens/guest/GuestTabs'
 import WalletBackup from './screens/crypto/wallet/WalletBackup'
 import WalletImport from './screens/crypto/wallet/WalletImport'
 import WalletAsset from './screens/crypto/wallet/WalletAsset'
@@ -136,6 +136,10 @@ import GiftCardBrand from './screens/store/GiftCardBrand'
 import MyPurchases from './screens/store/MyPurchases'
 import PurchaseDetail from './screens/store/PurchaseDetail'
 import PixCheckout from './screens/store/pix/PixCheckout'
+import GuestCheckout from './screens/store/guest/GuestCheckout'
+import GuestOrders from './screens/store/guest/GuestOrders'
+import EsimIndex from './screens/store/esim/EsimIndex'
+import EsimCountry from './screens/store/esim/EsimCountry'
 import CpfVerification from './screens/store/pix/CpfVerification'
 
 // Marketplace (tiendas de comercios aprobados) Screens
@@ -202,8 +206,8 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 	// Novedades tras actualizar: modal a pantalla completa con header nativo (dots + Saltar vía setOptions)
 	{ name: ROUTES.WHATS_NEW, component: WhatsNew, options: { ...getHeaderOptions('', { animation: 'slide_from_bottom' }), presentation: 'fullScreenModal', gestureEnabled: false, headerBackVisible: false } },
 	{ name: ROUTES.WELCOME_SCREEN, component: WelcomeScreen, options: { animation: 'none' } },
-	// Modo wallet (sin sesión, con wallet self-custody): raíz alternativa a Welcome
-	{ name: ROUTES.WALLET_ONLY, component: WalletOnly, options: { animation: 'none' } },
+	// Sin sesión: pestañas Wallet (self-custody) y Tienda (compra sin cuenta), raíz alternativa a Welcome
+	{ name: ROUTES.GUEST_TABS, component: GuestTabs, options: { animation: 'none' } },
 	{ name: ROUTES.MAIN_STACK, component: MainStack },
 
 	// Add and Withdraw Screens
@@ -355,6 +359,10 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 
 	// Pago de compras con PIX
 	{ name: ROUTES.PIX_CHECKOUT, component: PixCheckout, options: getHeaderOptions(t('navigation.headers.payWithPix')) },
+	{ name: ROUTES.GUEST_CHECKOUT, component: GuestCheckout, options: getHeaderOptions(t('navigation.headers.guestCheckout')) },
+	{ name: ROUTES.GUEST_ORDERS, component: GuestOrders, options: getHeaderOptions(t('navigation.headers.guestOrders')) },
+	{ name: ROUTES.ESIM_INDEX, component: EsimIndex, options: getHeaderOptions(t('navigation.headers.esim')) },
+	{ name: ROUTES.ESIM_COUNTRY, component: EsimCountry, options: getHeaderOptions(t('navigation.headers.esim')) },
 	{ name: ROUTES.CPF_VERIFICATION, component: CpfVerification, options: getHeaderOptions(t('navigation.headers.cpfVerification')) },
 
 	// Marketplace (tiendas de comercios aprobados) Screens
@@ -474,7 +482,7 @@ const AppNavigator = ({ pendingDeepLinkRef }: { pendingDeepLinkRef: React.RefObj
 	const staticScreens = useMemo(() => buildStaticScreens(t), [t])
 
 	// Show splash screen if still loading or if minimum time hasn't passed
-	// La wallet también: sin hidratar no se sabe si la raíz es Welcome o WalletOnly
+	// La wallet también: sin hidratar no se sabe si la raíz es Welcome o GuestTabs
 	if (authLoading || settingsLoading || !walletReady || !splashReady) { return <SplashScreen /> }
 
 	// Show unauthenticated screens (welcome, login, register)

@@ -197,6 +197,7 @@ const MiniAppPaySheet = ({ app, invoiceUuid, onPaid, onCancel }: Props) => {
 						{canPay ? (
 							<QPButton
 								title={t('transactions.pay.payButton', { amount: amountFixed })}
+								hold
 								icon="lock"
 								iconColor={theme.colors.buttonText}
 								onPress={pay}

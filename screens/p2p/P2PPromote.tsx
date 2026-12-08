@@ -163,6 +163,7 @@ const P2PPromote = ({ route }: P2PPromoteProps) => {
 				onClose={promo.closeConfirm}
 				onConfirm={promo.submit}
 				loading={!!promo.submitting}
+				hold
 				icon="star"
 				tone="warning"
 				title={confirmBuy ? t('p2p.promo.confirm.buyTitle') : t('p2p.promo.confirm.bidTitle')}

@@ -17,7 +17,7 @@
 import type { StakeAction } from '../wallet/staking/types'
 import type { NavigatorScreenParams } from '@react-navigation/native'
 import type { WalletTx } from './domain'
-import type { Coin, EnergyDuration, EnrichedCoin, PixCharge, Transaction } from './domain'
+import type { Coin, EnergyDuration, EnrichedCoin, GuestOrderCreated, PixCharge, Transaction } from './domain'
 
 /** Metadatos de país que viajan a las pantallas de marca (forma variable: catálogo completo o `{ code, ...country_meta }`). */
 export type CountryParam = { code?: string } & Record<string, unknown>
@@ -35,6 +35,13 @@ export type MainTabParamList = {
 	 */
 	P2P: { coin?: string, coinName?: string, type?: 'buy' | 'sell', offer_type?: 'buy' | 'sell', peer?: string, sort?: 'best_rate', key?: number } | undefined
 	Store: undefined
+}
+
+/** Pestañas sin sesión (screens/guest/GuestTabs): la wallet self-custody y la tienda sin cuenta. */
+export type GuestTabParamList = {
+	/** Modo wallet: la wallet del teléfono, o la invitación a crearla. */
+	WalletOnly: undefined
+	GuestStore: undefined
 }
 
 /** Subpanels de Ajustes (screens/settings/SettingsStack.jsx) — ninguna lee params. */
@@ -141,8 +148,8 @@ export type RootStackParamList = {
 	CoinDetail: { tick: string, name?: string, initialData?: Coin | EnrichedCoin }
 
 	// ── Wallet self-custody (branch crypto) ───────────────────────────────
-	/** Raíz del "modo wallet": sin sesión QvaPay pero con wallet en el teléfono. */
-	WalletOnly: undefined
+	/** Raíz sin sesión: pestañas Wallet y Tienda. */
+	GuestTabs: NavigatorScreenParams<GuestTabParamList> | undefined
 	/** `guest`: alta sin cuenta desde Welcome (pide crear el PIN antes de la seed). */
 	WalletOnboarding: { guest?: boolean } | undefined
 	/** El mnemonic NUNCA viaja por params: Backup lo crea/lee él mismo (quiz interno). */
@@ -161,7 +168,11 @@ export type RootStackParamList = {
 	 * vuelve a su seguimiento y no a la pantalla de éxito genérica — el envío no es el final
 	 * de nada, es el principio del cambio.
 	 */
-	WalletSendConfirm: { assetId: string, to: string, amount: string, exchangeUuid?: string }
+	/**
+	 * `guestOrderCode`: el envío paga un pedido de la compra sin cuenta (importe exacto, a la
+	 * dirección del pedido) y al confirmarse vuelve a su seguimiento.
+	 */
+	WalletSendConfirm: { assetId: string, to: string, amount: string, exchangeUuid?: string, guestOrderCode?: string }
 	WalletSendSuccess: { assetId: string, txid: string, amount: string, to: string }
 	/** Movimiento ya cargado en la actividad (serializable): no se vuelve a pedir. */
 	WalletTxDetail: { assetId: string, tx: WalletTx }
@@ -207,6 +218,19 @@ export type RootStackParamList = {
 	 */
 	PixCheckout: { charge: PixCharge, holdHours?: number, doneDepth?: number }
 	CpfVerification: undefined
+	/** Países con eSIM (con cuenta se paga con saldo; sin cuenta, en cripto). */
+	EsimIndex: undefined
+	/** Planes de un país (`XX` = Global / Regional). */
+	EsimCountry: { countryCode: string, country?: CountryParam }
+
+	// ── Compra sin cuenta ─────────────────────────────────────────────────
+	/**
+	 * Pago y seguimiento de un pedido. `created` = la respuesta de crearlo (dirección y monto a
+	 * la vista sin esperar a la primera consulta); solo viaja en memoria, nunca a disco.
+	 */
+	GuestCheckout: { code: string, created?: GuestOrderCreated }
+	/** Pedidos sin cuenta recordados en el teléfono + «Seguir un pedido». `track` abre el formulario. */
+	GuestOrders: { track?: boolean } | undefined
 
 	// ── Marketplace (Seller Shops) ────────────────────────────────────────
 	/** `category` se lee pero ningún call site lo manda aún. */

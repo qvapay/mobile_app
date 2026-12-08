@@ -1,0 +1,71 @@
+# Welcome → «Comprar sin cuenta» → pestaña Tienda con sus departamentos; pestaña
+# Wallet sin wallet (invita a crearla); «Iniciar sesión» abre Login encima
+appId: com.qvapay
+---
+- runFlow: ../wallet-guest/subflows/fresh_start.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "welcome-guest-store"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+# La primera petición puede esperar los 15 s del sondeo de la LAN en dev
+- extendedWaitUntil:
+    visible:
+      id: "store-department-topups"
+    timeout: 30000
+- assertVisible:
+    id: "store-department-esim"
+# «Mis pedidos»: el icono de la cabecera siempre; la tarjeta, solo con pedidos
+- assertVisible:
+    id: "guest-store-orders-header"
+# Gift cards solo en Android (iOS no las vende sin cuenta)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: "store-department-giftcards"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible:
+          id: "store-department-giftcards"
+- takeScreenshot: 01_guest_store
+
+# Pestaña Wallet sin wallet: estado vacío con «Crear mi wallet»
+- tapOn:
+    id: "guest-tab-wallet"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only-empty"
+    timeout: 10000
+- assertVisible:
+    id: "wallet-only-create"
+- tapOn:
+    id: "guest-tab-store"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "store-department-topups"
+    timeout: 10000
+
+# «Iniciar sesión» abre Login encima y se vuelve a la tienda
+- tapOn:
+    id: "guest-store-signin"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "guest-store-signin"
+    timeout: 5000
+- takeScreenshot: 01_login
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+    env:
+      TO: "GuestTabs"
+- extendedWaitUntil:
+    visible:
+      id: "guest-store-signin"
+    timeout: 5000

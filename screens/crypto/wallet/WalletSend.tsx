@@ -241,6 +241,7 @@ const WalletSend = ({ navigation, route }: Props) => {
 						// Una dirección no lleva saltos de línea: Intro cierra el teclado
 						submitBehavior="blurAndSubmit"
 						returnKeyType="done"
+						testID="wallet-send-to"
 					>
 						<Text>{toParts ? <AddressSpans parts={toParts} color={theme.colors.primaryInk} /> : to}</Text>
 					</TextInput>
@@ -248,12 +249,12 @@ const WalletSend = ({ navigation, route }: Props) => {
 						<Pressable onPress={paste} hitSlop={8} style={styles.fieldAction} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.paste')}>
 							<QPIcon name="paste" size={16} color={theme.colors.primaryInk} />
 						</Pressable>
-						<Pressable onPress={scan} hitSlop={8} style={styles.fieldAction} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.scan')}>
+						<Pressable onPress={scan} hitSlop={8} style={styles.fieldAction} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.send.scan')} testID="wallet-send-scan">
 							<QPIcon name="qrcode" size={16} color={theme.colors.primaryInk} />
 						</Pressable>
 					</View>
 				</View>
-				<Text style={[textStyles.h6, styles.fieldError, { color: theme.colors.dangerText }]}>{toError ?? ' '}</Text>
+				<Text style={[textStyles.h6, styles.fieldError, { color: theme.colors.dangerText }]} testID="wallet-send-to-error">{toError ?? ' '}</Text>
 
 				{/* Cantidad */}
 				<View style={styles.amountHeader}>
@@ -275,6 +276,7 @@ const WalletSend = ({ navigation, route }: Props) => {
 							onBlur={() => { amountFocused.current = false }}
 							keyboardType="decimal-pad"
 							accessibilityLabel={t('crypto.wallet.send.amountLabel')}
+							testID="wallet-send-amount"
 						/>
 					</View>
 					{usdToggle ? (
@@ -286,12 +288,12 @@ const WalletSend = ({ navigation, route }: Props) => {
 					) : (
 						<Text style={[textStyles.h4, { color: theme.colors.secondaryText }]}>{asset.symbol}</Text>
 					)}
-					<Pressable onPress={setMax} hitSlop={8} style={[styles.max, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]} accessibilityRole="button">
+					<Pressable onPress={setMax} hitSlop={8} style={[styles.max, { backgroundColor: tint(theme, 'primary'), borderRadius: theme.borderRadius.control }]} accessibilityRole="button" testID="wallet-send-max">
 						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.send.max')}</Text>
 					</Pressable>
 				</View>
 				<View style={styles.amountFooter}>
-					<Text style={[textStyles.h6, { color: theme.colors.dangerText }]}>{amountError ?? ' '}</Text>
+					<Text style={[textStyles.h6, { color: theme.colors.dangerText }]} testID="wallet-send-amount-error">{amountError ?? ' '}</Text>
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>
 						{activeMode === 'usd'
 							? `≈ ${amountUnits !== null && !amountError ? displayAmount(formatUnits(amountUnits, asset.decimals)) : '0'} ${asset.symbol}`
@@ -303,7 +305,7 @@ const WalletSend = ({ navigation, route }: Props) => {
 
 			{/* Fuera del scroll: siempre abajo, y sube con el teclado (KAV) */}
 			<View style={styles.footer}>
-				<QPButton title={tronBlocked ? t('crypto.wallet.tronControl.blocked') : t('crypto.wallet.send.continue')} onPress={goConfirm} disabled={!canContinue} />
+				<QPButton title={tronBlocked ? t('crypto.wallet.tronControl.blocked') : t('crypto.wallet.send.continue')} onPress={goConfirm} disabled={!canContinue} testID="wallet-send-continue" />
 			</View>
 		</QPKeyboardAvoidingView>
 	)

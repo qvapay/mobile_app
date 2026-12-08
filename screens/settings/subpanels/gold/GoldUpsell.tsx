@@ -132,6 +132,7 @@ const GoldUpsell = ({ plans, selectedPlan, onSelectPlan, subscriptions, connecte
 				<QPButton
 					title={isPurchasing ? t('settings.goldCheck.upsell.processing') : t('settings.goldCheck.upsell.payWithBalance', { amount: plans[selectedPlan].value })}
 					onPress={onSubscribeBalance}
+					hold
 					disabled={isPurchasing || isLoading || isPurchasingIAP}
 					loading={isPurchasing}
 				/>

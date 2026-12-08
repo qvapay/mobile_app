@@ -1,0 +1,25 @@
+# Sale de la confirmación por «Atrás» (nunca por «Confirmar») y vuelve a la home
+appId: com.qvapay
+---
+- runFlow:
+    when:
+      visible:
+        id: "energy-rent-cancel"
+    commands:
+      - tapOn:
+          id: "energy-rent-cancel"
+- runFlow:
+    file: ../../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "send-back"
+- tapOn:
+    id: "send-back"
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "wallet-action-send"
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000

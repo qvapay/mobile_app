@@ -28,6 +28,24 @@ export type WhatsNewRelease = { version: string, slides: WhatsNewSlide[] }
 
 export const RELEASES: WhatsNewRelease[] = [
 	{
+		version: '4.2.0',
+		slides: [
+			{
+				key: 'esim',
+				hero: { kind: 'icon', icon: 'globe' },
+				titleKey: 'whatsnew.v4_2_0.esim.title',
+				bodyKey: 'whatsnew.v4_2_0.esim.body',
+			},
+			{
+				key: 'guestStore',
+				hero: { kind: 'icon', icon: 'store' },
+				titleKey: 'whatsnew.v4_2_0.guestStore.title',
+				bodyKey: 'whatsnew.v4_2_0.guestStore.body',
+				cta: { labelKey: 'whatsnew.v4_2_0.guestStore.cta', target: { route: ROUTES.ESIM_INDEX } },
+			},
+		],
+	},
+	{
 		version: '3.13.0',
 		slides: [
 			{

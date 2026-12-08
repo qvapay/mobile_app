@@ -328,14 +328,18 @@ const SendConfirm = ({ navigation, route }: Props) => {
 						<QPButton
 							title={t('transactions.sendConfirm.confirmSend')}
 							onPress={executeTransaction}
+							hold
 							loading={isLoading}
 							disabled={isLoading || !pin || pin.length < codeLength}
 							style={{ flex: 1 }}
 							icon="check"
 						/>
 					) : (
+						// El PIN se envía solo al teclear el último dígito: el gesto que compromete el
+						// dinero es este, el que lo abre
 						<QPButton
 							title={t('common.actions.continue')}
+							hold
 							onPress={async () => {
 								// Gate preventivo: el backend rechaza envíos >= $500 sin KYC
 								if (!requireKyc({

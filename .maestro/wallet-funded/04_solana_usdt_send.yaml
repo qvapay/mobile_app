@@ -1,0 +1,20 @@
+# Solo con SOL=1 (hace falta USDT en Solana): lo mismo que 03 en Solana, la otra red con
+# envíos patrocinados para GOLD
+appId: com.qvapay
+env:
+  PIN: "1234"
+  TO: "${typeof TO_SOL !== 'undefined' ? TO_SOL : '1nc1nerator11111111111111111111111111111111'}"
+  AMOUNT: "1"
+  SHOT: "04_sol"
+---
+- runFlow:
+    when:
+      true: ${typeof SOL !== 'undefined' && SOL == '1'}
+    commands:
+      - runFlow: subflows/open_wallet.yaml
+      - runFlow:
+          file: subflows/open_asset.yaml
+          env:
+            ASSET: "solana:Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+      - runFlow: subflows/prepare_send.yaml
+      - runFlow: subflows/leave_confirm.yaml

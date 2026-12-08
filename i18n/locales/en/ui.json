@@ -1,4 +1,8 @@
 {
+	"holdButton": {
+		"hint": "Press and hold",
+		"a11yHint": "Press and hold until it fills up to confirm."
+	},
 	"cipNotice": {
 		"title": "Complete your account details",
 		"blocked": {

@@ -334,3 +334,39 @@ describe('idempotencia de las compras', () => {
 		expect(body).toEqual(voucher)
 	})
 })
+
+describe('eSIM', () => {
+
+	test('getEsimCatalog serializes the mode flags', async () => {
+		apiClient.get.mockResolvedValueOnce(ok({ countries: [] }))
+		await storeApi.getEsimCatalog({ countries: true })
+		expect(apiClient.get).toHaveBeenCalledWith('/store/esim-catalog?countries=true')
+		apiClient.get.mockResolvedValueOnce(ok({ offers: [] }))
+		await storeApi.getEsimCatalog({ country: 'ES' })
+		expect(apiClient.get).toHaveBeenLastCalledWith('/store/esim-catalog?country=ES')
+	})
+
+	test('purchaseEsim sends an idempotency key bound to the offer', async () => {
+		apiClient.post.mockResolvedValueOnce(ok({ transaction_uuid: 't1', buyedService_id: 9 }))
+		const body = { offer_id: 'ESIM-ES-7D-1GB-NOROAM', country: 'ES' }
+		const first = await storeApi.purchaseEsim(body)
+		expect(first.success).toBe(true)
+		expect(apiClient.post).toHaveBeenCalledWith('/store/esim/purchase', { ...body, idempotency_key: KEY })
+	})
+
+	test('purchaseEsim reuses the key after a lost answer', async () => {
+		apiClient.post.mockRejectedValueOnce(networkError())
+		const body = { offer_id: 'ESIM-ES-7D-1GB-NOROAM', country: 'ES' }
+		await storeApi.purchaseEsim(body)
+		apiClient.post.mockResolvedValueOnce(ok({ transaction_uuid: 't1', buyedService_id: 9 }))
+		await storeApi.purchaseEsim(body)
+		const [[, a], [, b]] = apiClient.post.mock.calls
+		expect(a.idempotency_key).toBe(b.idempotency_key)
+	})
+
+	test('purchaseEsim short-circuits without offer or country', async () => {
+		const result = await storeApi.purchaseEsim({ offer_id: '', country: 'ES' })
+		expect(result).toMatchObject({ success: false, status: 400 })
+		expect(apiClient.post).not.toHaveBeenCalled()
+	})
+})

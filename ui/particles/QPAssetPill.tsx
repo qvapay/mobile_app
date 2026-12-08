@@ -19,7 +19,7 @@ import QPPressable from './QPPressable'
  * de que se entienda. El fondo es el de la PANTALLA, no el de la tarjeta, así que la
  * píldora se lee como un hueco recortado sobre la superficie.
  */
-const QPAssetPill = ({ icon, symbol, placeholder, onPress, disabled = false }: {
+const QPAssetPill = ({ icon, symbol, placeholder, onPress, disabled = false, testID }: {
 	/** null = aún no hay activo elegido; se pinta el placeholder. */
 	icon: QPAssetIconKind | null
 	symbol?: string
@@ -28,6 +28,7 @@ const QPAssetPill = ({ icon, symbol, placeholder, onPress, disabled = false }: {
 	/** Sin handler no hay galón: la píldora informa en vez de invitar a tocarla. */
 	onPress?: () => void
 	disabled?: boolean
+	testID?: string
 }) => {
 
 	const { theme } = useTheme()
@@ -47,7 +48,7 @@ const QPAssetPill = ({ icon, symbol, placeholder, onPress, disabled = false }: {
 
 	if (!onPress) { return body }
 	return (
-		<QPPressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={symbol || placeholder}>
+		<QPPressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={symbol || placeholder} testID={testID}>
 			{body}
 		</QPPressable>
 	)

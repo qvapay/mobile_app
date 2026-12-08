@@ -42,14 +42,18 @@
 		"xstockBuy": "Comprar",
 		"xstockSell": "Vender",
 		"payWithPix": "Pagar com PIX",
-		"cpfVerification": "Verificar CPF"
+		"cpfVerification": "Verificar CPF",
+		"esim": "eSIM",
+		"guestOrders": "Meus pedidos",
+		"guestCheckout": "Seu pedido"
 	},
 	"tabs": {
 		"home": "Início",
 		"crypto": "Cripto",
 		"send": "Enviar",
 		"p2p": "P2P",
-		"store": "Loja"
+		"store": "Loja",
+		"wallet": "Carteira"
 	},
 	"headerItems": {
 		"scan": "Escanear",

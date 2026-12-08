@@ -1,0 +1,19 @@
+# Home de la wallet con fondos: los USDT de TRON y de BNB Chain están y no hay aviso de
+# dueño ajeno en TRON (la wallet es nueva, no la «abandon … about» de los otros E2E)
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow: subflows/open_wallet.yaml
+- takeScreenshot: 01_home
+- assertNotVisible:
+    id: "tron-control-warning"
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-asset-tron:TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-asset-bsc:0x55d398326f99059fF775485246999027B3197955"
+- takeScreenshot: 01_home_assets

@@ -1,0 +1,27 @@
+# Maestro: la wallet CON FONDOS REALES de un teléfono de pruebas, contra producción.
+# Correr: maestro --device <id> test .maestro/wallet-funded
+# NUNCA BORRA NI FIRMA: no hay `clearState` ni `fresh_start` (borrarían la wallet y sus
+# fondos) y ningún flujo toca «Confirmar» (send-confirm) ni teclea el PIN de firma.
+# Funciona con sesión y sin ella: `open_wallet` deja `output.session` y cada flujo comprueba
+# lo que toca en cada caso (sin sesión no hay energía alquilada ni envíos patrocinados).
+# Variables:
+#   PIN                      → PIN del bloqueo (por defecto 1234)
+#   TO_TRON / TO_EVM / TO_SOL → destino del envío que se PREPARA (por defecto, direcciones
+#                              de quemar: si algún día se firmara por error, no cobra nadie)
+#   SOL=1                    → 04 prepara también un envío de USDT en Solana
+#   POISON_TRON              → 07: dirección que solo llegó por polvo; prepara un envío y
+#                              comprueba el aviso de destinatario sospechoso
+#   GUEST_CREATE=1 + GUEST_EMAIL → 05 crea UN pedido real sin pagar y abre «Pagar con mi
+#                              wallet» (un correo que exista: qpweb rechaza los de example.com)
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 01_balances
+    - 02_tron_usdt_send
+    - 03_bsc_usdt_send
+    - 04_solana_usdt_send
+    - 05_guest_order_pay_wallet
+    - 06_scan_from_send
+    - 07_poisoned_recipient

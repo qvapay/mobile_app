@@ -417,6 +417,7 @@ const WalletOnchainSwap = ({ navigation, route }: Props) => {
 						title={confirmTitle}
 						onPress={tx.openAuth}
 						disabled={phase !== 'ready' || waitingApproval || energyWait === 'waiting'}
+						hold
 						loading={phase === 'preparing' || busy || waitingApproval || energyWait === 'waiting' || (!build && !fatal)}
 						testID="onchain-swap-confirm"
 					/>

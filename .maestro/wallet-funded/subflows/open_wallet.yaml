@@ -1,0 +1,37 @@
+# Abre la app SIN borrar nada, desbloquea con el PIN y deja delante la home de la wallet:
+# sin sesión, la pestaña Wallet de GuestTabs; con sesión, la pestaña Crypto de MainStack.
+# Deja `output.session` para que cada flujo compruebe lo de su caso
+appId: com.qvapay
+---
+- runFlow: ../../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only|main-tab-crypto"
+    timeout: 30000
+- runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml
+# El aviso de LogBox entra animado encima de la barra de pestañas y el toque de su ✕ puede
+# caer en la pestaña Tienda: sin sesión se vuelve siempre a la pestaña Wallet
+- runFlow:
+    when:
+      visible:
+        id: "guest-tab-wallet"
+    commands:
+      - tapOn:
+          id: "guest-tab-wallet"
+- evalScript: ${output.session = false}
+- runFlow:
+    when:
+      visible:
+        id: "main-tab-crypto"
+    commands:
+      - evalScript: ${output.session = true}
+      - tapOn:
+          id: "main-tab-crypto"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-action-send"
+    timeout: 20000
+# Los saldos llegan red a red y la lista se reordena (animada) al llegar: se deja asentar
+- waitForAnimationToEnd:
+    timeout: 8000

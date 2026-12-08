@@ -45,6 +45,14 @@ export const ROUTES = {
 	MY_PURCHASES: "MyPurchases",
 	PURCHASE_DETAIL: "PurchaseDetail",
 	PIX_CHECKOUT: "PixCheckout",
+	ESIM_INDEX: "EsimIndex",
+	ESIM_COUNTRY: "EsimCountry",
+
+	// Compra sin cuenta (cripto, sin sesión)
+	GUEST_TABS: "GuestTabs",
+	GUEST_STORE: "GuestStore",
+	GUEST_CHECKOUT: "GuestCheckout",
+	GUEST_ORDERS: "GuestOrders",
 	CPF_VERIFICATION: "CpfVerification",
 	P2P_SCREEN: "P2P",
 	P2P_CREATE_SCREEN: "P2PCreate",

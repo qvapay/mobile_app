@@ -33,6 +33,12 @@ export type PhonePackagePurchaseInput = {
 	recipient_name?: string
 }
 
+/** Body de `purchaseEsim`: la oferta y su país (`XX` en las globales y regionales). Sin `use_satoshis`: la ruta no lo admite. */
+export type EsimPurchaseInput = {
+	offer_id: string
+	country: string
+}
+
 /**
  * Espera antes de repetir una compra que topó con el 409 «en proceso» o con el
  * 429 del límite: las tres rutas de compra admiten 1 cada 10 s por usuario, y
@@ -167,6 +173,35 @@ export const storeApi = {
 	purchasePhonePackage: async (body: PhonePackagePurchaseInput): Promise<ApiResult<unknown>> => {
 		if (!body?.phone_package_id || !body?.phone_number) { return { success: false, error: i18n.t('api.store.topupMissingData'), status: 400 } }
 		return runIdempotent('store:phone_package', body, key => wrap(() => apiClient.post('/store/phone_package', { ...body, idempotency_key: key }), i18n.t('api.store.topupPurchaseFailed')), { delayMs: PURCHASE_RETRY_MS })
+	},
+
+	// ---------------------- eSIM ----------------------
+
+	/**
+	 * Catálogo de eSIM (`GET /store/esim-catalog`, público, 30 por minuto por IP). Modos:
+	 *   `{ countries: true }` → países con `offer_count` y `price_from` (`XX` = Global / Regional)
+	 *   `{ country: 'ES' }`   → `{ country, offers }` (los datos y la duración van en `name`)
+	 *
+	 * @param params - Modo, como arriba.
+	 * @returns `{ success, data?, error?, details?, status? }`
+	 */
+	getEsimCatalog: async (params: StoreCatalogParams = {}): Promise<ApiResult<unknown>> => {
+		const qs = buildQuery(params)
+		return wrap(() => apiClient.get(qs ? `/store/esim-catalog?${qs}` : '/store/esim-catalog'), i18n.t('api.store.esimCatalogLoadFailed'))
+	},
+
+	/**
+	 * Compra una eSIM con el saldo (`POST /store/esim/purchase`, 1 cada 10 s, exige KYC). Responde
+	 * `{ transaction_uuid, buyedService_id }`; los datos de instalación llegan después en
+	 * `GET /store/my/{id}` (`service_data.esim`), cuando el proveedor la emite.
+	 * Lleva `idempotency_key` atada a los datos de la compra, como `purchaseVoucher`.
+	 *
+	 * @param body - Oferta y país.
+	 * @returns `{ success, data?, error?, details?, status? }`
+	 */
+	purchaseEsim: async (body: EsimPurchaseInput): Promise<ApiResult<unknown>> => {
+		if (!body?.offer_id || !body?.country) { return { success: false, error: i18n.t('api.common.purchaseMissingData'), status: 400 } }
+		return runIdempotent('store:esim', body, key => wrap(() => apiClient.post('/store/esim/purchase', { ...body, idempotency_key: key }), i18n.t('api.store.esimPurchaseFailed')), { delayMs: PURCHASE_RETRY_MS })
 	},
 
 	// ---------------------- PURCHASES ----------------------

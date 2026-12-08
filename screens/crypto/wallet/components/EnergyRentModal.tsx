@@ -86,6 +86,7 @@ const EnergyRentModal = ({ visible, targetAddress, volume, duration, estimatedUs
 			visible={visible}
 			onClose={onClose}
 			dismissable={!busy}
+			testID="energy-rent"
 			actions={(
 				<>
 					{state.phase === 'done' && <QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} size="lg" />}
@@ -99,7 +100,7 @@ const EnergyRentModal = ({ visible, targetAddress, volume, duration, estimatedUs
 
 					{state.phase === 'failed' && (
 						<>
-							<QPButton title={t('crypto.energy.confirm.retry')} onPress={retry} size="lg" />
+							<QPButton title={t('crypto.energy.confirm.retry')} onPress={retry} size="lg" hold />
 							<QPButton title={t('crypto.energy.confirm.close')} onPress={onClose} variant="secondary" size="lg" />
 						</>
 					)}
@@ -110,10 +111,12 @@ const EnergyRentModal = ({ visible, targetAddress, volume, duration, estimatedUs
 								title={t(CTA[state.phase] ?? 'crypto.energy.confirm.cta')}
 								onPress={confirm}
 								disabled={state.phase !== 'confirming' || typeof priceUsd !== 'number'}
+								hold
 								loading={busy}
 								size="lg"
+								testID="energy-rent-confirm"
 							/>
-							<QPButton title={t('crypto.energy.confirm.cancel')} onPress={onClose} variant="secondary" disabled={busy} size="lg" />
+							<QPButton title={t('crypto.energy.confirm.cancel')} onPress={onClose} variant="secondary" disabled={busy} size="lg" testID="energy-rent-cancel" />
 						</>
 					)}
 				</>

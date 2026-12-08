@@ -214,7 +214,7 @@ export type CipPayload = {
 // Pago de compras con PIX (`/pix/*`): paga compras, nunca fondea el saldo
 // ---------------------------------------------------------------------------
 
-/** Compras que se pueden pagar con PIX. La app no vende eSIM: el `esim` del contrato no se usa aquí. */
+/** Compras que se pueden pagar con PIX. La app solo ofrece PIX en recargas, gift cards y el carrito: la eSIM se paga con saldo (o en cripto sin cuenta). */
 export type PixSurface = 'cuba' | 'topup' | 'esim' | 'voucher' | 'market'
 
 /** Por qué no se puede pagar ahora. Solo `CPF_REQUIRED` se le enseña al usuario. */
@@ -1448,4 +1448,117 @@ export type AuthSession = {
 export type AuthSessionsPayload = {
 	sessions: AuthSession[]
 	currentSessionId: string | null
+}
+
+// ---------------------------------------------------------------------------
+// Compra sin cuenta (`/guest/*`): recargas, gift cards y eSIM pagadas en cripto
+// por quien no tiene sesión. Contrato en qpweb `content/docs/store/guest.mdx`.
+// ---------------------------------------------------------------------------
+
+/** Qué se vende sin cuenta. Las recargas a Cuba viajan como `topup` con país CU y `phone_package_id`. */
+export type GuestSource = 'topup' | 'voucher' | 'esim'
+
+/** Moneda con la que se puede pagar ahora (`GET /guest/config`). `network` es la red para enseñar (`TRON`, `BSC`…); BTC y BTCLN llegan las dos con `BTC`. */
+export type GuestCoin = {
+	id: string
+	tick: string
+	name: string
+	/** Slug del logo (`usdt`), no una URL. */
+	logo: string | null
+	network: string | null
+	stable: boolean
+	price: number
+	coins_categories_id: number | null
+}
+
+/** `GET /guest/config`. Sin `enabled` o sin `captcha.site_key` no se ofrece la compra. */
+export type GuestConfig = {
+	enabled: boolean
+	sources: GuestSource[]
+	coins: GuestCoin[]
+	max_order_usd: number
+	daily_usd: number
+	quote_minutes: number
+	surcharge_pct: number
+	brand_block: string[]
+	captcha: { provider: 'turnstile', site_key: string | null }
+}
+
+/** Familia de la red con la que se paga (`pay.network` al crear): decide el formato de la dirección de reembolso. */
+export type GuestPayNetwork = 'tron' | 'evm' | 'sol' | 'btc' | 'ton' | 'xlm' | 'lightning'
+
+/** Respuesta de `POST /guest/orders` (201, o 200 con `duplicate` si la clave ya creó el pedido). */
+export type GuestOrderCreated = {
+	code: string
+	url: string
+	description: string
+	total_usd: number
+	duplicate?: boolean
+	pay: {
+		tick: string
+		network: GuestPayNetwork | (string & {})
+		/** Dirección de un solo uso; en Lightning, la factura. */
+		address: string
+		/** Obligatorio cuando llega (Stellar). */
+		memo: string | null
+		/** Monto exacto, en texto (6 u 8 decimales). */
+		amount: string
+		expires_at: string
+	}
+}
+
+/** Estado público de un pedido (`held` y `needs_review` del servidor salen como `processing`). */
+export type GuestOrderStatus = 'pending' | 'processing' | 'delivered' | 'expired' | 'refund_due' | 'refunded'
+
+/** Motivo de un reembolso que puede leer el cliente. */
+export type GuestRefundReason = 'underpaid' | 'price_up' | 'offer_unavailable' | 'provider_failed' | 'provider_rejected' | 'late_payment' | 'staff'
+
+/** `GET /guest/orders/{code}`. `pay.address` y `pay.memo` solo llegan mientras está `pending`. */
+export type GuestOrder = {
+	status: GuestOrderStatus
+	source: GuestSource
+	description: string
+	brand: string | null
+	country: string | null
+	phone_last4: string | null
+	total_usd: number
+	pay: {
+		tick: string
+		amount: string | null
+		address: string | null
+		memo: string | null
+		expires_at: string | null
+		/** El pago ya se ve en la red, aunque aún no confirme. */
+		seen: boolean
+	}
+	received_usd: number | null
+	refund: { address_set: boolean, txid: string | null, usd: number | null } | null
+	refund_reason: GuestRefundReason | null
+	has_delivery: boolean
+	created_at: string | null
+	delivered_at: string | null
+}
+
+/** Datos de instalación de una eSIM. Con cuenta llegan en `service_data.esim`; sin cuenta, en la entrega. */
+export type EsimActivation = {
+	/** Texto del QR (`LPA:1$<SM-DP+>$<matching id>`). */
+	lpa?: string | null
+	iccid?: string | null
+	smdp_address?: string | null
+	/** Código de activación (matching ID) para la instalación manual. */
+	matching_id?: string | null
+	/** Solo si el proveedor pide uno distinto del matching ID. */
+	confirmation_code?: string | null
+	/** Sin cuenta: texto del proveedor. Con cuenta: la URL de la guía de instalación. */
+	instructions?: string | null
+}
+
+/** `POST /guest/orders/{code}/delivery`: lo que se entrega, según el producto. */
+export type GuestDelivery = {
+	voucher?: string | null
+	epin?: string | null
+	redemption_url?: string | null
+	confirmation?: string | null
+	extra?: { value?: string | null, label?: string | null, hint?: string | null } | null
+	esim?: EsimActivation | null
 }

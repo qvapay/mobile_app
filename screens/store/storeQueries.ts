@@ -7,6 +7,8 @@ import { toast } from 'sonner-native'
 
 // APIs
 import { storeApi } from '../../api/storeApi'
+import { ESIM_PENDING_POLL_MS, isPendingEsim } from './esim/esimRules'
+import type { AccountEsim } from './esim/esimRules'
 import { marketApi } from '../../api/marketApi'
 
 import { unwrap } from '../../api/unwrap'
@@ -116,9 +118,29 @@ export type StorePurchaseDetail = {
 		extra_code_kind?: ExtraCodeKind | null
 		/** Etiqueta en español del backend, para tipos que la app aún no conoce */
 		extra_code_label?: string | null
+		/** Solo eSIM: datos de instalación (vacíos hasta que el proveedor la emite). */
+		esim?: AccountEsim | null
+		/** Solo eSIM: el plan («5 GB · 30 días»). */
+		plan?: string | null
 	} | null
 	transaction?: { uuid?: string } | null
 }
+
+/** País del catálogo de eSIM (`?countries`). `XX` = Global / Regional. */
+export type EsimCountry = CatalogCountry & {
+	/** Precio de la oferta más barata, en USD. */
+	price_from?: number | null
+}
+
+/** Plan de eSIM (`?country`): los datos y la duración van en `name`. Siempre FIXED. */
+export type EsimOffer = StoreOffer & {
+	offer_id: string
+	/** Zona de cobertura del plan (`Western Europe`, `Global`…). */
+	region?: string | null
+}
+
+/** Planes de eSIM de un país: el país del catálogo + sus ofertas. */
+export type EsimCatalogCountry = { country: EsimCountry | null, offers: EsimOffer[] }
 
 /** Raíz de las claves del catálogo de la tienda. */
 export const STORE_QUERY_KEY = ['store']
@@ -147,9 +169,10 @@ export const useTopupBrandsQuery = (countryCode: string | undefined): UseQueryRe
 })
 
 /** Escaparate del marketplace (Seller Shops) en la portada. */
-export const useMarketStoresQuery = (): UseQueryResult<MarketShop[]> => useQuery({
+export const useMarketStoresQuery = (enabled = true): UseQueryResult<MarketShop[]> => useQuery({
 	queryKey: ['store', 'market-stores'],
 	queryFn: async () => (unwrap(await marketApi.getStores({ take: 12 })) as { stores?: MarketShop[] } | null)?.stores || [],
+	enabled,
 	placeholderData: previous => previous,
 })
 
@@ -199,6 +222,27 @@ export const useTopupBrandDetailQuery = (countryCode: string | undefined, brandS
 	placeholderData: previous => previous,
 })
 
+/** Países con eSIM, `XX` (Global / Regional) primero. Público: sirve con y sin cuenta. */
+export const useEsimCountriesQuery = (): UseQueryResult<EsimCountry[]> => useQuery({
+	queryKey: ['store', 'esim-countries'],
+	queryFn: async () => {
+		const list = (unwrap(await storeApi.getEsimCatalog({ countries: true })) as { countries?: EsimCountry[] } | null)?.countries || []
+		return [...list.filter(c => c.code === 'XX'), ...list.filter(c => c.code !== 'XX')]
+	},
+	placeholderData: previous => previous,
+})
+
+/** Planes de eSIM de un país (clave por país). */
+export const useEsimOffersQuery = (countryCode: string | undefined): UseQueryResult<EsimCatalogCountry> => useQuery({
+	queryKey: ['store', 'esim-offers', countryCode],
+	queryFn: async () => {
+		const data = unwrap(await storeApi.getEsimCatalog({ country: countryCode })) as { country?: EsimCountry, offers?: EsimOffer[] } | null
+		return { country: data?.country || null, offers: (data?.offers || []).filter(o => !!o.offer_id) }
+	},
+	enabled: !!countryCode,
+	placeholderData: previous => previous,
+})
+
 /** Lo que devuelve `GET /store/my`: `pixHolds` son compras por PIX en verificación, que aún no están en `purchases`. */
 export type MyPurchases = { purchases: StorePurchase[], pixHolds: PixCharge[] }
 
@@ -223,13 +267,15 @@ export const usePurchaseDetailQuery = (purchaseId: number | string | undefined):
 		return data?.data || data
 	},
 	enabled: !!purchaseId,
+	// Una eSIM recién comprada llega vacía: se relee hasta que el proveedor la emite
+	refetchInterval: query => (isPendingEsim(query.state.data) ? ESIM_PENDING_POLL_MS : false),
 })
 
 /** Secciones de gift cards (solo Android; en iOS quedan deshabilitadas). */
-const useVoucherSectionQuery = <T>(mode: string, pick: (data: Record<string, unknown> | null) => T): UseQueryResult<T> => useQuery({
+const useVoucherSectionQuery = <T>(mode: string, pick: (data: Record<string, unknown> | null) => T, enabled = true): UseQueryResult<T> => useQuery({
 	queryKey: ['store', 'vouchers', mode],
 	queryFn: async () => pick(unwrap(await storeApi.getVoucherCatalog({ [mode]: true })) as Record<string, unknown> | null),
-	enabled: SHOW_GIFT_CARDS,
+	enabled: SHOW_GIFT_CARDS && enabled,
 	placeholderData: previous => previous,
 })
 
@@ -258,9 +304,13 @@ export type StoreCatalog = {
  * También posee la selección de país (preferencia de UI persistida en
  * AsyncStorage): restaura la última, y solo si no había nada cae en Cuba.
  *
+ * Sin cuenta (`guest`) no se piden las favoritas (exigen sesión) ni el marketplace (se paga
+ * con saldo): la tienda sin cuenta solo vende recargas, gift cards y eSIM.
+ *
+ * @param opts - `guest`: portada de la compra sin cuenta.
  * @returns Catálogos, país seleccionado y el pull-to-refresh de la portada.
  */
-export const useStoreCatalog = (): StoreCatalog => {
+export const useStoreCatalog = ({ guest = false }: { guest?: boolean } = {}): StoreCatalog => {
 
 	const queryClient = useQueryClient()
 	const [refreshing, setRefreshing] = useState(false)
@@ -272,8 +322,8 @@ export const useStoreCatalog = (): StoreCatalog => {
 
 	const countries = useTopupCountriesQuery()
 	const brands = useTopupBrandsQuery(topupSelected?.code)
-	const marketStores = useMarketStoresQuery()
-	const favorites = useVoucherSectionQuery('favorites', data => (data?.favorites as StoreBrand[] | undefined) || [])
+	const marketStores = useMarketStoresQuery(!guest)
+	const favorites = useVoucherSectionQuery('favorites', data => (data?.favorites as StoreBrand[] | undefined) || [], !guest)
 	const featured = useVoucherSectionQuery('featured', data => ((data?.featured as StoreBrand[] | undefined) || []).slice(0, 6))
 	const categories = useVoucherSectionQuery('categories', data => ((data?.categories as StoreCategory[] | undefined) || []).slice(0, 6))
 
@@ -317,12 +367,12 @@ export const useStoreCatalog = (): StoreCatalog => {
 	}, [queryClient])
 
 	return {
-		favorites: favorites.data || [],
+		favorites: guest ? [] : favorites.data || [],
 		featured: featured.data || [],
 		categories: categories.data || [],
 		topupCountries: countries.data || [],
 		topupBrands: brands.data || [],
-		marketStores: marketStores.data || [],
+		marketStores: guest ? [] : marketStores.data || [],
 		topupSelected,
 		setTopupSelected,
 		loading: countries.isPending,

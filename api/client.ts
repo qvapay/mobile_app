@@ -26,10 +26,12 @@ const API_TIMEOUT = config.API_TIMEOUT
 //   com.qvapay.biometrics → Face ID / Touch ID login credentials (email + password)
 //   com.qvapay.applock    → app-lock PIN
 //   com.qvapay.applock.attempts → fallos seguidos del PIN (lock/pinAttempts)
+//   com.qvapay.guestorders → pedidos de la compra sin cuenta (código + correo abren la entrega)
 const KEYCHAIN_SERVICE = 'com.qvapay.auth'
 const BIOMETRIC_SERVICE = 'com.qvapay.biometrics'
 const APP_LOCK_SERVICE = 'com.qvapay.applock'
 const APP_LOCK_ATTEMPTS_SERVICE = 'com.qvapay.applock.attempts'
+const GUEST_ORDERS_SERVICE = 'com.qvapay.guestorders'
 
 // Loading callbacks for global loading bar
 let _loadingStart: (() => void) | null = null
@@ -446,6 +448,33 @@ export const setPinAttemptsRecord = async (record: string): Promise<boolean> => 
 export const clearPinAttemptsRecord = async (): Promise<boolean> => {
 	try {
 		await Keychain.resetGenericPassword({ service: APP_LOCK_ATTEMPTS_SERVICE })
+		return true
+	} catch (error) {
+		return false
+	}
+}
+
+// Pedidos de la compra sin cuenta (screens/store/guest/guestOrdersStore). Van en el Keychain
+// porque el código y el correo juntos abren la entrega (códigos de gift card, la eSIM): no son
+// del servidor ni de la cuenta, así que el logout no los borra. Solo este teléfono.
+
+/** Lo guardado tal cual (lo interpreta `parseGuestOrders`). null = nada o ilegible. */
+export const getGuestOrdersRecord = async (): Promise<string | null> => {
+	try {
+		const credentials = await Keychain.getGenericPassword({ service: GUEST_ORDERS_SERVICE })
+		return credentials ? credentials.password : null
+	} catch (error) {
+		return null
+	}
+}
+
+/** @returns false si no se pudo guardar. */
+export const setGuestOrdersRecord = async (record: string): Promise<boolean> => {
+	try {
+		await Keychain.setGenericPassword('orders', record, {
+			service: GUEST_ORDERS_SERVICE,
+			accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+		})
 		return true
 	} catch (error) {
 		return false
