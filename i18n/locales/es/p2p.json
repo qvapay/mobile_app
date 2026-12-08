@@ -84,7 +84,15 @@
 			"goldOnly": "Solo GOLD",
 			"goldOnlyHint": "Exclusivo para usuarios GOLD",
 			"activeCount_one": "{{count}} activa",
-			"activeCount_other": "{{count}} activas"
+			"activeCount_other": "{{count}} activas",
+			"place": {
+				"province": "Provincia",
+				"municipality": "Municipio",
+				"provinceFirst": "Elige la provincia primero",
+				"provinceTitle": "Provincia",
+				"municipalityTitle": "Municipio en {{province}}",
+				"visibility": "La provincia y el municipio se ven en el mercado. El resto de los datos solo los ve quien tome la oferta."
+			}
 		},
 		"toasts": {
 			"incompleteTitle": "Datos incompletos",

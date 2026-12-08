@@ -53,6 +53,19 @@ const BANK_CUP = {
 }
 // A coin without payment-details fields
 const USDT = { tick: 'USDT', name: 'Tether' }
+// Efectivo: `working_data` real de producción (2026-12-07), con el select viejo de provincia
+const USDCASH = {
+	tick: 'USDCASH',
+	name: 'USD CASH',
+	working_data: JSON.stringify([
+		{ name: 'Nombre y Apellidos', type: 'text', required: true },
+		{ name: 'Carnet de Identidad', type: 'text', required: true },
+		{ name: 'Nro de Celular', type: 'phone', required: true },
+		{ name: 'Dirección', type: 'text', required: true },
+		{ name: 'Municipio', type: 'text', required: true },
+		{ name: 'Provincia', type: 'select', options: [{ value: 'La Habana' }, { value: 'Santa Clara' }], required: true },
+	]),
+}
 
 const renderCreate = async () => {
 	let tree
@@ -346,5 +359,64 @@ describe('saved payment methods', () => {
 		await act(async () => { formPanel(tree).props.onLaunchSavedMethods() })
 		expect(toast.error).toHaveBeenCalledWith('No autorizado')
 		expect(tree.root.findByType('SavedMethodsModal').props.visible).toBe(false)
+	})
+})
+
+describe('lugar del efectivo', () => {
+	test('una moneda de efectivo pide provincia y municipio del catálogo; las demás no', async () => {
+		const tree = await renderCreate()
+		selectCoin(tree, USDCASH)
+		expect(formPanel(tree).props.cashPlace).toEqual({ provinceKey: 'provincia', municipalityKey: 'municipio' })
+		selectCoin(tree, BANK_CUP)
+		expect(formPanel(tree).props.cashPlace).toBeNull()
+		selectCoin(tree, USDT)
+		expect(formPanel(tree).props.cashPlace).toBeNull()
+	})
+
+	test('el lugar elegido viaja en details con los nombres del catálogo', async () => {
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: USDCASH, amount: '100', receive: '100' })
+		setWorkingField(tree, 'nombre_y_apellidos', 'Ana Pérez')
+		setWorkingField(tree, 'carnet_de_identidad', '87021332646')
+		setWorkingField(tree, 'nro_de_celular', '55555555')
+		setWorkingField(tree, 'direcci_n', 'Calle 23 #456')
+		setWorkingField(tree, 'provincia', 'La Habana')
+		setWorkingField(tree, 'municipio', 'Playa')
+		await pressPublish(tree)
+		expect(p2pApi.create).toHaveBeenCalledWith(expect.objectContaining({
+			coin: 'USDCASH',
+			details: expect.arrayContaining([
+				{ name: 'Provincia', value: 'La Habana' },
+				{ name: 'Municipio', value: 'Playa' },
+			]),
+		}))
+	})
+
+	test('sin municipio elegido no se publica', async () => {
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: USDCASH, amount: '100', receive: '100' })
+		for (const key of ['nombre_y_apellidos', 'carnet_de_identidad', 'nro_de_celular', 'direcci_n']) setWorkingField(tree, key, 'x')
+		setWorkingField(tree, 'provincia', 'La Habana')
+		await pressPublish(tree)
+		expect(toast.error).toHaveBeenCalledWith('Faltan datos', expect.anything())
+		expect(p2pApi.create).not.toHaveBeenCalled()
+	})
+
+	test('un método guardado a mano llega con el lugar del catálogo; lo que no se reconoce, vacío', async () => {
+		userApi.getPaymentMethods.mockResolvedValue({ success: true, data: [{ id: 1, coin: { tick: 'USDCASH' }, details: [] }] })
+		const tree = await renderCreate()
+		selectCoin(tree, USDCASH)
+		await act(async () => { formPanel(tree).props.onLaunchSavedMethods() })
+		const pick = (details) => act(async () => { tree.root.findByType('SavedMethodsModal').props.onSelect({ details }) })
+
+		await pick([
+			{ name: 'Nombre y Apellidos', value: 'Ana Pérez' },
+			{ name: 'Municipio', value: '10 de octubre' },
+			{ name: 'Provincia', value: 'Habana' },
+		])
+		expect(formPanel(tree).props.workingForm).toEqual(expect.objectContaining({ nombre_y_apellidos: 'Ana Pérez', provincia: 'La Habana', municipio: 'Diez de Octubre' }))
+
+		await pick([{ name: 'Municipio', value: 'Vedado' }, { name: 'Provincia', value: 'La Habana' }])
+		expect(formPanel(tree).props.workingForm).toEqual(expect.objectContaining({ provincia: 'La Habana', municipio: '' }))
 	})
 })
