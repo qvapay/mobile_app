@@ -24,6 +24,10 @@ import { useMyPurchasesQuery } from './storeQueries'
 // PIX
 import { formatBrl } from './pix/pixRules'
 
+// Pedidos sin cuenta hechos en este teléfono
+import useGuestOrders from './guest/useGuestOrders'
+import { openGuestOrders } from './guest/guestOrdersModel'
+
 // Pull-to-refresh
 import { createHiddenRefreshControl } from '../../ui/QPRefreshIndicator'
 
@@ -62,6 +66,29 @@ const PixHoldsSection = ({ holds }: { holds: PixCharge[] }) => {
 				/>
 			))}
 		</QPCard>
+	)
+}
+
+/**
+ * Lo comprado sin cuenta en este teléfono (antes de iniciar sesión, o en el modo wallet): no es
+ * de la cuenta, así que va aparte y abre «Mis pedidos» sin cuenta.
+ */
+const GuestOrdersRow = ({ onPress }: { onPress: () => void }) => {
+
+	const { t } = useTranslation()
+	const guestOrders = useGuestOrders()
+	if (!guestOrders.hydrated || guestOrders.orders.length === 0) { return null }
+	const open = openGuestOrders(guestOrders).length
+
+	return (
+		<QPCard
+			icon="receipt"
+			title={t('store.guest.orders.accountRow')}
+			subtitle={open > 0 ? t('store.guest.orders.openCount', { count: open }) : t('store.guest.orders.accountRowBody')}
+			onPress={onPress}
+			style={styles.holds}
+			testID="guest-orders-row"
+		/>
 	)
 }
 
@@ -128,11 +155,20 @@ const MyPurchases = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 	// Loading state — global loading bar handles the indicator
 	if (isLoading) { return <View style={containerStyles.subContainer} /> }
 
+	const openGuestOrdersList = () => navigation.navigate(ROUTES.GUEST_ORDERS)
+	const listHeader = (
+		<>
+			<GuestOrdersRow onPress={openGuestOrdersList} />
+			{pixHolds.length > 0 && <PixHoldsSection holds={pixHolds} />}
+		</>
+	)
+
 	// Empty state
 	if (purchases.length === 0 && pixHolds.length === 0) {
 		return (
-			<View style={[containerStyles.subContainer, { justifyContent: 'center' }]}>
-				<QPEmptyState icon="bag-shopping" title={t('store.myPurchases.empty')} />
+			<View style={containerStyles.subContainer}>
+				<View style={styles.emptyHeader}><GuestOrdersRow onPress={openGuestOrdersList} /></View>
+				<View style={styles.emptyBody}><QPEmptyState icon="bag-shopping" title={t('store.myPurchases.empty')} /></View>
 			</View>
 		)
 	}
@@ -143,7 +179,7 @@ const MyPurchases = ({ navigation }: NativeStackScreenProps<RootStackParamList, 
 				data={purchases}
 				keyExtractor={(item) => String(item.id)}
 				renderItem={renderItem}
-				ListHeaderComponent={pixHolds.length > 0 ? <PixHoldsSection holds={pixHolds} /> : undefined}
+				ListHeaderComponent={listHeader}
 				contentContainerStyle={styles.listContent}
 				showsVerticalScrollIndicator={false}
 				refreshControl={createHiddenRefreshControl(isRefreshing, onRefresh) as ReactElement<RefreshControlProps>}
@@ -179,6 +215,8 @@ const styles = StyleSheet.create({
 		marginBottom: 8,
 	},
 	badge: { alignSelf: 'center' },
+	emptyHeader: { paddingTop: 8 },
+	emptyBody: { flex: 1, justifyContent: 'center' },
 })
 
 export default MyPurchases

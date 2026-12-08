@@ -50,6 +50,10 @@
 			"giftCards": {
 				"title": "Gift cards",
 				"subtitle": "100+ brands"
+			},
+			"esim": {
+				"title": "eSIM",
+				"subtitle": "Data for travel"
 			}
 		},
 		"giftCards": {
@@ -293,6 +297,234 @@
 				"SDN_BLOCKED": "Not available for this account.",
 				"STAFF_ACCOUNT": "Not available for this account."
 			}
+		}
+	},
+	"guest": {
+		"landing": {
+			"subtitle": "No account needed. Pay with {{coins}}"
+		},
+		"closed": {
+			"title": "Shopping without an account is unavailable right now",
+			"body": "Come back in a while or log in to buy with your balance."
+		},
+		"purchase": {
+			"title": "Pay with crypto, no account",
+			"emailLabel": "Your email",
+			"emailPlaceholder": "you@email.com",
+			"emailHint": "We'll send the order code and the delivery there.",
+			"emailInvalid": "Enter a valid email.",
+			"coinLabel": "Pay with",
+			"chooseCoin": "Choose a coin",
+			"chooseNetwork": "Choose the {{asset}} network",
+			"nameLabel": "First name",
+			"lastnameLabel": "Last name",
+			"phoneLabel": "Contact phone",
+			"extraFieldsHint": "This offer needs your details to deliver it.",
+			"total": "Total",
+			"youPay": "You pay approx.",
+			"quoteNote": "You'll see the exact amount when the order is created. You'll have {{minutes}} minutes to pay it.",
+			"overMax": "The limit without an account is {{max}} per order.",
+			"cta": "Create order",
+			"creating": "Creating order…",
+			"pendingExisting": {
+				"title": "You already have this order unpaid",
+				"body": "Open it to pay instead of creating another one.",
+				"cta": "View order"
+			},
+			"brandBlocked": {
+				"title": "This card is only sold with an account",
+				"body": "Log in to buy it with your balance.",
+				"cta": "Log in"
+			},
+			"retrying": "No response. Retrying…",
+			"networksCount_one": "{{count}} network",
+			"networksCount_other": "{{count}} networks"
+		},
+		"captcha": {
+			"title": "One moment",
+			"body": "We're checking you're not a robot.",
+			"timeout": "We couldn't run the check.",
+			"retry": "Retry",
+			"openWeb": "Buy on the web"
+		},
+		"checkout": {
+			"order": "Order {{code}}",
+			"copyCode": "Copy code",
+			"sendExactly": "Send exactly",
+			"toAddress": "To this address",
+			"lightningInvoice": "Lightning invoice",
+			"network": "Network",
+			"memo": "Memo (required)",
+			"memoWarning": "Without this memo we can't identify your payment.",
+			"exactWarning": "Send the exact amount on {{network}}. Another network or a lower amount may delay the delivery or be lost.",
+			"expiresIn": "Expires in {{time}}",
+			"expiredGrace": "Time is up. If you already sent the payment, it can still come in.",
+			"payWithWallet": "Pay with my wallet",
+			"openLightningWallet": "Open in my wallet",
+			"seen": "Payment received. Waiting for confirmations…",
+			"walletSent": "Payment sent from your wallet. Waiting for the network…",
+			"emailNote": "We'll notify {{email}}.",
+			"total": "Total",
+			"received": "Received",
+			"titles": {
+				"pending": "Waiting for your payment",
+				"processing": "Preparing your purchase",
+				"delivered": "Your purchase is ready",
+				"expired": "Order expired",
+				"refund_due": "We'll refund you",
+				"refunded": "Money refunded"
+			},
+			"bodies": {
+				"processing": "We have your payment. It will be ready in a few minutes.",
+				"expired": "We didn't receive the payment in time. If you sent it late, write to us with the order code.",
+				"delivered": "Open the delivery to see your codes."
+			},
+			"viewDelivery": "View delivery",
+			"loadFailed": "We couldn't check the order.",
+			"support": "Contact support",
+			"product": "Product"
+		},
+		"delivery": {
+			"title": "Your delivery",
+			"voucher": "Code",
+			"epin": "PIN",
+			"confirmation": "Confirmation",
+			"redeem": "Redeem",
+			"topupDone": "The top-up is on the number ending in {{last4}}.",
+			"topupDoneNoPhone": "The top-up has been delivered."
+		},
+		"refund": {
+			"title": "Where should we refund you?",
+			"body": "Enter a {{network}} address: we'll send back what you paid there.",
+			"addressLabel": "{{network}} address",
+			"lightningLabel": "Your Lightning Address",
+			"lightningHint": "A Lightning Address (you@wallet.com), not an invoice: an invoice expires before the refund.",
+			"useMine": "Use my wallet",
+			"save": "Save address",
+			"saved": "Address saved. We'll let you know when the refund goes out.",
+			"change": "Change address",
+			"addressSet": "We have your address. We'll let you know when the refund goes out.",
+			"problems": {
+				"empty": "Enter an address.",
+				"too_long": "It's too long.",
+				"format": "This doesn't look like a {{network}} address."
+			},
+			"reasons": {
+				"underpaid": "Less than the order amount arrived.",
+				"price_up": "The price went up before the payment arrived.",
+				"offer_unavailable": "The offer sold out.",
+				"provider_failed": "The provider couldn't deliver it.",
+				"provider_rejected": "The provider rejected the purchase.",
+				"late_payment": "The payment arrived late.",
+				"staff": "Decided by the support team."
+			},
+			"refunded": "We refunded you {{usd}}.",
+			"txid": "Transaction"
+		},
+		"orders": {
+			"title": "My orders",
+			"openCount_one": "{{count}} order in progress",
+			"openCount_other": "{{count}} orders in progress",
+			"allDone": "Orders made without an account on this phone",
+			"empty": {
+				"title": "No orders yet",
+				"body": "What you buy without an account is saved on this phone. You also get it by email."
+			},
+			"track": "Track an order",
+			"trackBody": "Enter the code you got by email and the email you used for the order.",
+			"codeLabel": "Order code",
+			"codePlaceholder": "QPO-XXXX-XXXX-XXXX",
+			"codeInvalid": "The code looks like QPO-XXXX-XXXX-XXXX.",
+			"trackCta": "Find order",
+			"forget": "Remove from the list",
+			"forgetBody": "The order still exists: you can track it again with its code.",
+			"accountRow": "Orders without an account",
+			"accountRowBody": "What you bought on this phone without logging in",
+			"statuses": {
+				"pending": "Unpaid",
+				"processing": "Processing",
+				"delivered": "Delivered",
+				"expired": "Expired",
+				"refund_due": "Refund pending",
+				"refunded": "Refunded"
+			}
+		},
+		"errors": {
+			"badRequest": "Check the highlighted fields.",
+			"captchaFailed": "The check expired. Try again.",
+			"emailInvalid": "This email can't receive the order. Use another one.",
+			"fieldsRequired": "This offer needs your details to deliver it.",
+			"orderLimit": "The limit without an account is {{limit}} per order.",
+			"dailyLimit": "You're over the {{limit}} limit in 24 hours without an account.",
+			"openOrders": "You have too many unpaid orders. Pay one or let it expire before creating another.",
+			"rateLimited": "Too many attempts. Wait a few minutes.",
+			"offerUnavailable": "This offer is no longer available.",
+			"promoSoldOut": "This promotion sold out.",
+			"brandBlocked": "This card is only sold with an account.",
+			"coinNotAllowed": "That coin isn't accepted anymore. Choose another one.",
+			"priceUnavailable": "We don't have a price for that coin right now. Choose another one.",
+			"paymentUnavailable": "We couldn't create the payment address. Try another coin.",
+			"storeBusy": "The store is busy. Try again in a while.",
+			"storeOff": "Shopping without an account is unavailable right now.",
+			"regionUnavailable": "Shopping without an account isn't available in your region.",
+			"orderNotFound": "We couldn't find that order.",
+			"accessDenied": "The email doesn't match the order's.",
+			"notDelivered": "The order hasn't been delivered yet.",
+			"deliveryUnavailable": "The delivery is unavailable. Write to us with the order code.",
+			"notRefundable": "This order no longer accepts address changes.",
+			"refundAddressInvalid": "That address isn't valid for this network.",
+			"noAnswer": "We don't know if the order was created. Check your email: if you got a code, open it in Track an order."
+		},
+		"walletGuard": {
+			"alreadySent": "You already sent the payment for this order from your wallet.",
+			"closed": "This order is no longer waiting for a payment.",
+			"checkFailed": "We couldn't check the order. Try again.",
+			"foreign": "The order doesn't take payments at this address. Nothing was signed."
+		}
+	},
+	"esim": {
+		"index": {
+			"subtitle": "Mobile data for travel, no SIM swap.",
+			"search": "Search country",
+			"from": "From {{price}}",
+			"plans_one": "{{count}} plan",
+			"plans_other": "{{count}} plans",
+			"empty": "No eSIMs available right now."
+		},
+		"country": {
+			"empty": "No plans for this country right now.",
+			"region": "Coverage: {{region}}",
+			"compatible": "Your phone must support eSIM and be unlocked.",
+			"choosePlan": "Choose a plan",
+			"allRegions": "All"
+		},
+		"buy": {
+			"summary": "Summary",
+			"plan": "Plan",
+			"country": "Country",
+			"price": "Price",
+			"balance": "Your balance",
+			"insufficient": "Your balance is not enough.",
+			"cta": "Buy eSIM",
+			"confirmTitle": "Buy this eSIM?",
+			"confirmBody": "{{price}} will be charged to your balance.",
+			"success": "eSIM purchased",
+			"region": "Coverage"
+		},
+		"install": {
+			"title": "Install your eSIM",
+			"preparing": "We're preparing your eSIM…",
+			"preparingBody": "It usually takes a few seconds. This screen updates by itself.",
+			"scan": "Scan this QR with another phone's camera or from your mobile data settings: Add eSIM.",
+			"installHere": "Install on this iPhone",
+			"manual": "Manual installation",
+			"smdp": "SM-DP+ address",
+			"activationCode": "Activation code",
+			"confirmationCode": "Confirmation code",
+			"iccid": "ICCID",
+			"guide": "View installation guide",
+			"androidSteps": "In Settings > Connections > SIM manager > Add eSIM, scan the QR or enter the codes.",
+			"oneTime": "An eSIM can be installed only once. If you delete it from the phone, it can't be installed again."
 		}
 	}
 }

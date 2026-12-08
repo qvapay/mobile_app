@@ -2,7 +2,7 @@
  * Pure-logic unit test (see keypadAmount.test.js for why node env).
  * @jest-environment node
  */
-import { resolveRootRoute } from './rootRoute'
+import { isSettledGuestRoot, resolveRootRoute } from './rootRoute'
 
 describe('resolveRootRoute', () => {
 
@@ -16,11 +16,30 @@ describe('resolveRootRoute', () => {
 		expect(resolveRootRoute({ firstTime: false, isAuthenticated: true, hasWallet: false })).toBe('MainStack')
 	})
 
-	test('no session with a wallet on the phone opens the wallet-only root', () => {
-		expect(resolveRootRoute({ firstTime: false, isAuthenticated: false, hasWallet: true })).toBe('WalletOnly')
+	test('no session with a wallet on the phone opens the guest tabs (Wallet + Store)', () => {
+		expect(resolveRootRoute({ firstTime: false, isAuthenticated: false, hasWallet: true })).toBe('GuestTabs')
 	})
 
 	test('no session and no wallet lands on Welcome', () => {
 		expect(resolveRootRoute({ firstTime: false, isAuthenticated: false, hasWallet: false })).toBe('Welcome')
+	})
+})
+
+describe('isSettledGuestRoot', () => {
+
+	test('the guest tabs are a valid no-session root even without a wallet', () => {
+		expect(isSettledGuestRoot('GuestTabs', 'Welcome')).toBe(true)
+		expect(isSettledGuestRoot('GuestTabs', 'GuestTabs')).toBe(true)
+	})
+
+	test('Welcome only stays while there is no wallet', () => {
+		expect(isSettledGuestRoot('Welcome', 'Welcome')).toBe(true)
+		expect(isSettledGuestRoot('Welcome', 'GuestTabs')).toBe(false)
+	})
+
+	test('anything else (MainStack after a logout, a cold deep link) is reset', () => {
+		expect(isSettledGuestRoot('MainStack', 'Welcome')).toBe(false)
+		expect(isSettledGuestRoot('Pay', 'GuestTabs')).toBe(false)
+		expect(isSettledGuestRoot(undefined, 'Welcome')).toBe(false)
 	})
 })

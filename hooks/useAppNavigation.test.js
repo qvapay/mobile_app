@@ -407,19 +407,28 @@ describe('auth ↔ navigation reconciliation: deep links', () => {
 		expect(toast.info).toHaveBeenCalledWith('Inicia sesión para pagar la factura')
 	})
 
-	test('unauthenticated users with a wallet on the phone land on WalletOnly', async () => {
+	test('unauthenticated users with a wallet on the phone land on the guest tabs', async () => {
 		useAuth.mockReturnValue({ user: null, isAuthenticated: false, isLoading: false })
 		useWallet.mockReturnValue({ isReady: true, hasWallet: true })
 		Linking.getInitialURL.mockResolvedValue(null)
 		await renderAppNav()
 		await passSplash()
-		expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'WalletOnly' }] })
+		expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'GuestTabs' }] })
 	})
 
-	test('already on WalletOnly means no reset', async () => {
+	test('already on the guest tabs means no reset', async () => {
 		useAuth.mockReturnValue({ user: null, isAuthenticated: false, isLoading: false })
 		useWallet.mockReturnValue({ isReady: true, hasWallet: true })
-		navigation.getState.mockReturnValueOnce({ index: 0, routes: [{ name: 'WalletOnly' }] })
+		navigation.getState.mockReturnValueOnce({ index: 0, routes: [{ name: 'GuestTabs' }] })
+		await renderAppNav()
+		await passSplash()
+		expect(navigation.reset).not.toHaveBeenCalled()
+	})
+
+	test('a guest order open on top of the guest tabs is not reset, wallet or not', async () => {
+		useAuth.mockReturnValue({ user: null, isAuthenticated: false, isLoading: false })
+		useWallet.mockReturnValue({ isReady: true, hasWallet: false })
+		navigation.getState.mockReturnValueOnce({ index: 1, routes: [{ name: 'GuestTabs' }, { name: 'GuestCheckout' }] })
 		await renderAppNav()
 		await passSplash()
 		expect(navigation.reset).not.toHaveBeenCalled()

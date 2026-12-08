@@ -20,6 +20,10 @@ import { useWallet } from '../../wallet/WalletContext'
 // Registro a medias (la app se cerró en el paso del código del correo)
 import { readPendingRegistration } from '../../auth/pendingRegistration'
 
+// Compra sin cuenta: el botón se esconde si el servidor la tiene apagada
+import { useGuestConfigQuery } from '../store/guest/guestQueries'
+import { guestStoreOpen } from '../store/guest/guestRules'
+
 // UI Particles
 import QPButton from '../../ui/particles/QPButton'
 import QPPressable from '../../ui/particles/QPPressable'
@@ -29,10 +33,10 @@ type WelcomeActionsProps = {
 }
 
 /**
- * Bloque de CTAs compartido por las variantes del WelcomeScreen: botón primario
- * (Comenzar → Login), secundario fantasma (Crear cuenta → Register), un enlace
- * terciario al modo wallet (wallet self-custody sin cuenta), los términos y la
- * versión de la app. Entra con un FadeInDown retrasado para
+ * Bloque de CTAs compartido por las variantes del WelcomeScreen. Lo primero es lo que se usa
+ * sin cuenta (decisión del 2026-12-05): el primario crea (o abre) la wallet self-custody y el
+ * secundario entra a la tienda sin cuenta; iniciar sesión y crear cuenta quedan como enlaces
+ * debajo. Luego los términos y la versión de la app. Entra con un FadeInDown retrasado para
  * ceder el protagonismo al hero de cada variante.
  *
  * @param props
@@ -50,9 +54,14 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 	// teléfono (alta a medias o logout), directo al modo wallet
 	const { hasWallet } = useWallet()
 	const openWallet = () => {
-		if (hasWallet) { navigation.reset({ index: 0, routes: [{ name: ROUTES.WALLET_ONLY }] }); return }
+		if (hasWallet) { navigation.reset({ index: 0, routes: [{ name: ROUTES.GUEST_TABS, params: { screen: ROUTES.WALLET_ONLY } }] }); return }
 		navigation.navigate(ROUTES.WALLET_ONBOARDING, { guest: true })
 	}
+
+	// Tienda sin cuenta: mientras no se sabe, se ofrece (la pestaña dice si está cerrada)
+	const guestConfig = useGuestConfigQuery()
+	const showGuestStore = !guestConfig.data || guestStoreOpen(guestConfig.data)
+	const openGuestStore = () => navigation.reset({ index: 0, routes: [{ name: ROUTES.GUEST_TABS, params: { screen: ROUTES.GUEST_STORE } }] })
 
 	// Cuenta creada sin confirmar el correo: se ofrece terminarla en vez de
 	// registrarse otra vez (chocaría con «el correo ya está en uso»)
@@ -75,23 +84,36 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 			)}
 			<View style={styles.buttons}>
 				<QPButton
-					title={t('welcome.actions.start')}
-					onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN)}
+					title={t(hasWallet ? 'welcome.actions.openWallet' : 'welcome.actions.createWallet')}
+					icon="wallet"
+					testID="welcome-wallet-link"
+					onPress={openWallet}
 					textStyle={{ fontSize: theme.typography.fontSize.lg }}
 				/>
-				<QPButton
-					title={t('welcome.actions.createAccount')}
-					onPress={() => navigation.navigate(ROUTES.REGISTER_SCREEN)}
-					variant="secondary"
-					textStyle={{ fontSize: theme.typography.fontSize.lg }}
-				/>
-				{/* Terciario y ligero: la cuenta sigue siendo el camino principal */}
-				<QPPressable onPress={openWallet} testID="welcome-wallet-link" style={styles.walletLink} accessibilityRole="button">
-					<QPIcon name="wallet" size={13} color={theme.colors.secondaryText} />
-					<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
-						{t(hasWallet ? 'welcome.actions.openWallet' : 'welcome.actions.walletOnly')}
-					</Text>
-				</QPPressable>
+				{showGuestStore && (
+					<QPButton
+						title={t('welcome.actions.guestStore')}
+						icon="store"
+						testID="welcome-guest-store"
+						onPress={openGuestStore}
+						variant="secondary"
+						textStyle={{ fontSize: theme.typography.fontSize.lg }}
+					/>
+				)}
+				{/* La cuenta, en segundo plano: dos enlaces en una línea */}
+				<View style={styles.accountLinks}>
+					<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN)} testID="welcome-login" style={styles.accountLink} accessibilityRole="button">
+						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
+							{t('welcome.actions.signIn')}
+						</Text>
+					</QPPressable>
+					<Text style={{ color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.md }}>·</Text>
+					<QPPressable onPress={() => navigation.navigate(ROUTES.REGISTER_SCREEN)} testID="welcome-register" style={styles.accountLink} accessibilityRole="button">
+						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
+							{t('welcome.actions.createAccount')}
+						</Text>
+					</QPPressable>
+				</View>
 			</View>
 
 			{/* La frase de términos vive en UNA sola clave (el enlace va como <0> vía
@@ -122,16 +144,20 @@ const styles = StyleSheet.create({
 	buttons: {
 		gap: 4,
 	},
-	// Aspecto de enlace, caja de botón: mismo alto y margen que QPButton (56 +
-	// 5 arriba/abajo), así ocupa un hueco más de la botonera y el área táctil
-	// es la de un botón
-	walletLink: {
+	// Aspecto de enlace, caja de botón: mismo alto que QPButton, así ocupa un hueco
+	// más de la botonera y el área táctil es la de un botón
+	accountLinks: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 8,
+		gap: 4,
 		height: 56,
 		marginVertical: 5,
+	},
+	accountLink: {
+		paddingHorizontal: 8,
+		height: 44,
+		justifyContent: 'center',
 	},
 	pendingLink: {
 		flexDirection: 'row',

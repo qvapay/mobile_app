@@ -19,7 +19,7 @@ import { useWallet } from '../wallet/WalletContext'
 
 // Routes
 import { ROUTES } from '../routes'
-import { resolveRootRoute } from './rootRoute'
+import { isSettledGuestRoot, resolveRootRoute } from './rootRoute'
 
 // Helpers
 import playSound from '../helpers/playSound'
@@ -119,7 +119,7 @@ export function useAppNavigation(pendingDeepLinkRef: { current: string | null })
 
 	// hasWallet por ref y NO en deps: crear la wallet desde Welcome la flipea a
 	// mitad del quiz de backup, y un reset ahí sacaría al usuario del flujo. El
-	// paso a WalletOnly lo hace el propio flujo al terminar (finishWalletSetup);
+	// paso a GuestTabs lo hace el propio flujo al terminar (finishWalletSetup);
 	// aquí solo cuenta en arranque, login y logout
 	const hasWalletRef = useRef(hasWallet)
 	useEffect(() => { hasWalletRef.current = hasWallet }, [hasWallet])
@@ -212,7 +212,9 @@ export function useAppNavigation(pendingDeepLinkRef: { current: string | null })
 			} else if (!isAuthenticated && !firstTime) {
 				// Sin sesión: Welcome, o el modo wallet si la seed vive en el teléfono
 				const target = resolveRootRoute({ firstTime, isAuthenticated, hasWallet: hasWalletRef.current })
-				if (currentRoute === target) return
+				// Se mira la RAÍZ y no la pantalla de encima: con la tienda sin cuenta abierta (un
+				// pedido, Login) la raíz sigue valiendo y un reset sacaría a la persona de ahí
+				if (isSettledGuestRoot(state?.routes[0]?.name, target)) return
 				// Una push tocada con auth aún hidratando se guardó sin avisar (podía
 				// haber sesión); ahora que se sabe que no la hay, se avisa
 				if (pendingPushRef.current) toast.info(i18n.t('hooks.appNavigation.toasts.loginToOpenNotification'))

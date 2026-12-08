@@ -38,5 +38,16 @@
 			"body": "If you're a US person with GOLD, verify your SSN in Personal details and deposit by card or PayPal up to $500 every 30 days.",
 			"cta": "Verify my SSN"
 		}
+	},
+	"v4_2_0": {
+		"esim": {
+			"title": "eSIM for travel",
+			"body": "Buy mobile data for more than 190 countries and regions. It installs in a moment, no SIM swap needed."
+		},
+		"guestStore": {
+			"title": "The store, now without an account",
+			"body": "People without an account can now buy top-ups and eSIMs in the app and pay with crypto. If you have a wallet on your phone, pay from it.",
+			"cta": "See eSIMs"
+		}
 	}
 }

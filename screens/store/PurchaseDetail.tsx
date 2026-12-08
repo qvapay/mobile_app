@@ -15,6 +15,10 @@ import QPCard from '../../ui/particles/QPCard'
 import QPEmptyState from '../../ui/particles/QPEmptyState'
 import QPKeyValueRow from '../../ui/particles/QPKeyValueRow'
 import { QPStatusBadge } from '../../ui/particles/QPBadge'
+import ReceiptCard from '../../ui/store/ReceiptCard'
+import QPLoader from '../../ui/particles/QPLoader'
+import EsimInstallCard from './esim/EsimInstallCard'
+import { accountEsimActivation, esimReady } from './esim/esimRules'
 
 // Routes
 import { ROUTES } from '../../routes'
@@ -122,6 +126,9 @@ const PurchaseDetail = ({ route, navigation }: NativeStackScreenProps<RootStackP
 	// Sin vacíos ni campos internos ANTES de pintar, así la última fila visible
 	// es la que pierde el borde (antes lo perdía una fila vacía)
 	const receiptRows = Object.entries(receipt).filter(([key, val]) => val && key !== 'currencyDivisor' && key !== 'accountId')
+	// eSIM: los datos de instalación, o «preparando» mientras el proveedor la emite (la query se relee sola)
+	const isEsim = serviceData.esim != null
+	const esim = isEsim ? accountEsimActivation(serviceData.esim) : null
 	const receiptLabel = (key: string): string => {
 		if (key === 'extraCode') {
 			const kindKey = extraCodeLabelKeys[serviceData.extra_code_kind || '']
@@ -164,6 +171,7 @@ const PurchaseDetail = ({ route, navigation }: NativeStackScreenProps<RootStackP
 					{serviceData.brand ? <QPKeyValueRow label={t('store.purchaseDetail.fields.brand')} value={serviceData.brand} /> : null}
 					{serviceData.country ? <QPKeyValueRow label={t('store.purchaseDetail.fields.country')} value={serviceData.country} /> : null}
 					{serviceData.productType ? <QPKeyValueRow label={t('store.purchaseDetail.fields.type')} value={serviceData.productType} /> : null}
+					{serviceData.plan ? <QPKeyValueRow label={t('store.esim.buy.plan')} value={serviceData.plan} /> : null}
 					{purchase.notes ? (
 						<QPKeyValueRow label={t('store.purchaseDetail.fields.notes')}>
 							<Text style={[textStyles.h6, styles.notes, { color: theme.colors.primaryText }]}>{purchase.notes}</Text>
@@ -172,20 +180,23 @@ const PurchaseDetail = ({ route, navigation }: NativeStackScreenProps<RootStackP
 					<QPKeyValueRow label={t('store.purchaseDetail.fields.date')} value={getShortDateTime(purchase.created_at as string)} last />
 				</QPCard>
 
-				{/* Receipt Card - only if there's receipt data with non-empty values */}
-				{receiptRows.length > 0 && (
-					<QPCard icon="receipt" iconTone="success" title={t('store.purchaseDetail.receipt')} style={styles.card}>
-						{receiptRows.map(([key, val], index) => (
-							<QPKeyValueRow
-								key={key}
-								label={receiptLabel(key)}
-								value={String(val)}
-								last={index === receiptRows.length - 1}
-								copy={COPIABLE_RECEIPT_KEYS.has(key) || undefined}
-							/>
-						))}
-					</QPCard>
-				)}
+				{esim && (esimReady(esim)
+					? <View style={styles.card}><EsimInstallCard esim={esim} testID="purchase-esim" /></View>
+					: (
+						<QPCard icon="globe" title={t('store.esim.install.preparing')} style={styles.card} testID="purchase-esim-preparing">
+							<View style={styles.preparing}>
+								<QPLoader />
+								<Text style={[textStyles.caption, styles.centeredText, { color: theme.colors.secondaryText }]}>{t('store.esim.install.preparingBody')}</Text>
+							</View>
+						</QPCard>
+					))}
+
+				{/* Recibo: solo con datos; el enlace de canje se abre con un toque */}
+				<ReceiptCard
+					title={t('store.purchaseDetail.receipt')}
+					style={styles.card}
+					rows={receiptRows.map(([key, val]) => ({ key, label: receiptLabel(key), value: String(val), copy: COPIABLE_RECEIPT_KEYS.has(key), link: key === 'redemptionUrl' }))}
+				/>
 
 				{/* Provider Info Card */}
 				{(serviceData.providerTransactionId || serviceData.providerStatus) && (
@@ -248,6 +259,8 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 	},
 	notes: { flexShrink: 1, textAlign: 'right' },
+	preparing: { alignItems: 'center', gap: 12, paddingVertical: 8 },
+	centeredText: { textAlign: 'center' },
 })
 
 export default PurchaseDetail

@@ -1,6 +1,6 @@
 {
 	"name": "QvaPay",
-	"version": "4.1.1",
+	"version": "4.2.0",
 	"private": true,
 	"scripts": {
 		"android": "react-native run-android --main-activity .MainActivity",
@@ -32,7 +32,8 @@
 		"preandroid": "node scripts/sync-version.js",
 		"doctor": "npx react-doctor@latest",
 		"postinstall": "patch-package --error-on-fail",
-		"e2e:wallet": "maestro test .maestro --test-output-dir .maestro/output"
+		"e2e:wallet": "maestro test .maestro --test-output-dir .maestro/output",
+		"e2e:guest-store": "maestro test .maestro/guest-store --test-output-dir .maestro/output"
 	},
 	"codegenConfig": {
 		"name": "QvaPaySpecs",
