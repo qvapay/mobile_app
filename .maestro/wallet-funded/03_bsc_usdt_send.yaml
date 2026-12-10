@@ -1,7 +1,7 @@
-# USDT en BNB Chain sin BNB. Prepara (NUNCA firma) un envío de 1 USDT.
+# USDT en BNB Chain. Prepara (NUNCA firma) un envío de 1 USDT.
 # Sin sesión: ningún aviso de envío patrocinado y, si falta BNB, Confirmar
 # apagado. Con sesión: alguno de los avisos del patrocinio (gratis, «hazte GOLD», cupo
-# agotado, wallet sin registrar) y su captura
+# agotado, wallet sin registrar) y su captura. Con BNB, Confirmar encendido (sin tocarlo)
 appId: com.qvapay
 env:
   PIN: "1234"
@@ -30,6 +30,18 @@ env:
       - assertVisible:
           id: "send-confirm"
           enabled: false
+# Con BNB para la comisión, Confirmar se enciende (y se deja así: nunca se toca)
+- runFlow:
+    when:
+      notVisible:
+        id: "send-no-gas|send-error"
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "send-confirm"
+            enabled: true
+          timeout: 30000
+      - takeScreenshot: 03_bsc_4_confirm_enabled
 - runFlow:
     when:
       true: ${output.session}
