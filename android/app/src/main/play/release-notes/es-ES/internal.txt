@@ -1,7 +1,7 @@
-Novedades de QvaPay 4.2.0:
-• Compra sin cuenta: recargas y eSIM pagando en cripto, con un código para seguir tu pedido. En Android, también gift cards.
-• eSIM para viajar, también con tu saldo si tienes cuenta.
-• Los botones que mueven dinero ahora se mantienen pulsados hasta llenarse: adiós a los envíos por un toque.
+Novedades de QvaPay 4.2.1:
+• Compra sin cuenta: recargas y eSIM en cripto, y sigue tu pedido con un código. En Android, también gift cards.
+• eSIM para viajar, también con saldo.
+• Los botones que mueven dinero se mantienen pulsados hasta llenarse: adiós a los envíos por un toque.
+• P2P en efectivo: cada oferta dice su provincia y municipio, y al crear la tuya los eliges.
 • Repite una transferencia desde su detalle.
 • Si la red se corta al enviar, la app reintenta sola sin enviar dos veces.
-• Arreglos y estabilidad.
