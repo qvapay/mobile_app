@@ -55,6 +55,12 @@ export type Me = {
 	role?: string
 	/** Flags de features servidos por el backend (rollout remoto). */
 	features?: Record<string, unknown>
+	/**
+	 * «¿Desde qué cuenta vas a pagar?» del P2P (`/user/extended`, qpweb 4.112.0): `ask` ya combina
+	 * la clase de la cuenta con el ajuste del panel; `ticks` = métodos de EE. UU. que lo piden.
+	 * Ver screens/p2p/p2pPayer.ts.
+	 */
+	p2p_payer?: P2PPayerConfig
 } & Record<string, unknown>
 
 /**
@@ -63,6 +69,17 @@ export type Me = {
  * TODO opcional a propósito: puede venir de caché parcial o de merges
  * (`updateUser` mezcla campos sueltos).
  */
+/** `p2p_payer` de `/user/extended`. */
+export type P2PPayerConfig = { ask?: boolean, ticks?: string[] }
+
+/** Parentesco con el titular de la cuenta que paga (valores del contrato de qpweb). */
+export type P2PPayerRelationship = 'self' | 'parent' | 'child' | 'sibling' | 'grandparent' | 'grandchild' | 'uncle' | 'cousin' | 'spouse' | 'relative' | 'friend'
+
+/** `payer` de `POST /p2p/{uuid}/apply` y `/p2p/create`. Con `saved` el nombre lo pone el servidor. */
+export type P2PPayerPayload =
+	| { source: 'saved', payment_method_id: string, relationship: P2PPayerRelationship | null }
+	| { source: 'typed', name: string, country: string | null, relationship: P2PPayerRelationship | null }
+
 export type User = {
 	uuid?: string
 	email?: string
@@ -94,6 +111,12 @@ export type User = {
 	role?: string
 	/** Flags de features servidos por el backend (rollout remoto). */
 	features?: Record<string, unknown>
+	/**
+	 * «¿Desde qué cuenta vas a pagar?» del P2P (`/user/extended`, qpweb 4.112.0): `ask` ya combina
+	 * la clase de la cuenta con el ajuste del panel; `ticks` = métodos de EE. UU. que lo piden.
+	 * Ver screens/p2p/p2pPayer.ts.
+	 */
+	p2p_payer?: P2PPayerConfig
 } & Record<string, unknown>
 
 // ---------------------------------------------------------------------------

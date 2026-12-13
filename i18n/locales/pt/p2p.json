@@ -642,5 +642,33 @@
 			"blocked": "Usuário bloqueado",
 			"unblocked": "Usuário desbloqueado"
 		}
+	},
+	"payer": {
+		"title": "De qual conta você vai pagar?",
+		"note": "Guardamos isso pelas normas dos EUA. Não muda nada na operação.",
+		"otherAccount": "Outra conta",
+		"typeWhoPays": "Escreva quem paga",
+		"typedHint": "Nome do titular da conta que paga",
+		"savedFallback": "Método salvo",
+		"nameLabel": "Nome completo do titular",
+		"nameInvalid": "Só letras, espaços, apóstrofo, ponto e hífen (3 a 120 caracteres).",
+		"countryLabel": "País da conta",
+		"relationshipLabel": "Parentesco com o titular (opcional)",
+		"relationshipPlaceholder": "Escolha…",
+		"relationshipTitle": "Parentesco com o titular",
+		"summary": "Você paga pela conta de {{name}}.",
+		"relationships": {
+			"self": "É minha",
+			"parent": "Pai ou mãe",
+			"child": "Filho ou filha",
+			"sibling": "Irmão ou irmã",
+			"grandparent": "Avô ou avó",
+			"grandchild": "Neto ou neta",
+			"uncle": "Tio ou tia",
+			"cousin": "Primo ou prima",
+			"spouse": "Cônjuge ou parceiro(a)",
+			"relative": "Outro familiar",
+			"friend": "Amigo ou amiga"
+		}
 	}
 }

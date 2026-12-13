@@ -466,9 +466,49 @@ describe('apply flow (in-app confirmation modal)', () => {
 		expect(result.current.showApplyConfirm).toBe(true)
 		expect(p2pApi.apply).not.toHaveBeenCalled()
 		await act(async () => { await result.current.handleApplyConfirm() })
-		expect(p2pApi.apply).toHaveBeenCalledWith('offer-1')
+		expect(p2pApi.apply).toHaveBeenCalledWith('offer-1', null, null)
 		expect(result.current.showApplyConfirm).toBe(false)
 		expect(toast.success).toHaveBeenCalledWith('Aplicado')
+	})
+
+	describe('¿desde qué cuenta vas a pagar?', () => {
+		const CUBA = { uuid: 'stranger', p2p_payer: { ask: true, ticks: ['ZELLE', 'PAYPAL'] } }
+
+		test('una venta en ZELLE para una cuenta de Cuba pide la cuenta y la manda al aplicar', async () => {
+			p2pApi.apply.mockResolvedValue({ success: true })
+			const { result } = await renderDetail({ offer: makeOffer({ type: 'sell', coin: 'ZELLE' }), viewer: CUBA })
+			expect(result.current.payerRequired).toBe(true)
+			expect(result.current.payerReady).toBe(false)
+			act(() => { result.current.setPayerChoice({ source: 'saved', payment_method_id: '1234', name: '', country: 'US', relationship: 'parent' }) })
+			expect(result.current.payerReady).toBe(true)
+			act(() => { result.current.handleApply() })
+			await act(async () => { await result.current.handleApplyConfirm() })
+			expect(p2pApi.apply).toHaveBeenCalledWith('offer-1', null, { source: 'saved', payment_method_id: '1234', relationship: 'parent' })
+			// Tras aplicar la elección se olvida
+			expect(result.current.payerChoice.source).toBe(null)
+		})
+
+		test('una oferta de compra (entrega saldo) no pregunta', async () => {
+			const { result } = await renderDetail({ offer: makeOffer({ type: 'buy', coin: 'ZELLE' }), viewer: CUBA })
+			expect(result.current.payerRequired).toBe(false)
+			expect(result.current.payerReady).toBe(true)
+		})
+
+		test('un método cubano, ask false o un qpweb sin el campo no preguntan', async () => {
+			for (const [offer, viewer] of [
+				[makeOffer({ type: 'sell', coin: 'BANK_CUP' }), CUBA],
+				[makeOffer({ type: 'sell', coin: 'ZELLE' }), { uuid: 'stranger', p2p_payer: { ask: false, ticks: ['ZELLE'] } }],
+				[makeOffer({ type: 'sell', coin: 'ZELLE' }), { uuid: 'stranger' }],
+			]) {
+				const { result } = await renderDetail({ offer, viewer })
+				expect(result.current.payerRequired).toBe(false)
+			}
+		})
+
+		test('el dueño de la venta no pregunta (no puede aplicar)', async () => {
+			const { result } = await renderDetail({ offer: makeOffer({ type: 'sell', coin: 'ZELLE' }), viewer: { ...CREATOR, p2p_payer: CUBA.p2p_payer } })
+			expect(result.current.payerRequired).toBe(false)
+		})
 	})
 
 	test('tomar una oferta de compra con la ficha CIP incompleta avisa de lo que falta y lleva a Datos personales', async () => {
@@ -807,7 +847,7 @@ describe('range offers (offer_kind flexible)', () => {
 		act(() => { result.current.handleApply() })
 		act(() => { result.current.setApplyAmount('4') })
 		await act(async () => { await result.current.handleApplyConfirm() })
-		expect(p2pApi.apply).toHaveBeenCalledWith('offer-1', 4)
+		expect(p2pApi.apply).toHaveBeenCalledWith('offer-1', 4, null)
 		expect(result.current.showApplyConfirm).toBe(false)
 		expect(result.current.selectedOrder.uuid).toBe('ord-new')
 	})
@@ -1023,7 +1063,7 @@ describe('pause', () => {
 			const { result } = await renderDetail({ offer: makeOffer({ ...RANGE, Orders: [] }), viewer: { uuid: 'stranger', balance: '100' } })
 			act(() => { result.current.setShowApplyConfirm(true); result.current.setApplyAmount('5') })
 			await act(async () => { await result.current.handleApplyConfirm() })
-			expect(p2pApi.apply).toHaveBeenCalledWith('offer-1', 5)
+			expect(p2pApi.apply).toHaveBeenCalledWith('offer-1', 5, null)
 			expect(result.current.showApplyConfirm).toBe(false)
 		})
 	})

@@ -32,6 +32,8 @@ jest.mock('./P2PRequirementsGate', () => 'P2PRequirementsGate')
 // Puerta de la ficha CIP en passthrough: sus reglas se prueban en helpers/cipRequirement.test.js
 jest.mock('../../hooks/useCipGate', () => ({ __esModule: true, default: () => ({ requirement: null, blocking: false, openCip: jest.fn(), handleRejection: () => false }) }))
 jest.mock('../../ui/CipRequiredNotice', () => 'CipRequiredNotice')
+jest.mock('../../hooks/usePaymentMethodsQuery', () => ({ usePaymentMethodsQuery: () => ({ data: [] }) }))
+jest.mock('./P2PPayerCard', () => 'P2PPayerCard')
 jest.mock('sonner-native', () => ({ toast: { error: jest.fn(), success: jest.fn() } }))
 
 import React from 'react'
@@ -418,5 +420,61 @@ describe('lugar del efectivo', () => {
 
 		await pick([{ name: 'Municipio', value: 'Vedado' }, { name: 'Provincia', value: 'La Habana' }])
 		expect(formPanel(tree).props.workingForm).toEqual(expect.objectContaining({ provincia: 'La Habana', municipio: '' }))
+	})
+})
+
+describe('¿desde qué cuenta vas a pagar?', () => {
+	const ZELLE = { tick: 'ZELLE', name: 'Zelle' }
+	const CUBA_USER = { p2p_enabled: true, kyc: 1, phone_verified: 1, telegram_id: '123', p2p_payer: { ask: true, ticks: ['ZELLE', 'PAYPAL'] } }
+	const payerCard = (tree) => tree.root.findAllByType('P2PPayerCard')[0]
+
+	test('una compra en ZELLE de una cuenta de Cuba espera a la cuenta y la manda', async () => {
+		useAuth.mockReturnValue({ user: CUBA_USER })
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: ZELLE })
+		expect(payerCard(tree)).toBeDefined()
+		expect(publishButton(tree).props.disabled).toBe(true)
+
+		act(() => { payerCard(tree).props.onChange({ source: 'typed', payment_method_id: null, name: 'Ana López Pérez', country: 'US', relationship: 'self' }) })
+		expect(publishButton(tree).props.disabled).toBe(false)
+		await pressPublish(tree)
+		expect(p2pApi.create).toHaveBeenCalledWith(expect.objectContaining({
+			type: 'buy',
+			coin: 'ZELLE',
+			payer: { source: 'typed', name: 'Ana López Pérez', country: 'US', relationship: 'self' },
+		}))
+	})
+
+	test('un nombre con números deja el botón apagado', async () => {
+		useAuth.mockReturnValue({ user: CUBA_USER })
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: ZELLE })
+		act(() => { payerCard(tree).props.onChange({ source: 'typed', payment_method_id: null, name: 'Ana 123', country: 'US', relationship: '' }) })
+		expect(publishButton(tree).props.disabled).toBe(true)
+	})
+
+	test('una venta, otra moneda o una cuenta sin la pregunta no la enseñan ni mandan payer', async () => {
+		useAuth.mockReturnValue({ user: CUBA_USER })
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: ZELLE })
+		setField(tree, 'type', 'sell')
+		expect(payerCard(tree)).toBeUndefined()
+
+		setField(tree, 'type', 'buy')
+		selectCoin(tree, USDT)
+		expect(payerCard(tree)).toBeUndefined()
+		// Otra moneda vacía lo recibido: se vuelve a escribir
+		setField(tree, 'receive', '480')
+		await pressPublish(tree)
+		expect(p2pApi.create.mock.calls[0][0].payer).toBeUndefined()
+	})
+
+	test('cambiar de moneda olvida la cuenta elegida', async () => {
+		useAuth.mockReturnValue({ user: CUBA_USER })
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: ZELLE })
+		act(() => { payerCard(tree).props.onChange({ source: 'saved', payment_method_id: '9', name: '', country: 'US', relationship: '' }) })
+		selectCoin(tree, { tick: 'PAYPAL', name: 'PayPal' })
+		expect(payerCard(tree).props.value.source).toBe(null)
 	})
 })

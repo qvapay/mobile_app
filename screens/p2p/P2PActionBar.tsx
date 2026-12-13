@@ -18,6 +18,8 @@ type P2PActionBarProps = {
 	isPayer: boolean
 	isReceiver: boolean
 	canApply: boolean
+	/** «Aplicar» visible pero apagado: falta decir desde qué cuenta se paga (p2pPayer.ts). */
+	applyBlocked?: boolean
 	canCancel: boolean
 	canMarkPaid: boolean
 	canConfirmReceived: boolean
@@ -72,7 +74,7 @@ type P2PActionBarProps = {
 // backend's edit window is open, tapping them reopens the sheet to change the rating.
 const P2PActionBar = ({
 	p2p, isOwner, isPayer, isReceiver,
-	canApply, canCancel, canMarkPaid, canConfirmReceived, canRatePeer, myRating = null, canEditRating = false, rateUsername = null,
+	canApply, applyBlocked = false, canCancel, canMarkPaid, canConfirmReceived, canRatePeer, myRating = null, canEditRating = false, rateUsername = null,
 	canDispute = false, canBackToOffer = false, flexibleLocked = false, requirementsLocked = false, requirementsMissing = [], paused = false, pausedLocked = false, isOrder = false,
 	loading, markPaidReady,
 	onApply, onCancel, onMarkPaid, onConfirmReceived, onEdit, onShare, onTogglePause, onRate, onDispute, onBackToOffer,
@@ -91,7 +93,8 @@ const P2PActionBar = ({
 					style={styles.actionButton}
 					icon="check"
 					loading={loading.apply}
-					disabled={loading.apply}
+					disabled={loading.apply || applyBlocked}
+					testID="p2p-apply"
 				/>
 			)}
 
