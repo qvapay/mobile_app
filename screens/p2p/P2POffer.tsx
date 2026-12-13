@@ -42,6 +42,10 @@ import P2PHeaderTitle from "./P2PHeaderTitle"
 import P2PPeerRow from "./P2PPeerRow"
 import P2PEditModal from "./P2PEditModal"
 import P2PApplyModal from "./P2PApplyModal"
+import P2PPayerCard from "./P2PPayerCard"
+import { usePaymentMethodsQuery } from "../../hooks/usePaymentMethodsQuery"
+import { methodsForCoin } from "../withdraw/paymentMethodDetails"
+import { payerDisplayName } from "./p2pPayer"
 import P2PFlexibleTakeForm from "./P2PFlexibleTakeForm"
 import P2PTradeProgress from "./P2PTradeProgress"
 import P2PTradeAttachments, { P2PProofPickers, P2PProofRows } from "./P2PTradeAttachments"
@@ -135,6 +139,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 		requirementsLocked, requirementsMissing,
 		pause, pausedLocked, hasLiveOrders, togglePause,
 		applyAmount, setApplyAmount, openOrder, backToOffer,
+		payerRequired, payerReady, payerChoice, setPayerChoice,
 		isOwner, isPayer, isReceiver, status, counterparty,
 		canCancel, canDispute, canMarkPaid, canConfirmReceived, canRatePeer, myRating, canEditMyRating,
 		canApply, statusMessage, peerStats, peerReviewsCount, isUserOnline,
@@ -144,6 +149,11 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 		onRefresh, openPeerProfile, handleCancel, handleDispute, handleMarkPaid, handleConfirmReceived,
 		handleApply, handleApplyConfirm, handleShareIntent, openEditModal, handleEdit,
 	} = offer
+
+	// «¿Desde qué cuenta vas a pagar?»: los métodos guardados de la moneda de la oferta (misma
+	// caché que el librito de Retirar y P2PCreate), solo cuando el servidor pide la pregunta
+	const paymentMethods = usePaymentMethodsQuery(payerRequired)
+	const payerMethods = methodsForCoin(paymentMethods.data, rawP2p?.coin)
 
 	// Comprobantes del trato (privados: nunca entran en la caché del detalle)
 	const proofs = useP2PAttachments({
@@ -368,6 +378,11 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 						)
 					)}
 
+					{/* Quién paga el fiat (solo registro): justo encima de «Aplicar», que espera a la elección */}
+					{payerRequired && (
+						<P2PPayerCard methods={payerMethods} value={payerChoice} onChange={setPayerChoice} />
+					)}
+
 				</ScrollView>
 
 				{/* Edit Offer Modal */}
@@ -393,6 +408,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 					loading={loading.apply}
 					flexible={isFlexible && rawP2p ? { offer: rawP2p, amount: applyAmount, setAmount: setApplyAmount, balance: Number(user?.balance ?? 0) } : null}
 					place={offerPlaceText(rawP2p ?? p2p)}
+					payerName={payerRequired ? payerDisplayName(payerChoice, payerMethods, t('p2p.payer.savedFallback')) : null}
 					theme={theme}
 					textStyles={textStyles}
 					containerStyles={containerStyles}
@@ -483,6 +499,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 					isPayer={isPayer}
 					isReceiver={isReceiver}
 					canApply={canApply}
+					applyBlocked={!payerReady}
 					canCancel={canCancel}
 					canMarkPaid={canMarkPaid}
 					canConfirmReceived={canConfirmReceived}

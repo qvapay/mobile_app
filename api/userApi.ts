@@ -32,7 +32,7 @@ export type UserBlockStatusPayload = { blocked: boolean, blocked_by: boolean }
 export type UserReportInput = { reported_user_uuid: string, reason: string, description?: string }
 
 /** Por qué el servidor retiene una verificación: bloqueo de compliance o tope de intentos. */
-export type KYCHoldReason = 'compliance' | 'limit'
+export type KYCHoldReason = 'compliance' | 'limit' | 'duplicate_document'
 
 /**
  * Estado de KYC del usuario (`GET /user/kyc?detail=1`, desenvuelto de `data.data`).

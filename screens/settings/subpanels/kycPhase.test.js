@@ -6,7 +6,7 @@
  * seguía viendo una lottie sin un solo botón que pulsar.
  * @jest-environment node
  */
-import { deriveKycView, phaseForRequestError } from './kycPhase'
+import { deriveKycView, isHeldPhase, phaseForRequestError } from './kycPhase'
 
 describe('deriveKycView — con el detalle del servidor', () => {
 
@@ -37,6 +37,22 @@ describe('deriveKycView — con el detalle del servidor', () => {
 	test('retenido sin hold_reason (backend anterior) sigue siendo revisión manual', () => {
 		expect(deriveKycView({ kyc: false, kyc_status: 'declined', on_hold: true, can_retry: false }).phase).toBe('manual_review')
 		expect(deriveKycView({ kyc: false, kyc_status: 'declined', on_hold: true, can_retry: false, hold_reason: 'compliance' }).phase).toBe('manual_review')
+	})
+
+	test('documento ya verificado en otra cuenta: su propia fase, nadie lo revisa', () => {
+		const view = deriveKycView({ kyc: false, on_hold: true, can_retry: false, hold_reason: 'duplicate_document' })
+		expect(view.phase).toBe('duplicate_document')
+		expect(view.retryable).toBe(false)
+		expect(isHeldPhase(view.phase)).toBe(true)
+	})
+
+	test('un hold_reason desconocido sigue siendo revisión manual (el servidor puede añadir motivos)', () => {
+		expect(deriveKycView({ kyc: false, on_hold: true, can_retry: false, hold_reason: 'something_new' }).phase).toBe('manual_review')
+	})
+
+	test('isHeldPhase: solo las retenidas', () => {
+		expect(['manual_review', 'limit', 'duplicate_document'].every(isHeldPhase)).toBe(true)
+		expect(['verified', 'review', 'idle', undefined, null].some(isHeldPhase)).toBe(false)
 	})
 
 	test('documentos enviados: en revisión de verdad', () => {

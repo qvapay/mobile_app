@@ -1328,3 +1328,53 @@ describe('cuenta de Cuba por un método de EE. UU.', () => {
 		expect(withdrawApi.withdraw.mock.calls[0][0].usPayment).toBeUndefined()
 	})
 })
+
+describe('la comisión se entiende antes de confirmar', () => {
+	// El caso de soporte del 11 dic 2026: DOGE cobra 5 % + $7 fijos
+	const DOGE = {
+		tick: 'DOGE',
+		name: 'Dogecoin',
+		coins_categories_id: 1,
+		network: 'DOGE',
+		price: '0.04687',
+		stable: false,
+		fee_out: '5',
+		fee_out_fixed: 7,
+		decimals: 2,
+		logo: 'doge',
+		working_data: JSON.stringify([{ name: 'Wallet', type: 'text' }]),
+	}
+	const texts = (node) => node.findAllByType(Text).map(n => [].concat(n.props.children).join(''))
+
+	beforeEach(() => { mockCoinCatalog = [CUP, DOGE, USDT] })
+
+	test('DOGE con 23,95: desglose, lo que llega en dólares y aviso con una moneda más barata', async () => {
+		const tree = await renderWithdraw()
+		await selectCoin(tree, DOGE)
+		await typeQUSD(tree, '23.95')
+
+		expect(amountCard(tree).props.receiveUsd).toBe(15.75)
+		expect(texts(tree.root.findByProps({ testID: 'withdraw-fee-breakdown' }))).toEqual(expect.arrayContaining(['$8.20 (5% + $7 fijo)', '$15.75']))
+		// USDT cobra 1 %: $0.24
+		expect(texts(tree.root.findByProps({ testID: 'withdraw-high-fee' })).join(' ')).toBe('La comisión de este retiro es de $8.20: el 34% de lo que retiras. Con Tether (TRC20) sería de $0.24.')
+		// No bloquea: solo faltan el destino y la dirección
+		await act(async () => { tree.root.findByType('WithdrawDestinationSelector').props.onSelect('personal') })
+		await fillField(tree, 'wallet', 'DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L')
+		expect(footerButton(tree).props.disabled).toBe(false)
+	})
+
+	test('con una comisión baja no hay aviso', async () => {
+		const tree = await renderWithdraw()
+		await selectCoin(tree, CUP)
+		await typeQUSD(tree, '100')
+		expect(tree.root.findAllByProps({ testID: 'withdraw-high-fee' })).toHaveLength(0)
+		expect(texts(tree.root.findByProps({ testID: 'withdraw-fee-breakdown' }))).toContain('$5.00 (5%)')
+	})
+
+	test('el paso del PIN repite qué se retira, cuánto cuesta y cuánto llega', async () => {
+		const tree = await renderWithdraw()
+		await goToPinStep(tree)
+		const summary = texts(tree.root.findByProps({ testID: 'withdraw-summary' }))
+		expect(summary).toEqual(expect.arrayContaining(['Retiras', '$100.00', 'Comisión', '$5.00 (5%)', 'Recibes', '$95.00', 'En la moneda', '190.00 BANK_CUP']))
+	})
+})

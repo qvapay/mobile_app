@@ -27,13 +27,15 @@ type P2PApplyModalProps = {
 	} | null
 	/** Lugar del efectivo («Playa, La Habana»): se dice en el momento de decidir. */
 	place?: string | null
+	/** Titular de la cuenta que paga, si se preguntó (p2pPayer.ts): se repite antes de aplicar. */
+	payerName?: string | null
 	theme: Theme
 	textStyles: TextStyles
 	containerStyles: ContainerStyles
 }
 
 // Confirmation modal before applying to an offer (prevents accidental taps).
-const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, place = null, theme, textStyles }: P2PApplyModalProps) => {
+const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, place = null, payerName = null, theme, textStyles }: P2PApplyModalProps) => {
 
 	const { t } = useTranslation()
 
@@ -43,7 +45,11 @@ const P2PApplyModal = ({ visible, onClose, onConfirm, loading, flexible = null, 
 	const question = flexible && bounds
 		? t('p2p.flexible.apply.body', { min: formatCents(bounds.minCents), max: formatCents(bounds.maxCents) })
 		: t('p2p.applyModal.body')
-	const body = place ? `${question} ${t('p2p.applyModal.cashPlace', { place })}` : question
+	const body = [
+		question,
+		place ? t('p2p.applyModal.cashPlace', { place }) : null,
+		payerName ? t('p2p.payer.summary', { name: payerName }) : null,
+	].filter(Boolean).join(' ')
 
 	return (
 		<QPDialog

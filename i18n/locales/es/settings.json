@@ -546,6 +546,12 @@
 			"title": "Agotaste los intentos de verificación",
 			"body": "Nadie está revisando tu caso todavía. Abre un caso en support.qvapay.com y te habilitamos un intento nuevo.",
 			"support": "Abrir un caso en soporte"
+		},
+		"duplicateDocument": {
+			"title": "Tu documento ya está verificado en otra cuenta",
+			"body": "En QvaPay cada persona tiene una sola cuenta personal, y tu documento ya se usó para verificar otra. Entra con esa cuenta: si olvidaste la contraseña, puedes recuperarla con el correo de esa cuenta. Si ya no tienes acceso a ella, abre un caso en soporte y te ayudamos.",
+			"recover": "Recuperar contraseña",
+			"support": "Abrir un caso en soporte"
 		}
 	},
 	"notifications": {

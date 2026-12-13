@@ -5,8 +5,17 @@
 		"sourceBalance": "Balance",
 		"sourceSats": "{{sats}} sats",
 		"lockedByInvoice": "Amount fixed by the invoice: {{sats}} sats",
-		"fee": "Fee: ${{fee}}",
-		"feeWithLogistics": "Fee: ${{fee}} (includes {{pct}}% logistics)",
+		"feeBreakdown": {
+			"label": "Fee",
+			"received": "You receive",
+			"percent": "{{pct}}%",
+			"percentFixed": "{{pct}}% + ${{fixed}} fixed",
+			"flat": "flat up to ${{threshold}}",
+			"fixedOnly": "fixed charge for this coin",
+			"logistics": "includes {{pct}}% logistics"
+		},
+		"highFee": "The fee for this withdrawal is ${{fee}}: {{pct}}% of what you withdraw.",
+		"highFeeSuggest": "With {{coin}} it would be ${{fee}}.",
 		"lightningInvoice": "Lightning invoice",
 		"lightningDescription": "“{{description}}”",
 		"lightningExpires": " · expires in {{minutes}} min",
@@ -40,13 +49,23 @@
 		"lnSelfPay": "That's a QvaPay Lightning Address. To send money to a QvaPay user use Transfer: it's free and instant.",
 		"transferInstead": "Transfer"
 	},
+	"confirm": {
+		"summary": {
+			"title": "Review your withdrawal",
+			"amount": "You withdraw",
+			"fee": "Fee",
+			"received": "You receive",
+			"inCoin": "In the coin"
+		}
+	},
 	"amountCard": {
 		"withdraw": "Withdraw",
 		"balance": "Balance",
 		"receive": "Receive",
 		"coinPlaceholder": "Coin",
 		"fromBalance": "From your balance",
-		"max": "MAX"
+		"max": "MAX",
+		"receiveUsd": "≈ ${{usd}}"
 	},
 	"satsCard": {
 		"title": "Redeem satoshis",

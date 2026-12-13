@@ -1,7 +1,7 @@
 import { apiClient } from './client'
 import i18n from '../i18n'
 import type { ApiClientError, ApiFailure, ApiResult, ApiSuccess } from '../types/api'
-import type { P2PAttachment, P2PAttachmentList, P2PIndexEnvelope, P2PFeatured, P2PMarketAverages, P2POffer, P2POfferKind, P2POfferPause, P2PPromoBid, P2PPromoOfferType, P2PPromoPayload, P2PPromoSlot, P2PPromoted, P2PRatingTag } from '../types/domain'
+import type { P2PAttachment, P2PAttachmentList, P2PIndexEnvelope, P2PFeatured, P2PMarketAverages, P2POffer, P2PPayerPayload, P2POfferKind, P2POfferPause, P2PPromoBid, P2PPromoOfferType, P2PPromoPayload, P2PPromoSlot, P2PPromoted, P2PRatingTag } from '../types/domain'
 
 /** Filtros de `GET /p2p/index`. */
 export type P2PIndexFilters = {
@@ -52,6 +52,8 @@ export type P2PCreateInput = {
 	amount: string | number
 	receive: string | number
 	idempotency_key?: string
+	/** Quién paga el fiat (cuenta de Cuba que publica una compra con un método de EE. UU.; ver p2pPayer.ts). */
+	payer?: P2PPayerPayload
 } & Record<string, unknown>
 
 /** Respuesta `201` de tomar una parte de una oferta por rango. */
@@ -625,15 +627,23 @@ export const p2pApi = {
 	 * later action goes against it. One live order per offer and user:
 	 * 409 `ORDER_ALREADY_ACTIVE` (codes travel in `details.code`).
 	 *
+	 * `payer` (cuenta de Cuba que toma una venta con un método de EE. UU.) dice desde qué cuenta
+	 * paga: solo se registra, el servidor nunca rechaza por él (ver p2pPayer.ts).
+	 *
 	 * @param {string} p2p_uuid - The P2P offer UUID
 	 * @param {number} [amount] - Part to take (range offers only, up to 2 decimals)
+	 * @param {Object} [payer] - Who pays the fiat (`{ source: 'saved' | 'typed', … }`)
 	 * @returns {Promise<Object>} `{ success, data?, error?, details?, status? }`
 	 */
-	apply: async (p2p_uuid: string, amount?: number): Promise<ApiResult<P2PApplyFlexibleResult>> => {
+	apply: async (p2p_uuid: string, amount?: number | null, payer?: P2PPayerPayload | null): Promise<ApiResult<P2PApplyFlexibleResult>> => {
 		try {
-			// Una fixed se aplica sin body, como siempre
-			const response = amount != null
-				? await apiClient.post(`/p2p/${p2p_uuid}/apply`, { amount })
+			const body = {
+				...(amount != null ? { amount } : {}),
+				...(payer ? { payer } : {}),
+			}
+			// Sin nada que mandar se aplica sin body, como siempre
+			const response = Object.keys(body).length
+				? await apiClient.post(`/p2p/${p2p_uuid}/apply`, body)
 				: await apiClient.post(`/p2p/${p2p_uuid}/apply`)
 			return { success: true, data: response.data, status: response.status }
 		} catch (err) { return failure(err) }

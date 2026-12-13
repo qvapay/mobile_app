@@ -1,4 +1,4 @@
-QvaPay 4.2.2 (pruebas internas):
+QvaPay 4.2.4 (pruebas internas):
 • Wallet: conéctate a dApps con WalletConnect. Escanea su QR desde la wallet o la pestaña Apps.
 • Pestaña Apps: catálogo de dApps que se abren dentro de QvaPay, con la wallet ya detectada.
 • Firma de mensajes, permisos (Permit, Permit2) y transacciones en Ethereum, BNB Chain, Polygon y Base, con aviso de qué token, a quién y cuánto.

@@ -120,3 +120,17 @@ describe('P2PPausedNotice', () => {
 		expect(renderNotice({ hasLiveOrders: true })).toContain('Las órdenes en curso siguen normalmente')
 	})
 })
+
+describe('«Aplicar» y la cuenta que paga', () => {
+	const apply = (tree) => tree.root.findAll(n => n.props.testID === 'p2p-apply' && n.type === 'QPButton')[0]
+
+	test('se apaga mientras falta decir desde qué cuenta se paga', () => {
+		const tree = renderBar({ isOwner: false, canCancel: false, canApply: true, applyBlocked: true })
+		expect(apply(tree).props.disabled).toBe(true)
+	})
+
+	test('sin la pregunta, como siempre', () => {
+		const tree = renderBar({ isOwner: false, canCancel: false, canApply: true })
+		expect(apply(tree).props.disabled).toBe(false)
+	})
+})

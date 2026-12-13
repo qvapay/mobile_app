@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, Text, StyleSheet, Linking, AppState, Pressable } from 'react-native'
 import { Trans, useTranslation } from 'react-i18next'
+import { useNavigation } from '@react-navigation/native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
@@ -20,7 +21,7 @@ import { userApi } from '../../../api/userApi'
 import useKycVerification from '../../../hooks/useKycVerification'
 
 // Derivación de la fase (pura, testeada aparte)
-import { deriveKycView, phaseForRequestError } from './kycPhase'
+import { deriveKycView, isHeldPhase, phaseForRequestError } from './kycPhase'
 
 // Nudge del Home: recordar si el caso está retenido
 import { markKycOnHold } from '../../../hooks/useKycPrompt'
@@ -30,6 +31,13 @@ import LottieView from 'lottie-react-native'
 
 // Auth
 import { useAuth } from '../../../auth/AuthContext'
+
+// Wallet (decide la raíz sin sesión al salir a recuperar la contraseña)
+import { useWallet } from '../../../wallet/WalletContext'
+
+// Navegación
+import { ROUTES } from '../../../routes'
+import { resolveRootRoute } from '../../../hooks/rootRoute'
 
 // Notifications
 import { toast } from 'sonner-native'
@@ -69,6 +77,9 @@ const SESSION_STATUS_KEYS: Record<string, string> = {
  * - `review`        — documentos en manos del proveedor: sin CTA, polling cada 12s.
  * - `manual_review` — retenido por el equipo (compliance o demasiados intentos):
  *                     sin CTA, mailto a soporte, y polling por si aprueban a mano.
+ * - `limit`         — intentos agotados: botón a soporte.
+ * - `duplicate_document` — su documento ya verifica otra cuenta: recuperar la contraseña
+ *                     de esa (cierra esta sesión) o abrir un caso en soporte.
  * - `idle`          — beneficios + CTA que lanza el flujo NATIVO de verificación
  *                     (useKycVerification) sin salir de la app. Tras un rechazo
  *                     ordinario se ofrece reintentar: el backend lo permite.
@@ -90,7 +101,9 @@ const KYC = () => {
 	const containerStyles = createContainerStyles(theme)
 
 	// Auth
-	const { user, updateUser } = useAuth()
+	const { user, updateUser, logout } = useAuth()
+	const { hasWallet } = useWallet()
+	const navigation = useNavigation()
 
 	// Flujo de verificación nativo
 	const { launchKyc, launching } = useKycVerification()
@@ -104,6 +117,8 @@ const KYC = () => {
 	// Último valor escrito del flag de retén: el polling corre cada 12s y no tiene
 	// sentido reescribir AsyncStorage con lo mismo una y otra vez
 	const onHoldRef = useRef<boolean | null>(null)
+	// Cerrando sesión para recuperar la contraseña de la otra cuenta
+	const [signingOut, setSigningOut] = useState(false)
 
 	const syncOnHold = useCallback((onHold: boolean) => {
 		if (onHoldRef.current === onHold) return
@@ -136,7 +151,7 @@ const KYC = () => {
 
 		// El banner del Home no debe nagear a quien está retenido, pero sí a quien
 		// puede reintentar tras un rechazo ordinario.
-		syncOnHold(next.phase === 'manual_review' || next.phase === 'limit')
+		syncOnHold(isHeldPhase(next.phase))
 	}, [user?.kyc, updateUser, syncOnHold])
 
 	// Estado inicial
@@ -154,8 +169,9 @@ const KYC = () => {
 
 	// Polling mientras se espera a alguien: al proveedor o al equipo
 	useEffect(() => {
-		// (también con los intentos agotados: soporte habilita uno nuevo y la pantalla se entera sola)
-		if (view?.phase !== 'review' && view?.phase !== 'manual_review' && view?.phase !== 'limit') return
+		// (también con los intentos agotados o el documento repetido: soporte habilita un intento
+		// nuevo o levanta la restricción, y la pantalla se entera sola)
+		if (view?.phase !== 'review' && !isHeldPhase(view?.phase)) return
 		const poll = setInterval(checkStatus, WAITING_POLL_MS)
 		return () => clearInterval(poll)
 	}, [view?.phase, checkStatus])
@@ -196,7 +212,7 @@ const KYC = () => {
 
 			const phase = phaseForRequestError(resp.status, resp.reason)
 
-			if (phase === 'manual_review' || phase === 'limit') {
+			if (phase && isHeldPhase(phase)) {
 				setView(prev => ({ phase, retryable: false, sessionStatus: prev?.sessionStatus ?? null }))
 				syncOnHold(true)
 				return
@@ -222,6 +238,25 @@ const KYC = () => {
 			toast.error(t('settings.kyc.toasts.errorTitle'), { description: resp.message || t('settings.kyc.toasts.genericError') })
 		}
 	}, [launchKyc, checkStatus, openedSession, syncOnHold, t])
+
+	// La contraseña que hay que recuperar es la de la OTRA cuenta, así que primero se cierra
+	// esta sesión. El reset es en el navegador RAÍZ y con la raíz sin sesión ya debajo: así la
+	// reconciliación de useAppNavigation la da por buena (gane quien gane la carrera) y no
+	// tira Recuperar contraseña al resetear a Welcome
+	const recoverOtherAccount = async () => {
+		if (signingOut) return
+		setSigningOut(true)
+		const result = await logout()
+		if (!result.success) {
+			setSigningOut(false)
+			toast.error(t('settings.kyc.toasts.errorTitle'), { description: t('settings.menu.logout.failed') })
+			return
+		}
+		let root = navigation
+		while (root.getParent()) root = root.getParent()
+		const target = resolveRootRoute({ firstTime: false, isAuthenticated: false, hasWallet })
+		root.reset({ index: 1, routes: [{ name: target }, { name: ROUTES.RECOVER_PASSWORD_SCREEN, params: { email: '' } }] } as unknown as Parameters<typeof root.reset>[0])
+	}
 
 	if (!view) return <QPLoader />
 
@@ -279,6 +314,33 @@ const KYC = () => {
 						</Text>
 					</QPResultHero>
 					{sessionLabel}
+				</View>
+			</View>
+		)
+	}
+
+	// Documento ya verificado en otra cuenta — el proveedor aprobó, pero QvaPay retiene
+	// (una persona, una cuenta personal). Nadie lo revisa: la salida es entrar con esa
+	// cuenta. Nunca se dice cuál es: cualquiera con el carné de otra persona lo vería
+	if (view.phase === 'duplicate_document') {
+		return (
+			<View style={[containerStyles.subContainer, { justifyContent: 'space-between' }]}>
+				<View style={styles.center}>
+					<QPResultHero icon="id-card" tone="warning" title={t('settings.kyc.duplicateDocument.title')} body={t('settings.kyc.duplicateDocument.body')} />
+				</View>
+				<View style={containerStyles.bottomButtonContainer}>
+					<QPButton
+						title={t('settings.kyc.duplicateDocument.recover')}
+						onPress={recoverOtherAccount}
+						loading={signingOut}
+						disabled={signingOut}
+					/>
+					<QPButton
+						title={t('settings.kyc.duplicateDocument.support')}
+						variant="secondary"
+						onPress={() => Linking.openURL(SUPPORT_URL)}
+						disabled={signingOut}
+					/>
 				</View>
 			</View>
 		)
