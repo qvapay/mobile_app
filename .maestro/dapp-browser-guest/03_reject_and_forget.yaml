@@ -1,0 +1,37 @@
+# La conexión dura lo que la página: al cerrar el navegador se olvida y la dApp vuelve a
+# pedir conectar. Rechazar deja la dApp sin conectar. Tampoco sale en Conexiones
+appId: com.qvapay
+---
+- tapOn:
+    id: "dapp-browser-close"
+- extendedWaitUntil:
+    visible:
+      id: "guest-apps"
+    timeout: 10000
+# No es una sesión de WalletConnect: la tarjeta de conexiones no aparece
+- assertNotVisible:
+    id: "guest-apps-connected"
+- tapOn:
+    id: "apps-item-uniswap"
+- extendedWaitUntil:
+    visible:
+      id: "dapp-browser-host"
+      text: "app.uniswap.org"
+    timeout: 30000
+- runFlow: subflows/uniswap_pick_qvapay.yaml
+- tapOn:
+    id: "wc-reject"
+- extendedWaitUntil:
+    visible:
+      id: "dapp-browser"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Max"
+- takeScreenshot: dbg_03_rejected
+- tapOn:
+    id: "dapp-browser-close"
+- extendedWaitUntil:
+    visible:
+      id: "guest-apps"
+    timeout: 10000

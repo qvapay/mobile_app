@@ -12,11 +12,11 @@ appId: com.qvapay
     retryTapIfNoChange: true
 - extendedWaitUntil:
     notVisible:
-      id: "wallet-only-signin"
+      id: "wallet-only-scan"
     timeout: 5000
 - takeScreenshot: 03_receive
 - runFlow: subflows/header_back.yaml
 - extendedWaitUntil:
     visible:
-      id: "wallet-only-signin"
+      id: "wallet-only-scan"
     timeout: 5000

@@ -1,0 +1,51 @@
+# La dApp pide una transacción: approve ilimitado de USDT. La wallet lee la llamada (qué
+# token, a quién, «Unlimited», aviso rojo) y la prepara con SU nonce y comisión. La wallet
+# de prueba no tiene BNB: se dice que falta saldo y no hay nada que firmar. Se rechaza
+appId: com.qvapay
+env:
+  DAPP: "http://127.0.0.1:8765"
+---
+- runScript:
+    file: ../walletconnect/scripts/request.js
+    env:
+      DAPP: ${DAPP}
+      KIND: "tx"
+- extendedWaitUntil:
+    visible:
+      id: "wc-tx"
+    timeout: 30000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- assertVisible:
+    id: "wc-tx-note-unlimited"
+- scrollUntilVisible:
+    element:
+      id: "wc-tx-amount"
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: "wc-tx-amount"
+    text: "Unlimited"
+- takeScreenshot: wcg_04_tx_summary
+- scrollUntilVisible:
+    element:
+      id: "wc-tx-failed-funds"
+    direction: DOWN
+    timeout: 45000
+- assertNotVisible:
+    id: "wc-sign"
+- takeScreenshot: wcg_04_tx_no_funds
+- tapOn:
+    id: "wc-reject"
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: ../walletconnect/scripts/check_request_rejected.js
+    env:
+      CODE: "4001"
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-prompt"
+    timeout: 10000

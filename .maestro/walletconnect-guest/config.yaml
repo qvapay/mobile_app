@@ -1,0 +1,16 @@
+# Maestro: WalletConnect con una wallet DESECHABLE («abandon … about»), contra el relé real.
+# Aquí sí se FIRMA y se BORRA: el primer flujo arranca en limpio (borra datos y Keychain).
+# NUNCA en un teléfono con una wallet de verdad: para ese está .maestro/walletconnect.
+# Correr: node scripts/wc-test-dapp.mjs  +  maestro --device <emulador> test .maestro/walletconnect-guest
+# Los flujos van en orden y comparten la sesión que abre el primero (la dApp de prueba
+# la conserva entre flujos).
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_sign_message
+    - 02_cold_start_request
+    - 03_permit
+    - 04_transaction
+    - 05_delete_wallet_disconnects

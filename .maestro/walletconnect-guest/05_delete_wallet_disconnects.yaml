@@ -1,0 +1,33 @@
+# Eliminar la wallet cierra sus conexiones: la dApp recibe el cierre de sesión
+appId: com.qvapay
+env:
+  PIN: "1234"
+  DAPP: "http://127.0.0.1:8765"
+---
+- runFlow: ../wallet-guest/subflows/open_wallet_delete_gate.yaml
+- tapOn:
+    id: "wallet-auth-pin-0"
+- runFlow: ../wallet-guest/subflows/type_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-delete-ack"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-delete-ack"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-delete-confirm"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only-create"
+    timeout: 30000
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "deleted"

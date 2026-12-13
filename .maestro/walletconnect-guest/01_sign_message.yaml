@@ -1,0 +1,48 @@
+# Wallet desechable importada en limpio → conectar → la dApp pide firmar → se firma con el
+# PIN de la wallet → la dApp recupera de la firma la dirección de «abandon … about»
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+  DAPP: "http://127.0.0.1:8765"
+---
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+- runFlow: ../walletconnect/subflows/open_link.yaml
+- tapOn:
+    id: "wc-approve"
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "approved"
+- runScript: ../walletconnect/scripts/check_approved.js
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-prompt"
+    timeout: 10000
+- runScript:
+    file: ../walletconnect/scripts/request.js
+    env:
+      DAPP: ${DAPP}
+- extendedWaitUntil:
+    visible:
+      id: "wc-sign-message"
+    timeout: 30000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- tapOn:
+    id: "wc-sign"
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: ../walletconnect/scripts/check_signed.js
+    env:
+      EXPECTED: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-prompt"
+    timeout: 10000
+- takeScreenshot: wcg_01_after_sign
