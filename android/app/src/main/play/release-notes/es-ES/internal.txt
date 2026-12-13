@@ -1,7 +1,6 @@
-Novedades de QvaPay 4.2.1:
-• Compra sin cuenta: recargas y eSIM en cripto, y sigue tu pedido con un código. En Android, también gift cards.
-• eSIM para viajar, también con saldo.
-• Los botones que mueven dinero se mantienen pulsados hasta llenarse: adiós a los envíos por un toque.
-• P2P en efectivo: cada oferta dice su provincia y municipio, y al crear la tuya los eliges.
-• Repite una transferencia desde su detalle.
-• Si la red se corta al enviar, la app reintenta sola sin enviar dos veces.
+QvaPay 4.2.2 (pruebas internas):
+• Wallet: conéctate a dApps con WalletConnect. Escanea su QR desde la wallet o la pestaña Apps.
+• Pestaña Apps: catálogo de dApps que se abren dentro de QvaPay, con la wallet ya detectada.
+• Firma de mensajes, permisos (Permit, Permit2) y transacciones en Ethereum, BNB Chain, Polygon y Base, con aviso de qué token, a quién y cuánto.
+• Ajustes → Wallet → Conexiones: ver y cerrar sesiones.
+Solo redes EVM por ahora. Probar con importes mínimos.
