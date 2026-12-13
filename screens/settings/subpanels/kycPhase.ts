@@ -8,9 +8,12 @@ import type { KYCStatusPayload } from '../../../api/userApi'
  * - `manual_review` — el equipo retiene el caso (compliance): solo esperar.
  * - `limit`         — agotó los intentos: no lo revisa nadie hasta que abra un caso en
  *                     soporte, así que la pantalla se lo dice y le da el botón.
+ * - `duplicate_document` — el proveedor aprobó, pero su documento ya verifica OTRA cuenta
+ *                     abierta (restricción @documento de qpweb). Nadie lo revisa: la salida
+ *                     es entrar con esa cuenta o abrir un caso en soporte.
  * - `idle`          — puede abrir o continuar una sesión: la pantalla ofrece el botón.
  */
-export type KycPhase = 'verified' | 'review' | 'manual_review' | 'limit' | 'idle'
+export type KycPhase = 'verified' | 'review' | 'manual_review' | 'limit' | 'duplicate_document' | 'idle'
 
 /** Lo que la pantalla necesita saber para pintarse. */
 export type KycView = {
@@ -20,6 +23,10 @@ export type KycView = {
 	/** Estado en el proveedor, para la etiqueta secundaria de las pantallas de espera. */
 	sessionStatus: string | null
 }
+
+/** Fases en las que el caso está retenido: sin botón de verificar y sin banner en el Home. */
+export const isHeldPhase = (phase: KycPhase | undefined | null): boolean =>
+	phase === 'manual_review' || phase === 'limit' || phase === 'duplicate_document'
 
 /**
  * Traduce la respuesta de `GET /user/kyc?detail=1` a la fase de la pantalla.
@@ -42,7 +49,12 @@ export const deriveKycView = (data: KYCStatusPayload | undefined | null): KycVie
 
 	// Camino nuevo: el servidor ya resolvió si hay algo que el usuario pueda hacer.
 	if (typeof data?.on_hold === 'boolean' || typeof data?.can_retry === 'boolean') {
-		if (data.on_hold) return { phase: data.hold_reason === 'limit' ? 'limit' : 'manual_review', retryable: false, sessionStatus }
+		if (data.on_hold) {
+			if (data.hold_reason === 'limit') return { phase: 'limit', retryable: false, sessionStatus }
+			if (data.hold_reason === 'duplicate_document') return { phase: 'duplicate_document', retryable: false, sessionStatus }
+			// `compliance`, ninguno (backend anterior) o uno que aún no conocemos
+			return { phase: 'manual_review', retryable: false, sessionStatus }
+		}
 		if (data.can_retry === false) return { phase: 'review', retryable: false, sessionStatus }
 		return { phase: 'idle', retryable, sessionStatus }
 	}
