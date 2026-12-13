@@ -47,7 +47,8 @@ import WithdrawInvoiceField from './WithdrawInvoiceField'
 import { US_RAIL_QUERY, useUsRailQuery } from './withdrawQueries'
 import { buildUsRailPayload, emptyUsRailValue, invoiceRequiredFor, isUsRailComplete, missingFromError, usRailApplies } from './usRail'
 import type { InvoiceFile, UsRailValue } from './usRail'
-import { keyFromFieldName } from './withdrawFees'
+import { feeBreakdownText, keyFromFieldName } from './withdrawFees'
+import WithdrawSummaryCard from './WithdrawSummaryCard'
 
 // Ficha CIP completa antes de retirar (403 CIP_REQUIRED)
 import useCipGate from '../../hooks/useCipGate'
@@ -59,6 +60,7 @@ import { ROUTES } from '../../routes'
 // Types
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '../../types/navigation'
+import type { Coin } from '../../types/domain'
 
 // Quick coin pills for withdraw
 const DEFAULT_WITHDRAW_COINS = [
@@ -70,6 +72,9 @@ const DEFAULT_WITHDRAW_COINS = [
 const RECENT_WITHDRAW_KEY = 'qp_recent_withdraw_coins'
 
 const PERCENT_CHIPS = [25, 50, 100] as const
+
+/** Nombre de la moneda con su red («Tether (TRC20)»), para sugerirla sin ambigüedad. */
+const coinLabel = (coin: Coin): string => (coin.network && !coin.name.includes(coin.network) ? `${coin.name} (${coin.network})` : coin.name)
 
 type WithdrawProps = NativeStackScreenProps<RootStackParamList, 'Withdraw'>
 
@@ -132,7 +137,7 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 		amountQUSD, amountCoin, handleChangeQUSD, handleChangeAmountCoin, balance, amountLocked, amountLimit,
 		source, setSource, amountSats, setAmountSats, sourceSats, availableSats, canRedeemSats, isBTCLN, lnInfo, lnError,
 		isCrypto, destination, setDestination,
-		workingFields, workingForm, setWorkingForm, selectFeePct, previewFee,
+		workingFields, workingForm, setWorkingForm, previewFee, baseFeeParts, highFee, cheaperCoin,
 		cashMode, cashZone, provinceKey, municipalityKey, feeBreakdown, receiveUsd, belowZoneMin, cashZonesStatus, retryCashZones,
 		savedForCoin, applySavedMethod,
 		isFormValid, resetAmounts,
@@ -154,6 +159,9 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 		setUsRailHighlight([])
 		setInvoice(null)
 	}
+	// La comisión solo se enseña cuando ya es la definitiva: con la tarifa de zonas a medias el servidor cobraría otra
+	const feeQuoted = cashZonesStatus === 'off' || cashZonesStatus === 'ready'
+
 	const usRailOn = !sourceSats && usRailApplies(usRailReq, coinTick)
 	const usRailForm = usRailValue ?? emptyUsRailValue((usRailReq?.declarations || []).map(d => d.key))
 	const invoiceRequired = !sourceSats && invoiceRequiredFor({ tick: coinTick, amount: amountQUSD, usRailOn, payee: usRailForm.payee })
@@ -303,6 +311,7 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 							onChangeQUSD={handleChangeQUSD}
 							onChangeAmountCoin={handleChangeAmountCoin}
 							selectedCoin={selectedCoin}
+							receiveUsd={receiveUsd}
 							balance={balance}
 							currency={currency}
 							onOpenCoinPicker={() => setShowCoinPicker(true)}
@@ -322,13 +331,12 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 						</Text>
 					)}
 
-					{/* Desglose del fee — misma cifra que cobrará el servidor (sin la tarifa de zonas aún, ninguna) */}
-					{!sourceSats && previewFee > 0 && !cashZone && (cashZonesStatus === 'off' || cashZonesStatus === 'ready') && (
-						<Text style={[textStyles.caption, styles.hint, { color: theme.colors.tertiaryText }]}>
-							{selectFeePct > 0
-								? t('withdraw.index.feeWithLogistics', { fee: previewFee.toFixed(2), pct: selectFeePct })
-								: t('withdraw.index.fee', { fee: previewFee.toFixed(2) })}
-						</Text>
+					{/* Comisión desglosada y lo que llega — misma cifra que cobrará el servidor (sin la tarifa de zonas aún, ninguna) */}
+					{!sourceSats && previewFee > 0 && !cashZone && feeQuoted && (
+						<QPCard style={[styles.cashCard, { paddingVertical: theme.spacing.xs }]} testID="withdraw-fee-breakdown">
+							<QPKeyValueRow label={t('withdraw.index.feeBreakdown.label')} value={feeBreakdownText(t, previewFee, baseFeeParts)} numeric />
+							<QPKeyValueRow label={t('withdraw.index.feeBreakdown.received')} value={`$${Math.max(0, receiveUsd).toFixed(2)}`} strongLabel numeric last />
+						</QPCard>
 					)}
 
 					{/* Destino de fondos (solo crypto): wallet propia o terceros (bloqueado) */}
@@ -452,9 +460,32 @@ const Withdraw = ({ navigation, route }: WithdrawProps) => {
 						</View>
 					)}
 
+					{/* Comisión del 20 % o más: se avisa antes de continuar (no bloquea) y se nombra una moneda más barata si la hay */}
+					{!showPinStep && highFee && feeQuoted && (
+						<QPNotice tone="warning" size="sm" testID="withdraw-high-fee" style={styles.cashCard}>
+							{/* Un solo string: QPNotice solo envuelve en <Text> un hijo de texto */}
+							{[
+								t('withdraw.index.highFee', { fee: previewFee.toFixed(2), pct: Math.round((previewFee / Number(amountQUSD)) * 100) }),
+								cheaperCoin ? t('withdraw.index.highFeeSuggest', { coin: coinLabel(cheaperCoin.coin), fee: cheaperCoin.fee.toFixed(2) }) : '',
+							].filter(Boolean).join(' ')}
+						</QPNotice>
+					)}
+
 					{/* PIN/OTP Step — mismo card de confirmación que SendConfirm */}
 					{showPinStep && (
 						<View style={{ marginTop: theme.spacing.mdl }}>
+							{/* Lo último antes de mandar el dinero: qué sale, cuánto cuesta y cuánto llega */}
+							{!sourceSats && selectedCoin && (
+								<WithdrawSummaryCard
+									amount={Number(amountQUSD) || 0}
+									fee={previewFee}
+									parts={baseFeeParts}
+									receiveUsd={receiveUsd}
+									amountCoin={amountCoin}
+									coin={selectedCoin}
+									style={{ marginBottom: theme.spacing.smd }}
+								/>
+							)}
 							<PinConfirmStep
 								pin={pin}
 								onChangePin={setPin}

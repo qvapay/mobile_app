@@ -13,5 +13,5 @@ export type WithdrawDestination = 'personal' | 'third_party'
 
 export const CRYPTO_CATEGORY_ID = 1
 
-export const isCryptoCoin = (coin: Coin | null | undefined): boolean =>
+export const isCryptoCoin = (coin: Pick<Coin, 'coins_categories_id' | 'network'> | null | undefined): boolean =>
 	Number(coin?.coins_categories_id) === CRYPTO_CATEGORY_ID || !!coin?.network

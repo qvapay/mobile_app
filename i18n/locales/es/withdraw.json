@@ -5,8 +5,17 @@
 		"sourceBalance": "Saldo",
 		"sourceSats": "{{sats}} sats",
 		"lockedByInvoice": "Monto fijado por la factura: {{sats}} sats",
-		"fee": "Comisión: ${{fee}}",
-		"feeWithLogistics": "Comisión: ${{fee}} (incluye {{pct}}% de logística)",
+		"feeBreakdown": {
+			"label": "Comisión",
+			"received": "Recibes",
+			"percent": "{{pct}}%",
+			"percentFixed": "{{pct}}% + ${{fixed}} fijo",
+			"flat": "fija hasta ${{threshold}}",
+			"fixedOnly": "cargo fijo de esta moneda",
+			"logistics": "incluye {{pct}}% de logística"
+		},
+		"highFee": "La comisión de este retiro es de ${{fee}}: el {{pct}}% de lo que retiras.",
+		"highFeeSuggest": "Con {{coin}} sería de ${{fee}}.",
 		"lightningInvoice": "Factura Lightning",
 		"lightningDescription": "“{{description}}”",
 		"lightningExpires": " · expira en {{minutes}} min",
@@ -40,13 +49,23 @@
 		"lnSelfPay": "Esa es una Lightning Address de QvaPay. Para enviarle dinero a un usuario de QvaPay usa Transferir: es gratis e instantáneo.",
 		"transferInstead": "Transferir"
 	},
+	"confirm": {
+		"summary": {
+			"title": "Revisa tu retiro",
+			"amount": "Retiras",
+			"fee": "Comisión",
+			"received": "Recibes",
+			"inCoin": "En la moneda"
+		}
+	},
 	"amountCard": {
 		"withdraw": "Extraer",
 		"balance": "Balance",
 		"receive": "Recibir",
 		"coinPlaceholder": "Moneda",
 		"fromBalance": "De tu saldo",
-		"max": "MÁX"
+		"max": "MÁX",
+		"receiveUsd": "≈ ${{usd}}"
 	},
 	"satsCard": {
 		"title": "Redimir satoshis",

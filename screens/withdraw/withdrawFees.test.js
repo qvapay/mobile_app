@@ -5,7 +5,7 @@
  * and `type: select` options can add a `fee_pct` surcharge on the gross.
  * @jest-environment node
  */
-import { amountLimitIssue, calculateFee, grossFromNet, getSelectFeePct, isAllowedFieldValue, parseFeeOutFixed, keyFromFieldName, satsRedeemable } from './withdrawFees'
+import { HIGH_FEE_RATIO, amountLimitIssue, calculateFee, cheaperCryptoCoin, feeBreakdownText, feeParts, grossFromNet, isHighFee, getSelectFeePct, isAllowedFieldValue, parseFeeOutFixed, keyFromFieldName, satsRedeemable } from './withdrawFees'
 
 // 5% + threshold config: at/below $50 a flat $2, strictly above it 5%
 const THRESHOLD_COIN = { fee_out: '5', fee_out_gold: '2', fee_out_fixed: ['50', '2'] }
@@ -203,5 +203,118 @@ describe('satsRedeemable', () => {
 		expect(satsRedeemable(1000, BTCLN, 100)).toBe(false) // $0.60 < min_out $1
 		expect(satsRedeemable(5000, { price: '60000' }, 100)).toBe(true) // sin min_out = 0
 		expect(satsRedeemable(NaN, BTCLN, 100)).toBe(false)
+	})
+})
+
+describe('feeParts', () => {
+	// El caso de soporte del 11 dic 2026: DOGE cobra 5 % + $7 fijos
+	const DOGE = { tick: 'DOGE', coins_categories_id: 1, network: 'DOGE', fee_out: '5', fee_out_gold: '2', fee_out_fixed: 7 }
+	const i18n = require('../../i18n').default
+	const t = (key, params) => i18n.t(key, params)
+
+	test('solo porcentaje', () => {
+		expect(feeParts(24, PCT_COIN)).toEqual({ pct: 5, pctUsd: 1.2, fixedUsd: 0, threshold: null, selectPct: 0, selectUsd: 0, total: 1.2 })
+		expect(feeBreakdownText(t, 1.2, feeParts(24, PCT_COIN))).toBe('$1.20 (5%)')
+	})
+
+	test('porcentaje + fijo', () => {
+		const parts = feeParts(23.95, DOGE)
+		expect(parts.pct).toBe(5)
+		expect(parts.fixedUsd).toBe(7)
+		expect(parts.total).toBe(8.2)
+		expect(feeBreakdownText(t, parts.total, parts)).toBe('$8.20 (5% + $7 fijo)')
+	})
+
+	test('umbral: en el umbral o por debajo, solo la tarifa fija', () => {
+		const parts = feeParts(50, THRESHOLD_COIN)
+		expect(parts).toMatchObject({ pct: 0, pctUsd: 0, fixedUsd: 2, threshold: 50, total: 2 })
+		expect(feeBreakdownText(t, parts.total, parts)).toBe('$2.00 (fija hasta $50)')
+	})
+
+	test('umbral: por encima, solo el porcentaje', () => {
+		const parts = feeParts(50.01, THRESHOLD_COIN)
+		expect(parts).toMatchObject({ pct: 5, fixedUsd: 0, threshold: null })
+		expect(feeBreakdownText(t, parts.total, parts)).toBe('$2.50 (5%)')
+	})
+
+	test('GOLD usa fee_out_gold', () => {
+		const parts = feeParts(100, SCALAR_COIN, { isGold: true })
+		expect(parts.pct).toBe(2)
+		expect(feeBreakdownText(t, parts.total, parts)).toBe('$3.00 (2% + $1 fijo)')
+	})
+
+	test('la logística va aparte y se añade al texto', () => {
+		const parts = feeParts(100, PCT_COIN, { selectFeePct: 7.5 })
+		expect(parts).toMatchObject({ selectPct: 7.5, selectUsd: 7.5, total: 12.5 })
+		expect(feeBreakdownText(t, parts.total, parts)).toBe('$12.50 (5% · incluye 7.5% de logística)')
+	})
+
+	test('solo cargo fijo, sin comisión y sin desglose', () => {
+		expect(feeBreakdownText(t, 2, feeParts(10, { fee_out: '0', fee_out_fixed: 2 }))).toBe('$2.00 (cargo fijo de esta moneda)')
+		expect(feeBreakdownText(t, 0, feeParts(10, { fee_out: '0', fee_out_fixed: null }))).toBe('$0.00')
+		expect(feeBreakdownText(t, 3.5, null)).toBe('$3.50')
+		expect(feeParts(0, PCT_COIN).total).toBe(0)
+		expect(feeParts(10, null).total).toBe(0)
+	})
+
+	test('el total coincide SIEMPRE con calculateFee (lo que cobra el servidor)', () => {
+		const coins = [PCT_COIN, SCALAR_COIN, THRESHOLD_COIN, DOGE, { fee_out: '1.5', fee_out_gold: '0.75', fee_out_fixed: '[100, 1]' }, { fee_out: '3.3', fee_out_fixed: 0.35 }]
+		const amounts = [0.01, 1, 7.77, 19.99, 23.95, 49.99, 50, 50.01, 99.999, 100, 100.01, 333.33, 1234.56]
+		for (const coin of coins) {
+			for (const amount of amounts) {
+				for (const isGold of [false, true]) {
+					for (const selectFeePct of [0, 5, 7.5]) {
+						const opts = { isGold, selectFeePct }
+						expect(feeParts(amount, coin, opts).total).toBe(calculateFee(amount, coin, opts))
+					}
+				}
+			}
+		}
+	})
+})
+
+describe('aviso de comisión alta y moneda sugerida', () => {
+	const DOGE = { tick: 'DOGE', coins_categories_id: 1, network: 'DOGE', fee_out: '5', fee_out_fixed: 7 }
+	const USDT = { tick: 'USDT', coins_categories_id: 1, network: 'TRC20', fee_out: '0', fee_out_fixed: 1 }
+	const LTC = { tick: 'LTC', coins_categories_id: 1, network: 'LTC', fee_out: '10', fee_out_fixed: null }
+	const BANK = { tick: 'BANK_CUP', fee_out: '0', fee_out_fixed: null } // gratis, pero no es cripto
+	const BIG = { tick: 'BTC', coins_categories_id: 1, network: 'BTC', fee_out: '0', fee_out_fixed: 0, min_out: '50' } // el importe no llega a su mínimo
+
+	test('DOGE con 23,95: la comisión (8,20) pasa del 20 % y se avisa', () => {
+		const fee = calculateFee(23.95, DOGE)
+		expect(fee).toBe(8.2)
+		expect(isHighFee(fee, 23.95)).toBe(true)
+		expect(HIGH_FEE_RATIO).toBe(0.2)
+	})
+
+	test('el umbral es el 20 % justo; por debajo no se avisa', () => {
+		expect(isHighFee(20, 100)).toBe(true)
+		expect(isHighFee(19.99, 100)).toBe(false)
+		expect(isHighFee(0, 100)).toBe(false)
+		expect(isHighFee(5, '')).toBe(false)
+	})
+
+	test('sugiere la cripto más barata para ese importe', () => {
+		const pick = cheaperCryptoCoin(23.95, [DOGE, LTC, USDT, BANK, BIG], 'DOGE', 8.2)
+		expect(pick.coin.tick).toBe('USDT')
+		expect(pick.fee).toBe(1)
+	})
+
+	test('la sugerida nunca es más cara (ni igual) que la elegida', () => {
+		const coins = [DOGE, LTC, USDT]
+		for (const amount of [1, 5, 10, 23.95, 100, 1000]) {
+			for (const selected of coins) {
+				const current = calculateFee(amount, selected)
+				const pick = cheaperCryptoCoin(amount, coins, selected.tick, current)
+				if (pick) {
+					expect(pick.fee).toBeLessThan(current)
+					expect(pick.coin.tick).not.toBe(selected.tick)
+				}
+			}
+		}
+		// Ya es la más barata: no se sugiere nada
+		expect(cheaperCryptoCoin(23.95, coins, 'USDT', 1)).toBeNull()
+		expect(cheaperCryptoCoin(23.95, [DOGE, BANK, BIG], 'DOGE', 8.2)).toBeNull()
+		expect(cheaperCryptoCoin('', coins, 'DOGE', 8.2)).toBeNull()
 	})
 })
