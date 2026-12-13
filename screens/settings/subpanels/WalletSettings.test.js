@@ -21,6 +21,7 @@ jest.mock('../../../wallet/keystore', () => ({ disableWalletBiometrics: jest.fn(
 jest.mock('../../../api/client', () => ({ getSupportedBiometryType: jest.fn(async () => null) }))
 jest.mock('../../../settings/SettingsContext', () => ({ useSettings: () => ({ getSetting: (_group, _key, fallback) => fallback, updateSetting: jest.fn() }) }))
 jest.mock('../../../lock/AppLockContext', () => ({ useAppLock: jest.fn() }))
+jest.mock('../../../auth/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true }) }))
 jest.mock('../../../helpers/deviceOwnerProof', () => ({
 	confirmDeviceOwner: jest.fn(),
 	ownerProofPasses: outcome => outcome === 'success' || outcome === 'unavailable',

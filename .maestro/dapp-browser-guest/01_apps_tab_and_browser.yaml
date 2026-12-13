@@ -1,0 +1,50 @@
+# Wallet desechable → pestaña Apps (sin título, sin botones de conectar) → una app del
+# catálogo se abre DENTRO de QvaPay, con su dominio en la barra → cerrar vuelve a Apps
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+---
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+- tapOn:
+    id: "guest-tab-apps"
+- extendedWaitUntil:
+    visible:
+      id: "guest-apps"
+    timeout: 10000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+# El escáner es la única entrada para conectar: ni «Escanear» ni «Pegar» en la pantalla
+- assertVisible:
+    id: "guest-apps-scan"
+- assertNotVisible:
+    id: "guest-apps-paste"
+- assertNotVisible:
+    id: "guest-apps-create"
+- takeScreenshot: dbg_01_apps_tab
+- scrollUntilVisible:
+    element:
+      id: "apps-item-uniswap"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "apps-item-uniswap"
+- extendedWaitUntil:
+    visible:
+      id: "dapp-browser"
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: "dapp-browser-host"
+      text: "app.uniswap.org"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Get started"
+    timeout: 45000
+- takeScreenshot: dbg_01_uniswap_inside
+# Sin conectar nada, cerrar vuelve a la pestaña Apps
+- tapOn:
+    id: "dapp-browser-close"
+- extendedWaitUntil:
+    visible:
+      id: "guest-apps"
+    timeout: 10000

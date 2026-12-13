@@ -13,7 +13,9 @@
 			"scan": "Scan QR",
 			"myQr": "Mi QR"
 		},
-		"notAnAddress": "Ese QR no es una dirección de wallet"
+		"notAnAddress": "Ese QR no es una dirección de wallet",
+		"addressHint": "Para enviar a esta dirección, abre el activo y toca Enviar",
+		"notRecognized": "Ese QR no se reconoce"
 	},
 	"nearby": {
 		"title": "Pagar cerca",

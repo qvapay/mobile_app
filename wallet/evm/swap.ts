@@ -21,15 +21,13 @@
  * llegar su turno, leyendo el permiso actual de la cadena (`nextEvmSwapStep`): nada de
  * firmar el swap antes de que el permiso exista, porque su simulación fallaría.
  */
-import { keccak256, parseTransaction, recoverTransactionAddress } from 'viem'
-import { signTransaction } from 'viem/accounts'
-import type { TransactionSerializable, TransactionSerialized } from 'viem'
+import type { TransactionSerializable } from 'viem'
 
 import { ChainHttpError, hexToBigInt, jsonRpc } from '../chains/http'
 import type { RegistryRpc } from '../registry/types'
 import { verifyLifiCalldata } from './lifi'
 import type { LifiDestination } from './lifi'
-import { assertSaneGasPrice, EvmInsufficientFundsError, EvmVerifyError, getEvmFeeData, rejectedEstimate } from './tx'
+import { assertSaneGasPrice, EvmInsufficientFundsError, EvmVerifyError, getEvmFeeData, rejectedEstimate, signAndVerifyEvmTx } from './tx'
 import type { EvmFeeEstimate, SignedEvmTx } from './tx'
 
 /** Diamond de LI.FI: el mismo en Ethereum, BNB Chain, Polygon y Base (verificado 10 oct 2026). */
@@ -214,21 +212,8 @@ export const prepareEvmSwapStep = async (rpc: RegistryRpc, build: EvmRouteBuild,
 }
 
 /** Firma y VERIFICA re-parseando: destino, valor, calldata, cadena, gas y firmante. */
-export const signEvmSwapStep = async (prepared: PreparedEvmSwapStep, privateKey: Uint8Array): Promise<SignedEvmTx> => {
-	const hex = `0x${Array.from(privateKey, b => b.toString(16).padStart(2, '0')).join('')}` as `0x${string}`
-	const raw = await signTransaction({ privateKey: hex, transaction: prepared.tx })
-	const parsed = parseTransaction(raw)
-	const { expected, intent } = prepared
-	if (parsed.chainId !== intent.chainId) throw new EvmVerifyError('chainId distinto')
-	if (!same(parsed.to, expected.to)) throw new EvmVerifyError('destino distinto')
-	if ((parsed.value ?? 0n) !== expected.value) throw new EvmVerifyError('valor distinto')
-	if ((parsed.data ?? '0x').toLowerCase() !== expected.data.toLowerCase()) throw new EvmVerifyError('calldata distinta')
-	if ((parsed.gas ?? 0n) !== prepared.tx.gas) throw new EvmVerifyError('gas distinto')
-	if (parsed.type === 'legacy' ? !parsed.gasPrice : !parsed.maxFeePerGas) throw new EvmVerifyError('tx sin precio de gas')
-	const signer = await recoverTransactionAddress({ serializedTransaction: raw as TransactionSerialized })
-	if (!same(signer, intent.owner)) throw new EvmVerifyError('firmante distinto')
-	return { raw, hash: keccak256(raw) }
-}
+export const signEvmSwapStep = (prepared: PreparedEvmSwapStep, privateKey: Uint8Array): Promise<SignedEvmTx> =>
+	signAndVerifyEvmTx(prepared.tx, { chainId: prepared.intent.chainId, from: prepared.intent.owner, ...prepared.expected }, privateKey)
 
 /**
  * ¿Ya se minó? → true (éxito) · false (revirtió) · null (aún no). Para esperar al permiso

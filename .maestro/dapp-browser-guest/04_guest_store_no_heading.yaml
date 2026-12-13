@@ -1,0 +1,17 @@
+# Tienda sin cuenta: entra directa a los departamentos, sin título ni subtítulo
+appId: com.qvapay
+---
+- tapOn:
+    id: "guest-tab-store"
+- extendedWaitUntil:
+    visible:
+      id: "guest-store|guest-store-closed"
+    timeout: 20000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+# El título «Store» no se puede buscar por texto: la pestaña lleva esa misma etiqueta
+# accesible. El subtítulo solo existía en la cabecera
+- assertNotVisible: "Mobile top-ups, gift cards and assisted shopping"
+- assertNotVisible: "Mobile top-ups and assisted shopping"
+- assertVisible:
+    id: "store-department-topups"
+- takeScreenshot: dbg_04_guest_store

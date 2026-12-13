@@ -1,0 +1,30 @@
+# Dentro de app.uniswap.org: abre su lista de wallets y elige QvaPay, que la página
+# detecta como wallet instalada (EIP-6963). Termina en nuestra pantalla de conectar
+appId: com.qvapay
+---
+# La portada lleva a la página de swap con «Get started»; ahí el botón ya es «Connect»
+- runFlow:
+    when:
+      notVisible: "Connect"
+    commands:
+      - tapOn:
+          text: "Get started"
+          index: 0
+- extendedWaitUntil:
+    visible: "Connect"
+    timeout: 30000
+- tapOn: "Connect"
+- extendedWaitUntil:
+    visible: "QvaPay( Detected)?"
+    timeout: 20000
+- takeScreenshot: dbg_wallet_list
+# La primera vez la fila dice «QvaPay Detected»; después, «QvaPay» con la marca «Recent»
+- tapOn: "QvaPay( Detected)?"
+- extendedWaitUntil:
+    visible:
+      id: "wc-prompt"
+    timeout: 20000
+- runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml
+- assertVisible:
+    id: "wc-prompt-host"
+    text: "app.uniswap.org"

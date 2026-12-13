@@ -300,9 +300,6 @@
 		}
 	},
 	"guest": {
-		"landing": {
-			"subtitle": "No account needed. Pay with {{coins}}"
-		},
 		"closed": {
 			"title": "Shopping without an account is unavailable right now",
 			"body": "Come back in a while or log in to buy with your balance."

@@ -1,0 +1,28 @@
+# Una dApp pide conectarse y se rechaza: la pantalla dice quién es (el dominio), avisa de
+# que no se pudo verificar, y la dApp recibe el rechazo
+appId: com.qvapay
+env:
+  PIN: "1234"
+  DAPP: "http://127.0.0.1:8765"
+---
+- runFlow: ../wallet-funded/subflows/open_wallet.yaml
+- runFlow: subflows/open_link.yaml
+- assertVisible:
+    id: "wc-prompt-host"
+    text: "example.org"
+- assertVisible:
+    id: "wc-approve"
+- assertNotVisible:
+    id: "wc-origin-blocked"
+- takeScreenshot: wc_01_proposal
+- tapOn:
+    id: "wc-reject"
+- runScript:
+    file: scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "rejected"
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-prompt"
+    timeout: 10000

@@ -1,0 +1,17 @@
+# Maestro: pestaña Apps y navegador de dApps con una wallet DESECHABLE («abandon … about»).
+# Abre una dApp REAL (app.uniswap.org) dentro de la app y se conecta con la wallet
+# inyectada: necesita red, y si esa web cambia sus textos («Get started», «Connect», «QvaPay Detected», «Max»)
+# hay que ponerlos al día en subflows/uniswap_pick_qvapay.yaml.
+# El primer flujo arranca en limpio (borra datos y Keychain).
+# NUNCA en un teléfono con una wallet de verdad.
+# Correr: maestro --device <emulador> test .maestro/dapp-browser-guest
+# El emulador tiene que estar en inglés (los textos de la dApp y el título de la tienda).
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_apps_tab_and_browser
+    - 02_connect_from_dapp
+    - 03_reject_and_forget
+    - 04_guest_store_no_heading

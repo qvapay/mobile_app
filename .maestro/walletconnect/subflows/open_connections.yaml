@@ -1,0 +1,20 @@
+# Desde la home de la wallet: Seguridad → Conexiones
+appId: com.qvapay
+---
+- runFlow:
+    file: ../../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-home-security"
+- tapOn:
+    id: "wallet-home-security"
+- runFlow:
+    file: ../../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-settings-connections"
+- tapOn:
+    id: "wallet-settings-connections"
+- extendedWaitUntil:
+    visible:
+      id: "wc-paste"
+    timeout: 15000
+- runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml

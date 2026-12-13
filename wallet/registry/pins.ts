@@ -22,10 +22,15 @@
  * redes, ni tokens, ni toca el staking: eso es una versión nueva de la app. Lo mal formado
  * se descarta pieza a pieza; nada de lo que traiga puede hacer lanzar a quien lo consume.
  *
+ * Una excepción, y solo para RESTRINGIR: el bloque `walletconnect` (apagar la función, una
+ * red o un método, o bloquear el dominio de una dApp). `restrictPolicy` lo funde con el del
+ * empaquetado de forma que el remoto nunca encienda ni añada nada.
+ *
  * Lo que el remoto SÍ sigue pudiendo hacer es elegir los nodos, y un nodo puede mentir en
  * lo que lee (saldos, historial). No puede hacer firmar otra cosa: cada familia verifica la
  * transacción en el teléfono antes de firmar. Cerrar también eso es firmar el registro.
  */
+import { cleanPolicy, restrictPolicy } from '../walletconnect/policy'
 import type { RegistryChain, RegistryRpc, RpcRegistry } from './types'
 
 /** Más nodos por red no ayudan y cada uno es una petición de sondeo. */
@@ -127,5 +132,6 @@ export const pinRegistry = (remote: unknown, bundled: RpcRegistry): RpcRegistry 
 		version: candidate.version,
 		updated_at: typeof candidate.updated_at === 'string' ? candidate.updated_at : bundled.updated_at,
 		chains,
+		walletconnect: restrictPolicy(cleanPolicy(bundled.walletconnect), (candidate as { walletconnect?: unknown }).walletconnect),
 	}
 }

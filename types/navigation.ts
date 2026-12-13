@@ -37,11 +37,13 @@ export type MainTabParamList = {
 	Store: undefined
 }
 
-/** Pestañas sin sesión (screens/guest/GuestTabs): la wallet self-custody y la tienda sin cuenta. */
+/** Pestañas sin sesión (screens/guest/GuestTabs): la wallet self-custody, las dApps y la tienda sin cuenta. */
 export type GuestTabParamList = {
 	/** Modo wallet: la wallet del teléfono, o la invitación a crearla. */
 	WalletOnly: undefined
 	GuestStore: undefined
+	/** Catálogo de dApps (WalletConnect). */
+	GuestApps: undefined
 }
 
 /** Subpanels de Ajustes (screens/settings/SettingsStack.jsx) — ninguna lee params. */
@@ -76,6 +78,8 @@ export type SettingsStackParamList = {
 	Enterprise: undefined
 	EnterpriseRegister: undefined
 	ConnectedMiniApps: undefined
+	/** Oculta como RpcNodes: dApps conectadas por WalletConnect. */
+	WalletConnections: undefined
 	/** Sesiones abiertas de la cuenta (app y web), como la pestaña Seguridad de la web. */
 	Sessions: undefined
 }
@@ -172,6 +176,10 @@ export type RootStackParamList = {
 	 * `guestOrderCode`: el envío paga un pedido de la compra sin cuenta (importe exacto, a la
 	 * dirección del pedido) y al confirmarse vuelve a su seguimiento.
 	 */
+	/** La solicitud de una dApp (WalletConnect) que encabeza la cola. Sin params: lee la cola. */
+	WalletConnectPrompt: undefined
+	/** Navegador de dApps: la app hace de wallet para la página. */
+	DappBrowser: { url: string }
 	WalletSendConfirm: { assetId: string, to: string, amount: string, exchangeUuid?: string, guestOrderCode?: string }
 	WalletSendSuccess: { assetId: string, txid: string, amount: string, to: string }
 	/** Movimiento ya cargado en la actividad (serializable): no se vuelve a pedir. */

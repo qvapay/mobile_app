@@ -1,0 +1,13 @@
+# Pide una conexión a la dApp de prueba, abre su enlace y espera la pantalla de conectar
+appId: com.qvapay
+---
+- runScript:
+    file: ../scripts/new.js
+    env:
+      DAPP: ${DAPP}
+- openLink: ${output.wcLink}
+- extendedWaitUntil:
+    visible:
+      id: "wc-prompt"
+    timeout: 30000
+- runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml

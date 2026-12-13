@@ -1,0 +1,77 @@
+# Con la sesión del primer flujo: la dApp pide firmar un Permit ilimitado de USDT. La wallet
+# dice qué token, a quién y cuánto, en rojo; se confirma MANTENIENDO y con el PIN, y la dApp
+# recupera de la firma la dirección de la wallet. Un Permit en nombre de otra dirección no
+# se puede firmar
+appId: com.qvapay
+env:
+  PIN: "1234"
+  DAPP: "http://127.0.0.1:8765"
+---
+- runScript:
+    file: ../walletconnect/scripts/request.js
+    env:
+      DAPP: ${DAPP}
+      KIND: "permit"
+- extendedWaitUntil:
+    visible:
+      id: "wc-typed"
+    timeout: 30000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- assertVisible:
+    id: "wc-typed-danger"
+- scrollUntilVisible:
+    element:
+      id: "wc-grant-amount-0"
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: "wc-grant-amount-0"
+    text: "Unlimited"
+- assertVisible: "USDT"
+- takeScreenshot: wcg_03_permit
+# Un toque corto no firma: hay que mantener
+- tapOn:
+    id: "wc-sign"
+- assertNotVisible:
+    id: "wallet-auth-modal"
+- longPressOn:
+    id: "wc-sign"
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: ../walletconnect/scripts/check_signed.js
+    env:
+      EXPECTED: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-prompt"
+    timeout: 10000
+# En nombre de otra dirección: bloqueado, solo se puede rechazar
+- runScript:
+    file: ../walletconnect/scripts/request.js
+    env:
+      DAPP: ${DAPP}
+      KIND: "permit"
+      AS: "other"
+- extendedWaitUntil:
+    visible:
+      id: "wc-typed-blocked"
+    timeout: 30000
+- assertNotVisible:
+    id: "wc-sign"
+- takeScreenshot: wcg_03_permit_foreign
+- tapOn:
+    id: "wc-reject"
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: ../walletconnect/scripts/check_request_rejected.js
+    env:
+      CODE: "4001"

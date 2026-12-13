@@ -1,0 +1,40 @@
+# Arranque en frío con la sesión del flujo anterior: tras el bloqueo, y SIN abrir
+# Conexiones, la solicitud de la dApp llega y se enseña (el SDK arrancó solo porque había
+# sesiones). Se rechaza
+appId: com.qvapay
+env:
+  PIN: "1234"
+  DAPP: "http://127.0.0.1:8765"
+---
+- runFlow: ../wallet-guest/subflows/cold_lock.yaml
+# La solicitud sale con la app bloqueada: tiene que esperar al desbloqueo
+- runScript:
+    file: ../walletconnect/scripts/request.js
+    env:
+      DAPP: ${DAPP}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    id: "wc-prompt"
+- runFlow: ../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wc-sign-message"
+    timeout: 45000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- takeScreenshot: wcg_02_request_after_cold_start
+- tapOn:
+    id: "wc-reject"
+- runScript:
+    file: ../walletconnect/scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: ../walletconnect/scripts/check_request_rejected.js
+    env:
+      CODE: "4001"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000

@@ -11,6 +11,8 @@ import { createAppTabNavigator, glassTabBarProps, hapticTabListeners, tabIcon } 
 
 import WalletOnly from '../crypto/wallet/WalletOnly'
 import GuestStore from './GuestStore'
+import GuestApps from './GuestApps'
+import { hasWalletConnect } from '../../wallet/walletconnect/config'
 
 import { ROUTES } from '../../routes'
 import type { GuestTabParamList, RootStackParamList } from '../../types/navigation'
@@ -18,12 +20,13 @@ import type { GuestTabParamList, RootStackParamList } from '../../types/navigati
 const Tab = createAppTabNavigator<GuestTabParamList>()
 
 const WALLET_ICON = tabIcon({ ios: 'wallet.pass.fill', android: 'wallet' })
+const APPS_ICON = tabIcon({ ios: 'square.grid.2x2.fill', android: 'shapes' })
 const STORE_ICON = tabIcon({ ios: 'storefront.fill', android: 'store' })
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GuestTabs'>
 
 /**
- * Raíz sin sesión: la wallet self-custody y la tienda sin cuenta, en una barra inferior como
+ * Raíz sin sesión: la wallet self-custody, las dApps (Apps) y la tienda sin cuenta, en una barra inferior como
  * la de MainStack (nativa en iOS 26+, `GlassTabBar` en el resto). La cuenta queda en segundo
  * plano, en el enlace «Iniciar sesión» de cada cabecera. Cada pestaña pinta su propia
  * cabecera (logo + iniciar sesión), así que el navigator no lleva header.
@@ -48,6 +51,13 @@ const GuestTabs = ({ navigation }: Props) => {
 		tabBarButtonTestID: 'guest-tab-wallet',
 	}), [showLabels, t])
 
+	const appsOptions = useMemo(() => ({
+		tabBarLabel: showLabels ? t('navigation.tabs.apps') : '',
+		tabBarAccessibilityLabel: t('navigation.tabs.apps'),
+		tabBarIcon: APPS_ICON,
+		tabBarButtonTestID: 'guest-tab-apps',
+	}), [showLabels, t])
+
 	const storeOptions = useMemo(() => ({
 		tabBarLabel: showLabels ? t('navigation.tabs.store') : '',
 		tabBarAccessibilityLabel: t('navigation.tabs.store'),
@@ -70,6 +80,14 @@ const GuestTabs = ({ navigation }: Props) => {
 						options={walletOptions as unknown as BottomTabNavigationOptions}
 						listeners={hapticTabListeners}
 					/>
+					{hasWalletConnect() && (
+						<Tab.Screen
+							name={ROUTES.GUEST_APPS}
+							component={GuestApps}
+							options={appsOptions as unknown as BottomTabNavigationOptions}
+							listeners={hapticTabListeners}
+						/>
+					)}
 					<Tab.Screen
 						name={ROUTES.GUEST_STORE}
 						component={GuestStore}

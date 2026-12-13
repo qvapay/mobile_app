@@ -1,0 +1,17 @@
+# Maestro: WalletConnect contra el relé REAL, con una dApp de prueba en este ordenador.
+# Correr: npm run e2e:walletconnect   (arranca scripts/wc-test-dapp.mjs y lo para al acabar)
+#   o a mano: node scripts/wc-test-dapp.mjs  +  maestro --device <id> test .maestro/walletconnect
+# Vale para una wallet CON FONDOS: no hay `clearState` ni `fresh_start`, y NUNCA FIRMA
+# (ningún flujo toca `wc-sign` ni teclea el PIN de la wallet). Lo único que la dApp llega
+# a ver es la dirección pública EVM.
+# Variables:
+#   PIN  → PIN del bloqueo (por defecto 1234)
+#   DAPP → dónde escucha la dApp de prueba (por defecto http://127.0.0.1:8765)
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 01_connect_reject
+    - 02_connect_request_disconnect
+    - 03_bad_links

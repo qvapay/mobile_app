@@ -1,0 +1,27 @@
+# La dApp se conecta con la wallet de QvaPay sin QR: «Connect» → QvaPay → nuestra pantalla
+# de conectar (dominio, dirección, redes) → al aprobar, la dApp deja de ofrecer «Connect»
+# y lee el saldo por nuestros nodos. No se firma nada
+appId: com.qvapay
+---
+- tapOn:
+    id: "apps-item-uniswap"
+- extendedWaitUntil:
+    visible:
+      id: "dapp-browser-host"
+      text: "app.uniswap.org"
+    timeout: 30000
+- runFlow: subflows/uniswap_pick_qvapay.yaml
+- assertVisible: "0x9858EfFD232B4033E47d90003D41EC34EcaEda94"
+- takeScreenshot: dbg_02_connect_prompt
+- tapOn:
+    id: "wc-approve"
+- extendedWaitUntil:
+    visible:
+      id: "dapp-browser"
+    timeout: 15000
+# Conectada: la dApp enseña el saldo del activo («0 ETH» con sus atajos) y ya no pide conectar
+- extendedWaitUntil:
+    visible: "Max"
+    timeout: 30000
+- assertNotVisible: "Connect"
+- takeScreenshot: dbg_02_connected

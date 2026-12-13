@@ -53,7 +53,8 @@
 		"send": "Enviar",
 		"p2p": "P2P",
 		"store": "Loja",
-		"wallet": "Carteira"
+		"wallet": "Carteira",
+		"apps": "Apps"
 	},
 	"headerItems": {
 		"scan": "Escanear",

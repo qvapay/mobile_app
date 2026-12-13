@@ -5,14 +5,17 @@ import { toast } from 'sonner-native'
 import { copyTextToClipboard } from '../../../helpers'
 import QPIcon from '../../../ui/particles/QPIcon'
 import { useNavigation, useNavigationState } from '@react-navigation/native'
+import type { NavigationProp } from '@react-navigation/native'
 
 // Routes
+import { hasWalletConnect } from '../../../wallet/walletconnect/config'
 import { ROUTES } from '../../../routes'
 
 // Tipos
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import type { SettingsStackParamList } from '../../../types/navigation'
+import type { RootStackParamList, SettingsStackParamList } from '../../../types/navigation'
+import { useAuth } from '../../../auth/AuthContext'
 import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
@@ -94,6 +97,8 @@ const WalletSettings = () => {
 
 	const { hasWallet, isBackedUp, addresses, recovery, revealMnemonic, deleteWallet } = useWallet()
 	const { releaseUnusedAppLock } = useAppLock()
+	const { isAuthenticated } = useAuth()
+	const rootNavigation = useNavigation<NavigationProp<RootStackParamList>>()
 	const { getSetting, updateSetting } = useSettings()
 	const walletBiometrics = getSetting('crypto', 'walletBiometrics', true) as boolean
 	const [biometryType, setBiometryType] = useState<string | null>(null)
@@ -200,6 +205,18 @@ const WalletSettings = () => {
 					</View>
 					<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
 				</QPPressable>
+				{hasWalletConnect() && (
+					<QPPressable onPress={() => navigation.navigate(ROUTES.WALLET_CONNECTIONS)} style={styles.row} testID="wallet-settings-connections">
+						<View style={[styles.rowIcon, { backgroundColor: '#3B82F6' }]}>
+							<QPIcon name="link" size={13} color="#FFFFFF" />
+						</View>
+						<View style={styles.rowTexts}>
+							<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('crypto.walletconnect.connections.title')}</Text>
+							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.walletconnect.connections.hint')}</Text>
+						</View>
+						<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
+					</QPPressable>
+				)}
 			</QPCard>
 		</>
 	)
@@ -227,6 +244,29 @@ const WalletSettings = () => {
 		</Modal>
 	)
 
+	// Sin sesión, este es el menú del modo wallet (se abre desde el logo): aquí vive la cuenta
+	const accountRow = (testID: string, icon: 'right-to-bracket' | 'user-plus', tint: string, title: string, hint: string, route: 'Login' | 'Register', last: boolean) => (
+		<QPPressable testID={testID} onPress={() => rootNavigation.navigate(route)} style={[styles.row, rowDivider(theme, last)]}>
+			<View style={[styles.rowIcon, { backgroundColor: tint }]}>
+				<QPIcon name={icon} size={13} color="#FFFFFF" />
+			</View>
+			<View style={styles.rowTexts}>
+				<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{title}</Text>
+				<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{hint}</Text>
+			</View>
+			<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
+		</QPPressable>
+	)
+	const accountSection = isAuthenticated ? null : (
+		<>
+			<QPSectionHeader title={t('crypto.wallet.settings.account')} variant="kicker" style={styles.sectionTitle} />
+			<QPCard flush style={styles.card}>
+				{accountRow('wallet-settings-signin', 'right-to-bracket', theme.colors.primary, t('crypto.wallet.guest.signIn'), t('crypto.wallet.settings.signInHint'), ROUTES.LOGIN_SCREEN, false)}
+				{accountRow('wallet-settings-register', 'user-plus', '#10B981', t('crypto.wallet.guest.upsell.cta'), t('crypto.wallet.settings.registerHint'), ROUTES.REGISTER_SCREEN, true)}
+			</QPCard>
+		</>
+	)
+
 	if (!hasWallet || !addresses) {
 		return (
 			<ScrollView style={containerStyles.subContainer} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -247,6 +287,7 @@ const WalletSettings = () => {
 					</QPCard>
 				)}
 				{nodesSection}
+				{accountSection}
 				{recovery && deleteModal}
 			</ScrollView>
 		)
@@ -329,6 +370,8 @@ const WalletSettings = () => {
 			)}
 
 			{nodesSection}
+
+			{accountSection}
 
 			{/* Eliminar */}
 			<QPSectionHeader title={t('crypto.wallet.settings.dangerZone')} variant="kicker" style={styles.sectionTitle} />

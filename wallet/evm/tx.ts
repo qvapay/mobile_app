@@ -380,6 +380,29 @@ export const verifySignedEvmTransaction = async (raw: `0x${string}`, { intent, t
 	if (signer.toLowerCase() !== intent.from.toLowerCase()) throw new EvmVerifyError('firmante distinto')
 }
 
+/** Lo que una tx firmada TIENE que decir al volver a leerla. `to` null = crea un contrato. */
+export type ExpectedEvmTx = { chainId: number, from: string, to: string | null, value: bigint, data: `0x${string}` }
+
+/**
+ * Firma una tx que la wallet no construyó como envío (un paso de swap, la tx de una dApp) y
+ * la VERIFICA re-parseando: cadena, destino, valor, calldata, gas, precio y firmante.
+ */
+export const signAndVerifyEvmTx = async (tx: TransactionSerializable, expected: ExpectedEvmTx, privateKey: Uint8Array): Promise<SignedEvmTx> => {
+	const hex = `0x${Array.from(privateKey, b => b.toString(16).padStart(2, '0')).join('')}` as `0x${string}`
+	const raw = await signTransaction({ privateKey: hex, transaction: tx })
+	const parsed = parseTransaction(raw)
+	if (parsed.chainId !== expected.chainId) throw new EvmVerifyError('chainId distinto')
+	if ((parsed.to ?? '').toLowerCase() !== (expected.to ?? '').toLowerCase()) throw new EvmVerifyError('destino distinto')
+	if ((parsed.value ?? 0n) !== expected.value) throw new EvmVerifyError('valor distinto')
+	if ((parsed.data ?? '0x').toLowerCase() !== expected.data.toLowerCase()) throw new EvmVerifyError('calldata distinta')
+	if ((parsed.gas ?? 0n) !== tx.gas) throw new EvmVerifyError('gas distinto')
+	if (parsed.type !== 'legacy' && parsed.type !== 'eip1559') throw new EvmVerifyError('tipo de tx no admitido')
+	if (parsed.type === 'legacy' ? !parsed.gasPrice : !parsed.maxFeePerGas) throw new EvmVerifyError('tx sin precio de gas')
+	const signer = await recoverTransactionAddress({ serializedTransaction: raw as TransactionSerialized })
+	if (signer.toLowerCase() !== expected.from.toLowerCase()) throw new EvmVerifyError('firmante distinto')
+	return { raw, hash: keccak256(raw) }
+}
+
 export type EvmBroadcastResult = { hash: `0x${string}`, duplicate: boolean }
 
 /**

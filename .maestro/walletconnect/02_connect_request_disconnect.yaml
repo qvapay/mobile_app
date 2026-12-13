@@ -1,0 +1,99 @@
+# Se aprueba la conexión (sin Optimism ni eth_sign), aparece en Conexiones, la dApp pide
+# firmar y se RECHAZA (dos veces: un mensaje normal y uno con una dirección ajena, que no
+# ofrece firmar), y al desconectar desde la app la dApp se entera. Nunca se firma
+appId: com.qvapay
+env:
+  PIN: "1234"
+  DAPP: "http://127.0.0.1:8765"
+---
+- runFlow: ../wallet-funded/subflows/open_wallet.yaml
+- runFlow: subflows/open_link.yaml
+- tapOn:
+    id: "wc-approve"
+- runScript:
+    file: scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "approved"
+- runScript: scripts/check_approved.js
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-prompt"
+    timeout: 10000
+- runFlow: subflows/open_connections.yaml
+- assertVisible:
+    id: "wc-session"
+- assertVisible: "example.org"
+- takeScreenshot: wc_02_connections
+
+# La dApp pide firmar un mensaje: se enseña entero y se rechaza
+- runScript:
+    file: scripts/request.js
+    env:
+      DAPP: ${DAPP}
+- extendedWaitUntil:
+    visible:
+      id: "wc-sign-message"
+    timeout: 30000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- assertVisible:
+    id: "wc-sign-message"
+    text: "QvaPay E2E: no firmar"
+- assertVisible:
+    id: "wc-sign"
+- takeScreenshot: wc_02_sign_request
+- tapOn:
+    id: "wc-reject"
+- runScript:
+    file: scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: scripts/check_request_rejected.js
+    env:
+      CODE: "4001"
+
+# Con una dirección que no es la de la wallet: no hay botón de firmar
+- runScript:
+    file: scripts/request.js
+    env:
+      DAPP: ${DAPP}
+      AS: "other"
+- extendedWaitUntil:
+    visible:
+      id: "wc-reject"
+    timeout: 30000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- assertNotVisible:
+    id: "wc-sign"
+- assertNotVisible:
+    id: "wc-sign-message"
+- tapOn:
+    id: "wc-reject"
+- runScript:
+    file: scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "request-done"
+- runScript:
+    file: scripts/check_request_rejected.js
+    env:
+      CODE: "4100"
+
+# Desconectar desde la app: la dApp recibe el cierre y la lista queda vacía
+- extendedWaitUntil:
+    visible:
+      id: "wc-session-disconnect"
+    timeout: 10000
+- tapOn:
+    id: "wc-session-disconnect"
+- runScript:
+    file: scripts/wait.js
+    env:
+      DAPP: ${DAPP}
+      FOR: "deleted"
+- extendedWaitUntil:
+    notVisible:
+      id: "wc-session"
+    timeout: 10000
