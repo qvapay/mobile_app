@@ -546,6 +546,12 @@
 			"title": "You've used up your verification attempts",
 			"body": "No one is reviewing your case yet. Open a case at support.qvapay.com and we'll enable a new attempt.",
 			"support": "Open a support case"
+		},
+		"duplicateDocument": {
+			"title": "Your document is already verified on another account",
+			"body": "At QvaPay each person has a single personal account, and your document was already used to verify another one. Sign in with that account: if you forgot the password, you can recover it with that account's email. If you no longer have access to it, open a support case and we'll help you.",
+			"recover": "Recover password",
+			"support": "Open a support case"
 		}
 	},
 	"notifications": {
