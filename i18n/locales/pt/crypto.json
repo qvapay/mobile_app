@@ -380,7 +380,10 @@
 			"pinHint": "Altere o PIN que protege sua carteira e como o app é bloqueado",
 			"deleteFailed": "Não foi possível excluir: a frase continua neste telefone. Tente de novo.",
 			"unreadable": "Há uma wallet neste telefone cujas chaves não podem ser lidas. Restaure-a com a frase a partir da sua wallet, ou exclua.",
-			"deleteProofSubtitle": "Você vai excluir uma wallet deste telefone"
+			"deleteProofSubtitle": "Você vai excluir uma wallet deste telefone",
+			"account": "Conta QvaPay",
+			"signInHint": "Acesse seu saldo, o P2P e suas compras",
+			"registerHint": "Sua wallet continua a mesma"
 		},
 		"txDetail": {
 			"confirmed": "Confirmada",
@@ -1054,6 +1057,182 @@
 		},
 		"card": {
 			"title": "Ações"
+		}
+	},
+	"walletconnect": {
+		"waiting": "Um dApp espera sua resposta. Ele abrirá quando você sair desta tela.",
+		"errors": {
+			"expired": "Esse código já expirou. Gere um novo no dApp.",
+			"v1": "Esse código é de uma versão antiga do WalletConnect que não funciona mais.",
+			"unavailable": "Não foi possível iniciar o WalletConnect. Verifique sua conexão e tente de novo.",
+			"pairFailed": "Não foi possível conectar. Gere um código novo no dApp.",
+			"invalid": "Isso não é um link do WalletConnect.",
+			"noWallet": "Crie ou importe uma wallet para se conectar a um dApp.",
+			"approveFailed": "Não foi possível concluir a conexão.",
+			"signFailed": "Não foi possível assinar."
+		},
+		"prompt": {
+			"connectTitle": "Quer se conectar à sua wallet",
+			"signTitle": "Pede que você assine uma mensagem",
+			"unknownApp": "Site desconhecido",
+			"connect": "Conectar",
+			"reject": "Rejeitar",
+			"close": "Fechar",
+			"sign": "Assinar",
+			"staleExpired": "Esta solicitação expirou",
+			"staleGone": "O dApp se desconectou",
+			"account": "Ele verá este endereço",
+			"networks": "Redes",
+			"accountHint": "Ele poderá ver seus saldos e pedir assinaturas. Não poderá mover nada sem a sua aprovação.",
+			"blockedTitle": "Site perigoso",
+			"blockedBody": "Este site está marcado como golpe. Não é possível conectar.",
+			"mismatch": "O site que pede isto não coincide com o que diz ser. Pode ser uma cópia falsa.",
+			"unverified": "Não foi possível verificar de qual site isto vem. Confira se é o que você abriu.",
+			"problems": {
+				"unsupported-chains": "Este dApp exige redes que sua wallet não tem: {{list}}",
+				"unsupported-methods": "Este dApp exige um tipo de assinatura que sua wallet não aceita: {{list}}",
+				"no-overlap": "Este dApp não usa nenhuma das redes da sua wallet.",
+				"malformed": "A solicitação deste dApp não pode ser lida."
+			},
+			"requestProblems": {
+				"invalid-params": "A solicitação não pode ser lida.",
+				"unauthorized": "Pede para assinar com um endereço que não é o seu.",
+				"too-long": "A mensagem é longa demais para revisar.",
+				"malformed": "Os dados que pede para assinar estão malformados.",
+				"wrong-chain": "Pede para assinar em uma rede diferente da conectada.",
+				"unsupported-type": "Sua carteira não assina este tipo de transação."
+			},
+			"notYet": "Sua wallet ainda não aceita este tipo de solicitação.",
+			"message": "Mensagem",
+			"hashWarning": "Isto não é um texto: é um código que não pode ser lido. Assinar pode autorizar algo que você não vê. Faça isso só se confiar totalmente neste site.",
+			"bytesWarning": "A mensagem não é texto legível.",
+			"invisibleWarning": "A mensagem tem caracteres ocultos. Eles aparecem escritos para você ver o que assina.",
+			"authSubtitle": "Confirme para assinar",
+			"connected": "Conectado a {{name}}",
+			"signed": "Assinado"
+		},
+		"connections": {
+			"title": "Conexões",
+			"hint": "dApps conectados com WalletConnect",
+			"subtitle": "Sites e apps conectados à sua wallet com WalletConnect.",
+			"empty": "Nada conectado",
+			"paste": "Colar link",
+			"disconnect": "Desconectar",
+			"disconnected": "Desconectado de {{name}}",
+			"expires": "até {{date}}",
+			"retry": "Tentar de novo",
+			"scan": "Escanear QR"
+		},
+		"scan": "Escanear código",
+		"review": {
+			"typedTitle": "Pede para assinar dados",
+			"permitTitle": "Pede para assinar uma permissão",
+			"orderTitle": "Pede para assinar uma ordem",
+			"transferTitle": "Pede para assinar uma transferência",
+			"txTitle": "Pede para enviar uma transação",
+			"approveTitle": "Pede para dar uma permissão",
+			"token": "Token",
+			"collection": "Coleção",
+			"spender": "Quem poderá gastar",
+			"recipient": "Quem recebe",
+			"from": "De quem sai",
+			"amount": "Quanto",
+			"amountAdded": "Quanto se soma à permissão",
+			"expires": "Até quando",
+			"value": "Você envia",
+			"network": "Rede",
+			"contract": "Contrato",
+			"contractPermit2": "Contrato (Permit2)",
+			"fee": "Taxa de rede (estimada)",
+			"feeLoading": "Calculando…",
+			"action": "O que faz",
+			"details": "Dados assinados ({{type}})",
+			"unlimited": "Ilimitado",
+			"noExpiry": "Sem validade",
+			"rawAmount": "{{amount}} (em unidades mínimas)",
+			"unverifiedToken": "não verificado",
+			"lookalike": "Diz se chamar {{symbol}}, mas não é o {{symbol}} que sua carteira conhece.",
+			"nft": "NFT n.º {{id}} × {{count}}",
+			"orderYouGive": "Você entrega",
+			"orderYouGet": "Você recebe",
+			"orderOtherGets": "Um terceiro recebe",
+			"danger": {
+				"permit": "Esta assinatura dá permissão para gastar seus tokens. Não custa taxa nem aparece no seu histórico, e vale até expirar.",
+				"permit2": "Esta assinatura dá permissão para gastar seus tokens. Não custa taxa nem aparece no seu histórico, e vale até expirar.",
+				"transfer": "Esta assinatura autoriza mover seus tokens para outro endereço. Não custa taxa nem aparece no seu histórico.",
+				"order": "Esta assinatura coloca à venda ou troca o que você vê abaixo. Quem a tiver pode executá-la sem perguntar de novo.",
+				"unknown": "Esta assinatura tem forma de permissão, mas não pôde ser lida por inteiro. Assine só se confiar totalmente neste site."
+			},
+			"blocked": {
+				"unreadable-batch": "Esta assinatura autoriza várias ordens de uma vez e não diz quais. Sua carteira não a assina.",
+				"foreign-owner": "Pede para assinar em nome de um endereço que não é o seu."
+			},
+			"unknownTyped": "Sua carteira não reconhece este tipo de assinatura. Revise os dados antes de assinar.",
+			"revoke": "Esta assinatura remove uma permissão.",
+			"witness": "A assinatura inclui também uma ordem de outro contrato. Revise-a nos dados assinados.",
+			"noChain": "A assinatura não indica rede: valeria em qualquer uma.",
+			"actions": {
+				"native": "Enviar",
+				"approve": "Dar permissão para gastar um token",
+				"approve-all": "Dar permissão sobre TODA uma coleção",
+				"permit2-approve": "Dar permissão para gastar um token (Permit2)",
+				"transfer": "Enviar um token",
+				"transfer-from": "Mover um token",
+				"create": "Criar um contrato",
+				"call": "Chamar um contrato",
+				"revoke": "Remover uma permissão"
+			},
+			"notes": {
+				"approval": "Você permite que esse endereço gaste este token quando quiser, até o valor indicado.",
+				"unlimited": "Você permite que esse endereço gaste TUDO o que você tem deste token, agora e no futuro.",
+				"approval-all": "Você permite que esse endereço mova TODOS os seus NFTs desta coleção.",
+				"unreadable-value": "Você envia fundos a um contrato e sua carteira não consegue ler o que ele fará com eles.",
+				"unreadable": "Sua carteira não consegue ler o que esta chamada faz. Foi simulada e não falha, mas não se sabe o que move.",
+				"create": "Esta transação cria um contrato novo.",
+				"not-a-contract": "O destino não é um contrato: o que este site diz que faz, não fará.",
+				"foreign-from": "Move tokens de um endereço que não é o seu."
+			},
+			"failed": {
+				"revert": "Esta transação falharia: a simulação a rejeita. Não será assinada.",
+				"funds": "Você não tem saldo suficiente para o envio mais a taxa.",
+				"gas": "A taxa da rede está fora do normal agora. Tente em alguns minutos.",
+				"nodes": "Não foi possível preparar a transação. Verifique sua conexão."
+			},
+			"unsure": "A transação está assinada, mas a rede não confirmou que a recebeu. Tente enviar de novo: é a mesma transação, não se paga duas vezes.",
+			"resend": "Tentar enviar de novo",
+			"confirm": "Confirmar",
+			"sent": "Transação enviada",
+			"feeRefreshed": "A taxa mudou. Revise e confirme de novo.",
+			"authSubtitle": "Confirme para enviar"
+		}
+	},
+	"apps": {
+		"howTo": "Toque em um e conecte à sua carteira. Para um app que não está aqui, escaneie o QR do WalletConnect.",
+		"all": "Todos os apps",
+		"featured": "Destaques",
+		"empty": "Os apps não estão disponíveis agora",
+		"openFailed": "Não foi possível abrir o app",
+		"connected_one": "{{count}} app conectado",
+		"connected_other": "{{count}} apps conectados",
+		"disclaimer": "São apps de terceiros. Sempre confira o que você assina.",
+		"browser": {
+			"reload": "Recarregar",
+			"openOutside": "Abrir no navegador",
+			"blocked": "Este site está bloqueado",
+			"loadFailed": "Não foi possível carregar a página",
+			"noSite": "Sem site"
+		},
+		"noWallet": {
+			"title": "Primeiro, sua wallet",
+			"body": "Os apps se conectam a uma wallet deste telefone."
+		},
+		"categories": {
+			"all": "Todos",
+			"swap": "Troca",
+			"lending": "Empréstimos",
+			"staking": "Staking",
+			"nft": "NFT",
+			"identity": "Nomes"
 		}
 	}
 }

@@ -105,6 +105,9 @@ import WalletReceive from './screens/crypto/wallet/WalletReceive'
 import WalletManageAssets from './screens/crypto/wallet/WalletManageAssets'
 import WalletSend from './screens/crypto/wallet/WalletSend'
 import WalletSendConfirm from './screens/crypto/wallet/WalletSendConfirm'
+import WalletConnectPrompt from './screens/crypto/wallet/walletconnect/WalletConnectPrompt'
+import DappBrowser from './screens/crypto/wallet/walletconnect/DappBrowser'
+import WalletConnectHost from './screens/crypto/wallet/walletconnect/WalletConnectHost'
 import WalletSendSuccess from './screens/crypto/wallet/WalletSendSuccess'
 import WalletTxDetail from './screens/crypto/wallet/WalletTxDetail'
 import WalletSwap from './screens/crypto/wallet/WalletSwap'
@@ -307,6 +310,10 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 	{ name: ROUTES.WALLET_RECEIVE, component: WalletReceive, options: getHeaderOptions(t('navigation.headers.walletReceive')) },
 	{ name: ROUTES.WALLET_MANAGE_ASSETS, component: WalletManageAssets, options: getHeaderOptions(t('navigation.headers.walletManageAssets')) },
 	{ name: ROUTES.WALLET_SEND, component: WalletSend, options: getHeaderOptions(t('navigation.headers.walletSend')) },
+	// Solicitud de una dApp: tarjeta normal (nunca `presentation: 'modal'`, que cierra los <Modal> ajenos, el bloqueo incluido) y sin gesto: se sale contestando
+	{ name: ROUTES.WALLETCONNECT_PROMPT, component: WalletConnectPrompt, options: { headerShown: false, animation: 'slide_from_bottom' as const, gestureEnabled: false } },
+	// Navegador de dApps: sin gesto de volver, que es el de retroceder dentro de la página
+	{ name: ROUTES.DAPP_BROWSER, component: DappBrowser, options: { headerShown: false, gestureEnabled: false } },
 	{ name: ROUTES.WALLET_SEND_CONFIRM, component: WalletSendConfirm, options: getHeaderOptions(t('navigation.headers.walletSendConfirm')) },
 	// Sin volver atrás: la tx ya está en la red
 	{ name: ROUTES.WALLET_SEND_SUCCESS, component: WalletSendSuccess, options: { ...getHeaderOptions(''), headerShown: false, gestureEnabled: false } },
@@ -508,6 +515,7 @@ const AppNavigator = ({ pendingDeepLinkRef }: { pendingDeepLinkRef: React.RefObj
 				storeUrl={updateInfo?.storeUrl}
 				onDismiss={dismissUpdate}
 			/>
+			<WalletConnectHost updatePrompt={!!updateInfo?.needsUpdate} />
 		</>
 	)
 }

@@ -9,6 +9,8 @@
  * cambiar cualquiera de ellos es publicar versión de la app.
  */
 
+import type { WcPolicy } from '../walletconnect/policy'
+
 export type ChainKind = 'evm' | 'tron' | 'btc' | 'stacks' | 'solana'
 
 export type RegistryToken = {
@@ -91,4 +93,9 @@ export type RpcRegistry = {
 	version: number
 	updated_at: string
 	chains: Record<string, RegistryChain>
+	/**
+	 * Interruptor y lista negra de WalletConnect (ver `../walletconnect/policy`). Es lo único,
+	 * además de los nodos, que el remoto puede aportar, y solo para RESTRINGIR.
+	 */
+	walletconnect?: WcPolicy
 }

@@ -12,6 +12,8 @@ module.exports = [
 			'coverage/**',
 			'lib/**',
 			'dist/**',
+			// Scripts de Maestro: corren en su motor, con globales propios (http, json, output)
+			'.maestro/**',
 		],
 	},
 	...reactNativeConfig,

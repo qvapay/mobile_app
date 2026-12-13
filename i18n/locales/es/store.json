@@ -300,9 +300,6 @@
 		}
 	},
 	"guest": {
-		"landing": {
-			"subtitle": "Sin cuenta. Pagas con {{coins}}"
-		},
 		"closed": {
 			"title": "La compra sin cuenta no está disponible ahora",
 			"body": "Vuelve en un rato o inicia sesión para comprar con tu saldo."

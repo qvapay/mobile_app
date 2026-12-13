@@ -1,6 +1,7 @@
 import type { LinkingOptions } from '@react-navigation/native'
 import { ROUTES } from './routes'
 import type { RootStackParamList } from './types/navigation'
+import { isWalletConnectLink } from './wallet/walletconnect/links'
 
 /**
  * React Navigation linking config, wired into NavigationContainer in App.tsx.
@@ -30,6 +31,9 @@ const linking: LinkingOptions<RootStackParamList> = {
 		'https://www.qvapay.com',
 		'qvapay://',
 	],
+	// Los enlaces de WalletConnect (qvapay://wc?uri=…) no son una pantalla: los trata
+	// WalletConnectHost, con sesión y sin ella
+	filter: url => !isWalletConnectLink(url),
 	config: {
 		screens: {
 			// Las pushes del puesto promocionado llevan https://www.qvapay.com/p2p/promote?coin=&type=

@@ -380,7 +380,10 @@
 			"pinHint": "Change the PIN that protects your wallet and how the app locks",
 			"deleteFailed": "Couldn't delete it: the phrase is still on this phone. Try again.",
 			"unreadable": "There is a wallet on this phone whose keys can't be read. Restore it with its phrase from your wallet, or delete it.",
-			"deleteProofSubtitle": "You're about to delete a wallet from this phone"
+			"deleteProofSubtitle": "You're about to delete a wallet from this phone",
+			"account": "QvaPay account",
+			"signInHint": "Open your balance, P2P and purchases",
+			"registerHint": "Your wallet stays the same"
 		},
 		"txDetail": {
 			"confirmed": "Confirmed",
@@ -1054,6 +1057,182 @@
 		},
 		"card": {
 			"title": "Stocks"
+		}
+	},
+	"walletconnect": {
+		"waiting": "A dApp is waiting for your answer. It will open when you leave this screen.",
+		"errors": {
+			"expired": "That code has expired. Generate a new one in the dApp.",
+			"v1": "That code is from an old WalletConnect version that no longer works.",
+			"unavailable": "Couldn't start WalletConnect. Check your connection and try again.",
+			"pairFailed": "Couldn't connect. Generate a new code in the dApp.",
+			"invalid": "That isn't a WalletConnect link.",
+			"noWallet": "Create or import a wallet to connect to a dApp.",
+			"approveFailed": "Couldn't complete the connection.",
+			"signFailed": "Couldn't sign."
+		},
+		"prompt": {
+			"connectTitle": "Wants to connect to your wallet",
+			"signTitle": "Asks you to sign a message",
+			"unknownApp": "Unknown site",
+			"connect": "Connect",
+			"reject": "Reject",
+			"close": "Close",
+			"sign": "Sign",
+			"staleExpired": "This request expired",
+			"staleGone": "The dApp disconnected",
+			"account": "It will see this address",
+			"networks": "Networks",
+			"accountHint": "It can see your balances and ask you to sign. It can't move anything unless you approve it.",
+			"blockedTitle": "Dangerous site",
+			"blockedBody": "This site is flagged as a scam. It can't connect.",
+			"mismatch": "The site asking for this doesn't match the one it claims to be. It may be a fake copy.",
+			"unverified": "Couldn't verify which site this comes from. Check that it's the one you opened.",
+			"problems": {
+				"unsupported-chains": "This dApp requires networks your wallet doesn't have: {{list}}",
+				"unsupported-methods": "This dApp requires a kind of signature your wallet doesn't support: {{list}}",
+				"no-overlap": "This dApp doesn't use any of your wallet's networks.",
+				"malformed": "This dApp's request can't be read."
+			},
+			"requestProblems": {
+				"invalid-params": "The request can't be read.",
+				"unauthorized": "It asks to sign with an address that isn't yours.",
+				"too-long": "The message is too long to review.",
+				"malformed": "The data it asks you to sign is malformed.",
+				"wrong-chain": "It asks you to sign for a network other than the connected one.",
+				"unsupported-type": "Your wallet doesn't sign this type of transaction."
+			},
+			"notYet": "Your wallet doesn't support this kind of request yet.",
+			"message": "Message",
+			"hashWarning": "This isn't text: it's a code that can't be read. Signing it may authorize something you can't see. Only do it if you fully trust this site.",
+			"bytesWarning": "The message isn't readable text.",
+			"invisibleWarning": "The message contains hidden characters. They are written out so you can see what you sign.",
+			"authSubtitle": "Confirm to sign",
+			"connected": "Connected to {{name}}",
+			"signed": "Signed"
+		},
+		"connections": {
+			"title": "Connections",
+			"hint": "dApps connected with WalletConnect",
+			"subtitle": "Sites and apps connected to your wallet with WalletConnect.",
+			"empty": "Nothing connected",
+			"paste": "Paste link",
+			"disconnect": "Disconnect",
+			"disconnected": "Disconnected from {{name}}",
+			"expires": "until {{date}}",
+			"retry": "Retry",
+			"scan": "Scan QR"
+		},
+		"scan": "Scan code",
+		"review": {
+			"typedTitle": "Asks you to sign data",
+			"permitTitle": "Asks you to sign a permission",
+			"orderTitle": "Asks you to sign an order",
+			"transferTitle": "Asks you to sign a transfer",
+			"txTitle": "Asks you to send a transaction",
+			"approveTitle": "Asks you to grant a permission",
+			"token": "Token",
+			"collection": "Collection",
+			"spender": "Who can spend it",
+			"recipient": "Who receives it",
+			"from": "Taken from",
+			"amount": "How much",
+			"amountAdded": "Added to the permission",
+			"expires": "Until",
+			"value": "You send",
+			"network": "Network",
+			"contract": "Contract",
+			"contractPermit2": "Contract (Permit2)",
+			"fee": "Network fee (estimated)",
+			"feeLoading": "Calculating…",
+			"action": "What it does",
+			"details": "Signed data ({{type}})",
+			"unlimited": "Unlimited",
+			"noExpiry": "No expiry",
+			"rawAmount": "{{amount}} (in smallest units)",
+			"unverifiedToken": "unverified",
+			"lookalike": "It calls itself {{symbol}}, but it isn't the {{symbol}} your wallet knows.",
+			"nft": "NFT #{{id}} × {{count}}",
+			"orderYouGive": "You give",
+			"orderYouGet": "You receive",
+			"orderOtherGets": "A third party receives",
+			"danger": {
+				"permit": "This signature gives permission to spend your tokens. It costs no fee, doesn't show in your history, and is valid until it expires.",
+				"permit2": "This signature gives permission to spend your tokens. It costs no fee, doesn't show in your history, and is valid until it expires.",
+				"transfer": "This signature authorizes moving your tokens to another address. It costs no fee and doesn't show in your history.",
+				"order": "This signature lists or trades what you see below. Whoever holds it can execute it without asking you again.",
+				"unknown": "This signature looks like a permission, but it couldn't be read in full. Sign only if you fully trust this site."
+			},
+			"blocked": {
+				"unreadable-batch": "This signature authorizes several orders at once and doesn't say which. Your wallet won't sign it.",
+				"foreign-owner": "It asks you to sign on behalf of an address that isn't yours."
+			},
+			"unknownTyped": "Your wallet doesn't recognize this kind of signature. Review the data before signing.",
+			"revoke": "This signature removes a permission.",
+			"witness": "The signature also includes another contract's order. Review it in the signed data.",
+			"noChain": "The signature doesn't state a network: it would be valid on any.",
+			"actions": {
+				"native": "Send",
+				"approve": "Grant permission to spend a token",
+				"approve-all": "Grant permission over a WHOLE collection",
+				"permit2-approve": "Grant permission to spend a token (Permit2)",
+				"transfer": "Send a token",
+				"transfer-from": "Move a token",
+				"create": "Create a contract",
+				"call": "Call a contract",
+				"revoke": "Remove a permission"
+			},
+			"notes": {
+				"approval": "You let that address spend this token whenever it wants, up to the amount shown.",
+				"unlimited": "You let that address spend ALL you hold of this token, now and in the future.",
+				"approval-all": "You let that address move ALL your NFTs in this collection.",
+				"unreadable-value": "You're sending funds to a contract and your wallet can't read what it will do with them.",
+				"unreadable": "Your wallet can't read what this call does. It was simulated and doesn't fail, but what it moves is unknown.",
+				"create": "This transaction creates a new contract.",
+				"not-a-contract": "The destination isn't a contract: it won't do what this site says it does.",
+				"foreign-from": "It moves tokens from an address that isn't yours."
+			},
+			"failed": {
+				"revert": "This transaction would fail: the simulation rejects it. It won't be signed.",
+				"funds": "You don't have enough balance for the amount plus the fee.",
+				"gas": "The network fee is out of the normal range right now. Try again in a few minutes.",
+				"nodes": "The transaction couldn't be prepared. Check your connection."
+			},
+			"unsure": "The transaction is signed, but the network didn't confirm it received it. Retry sending: it's the same transaction, you won't pay twice.",
+			"resend": "Retry sending",
+			"confirm": "Confirm",
+			"sent": "Transaction sent",
+			"feeRefreshed": "The fee changed. Review it and confirm again.",
+			"authSubtitle": "Confirm to send"
+		}
+	},
+	"apps": {
+		"howTo": "Tap one and connect it to your wallet. For an app that is not here, scan its WalletConnect QR.",
+		"all": "All apps",
+		"featured": "Featured",
+		"empty": "Apps aren't available right now",
+		"openFailed": "Couldn't open the app",
+		"connected_one": "{{count}} app connected",
+		"connected_other": "{{count}} apps connected",
+		"disclaimer": "These are third-party apps. Always check what you sign.",
+		"browser": {
+			"reload": "Reload",
+			"openOutside": "Open in browser",
+			"blocked": "This site is blocked",
+			"loadFailed": "The page could not be loaded",
+			"noSite": "No site"
+		},
+		"noWallet": {
+			"title": "First, your wallet",
+			"body": "Apps connect to a wallet on this phone."
+		},
+		"categories": {
+			"all": "All",
+			"swap": "Swap",
+			"lending": "Lending",
+			"staking": "Staking",
+			"nft": "NFT",
+			"identity": "Names"
 		}
 	}
 }

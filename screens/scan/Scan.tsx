@@ -30,6 +30,9 @@ import { supportsLiquidGlass } from '../../helpers/liquidGlass'
 
 // Helpers
 import { parseAddressQR, parseQRData } from '../../helpers'
+import { parseWalletConnectLink } from '../../wallet/walletconnect/links'
+import { wcConnectErrorKey } from '../crypto/wallet/walletconnect/WalletConnectHost'
+import { connectWcUri } from '../crypto/wallet/walletconnect/wcStore'
 import { toast } from 'sonner-native'
 import { useAnimatedValue } from '../../hooks/useAnimatedValue'
 
@@ -206,6 +209,32 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 				isScanningRef.current = true
 				setIsScanning(true)
 			}, 2000)
+			return
+		}
+
+		const rescanSoon = () => setTimeout(() => {
+			isScanningRef.current = true
+			setIsScanning(true)
+		}, 2000)
+
+		// WalletConnect (el QR de una dApp): vale con sesión y sin ella. Si empareja, se sale
+		// del escáner y la pantalla de conectar se abre sola (WalletConnectHost)
+		const wcLink = typeof data === 'string' ? parseWalletConnectLink(data.trim()) : null
+		if (wcLink) {
+			if (wcLink.kind !== 'pair') { rescanSoon(); return }
+			connectWcUri(wcLink.uri).then(result => {
+				if (result === 'ok') { navigation.goBack(); return }
+				toast.error(t(wcConnectErrorKey(result)))
+				rescanSoon()
+			})
+			return
+		}
+
+		// Sin sesión no hay saldo QvaPay: los QR de pago, de cobro y Lightning no llevan a nada
+		if (!isAuthenticated) {
+			const isAddress = typeof data === 'string' && !!parseAddressQR(data.trim())
+			toast.error(t(isAddress ? 'misc.scan.addressHint' : 'misc.scan.notRecognized'))
+			rescanSoon()
 			return
 		}
 

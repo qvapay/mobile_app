@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, ScrollView, Platform, useWindowDimensions } from 'react-native'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import type { ReactElement } from 'react'
 import type { RefreshControlProps, ScrollViewInstance } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -24,7 +24,7 @@ import StoreMarketSection from './StoreMarketSection'
 // Data (React Query: catálogos en paralelo, persistidos por separado)
 import { useStoreCatalog, SHOW_GIFT_CARDS } from './storeQueries'
 import { useGuestConfigQuery } from './guest/guestQueries'
-import { groupGuestCoins, guestStoreOpen } from './guest/guestRules'
+import { guestStoreOpen } from './guest/guestRules'
 import useGuestOrders from './guest/useGuestOrders'
 import { openGuestOrders } from './guest/guestOrdersModel'
 
@@ -76,11 +76,6 @@ const StoreLanding = ({ mode }: Props) => {
 	const open = guestStoreOpen(config.data)
 	const sells = (source: 'topup' | 'voucher' | 'esim') => !guest || (open && !!config.data?.sources.includes(source))
 	const showGiftCards = SHOW_GIFT_CARDS && sells('voucher')
-	const payWith = useMemo(() => {
-		if (!guest || !config.data) return ''
-		return groupGuestCoins(config.data.coins).map(e => (e.kind === 'asset' ? e.asset : e.coin.tick === 'BTCLN' ? 'Lightning' : e.coin.tick)).join(' · ')
-	}, [guest, config.data])
-
 	const { orders } = useGuestOrders()
 	const openOrders = guest ? openGuestOrders({ orders, lastEmail: null }).length : 0
 
@@ -120,17 +115,17 @@ const StoreLanding = ({ mode }: Props) => {
 				refreshControl={createHiddenRefreshControl(refreshing, onRefresh) as ReactElement<RefreshControlProps>}
 			>
 
-				{/* Hero */}
-				<View style={styles.heroRow}>
-					<View style={styles.flex}>
-						<Text style={[textStyles.h2, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('store.landing.title')}</Text>
-						<Text style={[textStyles.caption, styles.caption, { color: theme.colors.tertiaryText }]}>
-							{guest
-								? t('store.guest.landing.subtitle', { coins: payWith })
-								: SHOW_GIFT_CARDS ? t('store.landing.subtitleGiftCards') : t('store.landing.subtitleTopupsOnly')}
-						</Text>
+				{/* Hero: solo con cuenta. Sin sesión la pestaña ya dice dónde se está */}
+				{!guest && (
+					<View style={styles.heroRow}>
+						<View style={styles.flex}>
+							<Text style={[textStyles.h2, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('store.landing.title')}</Text>
+							<Text style={[textStyles.caption, styles.caption, { color: theme.colors.tertiaryText }]}>
+								{SHOW_GIFT_CARDS ? t('store.landing.subtitleGiftCards') : t('store.landing.subtitleTopupsOnly')}
+							</Text>
+						</View>
 					</View>
-				</View>
+				)}
 
 				{/* Departamentos — entradas a cada vertical, como en la web */}
 				<View style={styles.departmentsBlock}>

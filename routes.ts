@@ -51,6 +51,7 @@ export const ROUTES = {
 	// Compra sin cuenta (cripto, sin sesión)
 	GUEST_TABS: "GuestTabs",
 	GUEST_STORE: "GuestStore",
+	GUEST_APPS: "GuestApps",
 	GUEST_CHECKOUT: "GuestCheckout",
 	GUEST_ORDERS: "GuestOrders",
 	CPF_VERIFICATION: "CpfVerification",
@@ -108,6 +109,9 @@ export const ROUTES = {
 	ENTERPRISE: "Enterprise",
 	ENTERPRISE_REGISTER: "EnterpriseRegister",
 	CONNECTED_MINIAPPS: "ConnectedMiniApps",
+	WALLET_CONNECTIONS: "WalletConnections",
+	WALLETCONNECT_PROMPT: "WalletConnectPrompt",
+	DAPP_BROWSER: "DappBrowser",
 	SESSIONS: "Sessions",
 
 	// Invest Screens

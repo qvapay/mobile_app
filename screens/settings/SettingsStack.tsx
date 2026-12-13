@@ -44,6 +44,7 @@ import WalletSettings from './subpanels/WalletSettings'
 import Enterprise from './subpanels/Enterprise'
 import EnterpriseRegister from './subpanels/enterprise/EnterpriseRegister'
 import ConnectedMiniApps from './subpanels/ConnectedMiniApps'
+import WalletConnections from './subpanels/WalletConnections'
 import Sessions from './subpanels/Sessions'
 
 // Settings Stack
@@ -99,6 +100,7 @@ const SettingsStack = ({ navigation: _navigation }: NativeStackScreenProps<RootS
 			<Stack.Screen name={ROUTES.ENTERPRISE} component={Enterprise} />
 			<Stack.Screen name={ROUTES.ENTERPRISE_REGISTER} component={EnterpriseRegister} />
 			<Stack.Screen name={ROUTES.CONNECTED_MINIAPPS} component={ConnectedMiniApps} />
+			<Stack.Screen name={ROUTES.WALLET_CONNECTIONS} component={WalletConnections} />
 			<Stack.Screen name={ROUTES.SESSIONS} component={Sessions} />
 
 		</Stack.Navigator>
