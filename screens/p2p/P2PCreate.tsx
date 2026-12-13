@@ -15,6 +15,10 @@ import SavedMethodsModal from "../../ui/SavedMethodsModal"
 import P2PRequirementsGate from "./P2PRequirementsGate"
 import useCipGate from "../../hooks/useCipGate"
 import CipRequiredNotice from "../../ui/CipRequiredNotice"
+import P2PPayerCard from "./P2PPayerCard"
+import { usePaymentMethodsQuery } from "../../hooks/usePaymentMethodsQuery"
+import { EMPTY_PAYER, payerApplies, payerChoiceComplete, payerPayload } from "./p2pPayer"
+import type { PayerChoice } from "./p2pPayer"
 import { missingP2PRequirements } from "./p2pRequirements"
 import { checkCreateRange } from "./p2pFlexible"
 import { EMPTY_REQUIREMENTS, P2P_MESSAGE_MAX, requirementsPayload } from "./p2pApplicantRequirements"
@@ -151,6 +155,16 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 	// Vender saldo exige la ficha CIP completa (403 CIP_REQUIRED); comprar no
 	const cipGate = useCipGate("p2p_sell", { enabled: type === "sell" })
 
+	// «¿Desde qué cuenta vas a pagar?»: publicar una COMPRA es pagar el fiat. Solo registro; lo
+	// pide el servidor (`user.p2p_payer`) y la app espera a la elección (ver p2pPayer.ts)
+	const [payer, setPayer] = useState<PayerChoice>(EMPTY_PAYER)
+	const payerRequired = payerApplies(user, { action: "create", offerType: type, tick: selectedCoin?.tick })
+	const payerMissing = payerRequired && !payerChoiceComplete(payer)
+	const paymentMethods = usePaymentMethodsQuery(payerRequired)
+	const payerMethods = useMemo(() => methodsForCoin(paymentMethods.data, selectedCoin?.tick), [paymentMethods.data, selectedCoin])
+	// Otra moneda u otro lado: la cuenta elegida ya no vale
+	useEffect(() => { setPayer(EMPTY_PAYER) }, [type, selectedCoin?.tick])
+
 	// Button label derived from type + amount
 	// `amount` es el string del input y se compara con 0 por coerción (JS lo hace
 	// numérico): los casts preservan esa comparación tal cual, sin envolver en Number()
@@ -224,6 +238,8 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 			range = { order_min: check.order_min, order_max: check.order_max }
 		}
 
+		if (payerMissing) return // el botón ya está apagado; la tarjeta dice qué falta
+
 		if (selectedCoin && workingFields.length > 0) {
 			const allFilled = workingFields.every((field) => {
 				const key = keyFromFieldName(field.name)
@@ -242,6 +258,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 
 			const detailsArray = workingFields.length > 0 ? workingFields.map((field) => ({ name: field.name, value: (workingForm[keyFromFieldName(field.name)] ?? "").toString().trim() })) : []
 			const reqs = requirementsPayload(requirements)
+			const payerBody = payerRequired ? payerPayload(payer) : null
 			const payload = {
 				type,
 				coin: selectedCoin?.tick,
@@ -254,6 +271,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 				message: user?.golden_check ? message.trim().slice(0, P2P_MESSAGE_MAX) : "",
 				...(Object.keys(reqs).length ? { requirements: reqs } : {}),
 				...(range ? { offer_kind: "flexible", ...range } : {}),
+				...(payerBody ? { payer: payerBody } : {}),
 				idempotency_key: idempotencyKeyRef.current,
 			}
 			// Ante el 409 "en proceso" se espera y reintenta una vez con la MISMA clave
@@ -336,7 +354,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 						onPress={handlePublish}
 						// Publicar una venta bloquea el saldo que se vende
 						hold={type === 'sell'}
-						disabled={selectedCoin === null || amount === "" || receive === "" || isSending || cipGate.blocking}
+						disabled={selectedCoin === null || amount === "" || receive === "" || isSending || cipGate.blocking || payerMissing}
 						loading={isSending}
 						variant={type === "buy" ? "success" : "danger"}
 					/>
@@ -360,6 +378,10 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 					textStyles={textStyles}
 					containerStyles={containerStyles}
 				/>
+				{/* Quién paga el fiat (solo registro): justo encima del botón de publicar */}
+				{payerRequired && (
+					<P2PPayerCard methods={payerMethods} value={payer} onChange={setPayer} />
+				)}
 			</QPKeyboardView>
 
 			{/* Coin Picker Modal */}

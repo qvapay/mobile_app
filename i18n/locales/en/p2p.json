@@ -642,5 +642,33 @@
 			"blocked": "User blocked",
 			"unblocked": "User unblocked"
 		}
+	},
+	"payer": {
+		"title": "Which account will you pay from?",
+		"note": "We keep this record under U.S. rules. It doesn’t change anything about the trade.",
+		"otherAccount": "Another account",
+		"typeWhoPays": "Type who pays",
+		"typedHint": "Name of the holder of the paying account",
+		"savedFallback": "Saved method",
+		"nameLabel": "Account holder’s full name",
+		"nameInvalid": "Letters, spaces, apostrophes, periods and hyphens only (3 to 120 characters).",
+		"countryLabel": "Account country",
+		"relationshipLabel": "Relationship to the holder (optional)",
+		"relationshipPlaceholder": "Choose…",
+		"relationshipTitle": "Relationship to the holder",
+		"summary": "You pay from {{name}}’s account.",
+		"relationships": {
+			"self": "It’s mine",
+			"parent": "Parent",
+			"child": "Son or daughter",
+			"sibling": "Brother or sister",
+			"grandparent": "Grandparent",
+			"grandchild": "Grandchild",
+			"uncle": "Uncle or aunt",
+			"cousin": "Cousin",
+			"spouse": "Spouse or partner",
+			"relative": "Other relative",
+			"friend": "Friend"
+		}
 	}
 }

@@ -26,6 +26,8 @@ import {
 } from "./p2pRating"
 import type { MyRating, RatingForm } from "./p2pRating"
 import { activePause } from "./p2pPause"
+import { EMPTY_PAYER, payerApplies, payerChoiceComplete, payerPayload } from "./p2pPayer"
+import type { PayerChoice } from "./p2pPayer"
 import { notifyCipRequired } from "../../helpers/cipRejection"
 import { offerPollDelay, readPollAfterMs, isRefusalStatus } from "./p2pPolling"
 
@@ -229,6 +231,9 @@ export default function useP2POfferDetail({ p2p_uuid, orderUuid = null, promptRa
 	const [showApplyConfirm, setShowApplyConfirm] = useState(false)
 	// Por rango: la parte que el taker quiere tomar (input del modal de aplicar)
 	const [applyAmount, setApplyAmount] = useState("")
+	// Quién paga el fiat (cuenta de Cuba + método de EE. UU.): solo registro, ver p2pPayer.ts
+	const [payerChoice, setPayerChoice] = useState<PayerChoice>(EMPTY_PAYER)
+	useEffect(() => { setPayerChoice(EMPTY_PAYER) }, [p2p_uuid])
 	// Orden elegida a mano: string = esa orden; null = la vista de la oferta (tras
 	// "Ver oferta"); undefined = automático (la orden viva del taker, si tiene)
 	const [explicitOrder, setExplicitOrder] = useState<string | null | undefined>(orderUuid ?? undefined)
@@ -448,6 +453,10 @@ export default function useP2POfferDetail({ p2p_uuid, orderUuid = null, promptRa
 	const canApply = !pausedLocked && !requirementsLocked && (isFlexible
 		? isFlexibleOverview && status === "open" && !isOwner && rawP2p?.can_take_flexible !== false && flexibleTakeable && !myActiveOrder
 		: status === "open" && !isOwner && !isPeer)
+	// «¿Desde qué cuenta vas a pagar?»: lo decide el servidor (`user.p2p_payer`) y lo pregunta a
+	// quien toma una venta con un método de EE. UU. El botón espera a la elección; el servidor no
+	const payerRequired = canApply && payerApplies(user, { action: "apply", offerType: rawP2p?.type, tick: rawP2p?.coin })
+	const payerReady = !payerRequired || payerChoiceComplete(payerChoice)
 	// Por rango sin permiso: en vez del botón, "disponible para cuentas VIP"
 	const flexibleLocked = !pausedLocked && isFlexibleOverview && status === "open" && !isOwner && rawP2p?.can_take_flexible === false
 	// Taker mirando una orden ya cerrada: puede volver a la oferta (y tomar otra parte)
@@ -695,8 +704,9 @@ export default function useP2POfferDetail({ p2p_uuid, orderUuid = null, promptRa
 			if (isFlexible) {
 				const check = checkTakeAmount(applyAmount, rawP2p!, Number(user?.balance ?? 0))
 				if (!check.ok) return false // el modal ya enseña el motivo y deshabilita el botón
-				const res = await p2pApi.apply(rawP2p!.uuid, check.amount)
+				const res = await p2pApi.apply(rawP2p!.uuid, check.amount, payerRequired ? payerPayload(payerChoice) : null)
 				if (res.success) {
+					setPayerChoice(EMPTY_PAYER)
 					toast.success(t('p2p.flexible.toasts.taken', { amount: fromCents(check.cents).toFixed(2) }))
 					// La pantalla pasa a la orden recién creada en cuanto llega en `Orders`
 					if (res.data?.order) setExplicitOrder(res.data.order)
@@ -725,8 +735,9 @@ export default function useP2POfferDetail({ p2p_uuid, orderUuid = null, promptRa
 				// que su dueño acaba de pausar
 				return code === "SECURITY_HOLD" || code === "OFFER_PAUSED"
 			}
-			const res = await p2pApi.apply(p2p!.uuid)
+			const res = await p2pApi.apply(p2p!.uuid, null, payerRequired ? payerPayload(payerChoice) : null)
 			if (res.success) {
+				setPayerChoice(EMPTY_PAYER)
 				toast.success(t('p2p.offer.toasts.applied'))
 				refetchP2P()
 			} else if (!cipRejected(res.details)) {
@@ -868,6 +879,8 @@ export default function useP2POfferDetail({ p2p_uuid, orderUuid = null, promptRa
 		// range offers
 		isFlexible, isFlexibleOverview, selectedOrder, flexibleLocked, canBackToOffer,
 		applyAmount, setApplyAmount, openOrder, backToOffer,
+		// who pays the fiat (record only)
+		payerRequired, payerReady, payerChoice, setPayerChoice,
 		// maker requirements the viewer doesn't meet (server-evaluated)
 		requirementsLocked, requirementsMissing,
 		// pause
