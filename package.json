@@ -158,5 +158,10 @@
 	},
 	"engines": {
 		"node": "^22.13.0 || ^24.3.0 || >=26.0.0"
+	},
+	"overrides": {
+		"@walletconnect/keyvaluestorage": {
+			"@react-native-async-storage/async-storage": "$@react-native-async-storage/async-storage"
+		}
 	}
 }
