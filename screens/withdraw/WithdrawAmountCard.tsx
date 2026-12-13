@@ -27,6 +27,8 @@ type WithdrawAmountCardProps = {
 	onChangeQUSD: (value: string) => void
 	onChangeAmountCoin: (value: string) => void
 	selectedCoin: Coin | null
+	/** Lo que llega en dólares (retirado menos comisión); se enseña bajo el monto de una moneda que no vale $1. */
+	receiveUsd?: number
 	balance?: Decimal | null
 	currency: string
 	onOpenCoinPicker: () => void
@@ -51,9 +53,12 @@ type WithdrawAmountCardProps = {
  * `locked` congela los dos importes (un BOLT11 escaneado fija la cantidad) y
  * `lockedCaption` explica por qué debajo.
  */
-const WithdrawAmountCard = ({ amountQUSD, amountCoin, onChangeQUSD, onChangeAmountCoin, selectedCoin, balance, currency, onOpenCoinPicker, chips, locked, lockedCaption, theme, textStyles }: WithdrawAmountCardProps) => {
+const WithdrawAmountCard = ({ amountQUSD, amountCoin, onChangeQUSD, onChangeAmountCoin, selectedCoin, receiveUsd = 0, balance, currency, onOpenCoinPicker, chips, locked, lockedCaption, theme, textStyles }: WithdrawAmountCardProps) => {
 
 	const { t } = useTranslation()
+
+	// En una moneda estable el monto ya es el mismo número en dólares: repetirlo sobra
+	const showReceiveUsd = !!selectedCoin && !selectedCoin.stable && Number(selectedCoin.price) > 0 && receiveUsd > 0 && Number(amountCoin) > 0
 
 	return (
 		<View>
@@ -88,7 +93,7 @@ const WithdrawAmountCard = ({ amountQUSD, amountCoin, onChangeQUSD, onChangeAmou
 					}}
 					amount={amountCoin}
 					onChangeAmount={locked || !selectedCoin ? undefined : (text: string) => onChangeAmountCoin(sanitizeAmountInput(text, 8))}
-					fiatLabel=""
+					fiatLabel={showReceiveUsd ? t('withdraw.amountCard.receiveUsd', { usd: receiveUsd.toFixed(2) }) : ''}
 					balanceLabel=""
 					disabled={locked}
 					accessibilityLabel={t('withdraw.amountCard.receive')}

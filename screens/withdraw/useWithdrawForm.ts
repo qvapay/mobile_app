@@ -15,7 +15,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, useReducer } from
 
 import { isCryptoCoin } from './withdrawDestination'
 import type { WithdrawDestination } from './withdrawDestination'
-import { amountLimitIssue, calculateFee, grossFromNet, getSelectFeePct, isAllowedFieldValue, keyFromFieldName, satsRedeemable } from './withdrawFees'
+import { amountLimitIssue, calculateFee, cheaperCryptoCoin, feeParts, grossFromNet, getSelectFeePct, isAllowedFieldValue, isHighFee, keyFromFieldName, satsRedeemable } from './withdrawFees'
 import { classifyLightningInput, stripLightningScheme } from '../../helpers/lightningAddress'
 import type { WorkingForm } from './withdrawFees'
 import { calculateCashFee, cashZoneModeFor, findZone, grossFromNetCash, hasCashZoneFields, meetsZoneMinimum, savedCashPlace } from './cashZones'
@@ -307,6 +307,14 @@ export default function useWithdrawForm({ preselectedCoin, prefillAddress, lnInv
 	const receiveUsd = feeBreakdown ? Math.round((Number(amountQUSD) - feeBreakdown.total) * 100) / 100 : 0
 	const belowZoneMin = !!cashZone && !!feeBreakdown && !meetsZoneMinimum(cashZone, receiveUsd)
 
+	// De qué está hecha la comisión de la moneda (% + fijo + logística). Con zona de efectivo
+	// no se desglosa aquí: su resumen ya separa la comisión base del cargo de entrega
+	const baseFeeParts = useMemo(() => (feeBreakdown && !cashZone ? feeParts(amountQUSD, selectedCoin, { isGold, selectFeePct }) : null), [feeBreakdown, cashZone, amountQUSD, selectedCoin, isGold, selectFeePct])
+
+	// Comisión del 20 % o más de lo retirado: se avisa y, si hay una cripto más barata, se nombra
+	const highFee = !sourceSats && isHighFee(previewFee, amountQUSD)
+	const cheaperCoin = useMemo(() => (highFee ? cheaperCryptoCoin(amountQUSD, coinCatalog, selectedCoin?.tick, previewFee, { isGold }) : null), [highFee, amountQUSD, coinCatalog, selectedCoin, previewFee, isGold])
+
 	// El «librito»: los métodos de pago guardados de la moneda elegida (paridad con el
 	// retiro de la web). Solo rellenan el formulario — `POST /withdraw` no sabe de ids
 	// de método — así que un fallo de la petición es silencio: se teclea a mano como antes
@@ -454,7 +462,7 @@ export default function useWithdrawForm({ preselectedCoin, prefillAddress, lnInv
 		// Destino crypto
 		isCrypto, destination, setDestination,
 		// Campos dinámicos y fees
-		workingFields, workingForm, setWorkingForm, selectFeePct, previewFee,
+		workingFields, workingForm, setWorkingForm, selectFeePct, previewFee, baseFeeParts, highFee, cheaperCoin,
 		// Entrega de efectivo por zonas
 		cashMode, cashZone, provinceKey, municipalityKey, feeBreakdown, receiveUsd, belowZoneMin, cashZonesStatus, retryCashZones,
 		// Métodos de pago guardados
