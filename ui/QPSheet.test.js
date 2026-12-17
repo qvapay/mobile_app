@@ -12,11 +12,12 @@ jest.mock('../theme/ThemeContext', () => {
 jest.mock('react-native-safe-area-context', () => ({
 	useSafeAreaInsets: () => ({ top: 0, bottom: 34, left: 0, right: 0 }),
 }))
+let mockReducedMotion = false
 jest.mock('react-native-reanimated', () => {
 	const { View } = require('react-native')
-	return { __esModule: true, default: { View } }
+	return { __esModule: true, default: { View }, useReducedMotion: () => mockReducedMotion }
 })
-jest.mock('./sheetConfig', () => ({ SHEET_ENTERING: undefined, SHEET_MAX_RATIO: 0.92 }))
+jest.mock('./sheetConfig', () => ({ SHEET_ENTERING: 'sube', SHEET_MAX_RATIO: 0.92 }))
 
 import React from 'react'
 import { Keyboard, KeyboardAvoidingView, LayoutAnimation, Platform, Text, View } from 'react-native'
@@ -111,4 +112,12 @@ test('el velo se pinta una sola vez, con o sin avoidKeyboard', () => {
 	act(() => { tree.unmount() })
 	render({ avoidKeyboard: true })
 	expect(veils()).toBe(1)
+})
+
+// Android puede perder el único fotograma de una entrada sin duración: la hoja quedaría fuera de la vista
+test.each([[false, 1], [true, 0]])('con las animaciones del sistema quitadas (%s) la hoja no lleva entrada', (reduced, expected) => {
+	mockReducedMotion = reduced
+	render()
+	expect(tree.root.findAll(node => node.type === View && node.props.entering === 'sube')).toHaveLength(expected)
+	mockReducedMotion = false
 })

@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react'
 import { Text, View, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { useSettings } from '../../settings/SettingsContext'
@@ -44,6 +44,7 @@ const WhatsNew = ({ navigation, route }: Props) => {
 	const { t } = useTranslation()
 	const { direction, makeStepEnter, stepExit } = useStepTransitions()
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const textStyles = useTextStyles(theme)
 	const containerStyles = useContainerStyles(theme)
 	const { updateSetting } = useSettings()
@@ -85,7 +86,7 @@ const WhatsNew = ({ navigation, route }: Props) => {
 		navigation.setOptions({
 			headerTitle: () => <QPStepDots count={slides.length} activeIndex={step} />,
 			headerRight: () => isLast ? null : (
-				<Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)}>
+				<Animated.View entering={reducedMotion ? undefined : FadeIn.duration(250)} exiting={FadeOut.duration(200)}>
 					<QPPressable variant="opacity" testID="whatsnew-skip" onPress={() => dismiss()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
 						<Text style={{ color: theme.colors.primaryInk, fontSize: theme.typography.fontSize.sm, fontFamily: theme.typography.fontFamily.medium }}>
 							{t('whatsnew.common.skip')}

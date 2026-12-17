@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import Animated, { SlideInDown, SlideOutDown, FadeIn, FadeOut, Easing } from 'react-native-reanimated'
+import Animated, { SlideInDown, SlideOutDown, FadeIn, FadeOut, Easing, useReducedMotion } from 'react-native-reanimated'
 
 // Theme Context
 import { useTheme } from '../../theme/ThemeContext'
@@ -37,6 +37,7 @@ const ChargeSheet = ({ initialAmount = '', onConfirm, onClose }: ChargeSheetProp
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const textStyles = useTextStyles(theme)
 	const [amount, setAmount] = useState(initialAmount)
 
@@ -51,12 +52,12 @@ const ChargeSheet = ({ initialAmount = '', onConfirm, onClose }: ChargeSheetProp
 
 	return (
 		<View style={StyleSheet.absoluteFill}>
-			<Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(150)} style={styles.backdrop}>
+			<Animated.View entering={reducedMotion ? undefined : FadeIn.duration(150)} exiting={FadeOut.duration(150)} style={styles.backdrop}>
 				<Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 			</Animated.View>
 
 			<Animated.View
-				entering={SlideInDown.duration(280).easing(Easing.out(Easing.cubic))}
+				entering={reducedMotion ? undefined : SlideInDown.duration(280).easing(Easing.out(Easing.cubic))}
 				exiting={SlideOutDown.duration(180).easing(Easing.in(Easing.cubic))}
 				style={[styles.sheet, { backgroundColor: theme.colors.background }]}
 			>

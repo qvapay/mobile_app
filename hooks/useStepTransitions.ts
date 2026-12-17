@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Easing, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated'
+import { Easing, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated'
 import type { EntryAnimationsValues, ExitAnimationsValues, LayoutAnimation, SharedValue } from 'react-native-reanimated'
 
 // Spring shared by every step transition
@@ -19,6 +19,11 @@ const STEP_SPRING = { mass: 0.8, damping: 18, stiffness: 170 }
  *   direction.value = 1; setStep(s => s + 1)
  *   <Animated.View key={step} entering={makeStepEnter(0)} exiting={stepExit}>
  *
+ * Con las animaciones del sistema quitadas `makeStepEnter` no devuelve animación: en Android
+ * el único fotograma que tendría puede perderse y el paso queda invisible para siempre
+ * (reanimated#11174; medido el 2026-12-17 en un Samsung A16: el primer paso del
+ * onboarding salía vacío en 6 de 6 instalaciones limpias).
+ *
  * @returns `{ direction, makeStepEnter, stepExit }` —
  *   `makeStepEnter(delay)` builds an entering worklet with an optional ms delay
  *   for staggered cascades (image → title → text); `stepExit` is the shared
@@ -26,11 +31,12 @@ const STEP_SPRING = { mass: 0.8, damping: 18, stiffness: 170 }
  */
 export default function useStepTransitions(): {
 	direction: SharedValue<number>
-	makeStepEnter: (delay?: number) => (values: EntryAnimationsValues) => LayoutAnimation
+	makeStepEnter: (delay?: number) => ((values: EntryAnimationsValues) => LayoutAnimation) | undefined
 	stepExit: (values: ExitAnimationsValues) => LayoutAnimation
 } {
 
 	const direction = useSharedValue(1)
+	const reducedMotion = useReducedMotion()
 
 	const { makeStepEnter, stepExit } = useMemo(() => {
 		const makeEnter = (delay: number = 0) => (_values: EntryAnimationsValues): LayoutAnimation => {
@@ -65,8 +71,8 @@ export default function useStepTransitions(): {
 				},
 			}
 		}
-		return { makeStepEnter: makeEnter, stepExit: exit }
-	}, [direction])
+		return { makeStepEnter: reducedMotion ? () => undefined : makeEnter, stepExit: exit }
+	}, [direction, reducedMotion])
 
 	return { direction, makeStepEnter, stepExit }
 }

@@ -126,6 +126,8 @@ el concepto exacto se usa el más cercano de la propia librería (como la web: i
 
 `scripts/check-design-tokens.mjs` falla ante: `fontWeight` junto a una familia Rubik, un
 `borderRadius` numérico fuera de `6/8/10/12/14/16/999` (y las medias de su caja), tintes
-`color + 'XX'`, imports de `@react-native-vector-icons/*` y emojis en el código de UI. Arranca
+`color + 'XX'`, imports de `@react-native-vector-icons/*`, emojis en el código de UI y un
+`entering` de Reanimated que no mire `useReducedMotion` (`entering={reducedMotion ? undefined : …}`
+o `makeStepEnter`): con las animaciones de Android quitadas la vista puede quedarse invisible. Arranca
 con una línea base (`scripts/design-tokens-baseline.json`) que solo puede bajar:
 `node scripts/check-design-tokens.mjs --update` la reescribe cuando se limpia algo.
