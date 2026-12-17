@@ -13,6 +13,7 @@ jest.mock('../../settings/SettingsContext', () => ({ useSettings: jest.fn() }))
 // Mock artesanal de reanimated (patrón de GlobalLoadingBar.test.js), con la
 // superficie extra que usa el hero: Animated.Text y builders de
 // entering/exiting encadenables
+let mockReducedMotion = false
 jest.mock('react-native-reanimated', () => {
 	const React = require('react')
 	const { View, Text } = require('react-native')
@@ -28,7 +29,7 @@ jest.mock('react-native-reanimated', () => {
 		useSharedValue: (v) => React.useRef({ value: v }).current,
 		useAnimatedStyle: () => ({}),
 		useDerivedValue: (fn) => ({ value: fn() }),
-		useReducedMotion: () => false,
+		useReducedMotion: () => mockReducedMotion,
 		withTiming: (v) => v,
 		withRepeat: (v) => v,
 		withDelay: (_d, v) => v,
@@ -89,6 +90,7 @@ const button = (tree, title) =>
 
 beforeEach(() => {
 	jest.clearAllMocks()
+	mockReducedMotion = false
 	jest.useFakeTimers()
 	useSettings.mockReturnValue({ updateSetting })
 	useWallet.mockReturnValue({ hasWallet: false })
@@ -116,6 +118,17 @@ describe('hero Kinetic', () => {
 		const first = wordOf()
 		act(() => { jest.advanceTimersByTime(2500) })
 		expect(wordOf()).not.toBe(first)
+	})
+
+	const entering = (tree) => tree.root.findAll((n) => typeof n.type === 'string' && n.props.entering !== undefined)
+
+	test('con animaciones, la marca, el titular, el subtítulo y los botones entran animados', () => {
+		expect(entering(renderWelcome())).toHaveLength(5)
+	})
+
+	test('con las animaciones del sistema quitadas ninguna vista depende de `entering` para verse', () => {
+		mockReducedMotion = true
+		expect(entering(renderWelcome())).toHaveLength(0)
 	})
 })
 
