@@ -104,7 +104,7 @@
 		"react-native-qrcode-styled": "^0.4.0",
 		"react-native-quick-base64": "^3.0.1",
 		"react-native-quick-crypto": "^1.1.9",
-		"react-native-reanimated": "~4.7.1",
+		"react-native-reanimated": "~4.7.2",
 		"react-native-safe-area-context": "^5.11.1",
 		"react-native-screens": "^4.30.1",
 		"react-native-screenshot-prevent": "^1.2.2",
