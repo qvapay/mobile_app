@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Text, View, StyleSheet, Linking } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import DeviceInfo from 'react-native-device-info'
 import { Trans, useTranslation } from 'react-i18next'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
@@ -47,6 +47,9 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 	// Theme
 	const { theme } = useTheme()
 
+	// Sin animaciones del sistema no se pide `entering`: ver WelcomeKinetic
+	const reducedMotion = useReducedMotion()
+
 	// Idioma activo
 	const { t } = useTranslation()
 
@@ -73,7 +76,7 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 	}, [])
 
 	return (
-		<Animated.View entering={FadeInDown.delay(500).duration(700)} style={styles.container}>
+		<Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(500).duration(700)} style={styles.container}>
 			{pendingEmail && (
 				<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN, { email: pendingEmail })} testID="welcome-pending-registration" style={styles.pendingLink} accessibilityRole="button">
 					<QPIcon name="envelope-open-text" size={14} color={theme.colors.primaryInk} />

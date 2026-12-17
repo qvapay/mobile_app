@@ -156,6 +156,9 @@ const WelcomeKinetic = ({ onSecretLongPress, actions }: WelcomeKineticProps) => 
 	// Theme
 	const { theme } = useTheme()
 	const { width } = useWindowDimensions()
+	// Con las animaciones del sistema quitadas no se pide `entering`: Android puede
+	// perder su único fotograma y dejar la vista invisible para siempre
+	// (reanimated#11174; la 4.7.2 lo reduce, pero en un teléfono lento sigue pasando)
 	const reducedMotion = useReducedMotion()
 
 	// Idioma activo
@@ -199,7 +202,7 @@ const WelcomeKinetic = ({ onSecretLongPress, actions }: WelcomeKineticProps) => 
 			<SafeAreaView style={styles.safeArea}>
 
 				{/* Marca — isotipo con halo/ping en el trasfondo + nombre plano */}
-				<Animated.View entering={FadeInDown.delay(100).duration(700)} style={styles.brandRow}>
+				<Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(100).duration(700)} style={styles.brandRow}>
 					<BrandMark />
 				</Animated.View>
 
@@ -208,14 +211,14 @@ const WelcomeKinetic = ({ onSecretLongPress, actions }: WelcomeKineticProps) => 
 				{/* Headline cinético */}
 				<Pressable onLongPress={onSecretLongPress} delayLongPress={3000} style={styles.headlineBlock}>
 					<Animated.Text
-						entering={FadeInDown.delay(150).duration(700)}
+						entering={reducedMotion ? undefined : FadeInDown.delay(150).duration(700)}
 						style={[styles.headline, headlineType, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>
 						{t('welcome.kinetic.headline')}
 					</Animated.Text>
 					<View style={[styles.wordSlot, { height: scaleType(theme, 58) }]}>
 						<Animated.Text
 							key={wordIndex}
-							entering={FadeInDown.duration(450).easing(Easing.out(Easing.cubic))}
+							entering={reducedMotion ? undefined : FadeInDown.duration(450).easing(Easing.out(Easing.cubic))}
 							exiting={FadeOutUp.duration(320)}
 							style={[styles.headline, headlineType, styles.kineticWord, { color: words[wordIndex].color, fontFamily: theme.typography.fontFamily.bold }]}>
 							{words[wordIndex].text}
@@ -224,7 +227,7 @@ const WelcomeKinetic = ({ onSecretLongPress, actions }: WelcomeKineticProps) => 
 				</Pressable>
 
 				<Animated.Text
-					entering={FadeInDown.delay(400).duration(700)}
+					entering={reducedMotion ? undefined : FadeInDown.delay(400).duration(700)}
 					style={[styles.subtitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.md, lineHeight: scaleType(theme, 23) }]}>
 					{t('welcome.kinetic.subtitle')}
 				</Animated.Text>
