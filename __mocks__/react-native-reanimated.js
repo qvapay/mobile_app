@@ -30,6 +30,7 @@ module.exports = {
 	useAnimatedStyle: () => ({}),
 	useAnimatedProps: () => ({}),
 	useAnimatedRef: () => ({ current: null }),
+	useReducedMotion: () => false,
 	useAnimatedReaction: () => {},
 	useAnimatedScrollHandler: () => () => {},
 	withTiming: (toValue) => toValue,

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import Animated, {
 	FadeIn,
 	useAnimatedStyle,
+	useReducedMotion,
 	useSharedValue,
 	withSpring,
 } from 'react-native-reanimated'
@@ -69,6 +70,7 @@ const QPSplitButton = ({ title, onPress, showBack = false, onBack, backLabel, ch
 	// Contexts
 	const { t } = useTranslation()
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 
 	// Ancho real de la fila (medido, no derivado de la ventana) → ancho del Atrás
 	const [rowWidth, setRowWidth] = useState(0)
@@ -134,7 +136,7 @@ const QPSplitButton = ({ title, onPress, showBack = false, onBack, backLabel, ch
 						<Animated.View style={[styles.checkSlot, checkStyle]}>
 							<QPIcon name="circle-check" size={16} color={theme.colors.buttonText} />
 						</Animated.View>
-						<Animated.Text key={title} entering={FadeIn.duration(200)} style={labelStyle}>
+						<Animated.Text key={title} entering={reducedMotion ? undefined : FadeIn.duration(200)} style={labelStyle}>
 							{title}
 						</Animated.Text>
 					</>

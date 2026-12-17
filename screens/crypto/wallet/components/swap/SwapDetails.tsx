@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated'
 import QPIcon from '../../../../../ui/particles/QPIcon'
 
 // Theme
@@ -31,6 +31,7 @@ type Props = {
 const SwapDetails = ({ rate, badge, rows, expanded = false, collapsible = true }: Props) => {
 
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const [open, setOpen] = useState(expanded)
 	const small = { fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }
 
@@ -49,7 +50,7 @@ const SwapDetails = ({ rate, badge, rows, expanded = false, collapsible = true }
 				? <QPPressable variant="opacity" onPress={() => setOpen(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: open }}>{header}</QPPressable>
 				: header}
 			{(open || !collapsible) && (
-				<Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.rows}>
+				<Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={styles.rows}>
 					{rows.map((row, index) => (
 						<QPKeyValueRow key={row.key} label={row.label} value={row.value} tone={row.highlight ? 'success' : undefined} last={index === rows.length - 1} />
 					))}

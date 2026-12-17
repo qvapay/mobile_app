@@ -35,7 +35,7 @@ import type { IconName } from '../../../ui/icons/map'
  * derivarlo con ReturnType<typeof useStepTransitions>) para no convertir el hook
  * en un import de runtime solo por su tipo.
  */
-type MakeStepEnter = (delay?: number) => (values: EntryAnimationsValues) => LayoutAnimation
+type MakeStepEnter = (delay?: number) => ((values: EntryAnimationsValues) => LayoutAnimation) | undefined
 
 /** `setField(campo)` devuelve el onChangeText de ese campo del form de Register. */
 type SetField = (field: string) => (value: string) => void

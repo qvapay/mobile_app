@@ -19,7 +19,7 @@ import QPIcon from '../../ui/particles/QPIcon'
 import LottieView from "lottie-react-native"
 
 // Reanimated — anima el swap card informativa ↔ card de trade
-import Animated, { FadeIn, FadeInDown, FadeOutUp } from "react-native-reanimated"
+import Animated, { FadeIn, FadeInDown, FadeOutUp, useReducedMotion } from "react-native-reanimated"
 
 // User context
 import { useAuth } from "../../auth/AuthContext"
@@ -91,6 +91,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 	const focused = useIsFocused()
 
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const textStyles = createTextStyles(theme)
 	const containerStyles = createContainerStyles(theme)
 	const insets = useSafeAreaInsets()
@@ -222,7 +223,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 					    TRANSFORMA en la card de trade al aplicar — el swap anima la salida
 					    de una y la entrada de la otra (también al revertir a open) */}
 					{!isFlexibleOverview && (isPayer || isReceiver) && isTradeRoomStatus(status) ? (
-						<Animated.View key="trade-progress" entering={FadeInDown.duration(300)} exiting={FadeOutUp.duration(180)}>
+						<Animated.View key="trade-progress" entering={reducedMotion ? undefined : FadeInDown.duration(300)} exiting={FadeOutUp.duration(180)}>
 							<P2PTradeProgress
 								p2p={p2p}
 								status={status}
@@ -242,7 +243,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 						</Animated.View>
 					) : (
 						p2p && (
-							<Animated.View key="offer-header" entering={FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
+							<Animated.View key="offer-header" entering={reducedMotion ? undefined : FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
 								<P2POfferItem offer={p2p} show_buttons={false} show_user={false} show_date expand_message show_range={!selectedOrder} style={{ marginVertical: 4, marginBottom: 4 }} />
 							</Animated.View>
 						)

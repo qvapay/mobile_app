@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { View, Text } from "react-native"
-import Animated, { ZoomIn } from "react-native-reanimated"
+import Animated, { ZoomIn, useReducedMotion } from "react-native-reanimated"
 
 import QPIcon from '../../ui/particles/QPIcon'
 import QPPressable from "../../ui/particles/QPPressable"
@@ -39,6 +39,7 @@ type P2POfferChatDockProps = {
  */
 const P2POfferChatDock = ({ enabled, chat, chatPanelProps, onMoreCounterparty, insets, theme, textStyles, containerStyles }: P2POfferChatDockProps) => {
 
+	const reducedMotion = useReducedMotion()
 	const [chatOpen, setChatOpen] = useState(false)
 	const [chatSeenCount, setChatSeenCount] = useState<number | null>(null)
 	const wasChatLoadingRef = useRef(false)
@@ -61,7 +62,7 @@ const P2POfferChatDock = ({ enabled, chat, chatPanelProps, onMoreCounterparty, i
 		<>
 			{/* Burbuja flotante del chat — entra al arrancar el trade, badge de no leídos */}
 			{enabled && (
-				<Animated.View entering={ZoomIn.delay(150).duration(220)} style={{ position: "absolute", right: 0, bottom: insets.bottom + 88 }}>
+				<Animated.View entering={reducedMotion ? undefined : ZoomIn.delay(150).duration(220)} style={{ position: "absolute", right: 0, bottom: insets.bottom + 88 }}>
 					<QPPressable
 						onPress={() => setChatOpen(true)}
 						style={{

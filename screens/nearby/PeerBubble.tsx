@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated'
+import Animated, { ZoomIn, ZoomOut, useReducedMotion } from 'react-native-reanimated'
 
 // Icons
 import QPIcon from '../../ui/particles/QPIcon'
@@ -55,6 +55,7 @@ type PeerBubbleProps = {
 const PeerBubble = ({ peer, position, onPress }: PeerBubbleProps) => {
 
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	// El padre solo monta burbujas de peers verificados, así que `server` no es
 	// null aquí (el tipo del reducer sí lo admite mientras se resuelve)
 	const profile = peer.server as PeerProfile
@@ -62,7 +63,7 @@ const PeerBubble = ({ peer, position, onPress }: PeerBubbleProps) => {
 
 	return (
 		<Animated.View
-			entering={ZoomIn.springify().damping(14)}
+			entering={reducedMotion ? undefined : ZoomIn.springify().damping(14)}
 			exiting={ZoomOut.duration(200)}
 			style={[styles.container, { left: position.x - BUBBLE_SIZE / 2, top: position.y - BUBBLE_SIZE / 2 }]}
 		>

@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated from 'react-native-reanimated'
+import Animated, { useReducedMotion } from 'react-native-reanimated'
 import QPIcon from './particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
@@ -37,6 +37,7 @@ const QPSheet = ({ visible, title, onClose, children, dismissable = true, avoidK
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const textStyles = useTextStyles(theme)
 	const insets = useSafeAreaInsets()
 	const close = () => { if (dismissable) { onClose() } }
@@ -47,7 +48,7 @@ const QPSheet = ({ visible, title, onClose, children, dismissable = true, avoidK
 			{/* El responder absorbe los toques: sin él, tocar el tirador o cualquier hueco de la
 			    hoja caía al overlay y la cerraba. Animated.View y no Pressable: animar un
 			    Pressable revienta en Fabric */}
-			<Animated.View entering={SHEET_ENTERING} onStartShouldSetResponder={() => true} style={[styles.sheet, { backgroundColor: theme.colors.background, paddingBottom: Math.max(insets.bottom, 16), borderTopLeftRadius: theme.borderRadius.modal, borderTopRightRadius: theme.borderRadius.modal, boxShadow: theme.shadow.modal }]}>
+			<Animated.View entering={reducedMotion ? undefined : SHEET_ENTERING} onStartShouldSetResponder={() => true} style={[styles.sheet, { backgroundColor: theme.colors.background, paddingBottom: Math.max(insets.bottom, 16), borderTopLeftRadius: theme.borderRadius.modal, borderTopRightRadius: theme.borderRadius.modal, boxShadow: theme.shadow.modal }]}>
 				<View style={[styles.grabber, { backgroundColor: theme.colors.lineStrong }]} />
 				{(!!title || dismissable) && (
 					<View style={styles.header}>
