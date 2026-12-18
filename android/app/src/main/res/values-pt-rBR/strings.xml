@@ -15,7 +15,6 @@
     <string name="widget_action_send">Enviar</string>
     <string name="widget_action_trade">Negociar</string>
     <string name="widget_savings_title">Poupança</string>
-    <string name="widget_savings_deposit">Depositar</string>
     <string name="widget_savings_withdraw">Resgatar</string>
     <string name="widget_balance_label">Saldo disponível</string>
     <string name="widget_rate_suffix">%1$s%% ao ano</string>

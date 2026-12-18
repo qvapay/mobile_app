@@ -19,7 +19,6 @@
     <string name="widget_action_send">Enviar</string>
     <string name="widget_action_trade">Comerciar</string>
     <string name="widget_savings_title">Ahorros</string>
-    <string name="widget_savings_deposit">Depositar</string>
     <string name="widget_savings_withdraw">Retirar</string>
     <string name="widget_balance_label">Balance disponible</string>
     <string name="widget_rate_suffix">%1$s%% anual</string>

@@ -49,6 +49,7 @@ jest.mock('react-native-passkey', () => ({
 
 jest.mock('../helpers/widgetBridge', () => ({
 	updateWidgetBalance: jest.fn(),
+	clearWidgetSavings: jest.fn(async () => {}),
 	reloadWidgets: jest.fn(),
 }))
 
@@ -70,7 +71,7 @@ import { authApi } from '../api/authApi'
 import { userApi } from '../api/userApi'
 import { setAuthToken, getAuthToken, removeAuthToken, registerSessionExpiredHandler } from '../api/client'
 import { toast } from 'sonner-native'
-import { updateWidgetBalance, reloadWidgets } from '../helpers/widgetBridge'
+import { updateWidgetBalance, clearWidgetSavings, reloadWidgets } from '../helpers/widgetBridge'
 import { clearMiniAppQuickActions } from '../helpers/miniAppShortcuts'
 import useAuthState from './useAuthState'
 
@@ -152,6 +153,9 @@ describe('initializeAuth', () => {
 		])
 		// and the mini-app quick actions of the app icon (the favorites stay on disk)
 		expect(clearMiniAppQuickActions).toHaveBeenCalled()
+		// and the savings block of the home-screen widget
+		expect(clearWidgetSavings).toHaveBeenCalled()
+		expect(reloadWidgets).toHaveBeenCalled()
 	})
 
 	test('always purges the legacy pre-Keychain AsyncStorage token', async () => {

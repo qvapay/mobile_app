@@ -5,6 +5,8 @@
 // Every call is a silent no-op when the module isn't available.
 import { NativeModules, Platform } from 'react-native'
 
+import { savingsVisible } from './savings'
+
 /** Surface del módulo nativo usada aquí; opcional porque puede no estar linkeado. */
 type SharedStorageModule = {
 	setWidgetData?: (key: string, value: string) => Promise<void>
@@ -62,18 +64,34 @@ export const updateWidgetBalance = async (balance?: number | string | null, user
 }
 
 /**
+ * Vacia la clave `savings`: los widgets esconden su bloque de ahorro. Se escribe una
+ * cadena vacia porque el modulo nativo no tiene borrado y las dos plataformas leen
+ * vacio como «no hay dato»; en Android, ademas, la escritura es lo que repinta.
+ * La llama tambien el logout. Non-critical: fails silently.
+ */
+export const clearWidgetSavings = async (): Promise<void> => {
+	try {
+		await SharedStorage?.setWidgetData?.('savings', '')
+	} catch (error) {
+		// Widget update is non-critical, fail silently
+	}
+}
+
+/**
  * Pushes the savings summary to the home-screen widgets (the LARGE balance
  * widget paints a savings block under the account actions).
  *
  * Va en una clave APARTE de `balance` a proposito: el resumen de ahorro lo
  * sirve otra query, llega en otro momento y puede no existir nunca — el widget
  * oculta el bloque mientras la clave falte, en vez de pintar un $0.00 falso.
+ * Con saldo cero la clave se vacia: esa cuenta ya no ve Ahorros (`savingsVisible`).
  * Non-critical: fails silently.
  *
  * @param balance - Saldo de la cuenta de ahorro (admite el decimal-string del backend).
  * @param rate - Tasa anual en porcentaje (3.75 = 3.75%).
  */
 export const updateWidgetSavings = async (balance?: number | string | null, rate?: number | string | null): Promise<void> => {
+	if (!savingsVisible(balance)) return clearWidgetSavings()
 	try {
 		if (SharedStorage?.setWidgetData) {
 			await SharedStorage.setWidgetData(
