@@ -41,7 +41,7 @@ target 'QvaPay' do
 
   # DiditSDK no está en el trunk de CocoaPods: se resuelve por podspec remoto,
   # pineado a la versión nativa del wrapper RN (diditNativeSdkVersions en su package.json).
-  pod 'DiditSDK/Core', :podspec => 'https://raw.githubusercontent.com/didit-protocol/sdk-ios/4.13.0/DiditSDK.podspec'
+  pod 'DiditSDK/Core', :podspec => 'https://raw.githubusercontent.com/didit-protocol/sdk-ios/4.16.2/DiditSDK.podspec'
 
   use_react_native!(
     :path => config[:reactNativePath],
