@@ -54,7 +54,8 @@ export type SettingsStackParamList = {
 	Theme: undefined
 	FontSize: undefined
 	Language: undefined
-	Userdata: undefined
+	/** `focus: 'cip'` abre desplazada a «Datos de tu cuenta» y resalta lo que falta de la ficha. */
+	Userdata: { focus?: 'cip' } | undefined
 	EmailChange: undefined
 	Phone: undefined
 	Telegram: undefined

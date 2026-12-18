@@ -2,7 +2,7 @@
  * Validación y payload de la ficha CIP: espejo del zod de `PUT /user/update` en qpweb.
  * @jest-environment node
  */
-import { cipFormFromProfile, validateCip, buildCipPayload, isCipDirty, formatSsnInput, hasIntlAddress, EMPTY_CIP_FORM, US_STATE_CODES } from './cipForm'
+import { cipFormFromProfile, validateCip, buildCipPayload, isCipDirty, cipMissingFields, formatSsnInput, hasIntlAddress, EMPTY_CIP_FORM, US_STATE_CODES } from './cipForm'
 
 const FULL = { usPerson: true, ssn: '123-45-6789', addrLine1: '1 Main St', addrLine2: '', addrCity: 'Miami', addrState: 'FL', addrPostal: '33101', addrCountry: 'US' }
 const INTL = { usPerson: false, ssn: '', addrLine1: 'Calle Mayor 1', addrLine2: '2C', addrCity: 'Madrid', addrState: 'Madrid', addrPostal: '28001', addrCountry: 'ES' }
@@ -51,6 +51,20 @@ describe('validateCip', () => {
 		expect(validateCip({ ...FULL, addrPostal: '3310' }, { hasSavedSsn: false })).toEqual({ field: 'addrPostal', key: 'zipInvalid' })
 		expect(validateCip({ ...FULL, addrPostal: '33101-1234' }, { hasSavedSsn: false })).toBeNull()
 		expect(US_STATE_CODES.size).toBe(52)
+	})
+})
+
+describe('cipMissingFields', () => {
+	test('fuera de EE. UU.: calle, ciudad y país, también sin nada escrito', () => {
+		expect(cipMissingFields(EMPTY_CIP_FORM, { hasSavedSsn: false })).toEqual(['addrLine1', 'addrCity', 'addrCountry'])
+		expect(cipMissingFields({ ...EMPTY_CIP_FORM, addrCountry: 'CU' }, { hasSavedSsn: false })).toEqual(['addrLine1', 'addrCity'])
+		expect(cipMissingFields({ ...INTL, addrState: '', addrPostal: '' }, { hasSavedSsn: false })).toEqual([])
+	})
+
+	test('persona de EE. UU.: además el SSN sin uno guardado, el estado y el ZIP', () => {
+		expect(cipMissingFields({ ...EMPTY_CIP_FORM, usPerson: true }, { hasSavedSsn: false })).toEqual(['ssn', 'addrLine1', 'addrCity', 'addrState', 'addrPostal'])
+		expect(cipMissingFields({ ...FULL, ssn: '' }, { hasSavedSsn: true })).toEqual([])
+		expect(cipMissingFields(FULL, { hasSavedSsn: false })).toEqual([])
 	})
 })
 

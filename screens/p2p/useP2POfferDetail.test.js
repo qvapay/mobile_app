@@ -524,7 +524,7 @@ describe('apply flow (in-app confirmation modal)', () => {
 		expect(options.description).toBe('Falta tu dirección. Se completa en Ajustes → Datos personales.')
 		expect(options.action.label).toBe('Completar ahora')
 		options.action.onClick()
-		expect(navigation.navigate).toHaveBeenCalledWith('SettingsStack', { screen: 'Userdata', initial: false })
+		expect(navigation.navigate).toHaveBeenCalledWith('SettingsStack', { screen: 'Userdata', params: { focus: 'cip' }, initial: false })
 	})
 })
 
