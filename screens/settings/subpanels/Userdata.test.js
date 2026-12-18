@@ -8,10 +8,14 @@ jest.mock('../../../theme/ThemeContext', () => {
 	return { useTheme: () => ({ theme: createTheme(true) }) }
 })
 jest.mock('../../../auth/AuthContext', () => ({ useAuth: () => ({ updateUser: jest.fn() }) }))
+const mockScrollTo = jest.fn()
 jest.mock('../../../ui/QPKeyboardView', () => {
 	const React = require('react')
 	const { View } = require('react-native')
-	return ({ children, actions }) => React.createElement(View, null, children, actions)
+	return ({ children, actions, scrollViewRef, scrollViewProps }) => {
+		React.useImperativeHandle(scrollViewRef, () => ({ scrollTo: mockScrollTo }))
+		return React.createElement(View, { testID: 'scroll', ...scrollViewProps }, children, actions)
+	}
 })
 jest.mock('../../../ui/particles/QPInput', () => 'QPInput')
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
@@ -33,7 +37,7 @@ jest.mock('@react-navigation/native', () => {
 		useFocusEffect: (effect) => { useEffect(() => { mockRefocus = effect; return effect() }, [effect]) },
 	}
 })
-jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }))
+jest.mock('sonner-native', () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn(), warning: jest.fn() } }))
 jest.mock('../../../api/userApi', () => ({
 	userApi: { verifySsn: jest.fn(), getCip: jest.fn(), getUserProfile: jest.fn(), updateUser: jest.fn(), getDepositEligibility: jest.fn(), getEmailChangeState: jest.fn() },
 }))
@@ -43,6 +47,7 @@ import React from 'react'
 import { Text } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { toast } from 'sonner-native'
 import { userApi } from '../../../api/userApi'
 import Userdata from './Userdata'
 import CipSection from './userdata/CipSection'
@@ -74,9 +79,9 @@ const settle = () => act(async () => { await new Promise(resolve => setTimeout(r
 
 let client
 let trees = []
-const open = async () => {
+const open = async (params) => {
 	let tree
-	await act(async () => { tree = create(<QueryClientProvider client={client}><Userdata /></QueryClientProvider>) })
+	await act(async () => { tree = create(<QueryClientProvider client={client}><Userdata route={{ params }} /></QueryClientProvider>) })
 	trees.push(tree)
 	await settle()
 	return tree
@@ -199,6 +204,78 @@ describe('dirección de quien no es persona de EE. UU.', () => {
 		await act(async () => { saveButton(tree).props.onPress() })
 		await settle()
 		expect(userApi.updateUser).not.toHaveBeenCalled()
+	})
+})
+
+describe('ficha incompleta: llegar a la sección y saber qué falta', () => {
+	const EMPTY = { ...cipWith(ssn({ can_start: false, block_reason: 'NOT_US_PERSON' })), us_person: false, ssn_itin_last4: null, addr_line1: '', addr_city: '', addr_state: '', addr_postal: '', addr_country: '', cip_status: 'incomplete' }
+	const highlight = (tree) => tree.root.findByType(CipSection).props.highlight
+	const layout = (tree, y) => act(async () => { tree.root.findByType(CipSection).props.onLayout({ nativeEvent: { layout: { y } } }) })
+	const save = async (tree) => {
+		await act(async () => { saveButton(tree).props.onPress() })
+		await settle()
+	}
+
+	test('desde el aviso se desplaza a la sección y resalta lo que falta; rellenarlo lo apaga', async () => {
+		serveCip(EMPTY)
+		const tree = await open({ focus: 'cip' })
+		await layout(tree, 700)
+		expect(mockScrollTo).toHaveBeenLastCalledWith({ y: 692, animated: true })
+		expect(highlight(tree)).toEqual(['addrLine1', 'addrCity', 'addrCountry'])
+		await editCip(tree, { addrLine1: 'Calle 1' })
+		expect(highlight(tree)).toEqual(['addrCity', 'addrCountry'])
+	})
+
+	test('sigue a la sección si se mueve, hasta que el usuario arrastra', async () => {
+		serveCip(EMPTY)
+		const tree = await open({ focus: 'cip' })
+		await layout(tree, 700)
+		await layout(tree, 740)
+		expect(mockScrollTo).toHaveBeenLastCalledWith({ y: 732, animated: true })
+		await act(async () => { byTestId(tree, 'scroll')[0].props.onScrollBeginDrag() })
+		await layout(tree, 800)
+		expect(mockScrollTo).toHaveBeenCalledTimes(2)
+	})
+
+	test('desde Ajustes ni se desplaza ni resalta', async () => {
+		serveCip(EMPTY)
+		const tree = await open()
+		await layout(tree, 700)
+		expect(mockScrollTo).not.toHaveBeenCalled()
+		expect(highlight(tree)).toEqual([])
+	})
+
+	test('con la ficha completa no resalta nada', async () => {
+		serveCip(READY)
+		expect(highlight(await open({ focus: 'cip' }))).toEqual([])
+	})
+
+	test('guardar con solo el país no dice que está completo: dice lo que falta', async () => {
+		serveCip(EMPTY)
+		const tree = await open()
+		await editCip(tree, { addrCountry: 'CU' })
+		await save(tree)
+		expect(toast.success).not.toHaveBeenCalled()
+		expect(toast.warning).toHaveBeenCalledWith('Perfil guardado. Faltan datos de tu cuenta', { description: 'Falta: Calle y número, Ciudad' })
+		expect(highlight(tree)).toEqual(['addrLine1', 'addrCity'])
+		expect(tree.root.findByType(CipSection).props.form.addrCountry).toBe('CU')
+	})
+
+	test('guardar la dirección entera es un éxito normal', async () => {
+		serveCip(EMPTY)
+		const tree = await open({ focus: 'cip' })
+		await editCip(tree, { addrLine1: 'Calle 1', addrCity: 'Artemisa', addrCountry: 'CU' })
+		await save(tree)
+		expect(toast.success).toHaveBeenCalledWith('Datos actualizados correctamente')
+		expect(toast.warning).not.toHaveBeenCalled()
+	})
+
+	test('si la ficha no se pudo leer no afirma que falte nada', async () => {
+		userApi.getCip.mockResolvedValue({ success: false, error: 'red' })
+		const tree = await open()
+		await save(tree)
+		expect(toast.success).toHaveBeenCalledTimes(1)
+		expect(toast.warning).not.toHaveBeenCalled()
 	})
 })
 

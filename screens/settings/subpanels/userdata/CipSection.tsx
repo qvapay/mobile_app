@@ -28,6 +28,8 @@ import QPIcon from '../../../../ui/particles/QPIcon'
 import { CIP_US_STATES, US_STATE_CODES, formatSsnInput, SSN_MAX_LENGTH } from './cipForm'
 import type { CipField, CipForm } from './cipForm'
 
+import type { LayoutChangeEvent } from 'react-native'
+
 type Props = {
 	form: CipForm
 	onChange: (patch: Partial<CipForm>) => void
@@ -35,8 +37,10 @@ type Props = {
 	savedLast4: string | null
 	/** `cip_status === 'complete'` según el servidor. */
 	complete: boolean
-	/** Campo a resaltar en rojo (validación o `block_reason` de dato faltante). */
-	highlight: CipField | null
+	/** Campos a resaltar en rojo (validación, dato que falta o `block_reason`). */
+	highlight: readonly CipField[]
+	/** Posición de la sección en la pantalla (para desplazarse hasta ella). */
+	onLayout?: (event: LayoutChangeEvent) => void
 }
 
 const STATE_OPTIONS = CIP_US_STATES.map(s => ({ value: s.code, label: s.name }))
@@ -52,7 +56,7 @@ const countryName = (code: string) => countries.find(c => c.code === code)?.name
  * `components/settings/CipIdentityBlock.js` de qpweb. El guardado lo hace la pantalla
  * (viaja junto al resto del perfil en `POST /user/update`).
  */
-const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) => {
+const CipSection = ({ form, onChange, savedLast4, complete, highlight, onLayout }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -63,12 +67,12 @@ const CipSection = ({ form, onChange, savedLast4, complete, highlight }: Props) 
 	const [countryPickerOpen, setCountryPickerOpen] = useState(false)
 	const [countrySearch, setCountrySearch] = useState('')
 
-	const highlightStyle = (field: CipField) => (highlight === field ? { borderColor: theme.colors.dangerText, borderWidth: 1 } : null)
+	const highlightStyle = (field: CipField) => (highlight.includes(field) ? { borderColor: theme.colors.dangerText, borderWidth: 1 } : null)
 	const stateLabel = STATE_OPTIONS.find(o => o.value === form.addrState)?.label
 	const countryLabel = countryName(form.addrCountry)
 
 	return (
-		<View style={styles.section} testID="cip-section">
+		<View style={styles.section} onLayout={onLayout} testID="cip-section">
 			<QPSectionHeader
 				icon="id-card-clip"
 				title={t('settings.userdata.cip.section')}

@@ -37,6 +37,9 @@ export type CipForm = {
 /** Campos que la pantalla puede resaltar (los `block_reason` de dato faltante apuntan aquí). */
 export type CipField = 'usPerson' | 'ssn' | 'addrLine1' | 'addrCity' | 'addrState' | 'addrPostal' | 'addrCountry'
 
+/** Los que se pueden quedar sin rellenar (la casilla siempre tiene un valor). */
+export type CipMissingField = Exclude<CipField, 'usPerson'>
+
 /** Error de validación: el campo a resaltar y el sufijo de la clave i18n (`settings.userdata.cip.errors.<key>`). */
 export type CipValidationError = { field: CipField, key: 'ssnInvalid' | 'addressRequired' | 'stateRequired' | 'zipInvalid' | 'countryRequired' }
 
@@ -106,6 +109,33 @@ export function validateCip(form: CipForm, { hasSavedSsn }: { hasSavedSsn: boole
 	if (!US_STATE_CODES.has(form.addrState)) { return { field: 'addrState', key: 'stateRequired' } }
 	if (!US_ZIP_REGEX.test(form.addrPostal.trim())) { return { field: 'addrPostal', key: 'zipInvalid' } }
 	return null
+}
+
+/**
+ * Todo lo que le falta a la ficha para quedar completa (espejo del `computeCipStatus` de
+ * qpweb), en el orden del formulario. A diferencia de `validateCip`, una dirección sin
+ * empezar también cuenta: se puede guardar el perfil así, pero la ficha sigue incompleta.
+ */
+export function cipMissingFields(form: CipForm, { hasSavedSsn }: { hasSavedSsn: boolean }): CipMissingField[] {
+	const missing: CipMissingField[] = []
+	if (form.usPerson && !hasSavedSsn && ssnDigits(form.ssn).length !== 9) { missing.push('ssn') }
+	if (!form.addrLine1.trim()) { missing.push('addrLine1') }
+	if (!form.addrCity.trim()) { missing.push('addrCity') }
+	if (form.usPerson) {
+		if (!US_STATE_CODES.has(form.addrState)) { missing.push('addrState') }
+		if (!US_ZIP_REGEX.test(form.addrPostal.trim())) { missing.push('addrPostal') }
+	} else if (!/^[A-Z]{2}$/.test(form.addrCountry)) { missing.push('addrCountry') }
+	return missing
+}
+
+/** Clave i18n con el nombre de cada campo que puede faltar (la misma etiqueta que lleva el campo). */
+export const CIP_FIELD_LABEL_KEYS: Record<CipMissingField, string> = {
+	ssn: 'settings.userdata.cip.ssnLabel',
+	addrLine1: 'settings.userdata.cip.line1',
+	addrCity: 'settings.userdata.cip.city',
+	addrState: 'settings.userdata.cip.state',
+	addrPostal: 'settings.userdata.cip.zip',
+	addrCountry: 'settings.userdata.cip.countryIntl',
 }
 
 /**

@@ -16,9 +16,18 @@
  * en la app (el `error` del servidor viene en español y habla de «Datos de tu cuenta»).
  */
 
+import { ROUTES } from '../routes'
+
 import type { CipWithdrawRequirement, UserCip } from '../types/domain'
 
 export const CIP_REQUIRED_CODE = 'CIP_REQUIRED'
+
+/**
+ * Dónde se completa: params de `SettingsStack` que abren Datos personales en la sección
+ * «Datos de tu cuenta», con lo que falta resaltado. Está al final de la pantalla: sin el
+ * `focus`, quien llegaba desde el aviso veía su perfil y creía haberlo completado ya.
+ */
+export const CIP_SECTION_TARGET = { screen: ROUTES.USERDATA, params: { focus: 'cip' }, initial: false } as const
 
 /** Las salidas que frena la puerta (mismos nombres que `CIP_GATE_ACTIONS` de qpweb). */
 export type CipGateAction = 'withdraw' | 'swap_out' | 'p2p_sell'

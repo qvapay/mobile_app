@@ -914,6 +914,8 @@
 			"nameRequired": "Preencha pelo menos o nome e o sobrenome",
 			"invalidEmail": "Formato de e-mail inválido",
 			"updated": "Dados atualizados com sucesso",
+			"updatedIncomplete": "Perfil salvo. Faltam dados da sua conta",
+			"missingFields": "Falta: {{fields}}",
 			"updateFailed": "Erro ao atualizar"
 		},
 		"cip": {
@@ -928,7 +930,7 @@
 			"ssnRemovalWarning": "Você tem um SSN/ITIN salvo (···{{last4}}). Ao salvar sem marcar a caixa, ele será removido do seu cadastro.",
 			"addressTitle": "Endereço nos EUA",
 			"addressTitleIntl": "Seu endereço",
-			"addressHintIntl": "Pedimos para saques de US$ 3.000 ou mais. Informe o endereço onde você mora.",
+			"addressHintIntl": "Pedimos para sacar, passar saldo para sua wallet e vender saldo no P2P. Informe o endereço onde você mora.",
 			"stateIntl": "Estado ou província",
 			"postalIntl": "Código postal",
 			"countryIntl": "País",

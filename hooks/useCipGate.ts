@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { USER_CIP_QUERY } from './useOfacQueries'
-import { activeCipRequirement } from '../helpers/cipRequirement'
+import { CIP_SECTION_TARGET, activeCipRequirement } from '../helpers/cipRequirement'
 import { notifyCipRequired } from '../helpers/cipRejection'
 import { ROUTES } from '../routes'
 
@@ -15,7 +15,7 @@ export type CipGate = {
 	requirement: CipWithdrawRequirement | null
 	/** El servidor ya rechaza esta salida: el botón de la pantalla se apaga. */
 	blocking: boolean
-	/** Abre Ajustes → Datos personales. */
+	/** Abre Ajustes → Datos personales en la sección de la ficha. */
 	openCip: () => void
 	/** Lee un rechazo: si es `CIP_REQUIRED` lo avisa, relee la ficha y devuelve true. */
 	handleRejection: (details: unknown) => boolean
@@ -38,7 +38,7 @@ export default function useCipGate(action: CipGateAction, { enabled = true }: { 
 	const requirement = enabled ? activeCipRequirement(cip) : null
 
 	const openCip = useCallback(() => {
-		navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.USERDATA, initial: false })
+		navigation.navigate(ROUTES.SETTINGS_STACK, CIP_SECTION_TARGET)
 	}, [navigation])
 
 	const handleRejection = useCallback((details: unknown) => {

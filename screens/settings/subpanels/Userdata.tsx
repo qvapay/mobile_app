@@ -36,7 +36,7 @@ import useProfileRefresh from '../../../hooks/useProfileRefresh'
 import usePullRefresh from '../../../hooks/usePullRefresh'
 import CipSection from './userdata/CipSection'
 import SsnVerificationBlock from './userdata/SsnVerificationBlock'
-import { EMPTY_CIP_FORM, buildCipPayload, cipFormFromProfile, isCipDirty, validateCip } from './userdata/cipForm'
+import { CIP_FIELD_LABEL_KEYS, EMPTY_CIP_FORM, buildCipPayload, cipFormFromProfile, cipMissingFields, isCipDirty, validateCip } from './userdata/cipForm'
 import type { CipField, CipForm } from './userdata/cipForm'
 
 // Notifications
@@ -47,7 +47,8 @@ import { useAuth } from '../../../auth/AuthContext'
 
 
 // Tipos
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native'
+import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { SettingsStackParamList } from '../../../types/navigation'
 import type { User } from '../../../types/domain'
 
@@ -108,7 +109,7 @@ const formatDate = (dateString?: string | null) => {
 }
 
 // User Data Settings Component
-const Userdata = () => {
+const Userdata = ({ route }: NativeStackScreenProps<SettingsStackParamList, 'Userdata'>) => {
 
 	// Contexts
 	const { t } = useTranslation()
@@ -144,7 +145,22 @@ const Userdata = () => {
 	const [cipForm, setCipForm] = useState<CipForm>(EMPTY_CIP_FORM)
 	const [cipLoaded, setCipLoaded] = useState<CipForm>(EMPTY_CIP_FORM)
 	const [cipTouched, setCipTouched] = useState(false)
-	const [cipHighlight, setCipHighlight] = useState<CipField | null>(null)
+	const [cipHighlight, setCipHighlight] = useState<readonly CipField[]>([])
+	// Se llega desde un aviso de ficha incompleta: la sección está al final, así que la
+	// pantalla se desplaza hasta ella y resalta lo que falta
+	const focusCip = route.params?.focus === 'cip'
+	const scrollRef = useRef<ScrollViewInstance>(null)
+	const cipSectionY = useRef(0)
+	// Mientras nadie toque la pantalla se sigue a la sección: lo que carga encima la mueve
+	const followCip = useRef(focusCip)
+	const stopFollowingCip = useCallback(() => { followCip.current = false }, [])
+	const scrollToCip = useCallback(() => {
+		scrollRef.current?.scrollTo({ y: Math.max(0, cipSectionY.current - 8), animated: true })
+	}, [])
+	const onCipLayout = useCallback((event: LayoutChangeEvent) => {
+		cipSectionY.current = event.nativeEvent.layout.y
+		if (followCip.current) { scrollToCip() }
+	}, [scrollToCip])
 	// Comprar GOLD o verificar la identidad cambia lo que permite el bloque del SSN, y con
 	// los 10 min de caché de la ficha lo seguiría negando: se pide al entrar y al volver
 	useFocusEffect(useCallback(() => {
@@ -159,20 +175,25 @@ const Userdata = () => {
 		if (!cip || cip === cipBeforeSaveRef.current) { return }
 		const loaded = cipFormFromProfile(cip)
 		setCipLoaded(loaded)
-		if (!cipTouched) { setCipForm(loaded) }
-	}, [cip, cipTouched])
+		if (cipTouched) { return }
+		setCipForm(loaded)
+		if (focusCip) {
+			setCipHighlight(cip.cip_status === 'complete' ? [] : cipMissingFields(loaded, { hasSavedSsn: !!cip.ssn_itin_last4 }))
+		}
+	}, [cip, cipTouched, focusCip])
 	const onCipChange = useCallback((patch: Partial<CipForm>) => {
+		followCip.current = false
 		setCipTouched(true)
 		setCipForm(prev => ({ ...prev, ...patch }))
 		// Tocar el campo resaltado apaga el resalte
-		setCipHighlight(prev => (prev && prev in patch ? null : prev))
+		setCipHighlight(prev => prev.filter(field => !(field in patch)))
 	}, [])
 	// Un `block_reason` de dato faltante (NOT_US_PERSON, SSN_MISSING, ADDRESS_REQUIRED) señala el campo
 	const highlightFromSsn = useCallback((field: 'usPerson' | 'ssn' | 'address') => {
-		if (field === 'usPerson') { setCipHighlight('usPerson'); return }
-		if (field === 'ssn') { onCipChange({ usPerson: true }); setCipHighlight('ssn'); return }
+		if (field === 'usPerson') { setCipHighlight(['usPerson']); return }
+		if (field === 'ssn') { onCipChange({ usPerson: true }); setCipHighlight(['ssn']); return }
 		onCipChange({ usPerson: true })
-		setCipHighlight('addrLine1')
+		setCipHighlight(['addrLine1'])
 	}, [onCipChange])
 
 	// Load user data on component mount
@@ -238,7 +259,8 @@ const Userdata = () => {
 		if (sendCip) {
 			const invalid = validateCip(cipForm, { hasSavedSsn: !!cip?.ssn_itin_last4 })
 			if (invalid) {
-				setCipHighlight(invalid.field)
+				setCipHighlight([invalid.field])
+				scrollToCip()
 				toast.error(t(`settings.userdata.cip.errors.${invalid.key}`))
 				return
 			}
@@ -256,7 +278,18 @@ const Userdata = () => {
 			}
 			const result = await userApi.updateUser(updateData)
 			if (result.success && result.data) {
-				toast.success(t('settings.userdata.toasts.updated'))
+				// El perfil se guarda aunque la ficha siga a medias (un país solo, o nada): decirlo,
+				// que «Datos actualizados» a secas se leía como «dirección completada»
+				const missing = cip && (sendCip || cip.cip_status !== 'complete')
+					? cipMissingFields(cipForm, { hasSavedSsn: !!cip.ssn_itin_last4 })
+					: []
+				if (missing.length) {
+					setCipHighlight(missing)
+					scrollToCip()
+					toast.warning(t('settings.userdata.toasts.updatedIncomplete'), {
+						description: t('settings.userdata.toasts.missingFields', { fields: missing.map(field => t(CIP_FIELD_LABEL_KEYS[field])).join(', ') }),
+					})
+				} else { toast.success(t('settings.userdata.toasts.updated')) }
 				if (sendCip) {
 					// La ficha nueva (y el estado de la verificación, que un SSN distinto
 					// reinicia) la trae el servidor; el SSN tecleado no se queda en pantalla
@@ -287,7 +320,8 @@ const Userdata = () => {
 
 	return (
 		<QPKeyboardView
-			scrollViewProps={{ refreshControl }}
+			scrollViewRef={scrollRef}
+			scrollViewProps={{ refreshControl, onScrollBeginDrag: stopFollowingCip }}
 			actions={
 				<QPButton
 					title={t('settings.userdata.submitButton')}
@@ -404,6 +438,7 @@ const Userdata = () => {
 				savedLast4={cip?.ssn_itin_last4 ?? null}
 				complete={cip?.cip_status === 'complete'}
 				highlight={cipHighlight}
+				onLayout={onCipLayout}
 			/>
 
 			{/* Verificación del SSN: solo con la casilla GUARDADA (el servidor decide el resto) */}

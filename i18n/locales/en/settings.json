@@ -914,6 +914,8 @@
 			"nameRequired": "Fill in at least your first and last name",
 			"invalidEmail": "Invalid email format",
 			"updated": "Details updated successfully",
+			"updatedIncomplete": "Profile saved. Your account details are incomplete",
+			"missingFields": "Missing: {{fields}}",
 			"updateFailed": "Couldn't update"
 		},
 		"cip": {
@@ -928,7 +930,7 @@
 			"ssnRemovalWarning": "You have a saved SSN/ITIN (···{{last4}}). Saving with the box unchecked removes it from your profile.",
 			"addressTitle": "US address",
 			"addressTitleIntl": "Your address",
-			"addressHintIntl": "We ask for it on withdrawals of $3,000 or more. Enter the address where you live.",
+			"addressHintIntl": "We ask for it to withdraw, move balance to your wallet and sell balance on P2P. Enter the address where you live.",
 			"stateIntl": "State or province",
 			"postalIntl": "Postal code",
 			"countryIntl": "Country",

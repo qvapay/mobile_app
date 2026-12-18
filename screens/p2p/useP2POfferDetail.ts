@@ -29,6 +29,7 @@ import { activePause } from "./p2pPause"
 import { EMPTY_PAYER, payerApplies, payerChoiceComplete, payerPayload } from "./p2pPayer"
 import type { PayerChoice } from "./p2pPayer"
 import { notifyCipRequired } from "../../helpers/cipRejection"
+import { CIP_SECTION_TARGET } from "../../helpers/cipRequirement"
 import { offerPollDelay, readPollAfterMs, isRefusalStatus } from "./p2pPolling"
 
 // Toast
@@ -694,7 +695,7 @@ export default function useP2POfferDetail({ p2p_uuid, orderUuid = null, promptRa
 	// Tomar una oferta de compra es vender saldo, y eso exige la ficha CIP completa (403
 	// CIP_REQUIRED): el aviso lleva a Datos personales y el modal se cierra, que en Android lo taparía
 	const cipRejected = (details: unknown) => notifyCipRequired(details, "p2p_sell", () => {
-		navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.USERDATA, initial: false })
+		navigation.navigate(ROUTES.SETTINGS_STACK, CIP_SECTION_TARGET)
 	})
 
 	// Apply - core logic. Devuelve si el modal debe cerrarse.
