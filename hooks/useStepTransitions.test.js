@@ -5,10 +5,13 @@
  * worklets can be called as plain functions and their output asserted.
  * @jest-environment node
  */
+let mockReducedMotion = false
+
 jest.mock('react-native-reanimated', () => {
 	const React = require('react')
 	return {
 		Easing: { out: (fn) => fn, quad: () => {} },
+		useReducedMotion: () => mockReducedMotion,
 		useSharedValue: (initial) => React.useRef({ value: initial }).current,
 		withDelay: (delayMs, animation) => ({ kind: 'delay', delayMs, animation }),
 		withSpring: (toValue, config) => ({ kind: 'spring', toValue, config }),
@@ -89,6 +92,18 @@ describe('makeStepEnter', () => {
 		expect(animations.opacity.delayMs).toBe(150)
 		expect(animations.transform[0].translateX.delayMs).toBe(150)
 		expect(animations.transform[1].scale.delayMs).toBe(150)
+	})
+})
+
+// Android puede perder el único fotograma de una entrada sin duración: el paso quedaría invisible
+describe('con las animaciones del sistema quitadas', () => {
+	beforeEach(() => { mockReducedMotion = true })
+	afterEach(() => { mockReducedMotion = false })
+
+	test('los pasos no llevan animación de entrada', () => {
+		const { result } = renderHook()
+		expect(result.current.makeStepEnter()).toBeUndefined()
+		expect(result.current.makeStepEnter(140)).toBeUndefined()
 	})
 })
 

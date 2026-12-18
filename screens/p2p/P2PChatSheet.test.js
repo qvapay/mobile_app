@@ -5,11 +5,13 @@
  */
 let mockPan
 let mockDragY
+let mockReducedMotion = false
 
 jest.mock('react-native-reanimated', () => ({
 	...jest.requireActual('../../__mocks__/react-native-reanimated'),
 	KeyboardState: { CLOSED: 0 },
 	useAnimatedKeyboard: () => ({ state: { value: 0 }, height: { value: 0 } }),
+	useReducedMotion: () => mockReducedMotion,
 	useSharedValue: (initial) => { mockDragY = mockDragY ?? { value: initial }; return mockDragY },
 	withTiming: (to, _config, done) => { done?.(true); return to },
 }))
@@ -20,6 +22,7 @@ jest.mock('react-native-gesture-handler', () => ({
 jest.mock('./P2PChatPanel', () => 'P2PChatPanel')
 jest.mock('./P2PPeerRow', () => 'P2PPeerRow')
 
+import { View } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import P2PChatSheet from './P2PChatSheet'
 import { SHEET_DISMISS_DISTANCE } from '../../ui/sheetDrag'
@@ -83,4 +86,11 @@ test('la hoja que se cerró arrastrando se reabre en su sitio', () => {
 test('cerrada no pinta nada', () => {
 	const { tree } = build(false)
 	expect(tree.toJSON()).toBeNull()
+})
+
+test.each([[false, 2], [true, 0]])('con las animaciones del sistema quitadas (%s) ni el velo ni la hoja llevan entrada', (reduced, expected) => {
+	mockReducedMotion = reduced
+	const { tree } = build()
+	expect(tree.root.findAll(node => node.type === View && node.props.entering)).toHaveLength(expected)
+	mockReducedMotion = false
 })

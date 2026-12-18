@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect } from "react"
 import { View, Pressable, BackHandler, StyleSheet, useWindowDimensions } from "react-native"
 
-import Animated, { FadeIn, FadeOut, SlideOutDown, useAnimatedKeyboard, useAnimatedStyle, useSharedValue, withSpring, withTiming, KeyboardState } from "react-native-reanimated"
+import Animated, { FadeIn, FadeOut, SlideOutDown, useAnimatedKeyboard, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, KeyboardState } from "react-native-reanimated"
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler"
 import { scheduleOnRN } from "react-native-worklets"
 import { SHEET_ENTERING, SHEET_MAX_RATIO } from '../../ui/sheetConfig'
@@ -58,6 +58,8 @@ const DRAG_CLOSE_TIMING = { duration: 180 }
  * que hace funcionar la caja de escritura en ambas plataformas.
  */
 const P2PChatSheet = ({ visible, onClose, insets, theme, textStyles, containerStyles, chatPanelProps, onMoreCounterparty }: P2PChatSheetProps) => {
+
+	const reducedMotion = useReducedMotion()
 
 	// Altura del teclado movida a la UI thread: sin re-renders y con seguimiento
 	// del frame a frame (OPENING/CLOSING incluidos). Las dos opciones van a true
@@ -121,12 +123,12 @@ const P2PChatSheet = ({ visible, onClose, insets, theme, textStyles, containerSt
 	if (!visible) return null
 
 	return (
-		<Animated.View style={styles.sheetOverlay} entering={FadeIn.duration(180)} exiting={FadeOut.duration(160)}>
+		<Animated.View style={styles.sheetOverlay} entering={reducedMotion ? undefined : FadeIn.duration(180)} exiting={FadeOut.duration(160)}>
 			{/* El onPress del fondo cierra la hoja */}
 			<Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
 			{/* frame animado con el tope de altura de `QPSheet`: sin él, el alto % no tiene padre definido */}
-			<Animated.View style={styles.sheetFrame} entering={SHEET_ENTERING} exiting={SlideOutDown.duration(220)}>
+			<Animated.View style={styles.sheetFrame} entering={reducedMotion ? undefined : SHEET_ENTERING} exiting={SlideOutDown.duration(220)}>
 				{/* El responder absorbe los toques: sin él, tocar la hoja caía al overlay y la cerraba.
 				    Animated.View y no Pressable: animar un Pressable revienta en Fabric */}
 				<Animated.View

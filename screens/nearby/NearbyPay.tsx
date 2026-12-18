@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import LottieView from 'lottie-react-native'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
@@ -69,6 +69,7 @@ const NearbyPay = ({ navigation, route }: NearbyPayProps) => {
 	const { prefill_amount } = route.params || {}
 	const { t } = useTranslation()
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const textStyles = useTextStyles(theme)
 	const { user, updateUser } = useAuth()
 	const insets = useSafeAreaInsets()
@@ -204,7 +205,7 @@ const NearbyPay = ({ navigation, route }: NearbyPayProps) => {
 
 			{/* Payment received overlay */}
 			{receivedOverlay && (
-				<Animated.View entering={FadeIn} exiting={FadeOut} style={[styles.receivedOverlay, { backgroundColor: theme.colors.background }]}>
+				<Animated.View entering={reducedMotion ? undefined : FadeIn} exiting={FadeOut} style={[styles.receivedOverlay, { backgroundColor: theme.colors.background }]}>
 					<LottieView source={require('../../assets/lotties/completed.json')} autoPlay loop={false} style={styles.lottie} />
 					<Text style={[textStyles.h2, { color: theme.colors.primaryText, marginTop: 12 }]}>
 						+${receivedOverlay.amount}

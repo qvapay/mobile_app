@@ -7,6 +7,7 @@ import Animated, {
 	FadeIn,
 	FadeOut,
 	useAnimatedStyle,
+	useReducedMotion,
 	useSharedValue,
 	withRepeat,
 	withSequence,
@@ -108,6 +109,7 @@ const Onboard = ({ navigation }: Props) => {
 
 	// Theme Context
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const fontStyles = createTextStyles(theme)
 	const containerStyles = createContainerStyles(theme)
 
@@ -166,7 +168,7 @@ const Onboard = ({ navigation }: Props) => {
 		navigation.setOptions({
 			headerTitle: () => <QPStepDots count={onboard_steps.length} activeIndex={currentStep} />,
 			headerRight: () => isLastStep ? null : (
-				<Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)}>
+				<Animated.View entering={reducedMotion ? undefined : FadeIn.duration(250)} exiting={FadeOut.duration(200)}>
 					<QPPressable
 						variant="opacity"
 						testID="onboard-skip"

@@ -226,6 +226,14 @@
 		"messageLabel": "Message",
 		"messagePlaceholder": "Optional message"
 	},
+	"payTarget": {
+		"cardHere": "Pay only to the card shown here",
+		"cardChat": "Pay only to the card sent to you in this offer's chat",
+		"phoneHere": "Pay only to the number shown here",
+		"phoneChat": "Pay only to the number sent to you in this offer's chat",
+		"cardScam": "If someone gives you a different one on WhatsApp, it's a scam.",
+		"phoneScam": "If someone gives you a different one on WhatsApp, it's a scam."
+	},
 	"details": {
 		"paymentData": "Payment Details",
 		"txId": "Transaction ID"

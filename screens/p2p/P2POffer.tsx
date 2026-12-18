@@ -19,7 +19,7 @@ import QPIcon from '../../ui/particles/QPIcon'
 import LottieView from "lottie-react-native"
 
 // Reanimated — anima el swap card informativa ↔ card de trade
-import Animated, { FadeIn, FadeInDown, FadeOutUp } from "react-native-reanimated"
+import Animated, { FadeIn, FadeInDown, FadeOutUp, useReducedMotion } from "react-native-reanimated"
 
 // User context
 import { useAuth } from "../../auth/AuthContext"
@@ -35,6 +35,8 @@ import useP2POfferDetail from "./useP2POfferDetail"
 import useP2PAttachments from "./useP2PAttachments"
 import { canShowAttachments, canSubmitMarkPaid } from "./p2pAttachments"
 import P2POfferDetailsCard from "./P2POfferDetailsCard"
+import QPNotice from "../../ui/particles/QPNotice"
+import { payTargetNotice, showPayTargetNotice } from "./p2pPayTarget"
 import QPEmptyState from "../../ui/particles/QPEmptyState"
 import P2POfferChatDock from "./P2POfferChatDock"
 import P2POfferConfirm from "./P2POfferConfirm"
@@ -65,6 +67,8 @@ import type { NavigationProp } from "@react-navigation/native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import type { RootStackParamList } from "../../types/navigation"
 
+const PAY_TARGET_STYLE = { marginVertical: 4 }
+
 /**
  * P2P offer detail + trade room — orchestrates the offer-detail hook, the chat hook
  * and the presentational sections (progress / details / modals / action bar). The
@@ -91,6 +95,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 	const focused = useIsFocused()
 
 	const { theme } = useTheme()
+	const reducedMotion = useReducedMotion()
 	const textStyles = createTextStyles(theme)
 	const containerStyles = createContainerStyles(theme)
 	const insets = useSafeAreaInsets()
@@ -173,6 +178,9 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 	// Keyboard height tracking
 	const { keyboardHeight, keyboardVisible } = useKeyboardHeight()
 
+	// Aviso «paga solo a la tarjeta o al número del trato»: espejo de la web (p2pPayTarget)
+	const payTarget = p2p && showPayTargetNotice({ isPayer, status, isFlexibleOverview }) ? payTargetNotice({ tick: p2p.coin, type: p2p.type }) : null
+
 	// Título de la pantalla: moneda + monto + lado del trato, con la cuenta atrás de la
 	// ventana de pago. Se setea solo cuando cambia uno de estos primitivos (el timer se
 	// auto-tickea, no hay setOptions por segundo). Sin oferta va '' y nunca undefined:
@@ -222,7 +230,7 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 					    TRANSFORMA en la card de trade al aplicar — el swap anima la salida
 					    de una y la entrada de la otra (también al revertir a open) */}
 					{!isFlexibleOverview && (isPayer || isReceiver) && isTradeRoomStatus(status) ? (
-						<Animated.View key="trade-progress" entering={FadeInDown.duration(300)} exiting={FadeOutUp.duration(180)}>
+						<Animated.View key="trade-progress" entering={reducedMotion ? undefined : FadeInDown.duration(300)} exiting={FadeOutUp.duration(180)}>
 							<P2PTradeProgress
 								p2p={p2p}
 								status={status}
@@ -242,11 +250,18 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 						</Animated.View>
 					) : (
 						p2p && (
-							<Animated.View key="offer-header" entering={FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
+							<Animated.View key="offer-header" entering={reducedMotion ? undefined : FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
 								<P2POfferItem offer={p2p} show_buttons={false} show_user={false} show_date expand_message show_range={!selectedOrder} style={{ marginVertical: 4, marginBottom: 4 }} />
 							</Animated.View>
 						)
 					)}
+
+					{/* Paga solo a la tarjeta o al número del trato (caso d9e161da): solo quien paga, en curso */}
+					{payTarget ? (
+						<QPNotice tone="warning" title={t(payTarget.titleKey)} style={PAY_TARGET_STYLE} testID="p2p-pay-target">
+							{t(payTarget.messageKey)}
+						</QPNotice>
+					) : null}
 
 					{/* Payment details + registered TX id (+ banner only for revision — the stepper covers the rest) */}
 					<P2POfferDetailsCard p2p={p2p} statusMessage={status === "revision" ? statusMessage : null} theme={theme} textStyles={textStyles} containerStyles={containerStyles} />

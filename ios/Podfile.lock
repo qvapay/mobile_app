@@ -3479,7 +3479,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RNReanimated (4.7.1):
+  - RNReanimated (4.7.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -3507,44 +3507,13 @@ PODS:
     - React-utils
     - ReactCodegen
     - ReactCommon/turbomodule/core
-    - RNReanimated/apple (= 4.7.1)
-    - RNReanimated/common (= 4.7.1)
-    - RNReanimated/view (= 4.7.1)
+    - RNReanimated/apple (= 4.7.2)
+    - RNReanimated/common (= 4.7.2)
+    - RNReanimated/view (= 4.7.2)
     - RNWorklets
     - SocketRocket
     - Yoga
-  - RNReanimated/apple (4.7.1):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-hermes
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - RNWorklets
-    - SocketRocket
-    - Yoga
-  - RNReanimated/common (4.7.1):
+  - RNReanimated/apple (4.7.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -3575,7 +3544,38 @@ PODS:
     - RNWorklets
     - SocketRocket
     - Yoga
-  - RNReanimated/view (4.7.1):
+  - RNReanimated/common (4.7.2):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - RNWorklets
+    - SocketRocket
+    - Yoga
+  - RNReanimated/view (4.7.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -4641,7 +4641,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: bf43457a553570bb68221727790a7b1a63519cfc
   RNKeychain: abc0aabafedb78662129e78f68d645d1c4c71f77
   RNReactNativeHapticFeedback: 8bdbaab3a04e5c3eecb12e44d7a1804c05b57498
-  RNReanimated: 9193e64bd3b772855cae6662e599514c6bcf2403
+  RNReanimated: 99699425a270ae51e989a9de1f14ddf8c337ad5a
   RNScreens: 1ec1df5610a311b9b83c69b2832dee152bc755aa
   RNScreenshotPrevent: e0f34d15abc5a77a18dc2d1e026bc6e9c76d6af2
   RNSound: 548db06609c99d6156e1d2d635eda7df9ed055e9

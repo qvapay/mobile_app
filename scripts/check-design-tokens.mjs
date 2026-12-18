@@ -9,6 +9,8 @@
  *   hexTint         tinte por concatenación (`color + '20'`, `${color}1A`): usar tint()
  *   vectorIcons     imports de @react-native-vector-icons (usar QPIcon)
  *   emoji           emojis en el código (las banderas, que son datos, no cuentan)
+ *   entering        `entering` de Reanimated sin mirar useReducedMotion: con las animaciones del
+ *                   sistema quitadas, en Android la vista puede quedarse invisible
  *
  * Uso: `node scripts/check-design-tokens.mjs` (CI) · `--update` reescribe la línea base tras limpiar
  * · `--report` lista los ficheros con más deuda.
@@ -54,6 +56,7 @@ const measure = (src) => ({
 	hexTint: (src.match(/\+\s*['"][0-9A-Fa-f]{2}['"]|\}[0-9A-Fa-f]{2}`/g) || []).length,
 	vectorIcons: (src.match(/@react-native-vector-icons\//g) || []).length,
 	emoji: (src.match(EMOJI) || []).length,
+	entering: (src.match(/\bentering=\{(?!reducedMotion \? undefined :|makeStepEnter\()/g) || []).length,
 })
 
 const current = {}
