@@ -65,28 +65,6 @@ describe('getSummary', () => {
 	})
 })
 
-describe('updateRoundup', () => {
-
-	test('posts the enabled flag', async () => {
-		apiClient.post.mockResolvedValueOnce(ok({ roundup: true }))
-		const result = await savingApi.updateRoundup(true)
-		expect(apiClient.post).toHaveBeenCalledWith('/saving/roundup', { enabled: true })
-		expect(result).toEqual({ success: true, data: { roundup: true }, status: 200 })
-	})
-
-	test('posts a disable request', async () => {
-		apiClient.post.mockResolvedValueOnce(ok({ roundup: false }))
-		await savingApi.updateRoundup(false)
-		expect(apiClient.post).toHaveBeenCalledWith('/saving/roundup', { enabled: false })
-	})
-
-	test('falls back to the Spanish message on API error without error/message fields', async () => {
-		apiClient.post.mockRejectedValueOnce(apiError({}, 500))
-		const result = await savingApi.updateRoundup(true)
-		expect(result.error).toBe('No se pudo actualizar el ajuste de redondeo')
-	})
-})
-
 describe('deposit', () => {
 
 	test('posts the amount with an empty default description', async () => {

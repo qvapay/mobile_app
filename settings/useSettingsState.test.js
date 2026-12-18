@@ -98,24 +98,13 @@ describe('updateSetting / updateSettings', () => {
 		for (const category of categories) {
 			await act(async () => { await first.result.current.updateSetting(category, 'probe', category) })
 		}
-		// Regresión: `transactions`, `p2p`, `investment`, `store` y `roundup` caían aquí
+		// Regresión: `transactions`, `p2p`, `investment` y `store` caían aquí
 		expect(disk.has(STORAGE_KEYS.SETTINGS)).toBe(false)
 
 		const second = await renderHook()
 		for (const category of categories) {
 			expect(second.result.current.settings[category].probe).toBe(category)
 		}
-	})
-
-	test('roundup keeps the user choice across a restart', async () => {
-		const disk = new Map()
-		AsyncStorage.getItem.mockImplementation(async (key) => disk.get(key) ?? null)
-		AsyncStorage.setItem.mockImplementation(async (key, value) => { disk.set(key, value) })
-
-		const first = await renderHook()
-		await act(async () => { await first.result.current.updateSettings('roundup', { enabled: true, destination: 'savings' }) })
-		const second = await renderHook()
-		expect(second.result.current.roundup).toEqual({ enabled: true, destination: 'savings' })
 	})
 
 	test('a persistence failure reports the error but keeps the optimistic state', async () => {
@@ -146,10 +135,10 @@ describe('resetSettings', () => {
 
 	test('resetting a category without a same-named constant writes to its own key', async () => {
 		const { result } = await renderHook()
-		await act(async () => { await result.current.resetSettings('roundup') })
+		await act(async () => { await result.current.resetSettings('p2p') })
 		expect(AsyncStorage.setItem).toHaveBeenCalledWith(
-			STORAGE_KEYS.ROUNDUP_SETTINGS,
-			JSON.stringify(DEFAULT_SETTINGS.roundup)
+			STORAGE_KEYS.P2P_SETTINGS,
+			JSON.stringify(DEFAULT_SETTINGS.p2p)
 		)
 	})
 

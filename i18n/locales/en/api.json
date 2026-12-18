@@ -62,7 +62,6 @@
 	},
 	"saving": {
 		"summaryLoadFailed": "Couldn't load the savings summary",
-		"roundupUpdateFailed": "Couldn't update the roundup setting",
 		"depositFailed": "Couldn't complete the deposit",
 		"withdrawFailed": "Couldn't complete the withdrawal",
 		"transactionsLoadFailed": "Couldn't load transactions",

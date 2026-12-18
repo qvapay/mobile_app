@@ -27,9 +27,9 @@ import java.util.Locale
  * (2x2, 4x2 y 4x4) y con tema claro/oscuro por `values-night`.
  *
  * Los datos los publica `helpers/widgetBridge.ts` en las SharedPreferences
- * `qvapay_widget_data`: la clave `balance` siempre, y `savings` solo cuando el
- * Home ha recibido el resumen de ahorro — sin ella el tamaño grande esconde su
- * bloque en vez de pintar un $0.00 falso.
+ * `qvapay_widget_data`: la clave `balance` siempre, y `savings` solo si la cuenta
+ * tiene saldo o deuda en ahorros — vacía o ausente, el tamaño grande esconde su
+ * bloque.
  */
 class BalanceWidget : AppWidgetProvider() {
 
@@ -218,9 +218,10 @@ class BalanceWidget : AppWidgetProvider() {
                         R.id.savings_rate,
                         context.getString(R.string.widget_rate_suffix, rate(snapshot.rate))
                     )
-                    val savingsIntent = link(context, "qvapay://savings", 5)
-                    views.setOnClickPendingIntent(R.id.btn_savings_deposit, savingsIntent)
-                    views.setOnClickPendingIntent(R.id.btn_savings_withdraw, savingsIntent)
+                    // Ahorros no admite depósitos: solo queda retirar, y con deuda
+                    // (saldo negativo) tampoco hay nada que retirar.
+                    views.setViewVisibility(R.id.btn_savings_withdraw, if (savings > 0) View.VISIBLE else View.GONE)
+                    views.setOnClickPendingIntent(R.id.btn_savings_withdraw, link(context, "qvapay://savings", 5))
                 }
             }
 

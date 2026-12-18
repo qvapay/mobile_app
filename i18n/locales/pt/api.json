@@ -62,7 +62,6 @@
 	},
 	"saving": {
 		"summaryLoadFailed": "Não foi possível obter o resumo da poupança",
-		"roundupUpdateFailed": "Não foi possível atualizar o ajuste de arredondamento",
 		"depositFailed": "Não foi possível realizar o depósito",
 		"withdrawFailed": "Não foi possível realizar o saque",
 		"transactionsLoadFailed": "Não foi possível obter as transações",

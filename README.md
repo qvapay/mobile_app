@@ -5,7 +5,7 @@
 # QvaPay Mobile App
 
 **The financial super-app for the Caribbean and Latin America.**<br/>
-A digital USD balance, a self-custody multi-chain wallet, a P2P marketplace, savings, stocks and real-world services, in one app.
+A digital USD balance, a self-custody multi-chain wallet, a P2P marketplace, stocks and real-world services, in one app.
 
 <p>
   <img src="https://img.shields.io/badge/version-4.1.0-6759EF?style=for-the-badge" alt="Version 4.1.0" />
@@ -53,7 +53,7 @@ A digital USD balance, a self-custody multi-chain wallet, a P2P marketplace, sav
 | | | |
 |---|---|---|
 | 💵 **Digital USD balance**<br/><sub>Instant transfers, remittances, card deposits and merchant payments</sub> | 🔑 **Self-custody wallet**<br/><sub>8 blockchains, keys stay on your phone, **no account needed**</sub> | 🔄 **Swaps**<br/><sub>Crypto ↔ crypto and balance ↔ QUSD, tracked end to end</sub> |
-| 🤝 **P2P marketplace**<br/><sub>Trade room with live chat, range offers, proofs and ratings</sub> | 📈 **Earn & markets**<br/><sub>Savings with Roundup, SOL/TRX staking, tokenized stocks</sub> | 🛍️ **Store**<br/><sub>Top-ups, gift cards, Personal Shopper, Seller Shops, PIX</sub> |
+| 🤝 **P2P marketplace**<br/><sub>Trade room with live chat, range offers, proofs and ratings</sub> | 📈 **Earn & markets**<br/><sub>SOL/TRX staking, tokenized stocks</sub> | 🛍️ **Store**<br/><sub>Top-ups, gift cards, Personal Shopper, Seller Shops, PIX</sub> |
 | 🧩 **Mini-apps**<br/><sub>Community web apps running inside QvaPay with a safe SDK</sub> | 🔐 **Security first**<br/><sub>Passkeys, 2FA, app lock with attempt limits, verified signing</sub> | 🎨 **Design system**<br/><sub>One UI kit, one icon family, light & dark, iOS liquid glass</sub> |
 
 ## ✨ Features
@@ -115,10 +115,9 @@ flowchart LR
 - Smart filters, best-rate sorting and 24h-average rate coloring
 - Ratings with tags and 72-hour editing, plus **block and report** for bad actors
 
-### 📈 Savings & Markets
+### 📈 Markets
 - Crypto dashboard with coins, stocks, watchlist and coin detail screens
 - Interactive **price charts** with a touch-to-scrub readout for GOLD members
-- Savings account with **Roundup** (automatic spare-change deposits) and an earnings dashboard
 
 ### 🛍️ Store
 - Phone top-ups (Cuba and international) and gift cards by country and category

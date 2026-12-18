@@ -257,36 +257,10 @@
             android:orientation="horizontal">
 
             <LinearLayout
-                android:id="@+id/btn_savings_deposit"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:background="@drawable/widget_savings_action">
-
-                <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:src="@drawable/ic_widget_savings_in"
-                    android:contentDescription="@string/widget_savings_deposit" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/widget_savings_deposit"
-                    android:textSize="13sp"
-                    android:textColor="@color/widget_success_fill_text"
-                    android:maxLines="1" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/btn_savings_withdraw"
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_weight="1"
-            android:layout_marginStart="10dp"
                 android:orientation="horizontal"
                 android:gravity="center"
                 android:background="@drawable/widget_savings_action">

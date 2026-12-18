@@ -24,7 +24,13 @@
 		"empty": "Sem dados"
 	},
 	"savings": {
-		"kycGateMessage": "A conta de poupança exige que sua identidade esteja verificada. É rápido e você só faz isso uma vez.",
+		"closedTitle": "A poupança não aceita mais depósitos",
+		"closedBody": "Seu saldo continua sendo seu: você pode sacá-lo para o seu saldo principal quando quiser.",
+		"closedDebtBody": "Você só pode depositar para pagar sua dívida pendente, até o saldo chegar a zero.",
+		"payDebt": "Pagar dívida",
+		"emptyTitle": "Você não tem saldo na poupança",
+		"goHome": "Ir para o início",
+		"kycGateMessage": "Para pagar sua dívida da poupança, sua identidade precisa estar verificada. É rápido e você só faz isso uma vez.",
 		"totalDeposited": "Total depositado",
 		"totalWithdrawn": "Total sacado",
 		"earnings": "Rendimentos",
@@ -32,19 +38,23 @@
 		"emptyActivity": "As operações vão aparecer aqui",
 		"disclaimer": "O serviço de poupança do QvaPay gera juros sobre o saldo depositado. Os fundos podem ser sacados a qualquer momento. As taxas de juros estão sujeitas a alterações.",
 		"termsOfService": "Termos do serviço",
-		"availableBalance": "Disponível: {{amount}}",
+		"maxPayment": "Máximo a pagar: {{amount}}",
 		"inSavings": "Na poupança: {{amount}}",
 		"useMax": "Usar o máximo",
 		"txTypes": {
 			"deposit": "Depósito",
 			"withdrawal": "Saque",
-			"earning": "Rendimento"
+			"earning": "Rendimento",
+			"roundup": "Arredondamento",
+			"adminDebit": "Adiantamento"
 		},
 		"toasts": {
-			"minAmount": "O valor mínimo é $1.00",
+			"minAmount": "O valor mínimo é {{amount}}",
+			"debtCap": "Você não pode pagar mais do que deve",
 			"insufficientBalance": "Saldo insuficiente",
 			"insufficientSavings": "Saldo da poupança insuficiente",
-			"depositDone": "Depósito realizado",
+			"debtPayment": "Pagamento realizado",
+			"debtPaid": "Dívida quitada",
 			"withdrawDone": "Saque realizado",
 			"operationError": "Erro na operação",
 			"networkError": "Erro de rede"

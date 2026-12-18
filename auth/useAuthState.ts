@@ -15,7 +15,7 @@ import { toast } from 'sonner-native'
 import { syncPushToken, unregisterPush } from '../push'
 
 // Widget Bridge
-import { updateWidgetBalance, reloadWidgets } from '../helpers/widgetBridge'
+import { updateWidgetBalance, clearWidgetSavings, reloadWidgets } from '../helpers/widgetBridge'
 import { clearMiniAppQuickActions } from '../helpers/miniAppShortcuts'
 import { sweepCachedFiles } from '../helpers/openAuthedFile'
 import { ATTACHMENT_FILE_PREFIX } from '../screens/p2p/p2pAttachments'
@@ -104,6 +104,8 @@ const clearAuthData = async () => {
 			clearMiniAppQuickActions(),
 			// Un recibo de esta cuenta no se queda en la caché del teléfono
 			sweepCachedFiles(ATTACHMENT_FILE_PREFIX),
+			// El widget grande deja de enseñar los ahorros de la cuenta que sale
+			clearWidgetSavings().then(reloadWidgets),
 		])
 	} catch (err) { /* error clearing auth data */ }
 }

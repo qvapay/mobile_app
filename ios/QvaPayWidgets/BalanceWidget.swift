@@ -7,8 +7,8 @@ struct BalanceEntry: TimelineEntry {
     let date: Date
     let balance: Double
     let username: String
-    /// Saldo de la cuenta de ahorro. `nil` mientras el puente no lo haya
-    /// publicado nunca (instalación nueva o app sin abrir la pantalla de Home).
+    /// Saldo de la cuenta de ahorro. `nil` si no hay nada que enseñar: el puente
+    /// no lo ha publicado nunca, la cuenta está en cero o se cerró la sesión.
     let savings: Double?
     let savingsRate: Double
     let isPlaceholder: Bool
@@ -394,12 +394,11 @@ struct BalanceLargeView: View {
                         .clipShape(Capsule())
                 }
 
-                Spacer(minLength: 10)
+                // Ahorros no admite depósitos: solo queda retirar, y con deuda
+                // (saldo negativo) tampoco hay nada que retirar.
+                if savings > 0 {
+                    Spacer(minLength: 10)
 
-                HStack(spacing: 10) {
-                    Link(destination: QPLink.savings) {
-                        SavingsPill(symbol: "arrow.down", label: "Depositar", palette: palette)
-                    }
                     Link(destination: QPLink.savings) {
                         SavingsPill(symbol: "arrow.up", label: "Retirar", palette: palette)
                     }

@@ -20,7 +20,6 @@ export const STORAGE_KEYS = {
 	P2P_SETTINGS: 'p2p_settings',
 	INVESTMENT_SETTINGS: 'investment_settings',
 	STORE_SETTINGS: 'store_settings',
-	ROUNDUP_SETTINGS: 'roundup_settings',
 	CRYPTO: 'crypto_settings'
 }
 
@@ -151,12 +150,6 @@ export const DEFAULT_SETTINGS = {
 		stakingDisclosure: {} as Record<string, boolean>,
 	},
 
-	// Roundup (micro pagos) settings
-	roundup: {
-		enabled: false,
-		destination: null as 'savings' | 'donations' | null,
-	},
-
 	// Sound and haptic settings
 	sounds: {
 		enabled: true,
@@ -187,8 +180,8 @@ export type SettingsCategory = keyof Settings
 /**
  * Categoría → su clave de AsyncStorage: la ÚNICA tabla que usan la carga, la escritura,
  * el reset y la importación. Antes la escritura derivaba la clave con
- * `STORAGE_KEYS[category.toUpperCase()]` y cinco categorías (`transactions`, `p2p`,
- * `investment`, `store`, `roundup`) caían en `app_settings`, que la carga nunca lee: se
+ * `STORAGE_KEYS[category.toUpperCase()]` y varias categorías (`transactions`, `p2p`,
+ * `investment`, `store`) caían en `app_settings`, que la carga nunca lee: se
  * perdían al reiniciar. El tipo obliga a dar clave a toda categoría nueva.
  */
 export const CATEGORY_STORAGE_KEYS: Record<SettingsCategory, string> = {
@@ -202,7 +195,6 @@ export const CATEGORY_STORAGE_KEYS: Record<SettingsCategory, string> = {
 	investment: STORAGE_KEYS.INVESTMENT_SETTINGS,
 	store: STORAGE_KEYS.STORE_SETTINGS,
 	crypto: STORAGE_KEYS.CRYPTO,
-	roundup: STORAGE_KEYS.ROUNDUP_SETTINGS,
 	sounds: STORAGE_KEYS.SOUNDS,
 	vibration: STORAGE_KEYS.VIBRATION,
 }

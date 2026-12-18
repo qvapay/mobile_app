@@ -34,7 +34,6 @@ describe('DEFAULT_SETTINGS', () => {
 			'notifications',
 			'p2p',
 			'privacy',
-			'roundup',
 			'security',
 			'sounds',
 			'store',
@@ -55,9 +54,5 @@ describe('DEFAULT_SETTINGS', () => {
 		expect(DEFAULT_SETTINGS.security.biometricsEnabled).toBe(false)
 		expect(DEFAULT_SETTINGS.security.twoFactorEnabled).toBe(false)
 		expect(DEFAULT_SETTINGS.security.autoLockTimeout).toBe(5)
-	})
-
-	test('roundup starts disabled with no destination', () => {
-		expect(DEFAULT_SETTINGS.roundup).toEqual({ enabled: false, destination: null })
 	})
 })

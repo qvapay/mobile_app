@@ -11,7 +11,7 @@ const CATEGORY_ENTRIES = Object.entries(CATEGORY_STORAGE_KEYS)
  * Clave de AsyncStorage de una categoría. Una categoría desconocida cae en la
  * genérica `SETTINGS`, que la carga no lee (no existe en `DEFAULT_SETTINGS`).
  *
- * @param category - Category name, e.g. 'roundup'.
+ * @param category - Category name, e.g. 'p2p'.
  * @returns Storage key.
  */
 const storageKeyFor = (category: string): string => (CATEGORY_STORAGE_KEYS as Record<string, string>)[category] ?? STORAGE_KEYS.SETTINGS
@@ -354,7 +354,6 @@ export default function useSettingsState() {
 		investment: settings.investment,
 		store: settings.store,
 		sounds: settings.sounds,
-		vibration: settings.vibration,
-		roundup: settings.roundup
+		vibration: settings.vibration
 	}
 }

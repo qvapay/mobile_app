@@ -19,6 +19,7 @@ import { useSettings } from '../settings/SettingsContext'
 import { savingApi } from '../api/savingApi'
 import BalanceCard from './BalanceCard'
 import BalanceHero from './BalanceHero'
+import BalancePagerDots from './BalancePagerDots'
 
 const getSetting = jest.fn()
 const updateSetting = jest.fn()
@@ -36,7 +37,7 @@ const renderCard = async (props = {}) => {
 	await act(async () => {
 		tree = create(
 			<QueryClientProvider client={client}>
-				<BalanceCard balance={props.balance ?? '123.45'} navigation={props.navigation} />
+				<BalanceCard balance={props.balance ?? '123.45'} navigation={props.navigation} pageProgress={props.pageProgress} />
 			</QueryClientProvider>
 		)
 	})
@@ -62,7 +63,7 @@ beforeEach(() => {
 	getSetting.mockReturnValue(true)
 	updateSetting.mockResolvedValue({ success: true })
 	useSettings.mockReturnValue({ getSetting, updateSetting })
-	savingApi.getSummary.mockResolvedValue({ success: true, data: { balance: 50, rate: 4.2 } })
+	savingApi.getSummary.mockResolvedValue({ success: true, data: { balance: 50, currentRate: 4.2 } })
 })
 
 test('shows the main balance and the fetched savings balance with its APY', async () => {
@@ -101,9 +102,40 @@ test('tapping the savings page navigates to the Savings screen', async () => {
 	expect(navigation.navigate).toHaveBeenCalledWith('Savings')
 })
 
-test('a failed savings fetch leaves the card rendering with defaults', async () => {
-	savingApi.getSummary.mockResolvedValue({ success: false, error: 'x' })
+// Ahorros ya no admite depósitos: sin saldo ni deuda, el Home es solo la cuenta
+const dots = (tree) => tree.root.findByType(BalancePagerDots).props
+
+test.each([
+	['a zero balance', { success: true, data: { balance: 0 } }],
+	['a failed fetch', { success: false, error: 'x', status: 404 }],
+])('%s leaves a single page without dots', async (_name, response) => {
+	savingApi.getSummary.mockResolvedValue(response)
 	const tree = await renderCard()
-	const balances = tree.root.findAllByType('QPBalance')
-	expect(balances[1].props.amount).toBe(0)
+	expect(pages(tree)).toHaveLength(1)
+	expect(dots(tree).count).toBe(1)
+})
+
+test('while the summary loads there is no savings page', async () => {
+	savingApi.getSummary.mockReturnValue(new Promise(() => {}))
+	const tree = await renderCard()
+	expect(pages(tree)).toHaveLength(1)
+})
+
+test('a debt keeps the savings page', async () => {
+	savingApi.getSummary.mockResolvedValue({ success: true, data: { balance: -12.5, debtRepaymentMax: 12.5 } })
+	const tree = await renderCard()
+	expect(pages(tree)[1].props.amount).toBe(-12.5)
+	expect(dots(tree).count).toBe(2)
+})
+
+test('emptying savings drops the page and takes the pager back to the account', async () => {
+	const pageProgress = { value: 1 }
+	const tree = await renderCard({ pageProgress })
+	expect(pages(tree)).toHaveLength(2)
+	savingApi.getSummary.mockResolvedValue({ success: true, data: { balance: 0 } })
+	await act(async () => { await clients[0].invalidateQueries({ queryKey: ['savings'] }) })
+	await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)) })
+	expect(pages(tree)).toHaveLength(1)
+	expect(pageProgress.value).toBe(0)
+	expect(dots(tree)).toMatchObject({ count: 1, activeIndex: 0 })
 })

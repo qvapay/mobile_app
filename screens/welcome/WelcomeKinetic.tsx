@@ -61,7 +61,7 @@ const marqueeColumns = (t: TFunction): MarqueeColumnConfig[] => [
 	{
 		duration: 26000, reverse: false, items: [
 			{ Icon: BtcIcon, label: 'BTC' }, { label: 'P2P' }, { Icon: UsdtIcon, label: 'USDT' },
-			{ label: t('welcome.kinetic.marquee.remittances') }, { Icon: SolIcon, label: 'SOL' }, { label: t('welcome.kinetic.marquee.savings') },
+			{ label: t('welcome.kinetic.marquee.remittances') }, { Icon: SolIcon, label: 'SOL' }, { Icon: EthIcon, label: 'ETH' },
 		]
 	},
 	{

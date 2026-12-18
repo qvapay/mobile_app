@@ -20,6 +20,10 @@ import { useAuth } from '../auth/AuthContext'
 import useKycGate from '../hooks/useKycGate'
 import KycGateModal from './KycGateModal'
 
+// Ahorros: la fila solo existe con saldo o deuda (misma query que el BalanceCard)
+import { useSavingsSummaryQuery } from '../hooks/useSavingsSummaryQuery'
+import { savingsDebt, savingsVisible } from '../helpers/savings'
+
 // UI
 import QPPressable from './particles/QPPressable'
 import QPActionTile, { ACTION_ROW_HEIGHT } from './particles/QPActionTile'
@@ -98,8 +102,9 @@ type ActionButtonsProps = {
 /**
  * Botonera del Home sincronizada con el pager del BalanceCard: en la página de
  * la cuenta muestra los 4 tiles (Depositar / Extraer / Enviar / Comerciar) y al
- * hacer swipe a Ahorros se transforman en las 2 pills menta del servicio de
- * ahorro (Depositar / Retirar → abren la pantalla Savings con el modal listo).
+ * hacer swipe a Ahorros se transforman en la pill menta del servicio de ahorro
+ * (Retirar o, con deuda, Pagar deuda → abren la pantalla Savings con el modal
+ * listo). Sin saldo ni deuda en ahorros esa fila no se monta.
  * La transición sigue el dedo frame a frame en el UI thread (`pageProgress` es
  * el shared value que escribe el scroll del BalanceCard): parallax escalonado
  * de salida a la izquierda mientras las pills entran desde la derecha.
@@ -137,6 +142,9 @@ const ActionButtons = ({ navigation, pageProgress }: ActionButtonsProps) => {
 		}
 	)
 
+	const { data: savings } = useSavingsSummaryQuery()
+	const showSavings = savingsVisible(savings?.balance)
+
 	const accountActions: ActionItem[] = [
 		{ icon: 'plus', label: t('ui.actionButtons.account.deposit'), onPress: () => navigation.navigate(ROUTES.ADD) },
 		{
@@ -154,28 +162,27 @@ const ActionButtons = ({ navigation, pageProgress }: ActionButtonsProps) => {
 		{ icon: 'arrow-right-arrow-left', label: t('ui.actionButtons.account.trade'), onPress: () => navigation.navigate(ROUTES.P2P_SCREEN) },
 	]
 
-	// Mismos iconos y etiquetas que las acciones de la pantalla Savings (y que
-	// su modal): el usuario reconoce el par al llegar allí. Ojo además con
+	// Mismo icono y etiqueta que la acción de la pantalla Savings (y que su
+	// modal): el usuario la reconoce al llegar allí. Ojo además con
 	// 'turn-up', que es el icono de "Extraer" de la cuenta principal — usarlo
 	// aquí confundía dos operaciones distintas
-	const savingsActions: ActionItem[] = [
-		{ icon: 'arrow-down', label: t('ui.actionButtons.savings.deposit'), onPress: () => navigation.navigate(ROUTES.SAVINGS_SCREEN, { action: 'deposit' }) },
-		{ icon: 'arrow-up', label: t('ui.actionButtons.savings.withdraw'), onPress: () => navigation.navigate(ROUTES.SAVINGS_SCREEN, { action: 'withdraw' }) },
-	]
+	const savingsAction: ActionItem = savingsDebt(savings) > 0
+		? { icon: 'arrow-down', label: t('crypto.savings.payDebt'), onPress: () => navigation.navigate(ROUTES.SAVINGS_SCREEN, { action: 'deposit' }) }
+		: { icon: 'arrow-up', label: t('ui.actionButtons.savings.withdraw'), onPress: () => navigation.navigate(ROUTES.SAVINGS_SCREEN, { action: 'withdraw' }) }
 
 	return (
 		<View style={styles.container}>
-			<View style={styles.row} pointerEvents={savingsActive ? 'none' : 'auto'}>
+			<View style={styles.row} pointerEvents={showSavings && savingsActive ? 'none' : 'auto'}>
 				{accountActions.map((action, index) => (
 					<AccountTile key={action.label} {...action} index={index} pageProgress={pageProgress} theme={theme} />
 				))}
 			</View>
 
-			<View style={[styles.row, styles.overlayRow]} pointerEvents={savingsActive ? 'auto' : 'none'}>
-				{savingsActions.map((action, index) => (
-					<SavingsPill key={action.label} {...action} index={index} pageProgress={pageProgress} theme={theme} />
-				))}
-			</View>
+			{showSavings && (
+				<View style={[styles.row, styles.overlayRow]} pointerEvents={savingsActive ? 'auto' : 'none'}>
+					<SavingsPill {...savingsAction} index={0} pageProgress={pageProgress} theme={theme} />
+				</View>
+			)}
 
 			<KycGateModal visible={gateVisible} message={gateMessage as string | undefined} onClose={closeGate} />
 		</View>

@@ -68,7 +68,6 @@ export type SettingsStackParamList = {
 	Contacts: undefined
 	AppLock: undefined
 	Passkeys: undefined
-	Roundup: undefined
 	/** Lightning Address (`name@qvpay.me`): activar, QR, USD/sats, pausar, renombrar y cobros. */
 	LightningAddress: undefined
 	/** Oculta: solo con flag self-custody o en dev (plan crypto). */

@@ -102,7 +102,6 @@ export const ROUTES = {
 	CONTACTS: "Contacts",
 	APP_LOCK: "AppLock",
 	PASSKEYS: "Passkeys",
-	ROUNDUP: "Roundup",
 	LIGHTNING_ADDRESS: "LightningAddress",
 	RPC_NODES: "RpcNodes",
 	WALLET_SETTINGS: "WalletSettings",

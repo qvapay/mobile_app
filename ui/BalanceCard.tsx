@@ -5,11 +5,10 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { scheduleOnRN } from 'react-native-worklets'
 import type { SharedValue } from 'react-native-reanimated'
 import type { NavigationProp } from '@react-navigation/native'
-import type { UseQueryResult } from '@tanstack/react-query'
 
 // Tipos
 import type { RootStackParamList } from '../types/navigation'
-import type { Decimal, SavingsSummary } from '../types/domain'
+import type { Decimal } from '../types/domain'
 
 // Theme Context
 import { useTheme } from '../theme/ThemeContext'
@@ -19,6 +18,7 @@ import { useSettings } from '../settings/SettingsContext'
 
 // Resumen de ahorros (React Query, query compartida con el dashboard de Invest)
 import { useSavingsSummaryQuery } from '../hooks/useSavingsSummaryQuery'
+import { savingsVisible } from '../helpers/savings'
 
 // Espejo del resumen hacia los widgets de pantalla de inicio
 import { updateWidgetSavings, reloadWidgets } from '../helpers/widgetBridge'
@@ -39,7 +39,10 @@ type BalanceCardProps = {
 
 /**
  * Home screen hero: a horizontally paged balance display (page 1 = main QUSD
- * balance, page 2 = savings balance + APY rate) with pagination dots.
+ * balance, page 2 = savings balance + APY rate) with pagination dots. The savings
+ * page only exists for accounts with a savings balance or debt (`savingsVisible`):
+ * Savings takes no deposits, so at zero, while loading or after a failed first
+ * fetch there is a single page and no dots.
  * Tapping the main balance toggles visibility (persisted via the
  * `privacy.showBalance` setting, hidden balances render as asterisks);
  * tapping the savings page navigates to the Savings screen.
@@ -71,13 +74,13 @@ const BalanceCard = ({ balance, navigation, refreshing = false, pageProgress }: 
 
 	// Resumen de ahorros: la query hace el fetch al montar y la persistencia en
 	// frío; aquí solo se adapta la forma que pinta la página 2 del pager
-	// (el hook aún es JS y su JSDoc no lleva genérico — cast local al contrato real)
-	const summary = useSavingsSummaryQuery() as UseQueryResult<SavingsSummary | null>
+	const summary = useSavingsSummaryQuery()
 	const { refetch: refetchSavings } = summary
 	const savings = {
 		balance: summary.data ? (summary.data.balance ?? 0) : null,
-		rate: summary.data?.rate ?? DEFAULT_RATE,
+		rate: summary.data?.currentRate ?? summary.data?.rate ?? DEFAULT_RATE,
 	}
+	const showSavings = savingsVisible(savings.balance)
 
 	// El widget grande pinta un bloque de ahorro, y su dato NO viaja con el
 	// perfil (updateWidgetBalance): se publica aqui, que es la superficie que el
@@ -116,7 +119,8 @@ const BalanceCard = ({ balance, navigation, refreshing = false, pageProgress }: 
 	// índice discreto (scheduleOnRN únicamente al cruzar de página)
 	const lastIndex = useSharedValue(0)
 	const onScroll = useAnimatedScrollHandler((event) => {
-		const progress = Math.min(Math.max(event.contentOffset.x / cardWidth, 0), 1)
+		// Sin página de ahorros, un evento rezagado del scroll no puede mover la botonera
+		const progress = showSavings ? Math.min(Math.max(event.contentOffset.x / cardWidth, 0), 1) : 0
 		if (pageProgress) pageProgress.value = progress
 		const index = progress > 0.5 ? 1 : 0
 		if (index !== lastIndex.value) {
@@ -125,32 +129,45 @@ const BalanceCard = ({ balance, navigation, refreshing = false, pageProgress }: 
 		}
 	})
 
+	// La página de ahorros puede irse estando en ella (retirar todo, saldar la deuda):
+	// el pager, los puntos y la botonera vuelven a la cuenta
+	useEffect(() => {
+		if (showSavings) return
+		scrollRef.current?.scrollTo({ x: 0, animated: false })
+		if (pageProgress) pageProgress.value = 0
+		lastIndex.value = 0
+		setActiveIndex(0)
+	}, [showSavings, pageProgress, lastIndex])
+
 	return (
 		<View>
 			<Animated.ScrollView
 				ref={scrollRef}
 				horizontal
+				scrollEnabled={showSavings}
 				pagingEnabled
 				showsHorizontalScrollIndicator={false}
 				onScroll={onScroll}
 				scrollEventThrottle={16}
 				decelerationRate="fast"
 				snapToInterval={cardWidth}
-				contentContainerStyle={{ width: cardWidth * 2 }}
+				contentContainerStyle={{ width: cardWidth * (showSavings ? 2 : 1) }}
 			>
 
 				{/* Page 1: Main Balance */}
 				<BalanceHero amount={Number(balance || 0)} showBalance={showBalance} onPress={toggleShowBalance} width={cardWidth} />
 
-				{/* Page 2: Savings Balance */}
-				<BalanceHero amount={Number(savings.balance ?? 0)} showBalance={showBalance} onPress={() => navigation?.navigate('Savings')} width={cardWidth}>
-					<Text style={[styles.rateLabel, { color: theme.colors.successText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]}>
-						{savings.rate}%
-					</Text>
-				</BalanceHero>
+				{/* Page 2: Savings Balance (solo con saldo o deuda) */}
+				{showSavings && (
+					<BalanceHero amount={Number(savings.balance)} showBalance={showBalance} onPress={() => navigation?.navigate('Savings')} width={cardWidth}>
+						<Text style={[styles.rateLabel, { color: theme.colors.successText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }]}>
+							{savings.rate}%
+						</Text>
+					</BalanceHero>
+				)}
 			</Animated.ScrollView>
 
-			<BalancePagerDots count={2} activeIndex={activeIndex} />
+			<BalancePagerDots count={showSavings ? 2 : 1} activeIndex={activeIndex} />
 		</View>
 	)
 }

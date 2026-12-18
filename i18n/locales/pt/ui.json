@@ -31,7 +31,6 @@
 			"trade": "P2P"
 		},
 		"savings": {
-			"deposit": "Depositar",
 			"withdraw": "Sacar"
 		},
 		"kycGateMessage": "Para sacar fundos, sua identidade precisa estar verificada. É rápido e você só faz isso uma vez."
