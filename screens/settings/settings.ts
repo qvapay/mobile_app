@@ -257,15 +257,6 @@ const settings: Record<SettingsGroupKey, SettingsMenuGroup> = {
                 notifications: 0,
             },
             {
-                title: 'settings.menu.items.roundup',
-                screen: ROUTES.ROUNDUP,
-                icon: 'coins',
-                color: '#F59E0B',
-                keywords: ['redondeo', 'ahorro', 'roundup', 'centavos', 'round up', 'savings', 'spare change'],
-                enabled: true,
-                notifications: 0,
-            },
-            {
                 title: 'settings.menu.items.lightningAddress',
                 screen: ROUTES.LIGHTNING_ADDRESS,
                 icon: 'bolt',

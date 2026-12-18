@@ -11,7 +11,7 @@ const SettingsContext = createContext<SettingsContextValue | undefined>(undefine
 
 /**
  * Provides app-wide user settings (notifications, security, privacy, appearance,
- * language, transactions, p2p, investment, store, sounds, vibration, roundup).
+ * language, transactions, p2p, investment, store, sounds, vibration).
  * A thin shell: state + logic live in the `useSettingsState` hook.
  *
  * Settings are non-secret and persist per category in AsyncStorage; secrets

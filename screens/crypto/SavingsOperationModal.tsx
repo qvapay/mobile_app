@@ -9,16 +9,21 @@ import QPModalCard from '../../ui/QPModalCard'
 import { formatMoney } from '../../helpers'
 import { sanitizeAmountInput, parseAmountInput } from '../../helpers/amountInput'
 import { useKeyboardHeight } from '../../hooks/useKeyboardHeight'
+import type { ModalGate } from '../../ui/useModalGate'
 
-/** Operación abierta en el modal (null = cerrado). */
-export type SavingsOperation = 'deposit' | 'withdraw' | null
+/** `deposit` = pagar la deuda: es el único depósito que queda. */
+export type SavingsOperation = 'deposit' | 'withdraw'
 
 type Props = {
+	/** Presentación del `<Modal>`: la lleva la pantalla, que espera a que se vaya para salir. */
+	gate: ModalGate
 	operation: SavingsOperation
 	amount: string
 	loading: boolean
-	/** Lo disponible para ESTA operación: saldo de la cuenta al depositar, lo ahorrado al retirar. */
+	/** Lo máximo para ESTA operación: lo que se debe (o lo que hay para pagarlo), o lo ahorrado al retirar. */
 	available: number
+	/** Lo mínimo que acepta el servidor. */
+	minAmount: number
 	onChangeAmount: (amount: string) => void
 	onClose: () => void
 	onSubmit: () => void
@@ -26,12 +31,12 @@ type Props = {
 
 /** Copy e icono de cada operación: el modal decide UNA vez en vez de preguntar en cada línea. */
 const OPERATION_UI = {
-	deposit: { titleKey: 'crypto.common.deposit', availableKey: 'crypto.savings.availableBalance', icon: 'arrow-down' },
+	deposit: { titleKey: 'crypto.savings.payDebt', availableKey: 'crypto.savings.maxPayment', icon: 'arrow-down' },
 	withdraw: { titleKey: 'crypto.common.withdraw', availableKey: 'crypto.savings.inSavings', icon: 'arrow-up' },
 } as const
 
-/** Modal centrado de depósito / retiro del ahorro (monto, "usar máximo" y envío). */
-const SavingsOperationModal = ({ operation, amount, loading, available, onChangeAmount, onClose, onSubmit }: Props) => {
+/** Modal centrado de retiro del ahorro o pago de su deuda (monto, "usar máximo" y envío). */
+const SavingsOperationModal = ({ gate, operation, amount, loading, available, minAmount, onChangeAmount, onClose, onSubmit }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -40,11 +45,13 @@ const SavingsOperationModal = ({ operation, amount, loading, available, onChange
 	const { height: windowHeight } = useWindowDimensions()
 	const { keyboardHeight, keyboardVisible } = useKeyboardHeight()
 
-	const ui = OPERATION_UI[operation ?? 'withdraw']
+	const ui = OPERATION_UI[operation]
 	const close = () => { if (!loading) onClose() }
 
+	if (!gate.mounted) return null
+
 	return (
-		<Modal visible={!!operation} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
+		<Modal visible={gate.visible} onShow={gate.onShow} onDismiss={gate.onDismiss} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
 			{/* Overlay + card canónicos del theme (el overlay trae el padding
 			    horizontal que mantiene la card dentro de los márgenes). Con el
 			    teclado abierto el overlay cede su altura como paddingBottom para
@@ -110,7 +117,7 @@ const SavingsOperationModal = ({ operation, amount, loading, available, onChange
 						onPress={onSubmit}
 						hold
 						loading={loading}
-						disabled={loading || !amount || parseAmountInput(amount) < 1}
+						disabled={loading || !amount || parseAmountInput(amount) < minAmount}
 					/>
 
 				</QPModalCard>

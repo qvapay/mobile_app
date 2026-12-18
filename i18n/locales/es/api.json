@@ -62,7 +62,6 @@
 	},
 	"saving": {
 		"summaryLoadFailed": "No se pudo obtener el resumen de ahorros",
-		"roundupUpdateFailed": "No se pudo actualizar el ajuste de redondeo",
 		"depositFailed": "No se pudo realizar el depósito",
 		"withdrawFailed": "No se pudo realizar el retiro",
 		"transactionsLoadFailed": "No se pudieron obtener las transacciones",

@@ -54,7 +54,6 @@
 			"notifications": "Envio de notificações",
 			"paymentMethods": "Métodos de pagamento",
 			"contacts": "Contatos",
-			"roundup": "Arredondamentos",
 			"nodes": "Nós",
 			"walletSettings": "Minha carteira",
 			"walletSettingsHint": "Endereços, frase secreta e excluir",
@@ -742,30 +741,6 @@
 		"toasts": {
 			"loadFailed": "Erro ao carregar as indicações",
 			"inviteCopied": "Convite copiado para a área de transferência"
-		}
-	},
-	"roundup": {
-		"title": "Arredondamentos",
-		"subtitle": "Arredonde seus pagamentos e guarde o troco",
-		"comingSoon": "Em breve",
-		"options": {
-			"enable": {
-				"label": "Ativar arredondamentos",
-				"description": "Arredonda seus pagamentos para cima e guarda a diferença"
-			},
-			"savings": {
-				"label": "Enviar para a Poupança",
-				"description": "O troco vai para a sua conta de poupança"
-			},
-			"donations": {
-				"label": "Enviar para Doações",
-				"description": "O troco é destinado a doações comunitárias"
-			}
-		},
-		"info": "Ao pagar $4.30, são cobrados $5.00 e os $0.70 restantes vão para a sua conta de poupança. Vale para cobranças, faturas e compras de pacotes.",
-		"toasts": {
-			"updateFailed": "Não foi possível atualizar as configurações",
-			"connectionError": "Erro de conexão"
 		}
 	},
 	"telegram": {

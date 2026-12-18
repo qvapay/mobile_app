@@ -24,7 +24,13 @@
 		"empty": "No data"
 	},
 	"savings": {
-		"kycGateMessage": "The savings account requires identity verification. It's quick and you only do it once.",
+		"closedTitle": "Savings no longer accepts deposits",
+		"closedBody": "Your balance is still yours: you can withdraw it to your main balance whenever you want.",
+		"closedDebtBody": "You can only deposit to pay your outstanding debt, until the balance reaches zero.",
+		"payDebt": "Pay debt",
+		"emptyTitle": "You have no savings balance",
+		"goHome": "Go to Home",
+		"kycGateMessage": "Paying your savings debt requires a verified identity. It's quick and you only do it once.",
 		"totalDeposited": "Total deposited",
 		"totalWithdrawn": "Total withdrawn",
 		"earnings": "Earnings",
@@ -32,19 +38,23 @@
 		"emptyActivity": "Your operations will appear here",
 		"disclaimer": "QvaPay's savings service earns interest on your deposited balance. Funds can be withdrawn at any time. Interest rates are subject to change.",
 		"termsOfService": "Terms of service",
-		"availableBalance": "Available: {{amount}}",
+		"maxPayment": "Maximum payment: {{amount}}",
 		"inSavings": "In savings: {{amount}}",
 		"useMax": "Use max",
 		"txTypes": {
 			"deposit": "Deposit",
 			"withdrawal": "Withdrawal",
-			"earning": "Earning"
+			"earning": "Earning",
+			"roundup": "Round-up",
+			"adminDebit": "Advance"
 		},
 		"toasts": {
-			"minAmount": "The minimum amount is $1.00",
+			"minAmount": "The minimum amount is {{amount}}",
+			"debtCap": "You can't pay more than you owe",
 			"insufficientBalance": "Insufficient balance",
 			"insufficientSavings": "Insufficient savings balance",
-			"depositDone": "Deposit completed",
+			"debtPayment": "Payment completed",
+			"debtPaid": "Debt paid off",
 			"withdrawDone": "Withdrawal completed",
 			"operationError": "The operation failed",
 			"networkError": "Network error"

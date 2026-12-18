@@ -54,7 +54,6 @@
 			"notifications": "Envío de notificaciones",
 			"paymentMethods": "Métodos de pago",
 			"contacts": "Contactos",
-			"roundup": "Micro pagos",
 			"nodes": "Nodos",
 			"walletSettings": "Mi wallet",
 			"walletSettingsHint": "Direcciones, frase secreta y eliminar",
@@ -742,30 +741,6 @@
 		"toasts": {
 			"loadFailed": "Error al cargar los referidos",
 			"inviteCopied": "Invitación copiada al portapapeles"
-		}
-	},
-	"roundup": {
-		"title": "Micro pagos",
-		"subtitle": "Redondea tus pagos y ahorra los kilitos",
-		"comingSoon": "Próximamente",
-		"options": {
-			"enable": {
-				"label": "Activar Micro pagos",
-				"description": "Redondea hacia arriba tus pagos y guarda la diferencia"
-			},
-			"savings": {
-				"label": "Enviar a Ahorros",
-				"description": "Los kilitos se envían a tu cuenta de ahorros"
-			},
-			"donations": {
-				"label": "Enviar a Donaciones",
-				"description": "Los kilitos se destinan a donaciones comunitarias"
-			}
-		},
-		"info": "Al pagar $4.30, se cobra $5.00 y los $0.70 restantes se envían a tu cuenta de ahorros. Aplica en cobros, facturas y compras de paquetes.",
-		"toasts": {
-			"updateFailed": "No se pudo actualizar la configuración",
-			"connectionError": "Error de conexión"
 		}
 	},
 	"telegram": {

@@ -898,6 +898,10 @@ export type SavingsSummary = {
 	balance: number
 	rate?: number
 	currentRate?: number
+	/** Siempre true desde el 17 dic 2026. Informativo: nada lo lee para reabrir los depósitos. */
+	depositsClosed?: boolean
+	/** Con deuda, lo máximo que se puede pagar; si no, 0. Se lee con `savingsDebt`. */
+	debtRepaymentMax?: number
 	totalDeposited?: Decimal
 	total_deposited?: Decimal
 	totalWithdrawn?: Decimal
@@ -909,7 +913,7 @@ export type SavingsSummary = {
 /** Movimiento de ahorro — camelCase, a diferencia del resto de la API. */
 export type SavingsMovement = {
 	id: string | number
-	type: 'deposit' | 'withdrawal' | 'earning'
+	type: 'deposit' | 'withdraw' | 'withdrawal' | 'roundup' | 'earning' | 'admin_debit'
 	/** Aquí sí es number (el cliente hace Math.abs(amount).toFixed sin Number()). */
 	amount: number
 	description?: string

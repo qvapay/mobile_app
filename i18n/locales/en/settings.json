@@ -54,7 +54,6 @@
 			"notifications": "Notification delivery",
 			"paymentMethods": "Payment methods",
 			"contacts": "Contacts",
-			"roundup": "Round-ups",
 			"nodes": "Nodes",
 			"walletSettings": "My wallet",
 			"walletSettingsHint": "Addresses, secret phrase and delete",
@@ -742,30 +741,6 @@
 		"toasts": {
 			"loadFailed": "Couldn't load your referrals",
 			"inviteCopied": "Invite copied to clipboard"
-		}
-	},
-	"roundup": {
-		"title": "Round-ups",
-		"subtitle": "Round up your payments and save the spare change",
-		"comingSoon": "Coming soon",
-		"options": {
-			"enable": {
-				"label": "Enable round-ups",
-				"description": "Rounds your payments up and saves the difference"
-			},
-			"savings": {
-				"label": "Send to Savings",
-				"description": "The spare change goes to your savings account"
-			},
-			"donations": {
-				"label": "Send to Donations",
-				"description": "The spare change goes to community donations"
-			}
-		},
-		"info": "When you pay $4.30, $5.00 is charged and the remaining $0.70 goes to your savings account. Applies to charges, invoices and package purchases.",
-		"toasts": {
-			"updateFailed": "Couldn't update the settings",
-			"connectionError": "Connection error"
 		}
 	},
 	"telegram": {

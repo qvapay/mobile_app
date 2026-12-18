@@ -37,7 +37,6 @@ import PaymentMethods from './subpanels/PaymentMethods'
 import Contacts from './subpanels/Contacts'
 import AppLock from './subpanels/AppLock'
 import Passkeys from './subpanels/Passkeys'
-import Roundup from './subpanels/Roundup'
 import LightningAddress from './subpanels/LightningAddress'
 import RpcNodes from './subpanels/RpcNodes'
 import WalletSettings from './subpanels/WalletSettings'
@@ -93,7 +92,6 @@ const SettingsStack = ({ navigation: _navigation }: NativeStackScreenProps<RootS
 			<Stack.Screen name={ROUTES.CONTACTS} component={Contacts} />
 			<Stack.Screen name={ROUTES.APP_LOCK} component={AppLock} />
 			<Stack.Screen name={ROUTES.PASSKEYS} component={Passkeys} />
-			<Stack.Screen name={ROUTES.ROUNDUP} component={Roundup} />
 			<Stack.Screen name={ROUTES.LIGHTNING_ADDRESS} component={LightningAddress} />
 			<Stack.Screen name={ROUTES.RPC_NODES} component={RpcNodes} />
 			<Stack.Screen name={ROUTES.WALLET_SETTINGS} component={WalletSettings} />

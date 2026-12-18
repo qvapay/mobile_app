@@ -362,7 +362,7 @@ export const KycStep = ({ theme, textStyles, makeStepEnter, kycOpened }: StepBas
 			</Animated.View>
 			{!kycOpened && (
 				<Animated.View entering={makeStepEnter(160)} style={styles.kycBenefits}>
-					<QPBulletList icon="circle-check" items={[t('auth.register.kyc.benefits.p2pSavings'), t('auth.register.kyc.benefits.higherLimits'), t('auth.register.kyc.benefits.instantWithdrawals')]} />
+					<QPBulletList icon="circle-check" items={[t('auth.register.kyc.benefits.p2p'), t('auth.register.kyc.benefits.higherLimits'), t('auth.register.kyc.benefits.instantWithdrawals')]} />
 				</Animated.View>
 			)}
 		</View>

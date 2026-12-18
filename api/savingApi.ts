@@ -31,7 +31,7 @@ export const savingApi = {
 	 * Gets the savings account summary (`GET /saving`).
 	 * Unwraps `response.data.data` when the payload is nested.
 	 *
-	 * @returns `{ success, data?, error?, details?, status? }` — `data` holds balance, totals (deposited/withdrawn/earned), rate and Roundup state
+	 * @returns `{ success, data?, error?, details?, status? }` — `data` holds balance, totals (deposited/withdrawn/earned), rate and the debt cap (`debtRepaymentMax`)
 	 */
 	getSummary: async (): Promise<ApiResult<SavingsSummary>> => {
 		try {
@@ -48,28 +48,9 @@ export const savingApi = {
 	},
 
 	/**
-	 * Toggles automatic Roundup (`POST /saving/roundup`) — when enabled,
-	 * payments are rounded up and the spare change lands in savings.
-	 *
-	 * @param enabled - Whether roundup is active
-	 * @returns `{ success, data?, error?, details?, status? }`
-	 */
-	updateRoundup: async (enabled: boolean): Promise<ApiResult<unknown>> => {
-		try {
-			const response = await apiClient.post('/saving/roundup', { enabled })
-			return { success: true, data: response.data, status: response.status }
-		} catch (err) {
-			const error = err as ApiClientError
-			if (error.response?.data) {
-				const errorData = error.response.data
-				return { success: false, error: errorData.error || errorData.message || i18n.t('api.saving.roundupUpdateFailed'), details: errorData, status: error.response.status }
-			}
-			return { success: false, error: error.message || i18n.t('api.common.networkError'), status: error.response?.status }
-		}
-	},
-
-	/**
-	 * Moves funds from the main balance into savings (`POST /saving/deposit`).
+	 * Pays a savings debt from the main balance (`POST /saving/deposit`). Savings takes no
+	 * other deposit: without debt the backend answers 403 `SAVINGS_DEPOSITS_CLOSED`, and above
+	 * it 400 `SAVINGS_DEBT_CAP` with `max`.
 	 * Lleva `idempotency_key` atada al importe (ver `move`).
 	 *
 	 * @param amount - Amount to deposit
