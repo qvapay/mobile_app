@@ -226,6 +226,14 @@
 		"messageLabel": "Mensagem",
 		"messagePlaceholder": "Mensagem opcional"
 	},
+	"payTarget": {
+		"cardHere": "Pague somente para o cartão que aparece aqui",
+		"cardChat": "Pague somente para o cartão enviado no chat desta oferta",
+		"phoneHere": "Pague somente para o número que aparece aqui",
+		"phoneChat": "Pague somente para o número enviado no chat desta oferta",
+		"cardScam": "Se alguém te passar outro pelo WhatsApp, é golpe.",
+		"phoneScam": "Se alguém te passar outro pelo WhatsApp, é golpe."
+	},
 	"details": {
 		"paymentData": "Dados de pagamento",
 		"txId": "ID da transação"

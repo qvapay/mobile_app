@@ -35,6 +35,8 @@ import useP2POfferDetail from "./useP2POfferDetail"
 import useP2PAttachments from "./useP2PAttachments"
 import { canShowAttachments, canSubmitMarkPaid } from "./p2pAttachments"
 import P2POfferDetailsCard from "./P2POfferDetailsCard"
+import QPNotice from "../../ui/particles/QPNotice"
+import { payTargetNotice, showPayTargetNotice } from "./p2pPayTarget"
 import QPEmptyState from "../../ui/particles/QPEmptyState"
 import P2POfferChatDock from "./P2POfferChatDock"
 import P2POfferConfirm from "./P2POfferConfirm"
@@ -64,6 +66,8 @@ import type { RefreshControlProps } from "react-native"
 import type { NavigationProp } from "@react-navigation/native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import type { RootStackParamList } from "../../types/navigation"
+
+const PAY_TARGET_STYLE = { marginVertical: 4 }
 
 /**
  * P2P offer detail + trade room — orchestrates the offer-detail hook, the chat hook
@@ -174,6 +178,9 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 	// Keyboard height tracking
 	const { keyboardHeight, keyboardVisible } = useKeyboardHeight()
 
+	// Aviso «paga solo a la tarjeta o al número del trato»: espejo de la web (p2pPayTarget)
+	const payTarget = p2p && showPayTargetNotice({ isPayer, status, isFlexibleOverview }) ? payTargetNotice({ tick: p2p.coin, type: p2p.type }) : null
+
 	// Título de la pantalla: moneda + monto + lado del trato, con la cuenta atrás de la
 	// ventana de pago. Se setea solo cuando cambia uno de estos primitivos (el timer se
 	// auto-tickea, no hay setOptions por segundo). Sin oferta va '' y nunca undefined:
@@ -248,6 +255,13 @@ const P2POffer = ({ route }: NativeStackScreenProps<RootStackParamList, 'P2POffe
 							</Animated.View>
 						)
 					)}
+
+					{/* Paga solo a la tarjeta o al número del trato (caso d9e161da): solo quien paga, en curso */}
+					{payTarget ? (
+						<QPNotice tone="warning" title={t(payTarget.titleKey)} style={PAY_TARGET_STYLE} testID="p2p-pay-target">
+							{t(payTarget.messageKey)}
+						</QPNotice>
+					) : null}
 
 					{/* Payment details + registered TX id (+ banner only for revision — the stepper covers the rest) */}
 					<P2POfferDetailsCard p2p={p2p} statusMessage={status === "revision" ? statusMessage : null} theme={theme} textStyles={textStyles} containerStyles={containerStyles} />
