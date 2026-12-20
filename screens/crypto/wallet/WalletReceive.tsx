@@ -15,6 +15,7 @@ import { addressForKind, findCoinForAsset, isDefaultAsset, isHouseToken } from '
 import useCoins from '../../../hooks/useCoins'
 import useMaxBrightness from '../../../hooks/useMaxBrightness'
 import { ROUTES } from '../../../routes'
+import { WALLET_ONLY } from '../../../edition'
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { WalletAsset } from '../../../wallet/assets'
 import { useAssetBalanceWatch, useAssetCatalog, useIncomingBalance, useTronForeignControl } from './walletQueries'
@@ -150,7 +151,7 @@ const WalletReceive = ({ navigation, route }: Props) => {
 				</>
 			)}
 
-			{(!!bridgeCoin || isHouseToken(asset)) && !!address && !tronBlocked && (
+			{!WALLET_ONLY && (!!bridgeCoin || isHouseToken(asset)) && !!address && !tronBlocked && (
 				<QPCtaCard
 					icon="building-columns"
 					title={t('crypto.wallet.receive.fromQvaPay')}

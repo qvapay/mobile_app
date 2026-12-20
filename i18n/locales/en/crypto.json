@@ -434,6 +434,7 @@
 			"cta": {
 				"loading": "Loading…",
 				"unavailable": "Swap unavailable",
+				"choose": "Choose what to swap",
 				"walletNotRegistered": "Register your wallet",
 				"enterAmount": "Enter an amount",
 				"insufficient": "Insufficient {{symbol}} balance",
@@ -649,6 +650,19 @@
 				"checkFailed": "We couldn't check the swap. Try again.",
 				"foreign": "This swap pays out or refunds to an address that isn't your wallet's. Nothing was signed.",
 				"pendingHash": "Sent, waiting for confirmation"
+			}
+		},
+		"walletOnly": {
+			"welcomeSubtitle": "Digital dollars and crypto, on your phone.",
+			"welcomeStore": "Browse the store",
+			"storeClosed": "Come back in a while.",
+			"notBackedUp": "You haven't confirmed your backup yet. Do it from the main screen before receiving funds.",
+			"deleteHint": "Removes the wallet from this phone. The funds stay on-chain and can only be recovered with the phrase.",
+			"about": {
+				"title": "About",
+				"support": "Support",
+				"privacy": "Privacy policy",
+				"terms": "Terms and conditions"
 			}
 		},
 		"guest": {

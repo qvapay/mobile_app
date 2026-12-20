@@ -365,3 +365,13 @@ describe('wallet → saldo (patrocinada)', () => {
 		expect(navigation.replace).toHaveBeenCalledWith('WalletSwapStatus', { uuid: 'swap-1' })
 	})
 })
+
+describe('sin sesión', () => {
+	test('sin elegir los dos lados el botón lo pide, en vez de decir que no hay swap', async () => {
+		useAuth.mockReturnValue({ user: null, isAuthenticated: false, updateUser: jest.fn() })
+		await render()
+		expect(footer().props.title).toBe('Elige qué cambias')
+		expect(footer().props.disabled).toBe(true)
+		expect(swapApi.getPairs).not.toHaveBeenCalled()
+	})
+})

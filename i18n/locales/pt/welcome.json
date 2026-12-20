@@ -1,4 +1,14 @@
 {
+	"poster": {
+		"line1": "Seu",
+		"line2": "dinheiro.",
+		"line3": "Suas",
+		"line4": "chaves.",
+		"send": "Enviar",
+		"receive": "Receber",
+		"swap": "Trocar",
+		"topups": "Recargas"
+	},
 	"kinetic": {
 		"headline": "Seu dinheiro.",
 		"verb1": "Envia.",

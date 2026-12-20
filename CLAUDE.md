@@ -14,6 +14,8 @@ npm run android          # Run on Android (auto-syncs version first)
 npm run ios              # Run on iOS (auto-syncs version first)
 npm run ios:build        # Build iOS (iPhone 16 simulator, auto-syncs version)
 npm run ios:device       # Physical iPhone via xcodebuild + devicectl (scripts/run-ios-device.sh; `-- <udid>` for another phone, METRO=0 skips Metro). The RN CLI lists the iPhone as offline, hence the bypass
+npm run ios:wallet       # Edición sin cuenta (App Store) en el simulador abierto; `-- device` la compila para revisarla, `-- iphone` la instala en el iPhone y `-- archive` deja el .xcarchive (scripts/ios-wallet/README.md)
+npm run ios:wallet:check # Tipos de esa edición + que no alcance código de la cuenta (también en CI)
 npm run pods             # cd ios && pod install (required after native dep changes)
 npm run start            # Start Metro bundler
 
@@ -43,6 +45,17 @@ npm run version:sync     # Sync version across iOS/Android/app.json (auto-runs b
 **Node.js requirement**: ^22.13, ^24.3 o >= 26 (lo exige RN 0.88). **Ruby 3.3.9 via rbenv** (pinned in `.ruby-version`; `Gemfile.lock` was generated with Bundler 2.4.22 — `gem install bundler:2.4.22 && bundle install`). CocoaPods required for iOS (`bundle exec pod install`). **Tras cada `npm install`, `pod install` ANTES de compilar iOS**: `react-native-quick-crypto` no publica su OpenSSL estático en el tarball — el podspec lo descarga en `pod install` dentro de `node_modules`, así que un `npm install` se lo lleva y el build muere al final con `rsync error: …/QuickCryptoOpenSSL.xcframework/ios-arm64/*: No such file or directory` (los miles de warnings de deprecación que salen antes son ruido). `scripts/run-ios-device.sh` ya lo comprueba y repara solo. `npm run version:sync` reads **`app.json`** (`version` + `versionCode`) and writes them into `package.json` and `ios/QvaPay.xcodeproj/project.pbxproj`; Android reads `app.json` directly via Gradle — all version bumps go through `app.json`. The version also feeds the React Query persister `buster`, so bumping it invalidates the whole persisted query cache on update.
 
 **Testing gotcha**: devDeps use jest 30 but the `react-native` preset bundles jest 29 packages — they clash in the default environment. Pattern: extract pure logic into a plain module and test it with a `@jest-environment node` docblock (see `screens/keypad/keypadAmount.js` + `.test.js`).
+
+## Edición wallet-only de iOS (2026-12-20, v4.2.8)
+
+La App Store recibe las tres pestañas de `GuestTabs` (Wallet, Apps y Tienda) sin cuenta, login ni registro; la app completa sigue en TestFlight y Android no cambia. Mismo bundle id (`com.qvapay`) y misma versión, con build `<versionCode>.1` (la completa es `<versionCode>`). Se decide AL COMPILAR, nunca con un interruptor remoto: Apple prohíbe funciones escondidas (2.3.1). Uso y textos para la revisión en `scripts/ios-wallet/README.md`.
+
+- **Cómo se arma**: `scripts/ios-wallet/stage.mjs` prepara una copia fuera del repo (`~/Library/Caches/qvapay-ios-wallet`, persistente) con una lista blanca de ficheros, sin lo de `EXCLUDE` ni los paquetes de `REMOVED_PACKAGES` (`config.mjs`), y `trim-xcode.rb` le quita las extensiones, los permisos, las capacidades y los módulos nativos de la cuenta. Nunca se edita la copia: se regenera.
+- **`X.wallet.ts(x)` sustituye a `X.ts(x)`** solo en esa copia (`App`, `index`, `AuthContext` siempre sin sesión, `SettingsStack`, `Scan` con el lector de QR de iOS en vez de ML Kit…). Tiene que exportar lo que usen sus consumidores. Para un condicional pequeño en una pantalla compartida, `WALLET_ONLY` de `edition.ts`.
+- **Guardarraíles**: `npm run ios:wallet:check` (CI) tipa esa edición y falla si un import de valor alcanza código o paquetes excluidos, o si usa una clave de un dominio de i18n que no se empaqueta (`i18n/resources.wallet.ts`); `check.mjs` revisa el `.app`: SDK, permisos, capacidades, extensiones y build. Un import nuevo de la cuenta en una pantalla de la wallet rompe el check: se sustituye con un `.wallet`, no se quita de `EXCLUDE`.
+- **No borra el token** que la app de TestFlight dejó en el Keychain: lo ignora (`api/client.ts` sale siempre sin él).
+- **Dentro**: todo el modo sin sesión: swap wallet ↔ wallet, staking, WalletConnect y navegador de dApps, recargas y eSIM pagadas en cripto. **Fuera**: login, registro, saldo QvaPay, P2P, KYC, GOLD, PIX, energía, envíos patrocinados, marketplace, gift cards, mini-apps, push y las acciones tokenizadas (xStocks, fuera del primer envío a Apple por la guía 3.1.5: `useEffectiveRegistry` no las inyecta, `XStocksCard.wallet` es nulo y sus pantallas no se copian; quien ya tenga alguna no la ve en esta edición, sigue siendo suya en la cadena). La bienvenida es propia: el héroe «Cartel» (`screens/welcome/WelcomePoster`, vía `Welcome.wallet.tsx`) con las acciones de siempre sin los enlaces de la cuenta (y sin onboarding). El único enlace que abre es `qvapay://wc`.
+- **Sesión siempre vacía**: `AuthContext.wallet` hace que las pantallas compartidas escondan solas lo de la cuenta. Un `.wallet` solo hace falta donde un import alcanza código excluido o un texto invita a iniciar sesión (`GuestHeader`, `AccountUpsellCard`).
 
 ## Architecture
 

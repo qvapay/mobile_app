@@ -8,6 +8,7 @@ import * as Keychain from 'react-native-keychain'
 import config from '../config'
 import i18n from '../i18n'
 import { ensureApiHost } from './apiHost'
+import { WALLET_ONLY } from '../edition'
 
 const version = DeviceInfo.getVersion()
 const buildNumber = DeviceInfo.getBuildNumber()
@@ -115,7 +116,8 @@ apiClient.interceptors.request.use(
 		// hoy el backend responde en español, pero este header le permite
 		// localizar sus mensajes en el futuro sin tocar el móvil.
 		reqConfig.headers['Accept-Language'] = i18n.language || 'es'
-		if (reqConfig.anonymous) { return reqConfig }
+		// La edición wallet-only no tiene cuenta: nunca usa el token que dejó la app completa
+		if (WALLET_ONLY || reqConfig.anonymous) { return reqConfig }
 		try {
 			const credentials = await Keychain.getGenericPassword({ service: KEYCHAIN_SERVICE })
 			if (credentials) { reqConfig.headers.Authorization = `Bearer ${credentials.password}` }
@@ -173,7 +175,7 @@ apiClient.interceptors.response.use(
 					// stays open with no token and every request fails until it is restarted.
 					// An anonymous request carried no token, so its 401 says nothing about it
 					// (the wallet exchange answers WALLET_ID_REQUIRED with a 401).
-					if (error.config?.anonymous || !(await isCurrentSession(error.config))) { break }
+					if (WALLET_ONLY || error.config?.anonymous || !(await isCurrentSession(error.config))) { break }
 					try {
 						await Keychain.resetGenericPassword({ service: KEYCHAIN_SERVICE })
 					} catch (clearError) { /* token clear failed */ }

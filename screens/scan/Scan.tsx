@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { View, Text, StyleSheet, useWindowDimensions, Animated, Linking, Pressable } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '../../types/navigation'
@@ -18,6 +19,7 @@ import QPIcon from '../../ui/particles/QPIcon'
 
 // UI Components
 import QPButton from '../../ui/particles/QPButton'
+import { ROOT_BAR_SLOT } from '../../ui/QPRootBar'
 import QPSwitch from '../../ui/particles/QPSwitch'
 import QPQRCode from '../../ui/particles/QPQRCode'
 import ProfileContainer from '../../ui/ProfileContainer'
@@ -95,6 +97,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 	// Context
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
+	const insets = useSafeAreaInsets()
 	const containerStyles = useContainerStyles(theme)
 
 	// Camera
@@ -360,7 +363,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 			)}
 
 			{/* === TOP BAR (fuera de iOS 26+; ahí la ponen los items nativos de arriba) === */}
-			{supportsLiquidGlass ? null : <View style={styles.topControls}>
+			{supportsLiquidGlass ? null : <View style={[styles.topControls, { top: insets.top }]}>
 				<Pressable
 					onPress={() => navigation.goBack()}
 					style={[styles.topButton, viewMode === 'show' && { backgroundColor: theme.colors.surface, borderColor: theme.colors.line }]}
@@ -382,7 +385,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 					<Pressable onPress={() => setIsTorchEnabled((prev) => !prev)} style={styles.topButton} hitSlop={10}>
 						<QPIcon name="lightbulb" size={20} color={'white'} />
 					</Pressable>
-				) : (<View style={{ width: 40 }} />)}
+				) : (<View style={{ width: ROOT_BAR_SLOT }} />)}
 			</View>}
 
 		</View>
@@ -396,7 +399,6 @@ const styles = StyleSheet.create({
 	// Scan mode
 	topControls: {
 		position: 'absolute',
-		top: 60,
 		left: 16,
 		right: 16,
 		flexDirection: 'row',
@@ -404,8 +406,8 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 	},
 	topButton: {
-		width: 40,
-		height: 40,
+		width: ROOT_BAR_SLOT,
+		height: ROOT_BAR_SLOT,
 		borderRadius: 12,
 		borderCurve: 'continuous',
 		backgroundColor: 'rgba(0,0,0,0.4)',

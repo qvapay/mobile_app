@@ -1,0 +1,95 @@
+# Edición sin cuenta de iOS
+
+La App Store recibe las pestañas Wallet, Apps y Tienda, sin cuenta: ni login, ni registro, ni saldo QvaPay, ni P2P. La app completa sigue en TestFlight.
+
+```bash
+npm run ios:wallet:check        # tipos y alcance del código (segundos; también en CI)
+npm run ios:wallet              # Release en el simulador que esté abierto
+npm run ios:wallet -- device    # .app de dispositivo sin firmar, para revisarlo
+npm run ios:wallet -- iphone    # la instala en el iPhone conectado; sustituye a la app completa
+npm run ios:wallet -- archive   # .xcarchive firmado, para subirlo desde el Organizer
+```
+
+Nada de esto sube a Apple: eso se hace a mano.
+
+## Versiones
+
+- Las dos ediciones comparten la versión de `app.json`. La completa lleva el build `40208` y esta `40208.1`.
+- Cuando Apple aprueba una versión, ese número queda cerrado también para TestFlight: la siguiente build de la completa necesita una versión mayor.
+- En App Store Connect, elige para la App Store el build que acaba en `.1`. El otro no se envía a revisión.
+
+## Antes de enviar
+
+- Capturas hechas con esta edición: sin saldo QvaPay, P2P ni tarjetas.
+- El cuestionario de privacidad es de la ficha, no del build. La tienda pide un correo y, en las recargas, el número de teléfono del destinatario. Además, las direcciones públicas de la wallet salen del teléfono hacia los nodos de cada red y hacia QvaPay para el historial y los swaps.
+- Solo iPhone. Añadir el iPad más adelante se puede; quitarlo después de publicar, no.
+
+## Qué puede preguntar Apple
+
+De más a menos probable. Ninguna se apaga en remoto: quitarla es compilar otra versión.
+
+- **Swap**: la misma guía pide licencias donde se opere un exchange. Aquí la wallet firma contra terceros; QvaPay no custodia.
+- **Tienda pagada en cripto**: recargas y eSIM son servicios que se usan fuera de la app (3.1.3(e)). Las gift cards no salen en iOS.
+- **Recargas a Cuba**: pueden pedir la base legal (sanciones de EE. UU.).
+
+## Notas para el revisor
+
+> QvaPay is a non-custodial crypto wallet published by QvaPay, Inc. The app has no account, sign-in or registration. Keys are generated and stored only in the device Keychain, and QvaPay cannot access or move user funds.
+>
+> To test: open the app, tap "Create my wallet", choose a 4-digit PIN, create a wallet and confirm the recovery phrase. You can then view balances and receive (address and QR code). Sending, swapping and staking need funds on the chosen network.
+>
+> Wallet tab: send, receive, swap between the user's own assets through third-party protocols and providers, and delegate SOL or TRX to network validators. Every transaction is signed on the device by the user. There is no on-device mining.
+>
+> Apps tab: a directory of third-party decentralized apps. They open in an in-app browser or connect through WalletConnect, and each request must be approved by the user.
+>
+> Store tab: mobile top-ups and travel eSIM data plans, which are real-world telecom services consumed outside the app. Orders are paid by sending crypto and tracked with an order code and an email address. No digital content or app features are sold.
+>
+> The camera is used only to scan addresses and WalletConnect QR codes, and Face ID only to unlock the wallet and confirm transactions.
+>
+> Other QvaPay features are being tested in TestFlight. They are not included in this binary and will be submitted for review in a future update.
+
+## Ficha
+
+**Subtítulo** (30 máx.): `Tu wallet cripto, tus llaves` · en: `Your crypto wallet, your keys` · pt: `Sua carteira, suas chaves`
+
+**Descripción (es)**
+
+> QvaPay es una wallet non-custodial: tus llaves se crean y se guardan solo en tu teléfono.
+>
+> • Crea una wallet o importa la que ya tienes con su frase de 12 palabras.
+> • Envía y recibe en Bitcoin, Ethereum, BNB Chain, Base, Polygon, TRON, Solana y Stacks.
+> • Cambia entre tus criptomonedas sin salir de la app.
+> • Delega SOL y TRX a validadores de la red.
+> • Conecta tu wallet a apps descentralizadas con WalletConnect.
+> • Compra recargas móviles y eSIM de datos para viajar, y paga en cripto.
+> • Protege la app con PIN y Face ID.
+>
+> No hace falta cuenta. QvaPay nunca ve tu frase ni puede mover tus fondos: si la pierdes, nadie puede recuperarla.
+
+**Description (en)**
+
+> QvaPay is a non-custodial wallet: your keys are created and stored only on your phone.
+>
+> • Create a wallet, or import yours with its 12-word phrase.
+> • Send and receive on Bitcoin, Ethereum, BNB Chain, Base, Polygon, TRON, Solana and Stacks.
+> • Swap between your crypto assets without leaving the app.
+> • Delegate SOL and TRX to network validators.
+> • Connect your wallet to decentralized apps with WalletConnect.
+> • Buy mobile top-ups and travel eSIM data plans, and pay with crypto.
+> • Protect the app with a PIN and Face ID.
+>
+> No account needed. QvaPay never sees your phrase and cannot move your funds: if you lose it, no one can recover it.
+
+**Descrição (pt)**
+
+> QvaPay é uma carteira non-custodial: suas chaves são criadas e guardadas só no seu telefone.
+>
+> • Crie uma carteira ou importe a sua com a frase de 12 palavras.
+> • Envie e receba em Bitcoin, Ethereum, BNB Chain, Base, Polygon, TRON, Solana e Stacks.
+> • Troque entre suas criptomoedas sem sair do app.
+> • Delegue SOL e TRX a validadores da rede.
+> • Conecte sua carteira a apps descentralizados com WalletConnect.
+> • Compre recargas de celular e eSIM de dados para viagens, e pague com cripto.
+> • Proteja o app com PIN e Face ID.
+>
+> Não precisa de conta. A QvaPay nunca vê sua frase nem pode mover seus fundos: se você a perder, ninguém pode recuperá-la.

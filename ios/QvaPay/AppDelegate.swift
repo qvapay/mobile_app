@@ -29,13 +29,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
+#if !QVAPAY_WALLET_ONLY
     // Push (APNs directo, sin Firebase): delegado de notificaciones y, si el permiso
     // ya estaba concedido, renovación silenciosa del token. Ver QPPush.swift
     QPPushCenter.shared.attach()
+#endif
 
     return true
   }
 
+#if !QVAPAY_WALLET_ONLY
   // MARK: - APNs (los recibe el AppDelegate también con escenas)
 
   func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -45,6 +48,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
     QPPushCenter.shared.didFailToRegister(error)
   }
+#endif
 
   func application(
     _ application: UIApplication,
@@ -93,12 +97,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         RCTLinkingManager.scene(scene, openURLContexts: connectionOptions.urlContexts)
       } else if let activity = connectionOptions.userActivities.first {
         RCTLinkingManager.scene(scene, continue: activity)
-      } else if let item = connectionOptions.shortcutItem, let url = MiniAppShortcuts.url(for: item) {
+      }
+#if !QVAPAY_WALLET_ONLY
+      if let item = connectionOptions.shortcutItem, let url = MiniAppShortcuts.url(for: item) {
         RCTLinkingManager.scene(scene, continue: MiniAppShortcuts.browsingActivity(for: url))
       }
+#endif
       return
     }
 
+#if QVAPAY_WALLET_ONLY
+    // La edición de la App Store (scripts/ios-wallet) no tiene accesos rápidos
+    factory.startReactNative(withModuleName: "QvaPay", in: window, connectionOptions: connectionOptions)
+#else
     // Arranque desde un acceso rápido: la factoría no traduce `shortcutItem` de las
     // connectionOptions, así que su URL entra como URL de lanzamiento y la devuelve
     // `Linking.getInitialURL()` (iOS no llama luego a `performActionFor` por este toque)
@@ -115,9 +126,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         connectionOptions: connectionOptions
       )
     }
+#endif
     appDelegate.reactRootViewController = window.rootViewController
   }
 
+#if !QVAPAY_WALLET_ONLY
   // Acceso rápido del icono con la app ya abierta (o en segundo plano)
   func windowScene(
     _ windowScene: UIWindowScene,
@@ -131,6 +144,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     RCTLinkingManager.scene(windowScene, continue: MiniAppShortcuts.browsingActivity(for: url))
     completionHandler(true)
   }
+#endif
 
   // Custom URL scheme (qvapay://p2p/...) con la app abierta
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
