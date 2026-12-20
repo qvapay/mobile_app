@@ -17,6 +17,17 @@ const plist = JSON.parse(read('plutil', ['-convert', 'json', '-o', '-', join(app
 // Permisos: solo cámara (QR) y Face ID
 const ALLOWED_USAGE = ['NSCameraUsageDescription', 'NSFaceIDUsageDescription']
 for (const key of Object.keys(plist)) if (key.endsWith('UsageDescription') && !ALLOWED_USAGE.includes(key)) problems.push(`Info.plist pide un permiso de más: ${key}`)
+// Avisos de permisos traducidos: los tres idiomas, y solo los dos permisos de la wallet
+for (const lang of ['es', 'en', 'pt-BR']) {
+	const strings = join(app, `${lang}.lproj/InfoPlist.strings`)
+	if (!existsSync(strings)) { problems.push(`Falta ${lang}.lproj/InfoPlist.strings`); continue }
+	const keys = Object.keys(JSON.parse(read('plutil', ['-convert', 'json', '-o', '-', strings])))
+	for (const key of ALLOWED_USAGE) if (!keys.includes(key)) problems.push(`${lang}: falta el texto de ${key}`)
+	for (const key of keys) if (!ALLOWED_USAGE.includes(key)) problems.push(`${lang}: texto de un permiso que la edición no pide: ${key}`)
+}
+// Manifiesto de privacidad: la tienda recoge correo y teléfono, tiene que constar
+const privacy = JSON.parse(read('plutil', ['-convert', 'json', '-o', '-', join(app, 'PrivacyInfo.xcprivacy')]))
+if (!(privacy.NSPrivacyCollectedDataTypes ?? []).some(item => item.NSPrivacyCollectedDataType === 'NSPrivacyCollectedDataTypeEmailAddress')) problems.push('PrivacyInfo.xcprivacy no declara el correo que pide la tienda')
 for (const key of ['UIBackgroundModes', 'NSBonjourServices', 'LSApplicationQueriesSchemes']) if (plist[key]) problems.push(`Info.plist lleva ${key}`)
 const schemes = (plist.CFBundleURLTypes ?? []).flatMap(type => type.CFBundleURLSchemes ?? [])
 if (schemes.join() !== 'qvapay') problems.push(`Esquemas de URL: ${schemes.join(', ') || 'ninguno'} (solo qvapay, para volver de las dApps)`)

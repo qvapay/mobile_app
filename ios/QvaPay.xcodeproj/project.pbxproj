@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		011B8C1E0E15437CBF74222F /* Rubik-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 12ACF633161A4FABBAEE647B /* Rubik-BoldItalic.ttf */; };
+		09B439138A9B5E735DEBF082 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A42C7F852CAFC25EC59DE4C2 /* InfoPlist.strings */; };
 		0BA98E85702F49D1A61CC099 /* JetBrainsMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 66D2E84719B54BDC8E67CBBD /* JetBrainsMono-Regular.ttf */; };
 		0E5D8362002048F99C8F5D6F /* Rubik-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 99059718B7394C3883C4903A /* Rubik-Bold.ttf */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
@@ -114,11 +115,14 @@
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = QvaPay/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		8B927F05F87E4E96947FFBF8 /* Rubik-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Light.ttf"; path = "../assets/fonts/Rubik-Light.ttf"; sourceTree = "<group>"; };
 		8E9D94C077544204A97C61B0 /* Rubik-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Black.ttf"; path = "../assets/fonts/Rubik-Black.ttf"; sourceTree = "<group>"; };
+		958FF25FD79215029DC06628 /* pt-BR */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "QvaPay/pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		99059718B7394C3883C4903A /* Rubik-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Bold.ttf"; path = "../assets/fonts/Rubik-Bold.ttf"; sourceTree = "<group>"; };
 		9B210220A594402FA688441D /* money_out.mp3 */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_out.mp3; path = ../assets/sounds/money_out.mp3; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718A1B2C3D4 /* QvaPay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = QvaPay.entitlements; path = QvaPay/QvaPay.entitlements; sourceTree = "<group>"; };
 		A1C4E2F09D6B41F7A8B30C12 /* money_in.caf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_in.caf; path = ../assets/sounds/money_in.caf; sourceTree = "<group>"; };
 		A1C4E2F09D6B41F7A8B30C22 /* money_out.caf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_out.caf; path = ../assets/sounds/money_out.caf; sourceTree = "<group>"; };
+		B3EA458E1474524F21AE238F /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = QvaPay/en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		B51AB7B990A1A15785AD3224 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = QvaPay/es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C02C8B1814194B3F9B8D38C0 /* Rubik-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-SemiBold.ttf"; path = "../assets/fonts/Rubik-SemiBold.ttf"; sourceTree = "<group>"; };
 		DCD46B1CF6A891714EE9EA8F /* Pods-QvaPay.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-QvaPay.debug.xcconfig"; path = "Target Support Files/Pods-QvaPay/Pods-QvaPay.debug.xcconfig"; sourceTree = "<group>"; };
 		E49E54F8521A475FBBDE6436 /* Rubik-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Italic.ttf"; path = "../assets/fonts/Rubik-Italic.ttf"; sourceTree = "<group>"; };
@@ -201,6 +205,7 @@
 				13535756FD2F0D07659DC28B /* QPSecureView.mm */,
 				W2000021000000000000000A /* QPBlurView.h */,
 				W2000020000000000000000A /* QPBlurView.mm */,
+				A42C7F852CAFC25EC59DE4C2 /* InfoPlist.strings */,
 			);
 			name = QvaPay;
 			sourceTree = "<group>";
@@ -396,6 +401,8 @@
 			knownRegions = (
 				en,
 				Base,
+				es,
+				"pt-BR",
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
@@ -438,6 +445,7 @@
 				80A19C15F0F44B52A1E98F14 /* notification.mp3 in Resources */,
 				F162D84EB401402DA05A14F7 /* money_out.mp3 in Resources */,
 				A1C4E2F09D6B41F7A8B30C21 /* money_out.caf in Resources */,
+				09B439138A9B5E735DEBF082 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -592,6 +600,19 @@
 			targetProxy = W1000060000000000000000A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		A42C7F852CAFC25EC59DE4C2 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B51AB7B990A1A15785AD3224 /* es */,
+				B3EA458E1474524F21AE238F /* en */,
+				958FF25FD79215029DC06628 /* pt-BR */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {

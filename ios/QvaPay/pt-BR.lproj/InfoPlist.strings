@@ -1,0 +1,10 @@
+/* Avisos de permisos. El Info.plist lleva el español de reserva; aquí va cada idioma de la app. */
+"NSContactsUsageDescription" = "O QvaPay precisa de acesso aos seus contatos para encontrar amigos que já usam o app e facilitar o envio de dinheiro.";
+"NSPhotoLibraryUsageDescription" = "O QvaPay precisa de acesso à sua galeria de fotos para trocar sua foto de perfil e enviar comprovantes de pagamento.";
+"NSBluetoothAlwaysUsageDescription" = "O QvaPay usa o Bluetooth para encontrar usuários próximos e enviar pagamentos por proximidade.";
+"NSLocationWhenInUseUsageDescription" = "O QvaPay precisa da sua localização para mostrar usuários perto de você.";
+"NSCameraUsageDescription" = "O QvaPay usa a câmera para ler códigos QR e para capturar seu documento e seu rosto durante a verificação de identidade.";
+"NSBluetoothPeripheralUsageDescription" = "O QvaPay usa o Bluetooth para que usuários próximos possam encontrar você e pagar você.";
+"NSMicrophoneUsageDescription" = "O QvaPay usa o microfone para gravar o vídeo de prova de vida durante a verificação de identidade.";
+"NSFaceIDUsageDescription" = "O QvaPay usa o Face ID para acessar sua conta com segurança.";
+"NSLocalNetworkUsageDescription" = "O QvaPay usa a rede local para descobrir usuários próximos e habilitar pagamentos por proximidade.";

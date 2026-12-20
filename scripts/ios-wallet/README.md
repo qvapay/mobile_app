@@ -48,6 +48,16 @@ De más a menos probable. Ninguna se apaga en remoto: quitarla es compilar otra 
 >
 > Other QvaPay features are being tested in TestFlight. They are not included in this binary and will be submitted for review in a future update.
 
+### Lo que falta añadir a las notas antes de enviar
+
+Apple rechaza muchas primeras entregas por notas incompletas (2.1). Además del bloque de arriba, el campo de notas lleva:
+
+- **Grabación de pantalla** hecha en un iPhone real, con enlace: arranque, crear wallet, recibir, un envío, un swap, conectar una dApp, una compra de la tienda hasta la pantalla de pago, y los dos permisos (cámara y Face ID).
+- **External services** (sin nombres comerciales si no los piden): public blockchain nodes, third-party swap routing protocols, a telecom provider for top-ups and eSIM, and QvaPay's own API for prices, history and store orders.
+- **Regional differences**: `The app works the same in every region. The store catalog (operators and eSIM plans) depends on the destination country chosen by the user.`
+- **Documentación regulatoria**: los registros o licencias de QvaPay, Inc. que apliquen (5.1.1(ix)). La cuenta de desarrollador ya es de la empresa.
+- Sin cuenta de prueba: decirlo de forma explícita (`No demo account is needed: the app has no sign-in`).
+
 ## Ficha
 
 **Subtítulo** (30 máx.): `Tu wallet cripto, tus llaves` · en: `Your crypto wallet, your keys` · pt: `Sua carteira, suas chaves`

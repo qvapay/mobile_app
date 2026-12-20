@@ -45,9 +45,41 @@ plist = Xcodeproj::Plist.read_from_path(plist_path)
   NSPhotoLibraryUsageDescription
 ].each { |key| plist.delete(key) }
 plist['NSAppTransportSecurity'].delete('NSExceptionDomains')
-plist['NSCameraUsageDescription'] = 'QvaPay usa la cámara para leer códigos QR de direcciones y de apps que quieras conectar.'
-plist['NSFaceIDUsageDescription'] = 'QvaPay usa Face ID para desbloquear tu wallet y confirmar tus envíos.'
+# Los dos avisos de permisos, en cada idioma de la app (el Info.plist lleva el español de reserva)
+USAGE = {
+  'es' => ['QvaPay usa la cámara para leer códigos QR de direcciones y de apps que quieras conectar.',
+           'QvaPay usa Face ID para desbloquear tu wallet y confirmar tus envíos.'],
+  'en' => ['QvaPay uses the camera to scan QR codes of addresses and of apps you want to connect.',
+           'QvaPay uses Face ID to unlock your wallet and confirm what you send.'],
+  'pt-BR' => ['O QvaPay usa a câmera para ler códigos QR de endereços e de apps que você queira conectar.',
+              'O QvaPay usa o Face ID para desbloquear sua carteira e confirmar seus envios.'],
+}.freeze
+plist['NSCameraUsageDescription'], plist['NSFaceIDUsageDescription'] = USAGE['es']
 Xcodeproj::Plist.write_to_path(plist, plist_path)
+USAGE.each do |lang, (camera, face_id)|
+  strings = File.join(ios, "QvaPay/#{lang}.lproj/InfoPlist.strings")
+  abort "Falta #{strings}: revisa trim-xcode.rb" unless File.exist?(strings)
+  File.write(strings, %("NSCameraUsageDescription" = "#{camera}";\n"NSFaceIDUsageDescription" = "#{face_id}";\n))
+end
+
+# Manifiesto de privacidad: lo que ESTA edición recoge. La tienda pide un correo y, en las
+# recargas, el teléfono del destinatario; el pedido queda en QvaPay. Las direcciones públicas
+# de la wallet van a QvaPay para el historial y los swaps, sin atarse a una identidad.
+# Tiene que decir lo mismo que la ficha de privacidad de App Store Connect.
+privacy_path = File.join(ios, 'QvaPay/PrivacyInfo.xcprivacy')
+privacy = Xcodeproj::Plist.read_from_path(privacy_path)
+collected = lambda do |type, linked|
+  { 'NSPrivacyCollectedDataType' => type, 'NSPrivacyCollectedDataTypeLinked' => linked, 'NSPrivacyCollectedDataTypeTracking' => false,
+    'NSPrivacyCollectedDataTypePurposes' => ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] }
+end
+privacy['NSPrivacyCollectedDataTypes'] = [
+  collected.call('NSPrivacyCollectedDataTypeEmailAddress', true),
+  collected.call('NSPrivacyCollectedDataTypePhoneNumber', true),
+  collected.call('NSPrivacyCollectedDataTypePurchaseHistory', true),
+  collected.call('NSPrivacyCollectedDataTypeOtherFinancialInfo', false),
+]
+privacy['NSPrivacyTracking'] = false
+Xcodeproj::Plist.write_to_path(privacy, privacy_path)
 
 # Entitlements: ni push, ni dominios asociados, ni grupo de apps
 Xcodeproj::Plist.write_to_path({}, File.join(ios, 'QvaPay/QvaPay.entitlements'))

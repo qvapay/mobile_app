@@ -89,7 +89,7 @@ for (const [target, source] of files) {
 		content = Buffer.from(release)
 	}
 	if (target === podLock) continue
-	if (target === pbxproj || /^ios\/QvaPay\/(Info\.plist|QvaPay\.entitlements)$/.test(target)) { nativeInputs.set(target, content); continue }
+	if (target === pbxproj || /^ios\/QvaPay\/(Info\.plist|QvaPay\.entitlements|PrivacyInfo\.xcprivacy|[^/]+\.lproj\/InfoPlist\.strings)$/.test(target)) { nativeInputs.set(target, content); continue }
 	put(target, content, statSync(path).mode)
 }
 
