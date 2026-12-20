@@ -75,7 +75,7 @@ const WalletConnections = () => {
 					{status === 'starting' && <ActivityIndicator color={theme.colors.secondaryText} />}
 					{status === 'failed' && <QPNotice tone="warning" action={t('crypto.walletconnect.connections.retry')} onPress={() => { ensureWcStarted() }}>{t('crypto.walletconnect.errors.unavailable')}</QPNotice>}
 					{status === 'ready' && sessions.length === 0 && (
-						<QPEmptyState variant="card" icon="link" title={t('crypto.walletconnect.connections.empty')} />
+						<QPEmptyState variant="card" icon="link" title={t('crypto.walletconnect.connections.empty')} body={t('crypto.walletconnect.connections.emptyHint')} />
 					)}
 					{sessions.map(session => (
 						<QPCard key={session.topic} style={styles.row} testID="wc-session">
@@ -112,7 +112,8 @@ const styles = StyleSheet.create({
 	row: { flexDirection: 'row', alignItems: 'center' },
 	badge: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 	texts: { flex: 1, marginHorizontal: 12 },
-	footer: { paddingHorizontal: 20, paddingTop: 12, gap: 8 },
+	// Sin margen lateral propio: ya lo pone containerStyles.subContainer
+	footer: { paddingTop: 12, gap: 8 },
 })
 
 export default WalletConnections

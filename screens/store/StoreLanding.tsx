@@ -59,7 +59,7 @@ const StoreLanding = ({ mode }: Props) => {
 	const containerStyles = createContainerStyles(theme)
 	const textStyles = createTextStyles(theme)
 	// La barra inferior emulada flota sobre el contenido: su hueco se suma aquí (0 en iOS 26+)
-	const contentPadding = useContentPadding(30 + useTabBarClearance())
+	const contentPadding = useContentPadding(30 + useTabBarClearance({ ownHeader: guest }))
 
 	// Tocar Tienda estando ya en Tienda vuelve arriba
 	const scrollRef = useRef<ScrollViewInstance>(null)
