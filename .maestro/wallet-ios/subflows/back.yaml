@@ -1,0 +1,9 @@
+# Botón «volver» de la cabecera nativa: su etiqueta cambia con el idioma y la pantalla
+appId: com.qvapay
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    point: "8%,9%"
+- waitForAnimationToEnd:
+    timeout: 3000

@@ -1,0 +1,26 @@
+# De la bienvenida a la tienda sin crear wallet; la pestaña Wallet ofrece crearla
+appId: com.qvapay
+---
+- runFlow:
+    file: subflows/fresh.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "welcome-guest-store"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "store-department-topups"
+    timeout: 30000
+- assertNotVisible: ".*(Sign in|Log in|Register|Create your QvaPay).*"
+- takeScreenshot: wallet_ios_40_store_no_wallet
+- tapOn:
+    id: "wallet.pass.fill"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only-create"
+    timeout: 15000
+- assertNotVisible:
+    id: "account-upsell-full"
+- takeScreenshot: wallet_ios_41_wallet_empty

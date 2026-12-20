@@ -1,0 +1,12 @@
+# iOS no tiene «atrás»: el modal del PIN de la wallet se cierra con su botón Cancelar
+appId: com.qvapay
+---
+- tapOn:
+    id: "wallet-auth-cancel"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "wallet-auth-modal"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000

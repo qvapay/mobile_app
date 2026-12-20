@@ -1,0 +1,32 @@
+# Edición wallet-only de iOS: importar, formulario de envío y lector de QR
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/import.yaml
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: wallet_ios_07_imported
+- tapOn:
+    id: "wallet-action-send"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: wallet_ios_08_send_picker
+- tapOn: ".*Ethereum.*"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-to"
+    timeout: 10000
+- tapOn:
+    id: "wallet-send-to"
+- inputText: "0x000000000000000000000000000000000000dEaD"
+- takeScreenshot: wallet_ios_09_send
+# El simulador no tiene cámara: basta con que la pantalla del lector abra sin cerrarse la app
+- tapOn:
+    id: "wallet-send-scan"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: wallet_ios_10_scan
+- assertNotVisible:
+    id: "wallet-only"

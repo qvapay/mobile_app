@@ -1,0 +1,98 @@
+# Activo, confirmación de envío (sin firmar NADA) y gestión de activos: sin energía, gas patrocinado ni nada de la cuenta
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/import.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-asset-solana:native"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-asset-solana:native"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "asset-action-send"
+    timeout: 15000
+- assertVisible:
+    id: "asset-action-receive"
+- assertVisible:
+    id: "asset-action-swap"
+- assertVisible:
+    id: "asset-action-earn"
+- assertNotVisible:
+    id: "asset-action-energy"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: wallet_ios_11_asset
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "asset-action-send"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-to"
+    timeout: 15000
+- tapOn:
+    id: "wallet-send-to"
+- inputText: "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ"
+- tapOn:
+    id: "wallet-send-amount"
+- inputText: "0.01"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-send-continue"
+    retryTapIfNoChange: true
+# Solo se mira: aquí nunca se toca send-confirm
+- extendedWaitUntil:
+    visible:
+      id: "send-confirm"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 6000
+- assertNotVisible:
+    id: "gasless-not-gold"
+- assertNotVisible:
+    id: "gasless-sponsored"
+- assertNotVisible:
+    id: "energy-offer"
+- takeScreenshot: wallet_ios_12_send_confirm
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "send-back"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-send-to"
+    timeout: 15000
+- runFlow:
+    file: subflows/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "asset-action-send"
+    timeout: 15000
+- runFlow:
+    file: subflows/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-home-manage"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-home-manage"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: wallet_ios_13_manage

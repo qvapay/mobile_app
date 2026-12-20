@@ -237,7 +237,7 @@ const WalletAuthModal = ({ visible, subtitle, onClose, onAuthorized }: Props) =>
 							</>
 						) : null}
 
-						<Pressable onPress={onClose} style={styles.cancel} hitSlop={8} accessibilityRole="button">
+						<Pressable onPress={onClose} testID="wallet-auth-cancel" style={styles.cancel} hitSlop={8} accessibilityRole="button">
 							<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.auth.cancel')}</Text>
 						</Pressable>
 					</QPModalCard>
