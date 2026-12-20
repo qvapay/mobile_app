@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// Comprueba la edición wallet-only sin copiar nada: tipa el árbol con los `X.wallet.*` en el
-// sitio de `X.*` y falla si el código que de verdad se ejecuta (imports de valor, desde
-// index.js) alcanza algo excluido en config.mjs. Rápido: es lo que corre CI.
+// Comprueba la app de iOS (solo wallet) sin compilar nada: tipa el árbol con los `X.wallet.*`
+// en el sitio de `X.*`, como los resuelve Metro para iOS, y falla si el código que de verdad
+// se ejecuta (imports de valor, desde index.js) alcanza algo excluido en config.js. Es lo que
+// corre CI; al empaquetar, Metro se niega a lo mismo (metro.config.js).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import ts from 'typescript'
-import { INCLUDE, isExcluded, REMOVED_PACKAGES, ROOT, UNREACHABLE_KEYS } from './config.mjs'
+import edition from './config.js'
+
+const { INCLUDE, isExcluded, REMOVED_PACKAGES, ROOT, UNREACHABLE_KEYS } = edition
 
 const overlayOf = path => {
 	if (path.includes('/node_modules/')) return null
@@ -85,6 +88,6 @@ for (const path of parents.keys()) {
 }
 
 if (process.argv.includes('--list')) console.log([...parents.keys()].map(path => relative(ROOT, path)).sort().join('\n'))
-if (problems.length) console.error(`✖ La edición wallet-only alcanza código excluido:\n  ${problems.join('\n  ')}`)
+if (problems.length) console.error(`✖ iOS (solo wallet) alcanza código excluido:\n  ${problems.join('\n  ')}`)
 if (diagnostics.length || problems.length) process.exit(1)
-console.log(`✓ Edición wallet-only: ${parents.size} módulos propios, sin código excluido`)
+console.log(`✓ iOS, solo wallet: ${parents.size} módulos propios, sin código excluido`)

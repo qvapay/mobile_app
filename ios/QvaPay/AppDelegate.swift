@@ -1,5 +1,4 @@
 import UIKit
-import UserNotifications
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
@@ -29,26 +28,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-#if !QVAPAY_WALLET_ONLY
-    // Push (APNs directo, sin Firebase): delegado de notificaciones y, si el permiso
-    // ya estaba concedido, renovación silenciosa del token. Ver QPPush.swift
-    QPPushCenter.shared.attach()
-#endif
-
     return true
   }
-
-#if !QVAPAY_WALLET_ONLY
-  // MARK: - APNs (los recibe el AppDelegate también con escenas)
-
-  func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-    QPPushCenter.shared.didRegister(deviceToken: deviceToken)
-  }
-
-  func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
-    QPPushCenter.shared.didFailToRegister(error)
-  }
-#endif
 
   func application(
     _ application: UIApplication,
@@ -66,9 +47,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 /// - arranque en frío: en `connectionOptions`, que la factoría traduce a las
 ///   `launchOptions` que lee `Linking.getInitialURL()` (URL de esquema y universal link);
 /// - app ya abierta: `scene(_:openURLContexts:)` y `scene(_:continue:)`.
-///
-/// Los accesos rápidos del icono (mini-apps favoritas, `MiniAppShortcuts`) llevan la
-/// URL pública de la mini-app y entran por el mismo camino que un universal link.
 ///
 /// Siempre por los métodos `RCTLinkingManager.scene(...)`: desde RN 0.88 los
 /// `RCTLinkingManager.application(...)` NO hacen nada en una app con escenas.
@@ -98,53 +76,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
       } else if let activity = connectionOptions.userActivities.first {
         RCTLinkingManager.scene(scene, continue: activity)
       }
-#if !QVAPAY_WALLET_ONLY
-      if let item = connectionOptions.shortcutItem, let url = MiniAppShortcuts.url(for: item) {
-        RCTLinkingManager.scene(scene, continue: MiniAppShortcuts.browsingActivity(for: url))
-      }
-#endif
       return
     }
 
-#if QVAPAY_WALLET_ONLY
-    // La edición de la App Store (scripts/ios-wallet) no tiene accesos rápidos
+    // Sin accesos rápidos ni pushes: iOS es solo la wallet (scripts/ios-wallet/README.md)
     factory.startReactNative(withModuleName: "QvaPay", in: window, connectionOptions: connectionOptions)
-#else
-    // Arranque desde un acceso rápido: la factoría no traduce `shortcutItem` de las
-    // connectionOptions, así que su URL entra como URL de lanzamiento y la devuelve
-    // `Linking.getInitialURL()` (iOS no llama luego a `performActionFor` por este toque)
-    if let item = connectionOptions.shortcutItem, let url = MiniAppShortcuts.url(for: item) {
-      factory.startReactNative(
-        withModuleName: "QvaPay",
-        in: window,
-        launchOptions: [UIApplication.LaunchOptionsKey.url: url]
-      )
-    } else {
-      factory.startReactNative(
-        withModuleName: "QvaPay",
-        in: window,
-        connectionOptions: connectionOptions
-      )
-    }
-#endif
     appDelegate.reactRootViewController = window.rootViewController
   }
-
-#if !QVAPAY_WALLET_ONLY
-  // Acceso rápido del icono con la app ya abierta (o en segundo plano)
-  func windowScene(
-    _ windowScene: UIWindowScene,
-    performActionFor shortcutItem: UIApplicationShortcutItem,
-    completionHandler: @escaping (Bool) -> Void
-  ) {
-    guard let url = MiniAppShortcuts.url(for: shortcutItem) else {
-      completionHandler(false)
-      return
-    }
-    RCTLinkingManager.scene(windowScene, continue: MiniAppShortcuts.browsingActivity(for: url))
-    completionHandler(true)
-  }
-#endif
 
   // Custom URL scheme (qvapay://p2p/...) con la app abierta
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -164,7 +102,8 @@ class ReactNativeDelegate: RCTDefaultReactNativeFactoryDelegate {
 
   override func bundleURL() -> URL? {
 #if DEBUG
-    RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index")
+    // `index.wallet`: la entrada de iOS, sin el registro de pushes
+    RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: "index.wallet")
 #else
     Bundle.main.url(forResource: "main", withExtension: "jsbundle")
 #endif

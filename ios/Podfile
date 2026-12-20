@@ -5,22 +5,7 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-# Pinned to 15.5 (>= RN's min_ios_version_supported) because
-# GoogleMLKit/BarcodeScanning 8.0.0 (react-native-vision-camera-barcode-scanner)
-# requires iOS 15.5 for spec resolution.
 platform :ios, '15.5'
-
-# Didit KYC nativo: variante 'core' (captura automática de documento/cara, SIN NFC —
-# NFC exigiría entitlement + capability en el provisioning profile). Desde el SDK
-# nativo 4.10 'autodetection' es un alias obsoleto de 'core'.
-# El wrapper RN (@didit-protocol/sdk-react-native) lee esta global en su podspec.
-$DiditSdkIosVariant = 'core'
-
-# stripe-react-native >= 0.81 resuelve el SDK de Stripe por Swift Package Manager,
-# que exige frameworks dinámicos; aquí van estáticos (use_frameworks! :static).
-# Este flag lo vuelve a resolver por CocoaPods. Stripe lo marca como DEPRECATED:
-# migrar a :linkage => :dynamic antes de que lo retiren.
-$StripeDisableSPM = true
 
 # Compilar React core y dependencias desde fuente. El core precompilado de RN 0.84
 # (React-Core-prebuilt) se construye como release (sin REACT_NATIVE_DEBUG), con un
@@ -38,10 +23,6 @@ use_frameworks! :linkage => :static
 
 target 'QvaPay' do
   config = use_native_modules!
-
-  # DiditSDK no está en el trunk de CocoaPods: se resuelve por podspec remoto,
-  # pineado a la versión nativa del wrapper RN (diditNativeSdkVersions en su package.json).
-  pod 'DiditSDK/Core', :podspec => 'https://raw.githubusercontent.com/didit-protocol/sdk-ios/4.16.2/DiditSDK.podspec'
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -80,8 +61,7 @@ target 'QvaPay' do
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['SWIFT_VERSION'] = '5.9'
-        # Minimum deployment target 15.5 (GoogleMLKit/BarcodeScanning 8.0.0,
-        # pulled by react-native-vision-camera-barcode-scanner, requires iOS 15.5)
+        # Minimum deployment target 15.5, the app's own
         if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.5
           config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
         end

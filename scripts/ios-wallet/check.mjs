@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Revisa el .app ya compilado de la edición wallet-only: lo que Apple va a mirar. Falla si
-// lleva un SDK, un permiso, una capacidad o una extensión que no le toca.
+// Revisa el .app de iOS ya compilado (solo wallet): lo que Apple va a mirar. Falla si lleva
+// un SDK, un permiso, una capacidad, una extensión o código de la cuenta.
 // Uso: node scripts/ios-wallet/check.mjs <ruta/QvaPay.app>
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { ROOT } from './config.mjs'
+import edition from './config.js'
+
+const { ROOT } = edition
 
 const app = process.argv[2]
 if (!app || !existsSync(join(app, 'Info.plist'))) { console.error('Uso: check.mjs <ruta/QvaPay.app>'); process.exit(2) }
@@ -23,7 +25,7 @@ for (const lang of ['es', 'en', 'pt-BR']) {
 	if (!existsSync(strings)) { problems.push(`Falta ${lang}.lproj/InfoPlist.strings`); continue }
 	const keys = Object.keys(JSON.parse(read('plutil', ['-convert', 'json', '-o', '-', strings])))
 	for (const key of ALLOWED_USAGE) if (!keys.includes(key)) problems.push(`${lang}: falta el texto de ${key}`)
-	for (const key of keys) if (!ALLOWED_USAGE.includes(key)) problems.push(`${lang}: texto de un permiso que la edición no pide: ${key}`)
+	for (const key of keys) if (!ALLOWED_USAGE.includes(key)) problems.push(`${lang}: texto de un permiso que iOS no pide: ${key}`)
 }
 // Manifiesto de privacidad: la tienda recoge correo y teléfono, tiene que constar
 const privacy = JSON.parse(read('plutil', ['-convert', 'json', '-o', '-', join(app, 'PrivacyInfo.xcprivacy')]))
@@ -31,8 +33,17 @@ if (!(privacy.NSPrivacyCollectedDataTypes ?? []).some(item => item.NSPrivacyColl
 for (const key of ['UIBackgroundModes', 'NSBonjourServices', 'LSApplicationQueriesSchemes']) if (plist[key]) problems.push(`Info.plist lleva ${key}`)
 const schemes = (plist.CFBundleURLTypes ?? []).flatMap(type => type.CFBundleURLSchemes ?? [])
 if (schemes.join() !== 'qvapay') problems.push(`Esquemas de URL: ${schemes.join(', ') || 'ninguno'} (solo qvapay, para volver de las dApps)`)
-if (!/^\d+\.1$/.test(plist.CFBundleVersion)) problems.push(`El build ${plist.CFBundleVersion} no es de esta edición (tiene que acabar en .1)`)
+if (!/^\d+\.1$/.test(plist.CFBundleVersion)) problems.push(`El build ${plist.CFBundleVersion} no es el de iOS (tiene que acabar en .1)`)
 if (Object.keys(plist.CFBundleIcons?.CFBundleAlternateIcons ?? {}).length) problems.push('Lleva iconos alternativos')
+
+// El JS empaquetado: ninguna ruta de la API de la cuenta
+const bundle = join(app, 'main.jsbundle')
+if (!existsSync(bundle)) problems.push('No lleva main.jsbundle (¿build de Debug?)')
+else {
+	const code = readFileSync(bundle).toString('latin1')
+	if (!code.includes('/wallet/exchange')) problems.push('main.jsbundle no parece el de la wallet')
+	for (const route of ['/auth/login', '/p2p/index', '/transaction/transfer', '/user/kyc', 'push/tokens']) if (code.includes(route)) problems.push(`main.jsbundle lleva la ruta ${route}`)
+}
 
 // Extensiones
 if (existsSync(join(app, 'PlugIns'))) problems.push(`Lleva extensiones: ${readdirSync(join(app, 'PlugIns')).join(', ')}`)

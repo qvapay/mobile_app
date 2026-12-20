@@ -1,22 +1,34 @@
-# Edición sin cuenta de iOS
+# iOS: solo wallet, sin cuenta
 
-La App Store recibe las pestañas Wallet, Apps y Tienda, sin cuenta: ni login, ni registro, ni saldo QvaPay, ni P2P. La app completa sigue en TestFlight.
+La app de iOS son las pestañas Wallet, Apps y Tienda, sin cuenta: ni login, ni registro, ni saldo QvaPay, ni P2P. Android compila la app completa desde el mismo código. No hay otro proyecto ni otra copia: `ios/QvaPay.xcworkspace` **es** la wallet, y archivar desde Xcode da el binario de la App Store.
 
 ```bash
+npm run ios                     # Debug en el simulador, con Metro
+npm run ios:device              # Debug en el iPhone conectado, con Metro
 npm run ios:wallet:check        # tipos y alcance del código (segundos; también en CI)
-npm run ios:wallet              # Release en el simulador que esté abierto
-npm run ios:wallet -- device    # .app de dispositivo sin firmar, para revisarlo
-npm run ios:wallet -- iphone    # la instala en el iPhone conectado; sustituye a la app completa
+npm run ios:wallet              # Release en el simulador que esté abierto + revisión del .app
+npm run ios:wallet -- iphone    # Release en el iPhone conectado
 npm run ios:wallet -- archive   # .xcarchive firmado, para subirlo desde el Organizer
+npm run ios:wallet -- check <ruta/QvaPay.app o .xcarchive>   # revisa uno ya compilado, p. ej. el que archivó Xcode
 ```
 
 Nada de esto sube a Apple: eso se hace a mano.
 
+## Cómo se decide qué lleva
+
+Al compilar, nunca con un interruptor remoto (Apple prohíbe funciones escondidas, 2.3.1). Todo sale de `scripts/ios-wallet/config.js`:
+
+- **Código**: para iOS, Metro (`metro.config.js`) toma `X.wallet.ts(x)` en el sitio de `X.ts(x)` y **se niega a empaquetar** lo que esté en `EXCLUDE` o fuera de `INCLUDE`, y cualquier paquete de `REMOVED_PACKAGES`. Un import nuevo de la cuenta en una pantalla de la wallet rompe el build de iOS: se sustituye con un `.wallet`, no se quita de `EXCLUDE`. La entrada de iOS es `index.wallet.js`.
+- **Paquetes nativos**: `react-native.config.js` no enlaza en iOS los de `REMOVED_PACKAGES` (ni pods ni codegen).
+- **Proyecto de Xcode**: sin extensiones (widgets, notificaciones), sin push, dominios asociados ni grupo de apps, con solo dos permisos (cámara y Face ID) y solo iPhone. Está así en el repositorio; no se genera.
+- **Revisiones**: `typecheck.mjs` (CI) tipa lo que iOS empaqueta y comprueba el alcance sin compilar; `check.mjs` revisa el `.app`: SDK, permisos, capacidades, extensiones, build y que el JS no lleve rutas de la API de la cuenta.
+
+Las pruebas de Jest y `npm run typecheck` siguen mirando la app completa (la de Android).
+
 ## Versiones
 
-- Las dos ediciones comparten la versión de `app.json`. La completa lleva el build `40208` y esta `40208.1`.
-- Cuando Apple aprueba una versión, ese número queda cerrado también para TestFlight: la siguiente build de la completa necesita una versión mayor.
-- En App Store Connect, elige para la App Store el build que acaba en `.1`. El otro no se envía a revisión.
+- El build de iOS es `<versionCode>.1` (lo escribe `npm run version:sync`): el número sin sufijo lo usaron las builds con cuenta que pasaron por TestFlight.
+- La última app con cuenta para iOS es la 4.2.7 (`main` antes de este cambio). Desde `main` ya no se puede compilar.
 
 ## Antes de enviar
 
@@ -45,8 +57,6 @@ De más a menos probable. Ninguna se apaga en remoto: quitarla es compilar otra 
 > Store tab: mobile top-ups and travel eSIM data plans, which are real-world telecom services consumed outside the app. Orders are paid by sending crypto and tracked with an order code and an email address. No digital content or app features are sold.
 >
 > The camera is used only to scan addresses and WalletConnect QR codes, and Face ID only to unlock the wallet and confirm transactions.
->
-> Other QvaPay features are being tested in TestFlight. They are not included in this binary and will be submitted for review in a future update.
 
 ### Lo que falta añadir a las notas antes de enviar
 

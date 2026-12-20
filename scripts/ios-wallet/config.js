@@ -1,28 +1,26 @@
-// Qué lleva y qué no lleva la edición wallet-only de iOS (la de la App Store).
-// Lo leen stage.mjs (prepara la copia), typecheck.mjs y check.mjs.
-import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+// Qué lleva y qué no lleva la app de iOS: solo la wallet, sin cuenta. Android compila la app
+// completa desde el mismo código.
+// Lo leen metro.config.js (se niega a empaquetar para iOS lo que no va), react-native.config.js
+// (no enlaza en iOS los paquetes nativos que no van), typecheck.mjs y check.mjs.
+// CommonJS a propósito: metro.config.js y react-native.config.js lo cargan con require.
+const { resolve } = require('node:path')
 
-export const ROOT = resolve(import.meta.dirname, '../..')
-/** Copia de compilación: FUERA del repo y persistente, para que Xcode compile solo lo que cambia. */
-export const STAGE = process.env.QP_WALLET_STAGE || join(homedir(), 'Library/Caches/qvapay-ios-wallet')
+const ROOT = resolve(__dirname, '../..')
 
-/** Lista blanca de lo que se copia (de lo versionado o por versionar; nunca lo ignorado por git). */
-export const INCLUDE = [
+/** Lista blanca del código propio que iOS puede empaquetar. */
+const INCLUDE = [
 	/^(App|index|edition|polyfills|config|helpers|routes|declarations\.d)(\.wallet)?\.(tsx?|js)$/,
-	/^(app\.json|babel\.config\.js|metro\.config\.js|package\.json|tsconfig\.json|Gemfile|Gemfile\.lock|\.ruby-version)$/,
+	/^(app|package)\.json$/,
 	/^(api|assets|auth|helpers|hooks|i18n|labels|lib|loading|lock|screens|settings|specs|theme|types|ui|wallet)\//,
 	// Solo la comparación de orígenes, que usa el captcha de la tienda; las mini-apps no van
 	/^miniapps\/(protocol|colors)\.ts$/,
-	/^ios\//,
-	/^scripts\/check-ios-min-os-symbols\.sh$/,
 ]
 
 /**
- * Código que NO entra: no se copia, así que cualquier import que lo alcance rompe el bundle.
- * Esa es la garantía: no hay funciones escondidas en el binario.
+ * Código que NO entra en iOS: Metro se niega a resolverlo, así que cualquier import que lo
+ * alcance rompe el bundle. Esa es la garantía: no hay funciones escondidas en el binario.
  */
-export const EXCLUDE = [
+const EXCLUDE = [
 	/\.test\.[jt]sx?$/,
 	/^auth\/(screens|hooks)\//,
 	/^auth\/useAuthState\./,
@@ -30,19 +28,16 @@ export const EXCLUDE = [
 	/^screens\/(MainStack|add|help|home|miniapps|nearby|onboard|p2p|topup|transaction|whatsnew)(\/|\.)/,
 	/^screens\/keypad\/(?!keypadAmount\.)/,
 	/^screens\/withdraw\/(?!withdrawDestination\.)/,
-	// Acciones tokenizadas: fuera del primer envío a Apple (guía 3.1.5)
+	// Acciones tokenizadas: fuera de iOS por ahora (guía 3.1.5 de Apple)
 	/^screens\/crypto\/stocks\/(StocksHome|XStockDetail|XStockTrade)\.tsx$/,
 	/^screens\/crypto\/stocks\/components\/XStocksCard\.tsx$/,
 	/^screens\/store\/(assisted|market)\//,
 	/^screens\/store\/(GiftCards|GiftCardBrand|MyPurchases|PurchaseDetail|Store)\.tsx$/,
 	/^screens\/store\/pix\/(PixCheckout|CpfVerification)\./,
-	/^ios\/(QvaPayWidgets|QvaPayNotificationService)\//,
-	/^ios\/QvaPay\/(QPPush|MiniAppShortcuts|SharedStorageBridge|AppIconChanger)\./,
-	/^ios\/QvaPay\/Images\.xcassets\/AppIcon[A-Z]/,
 ]
 
-/** Paquetes que se borran de la copia: sin ellos no hay autolinking, ni codegen, ni import posible. */
-export const REMOVED_PACKAGES = [
+/** Paquetes que iOS no lleva: ni se enlazan (react-native.config.js) ni se pueden importar (Metro). */
+const REMOVED_PACKAGES = [
 	'@didit-protocol/sdk-react-native',
 	'@react-native-documents/picker',
 	'@react-native-firebase/app',
@@ -60,9 +55,17 @@ export const REMOVED_PACKAGES = [
 	'react-native-vision-camera-barcode-scanner',
 ]
 
-/** Claves que nombra código compartido en ramas a las que esta edición no llega. */
-export const UNREACHABLE_KEYS = /^$/
+/** Claves que nombra código compartido en ramas a las que iOS no llega. */
+const UNREACHABLE_KEYS = /^$/
 
 const WALLET_FILE = /\.wallet\.[jt]sx?$/
 /** Un `X.wallet` entra siempre: existe justo para ocupar el sitio de algo excluido. */
-export const isExcluded = file => !WALLET_FILE.test(file) && EXCLUDE.some(re => re.test(file))
+const isExcluded = file => !WALLET_FILE.test(file) && EXCLUDE.some(re => re.test(file))
+
+/** ¿Puede iOS empaquetar este fichero propio (ruta relativa a la raíz)? */
+const isBundled = file => INCLUDE.some(re => re.test(file)) && !isExcluded(file)
+
+/** El paquete de `REMOVED_PACKAGES` al que apunta un import, o undefined. */
+const removedPackageOf = specifier => REMOVED_PACKAGES.find(name => specifier === name || specifier.startsWith(`${name}/`))
+
+module.exports = { ROOT, INCLUDE, EXCLUDE, REMOVED_PACKAGES, UNREACHABLE_KEYS, isExcluded, isBundled, removedPackageOf }
