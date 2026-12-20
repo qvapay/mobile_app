@@ -44,7 +44,7 @@ const QPSheet = ({ visible, title, onClose, children, dismissable = true, avoidK
 
 
 	const body = (
-		<Pressable style={[styles.overlay, !avoidKeyboard && styles.veil]} onPress={close}>
+		<Pressable accessible={false} style={[styles.overlay, !avoidKeyboard && styles.veil]} onPress={close}>
 			{/* El responder absorbe los toques: sin él, tocar el tirador o cualquier hueco de la
 			    hoja caía al overlay y la cerraba. Animated.View y no Pressable: animar un
 			    Pressable revienta en Fabric */}
