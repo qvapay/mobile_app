@@ -1,0 +1,36 @@
+diff --git a/node_modules/react-native/Libraries/Components/TextInput/TextInput.js b/node_modules/react-native/Libraries/Components/TextInput/TextInput.js
+index abcc3d8..f69b11c 100644
+--- a/node_modules/react-native/Libraries/Components/TextInput/TextInput.js
++++ b/node_modules/react-native/Libraries/Components/TextInput/TextInput.js
+@@ -910,6 +910,8 @@ const TextInput: component(
+ ) = function TextInput({
+   ref: forwardedRef,
+   allowFontScaling = true,
++  // QvaPay: mismo tope que en Text (patches/react-native)
++  maxFontSizeMultiplier = 1.3,
+   rejectResponderTermination = true,
+   underlineColorAndroid = 'transparent',
+   autoComplete,
+@@ -929,6 +931,7 @@ const TextInput: component(
+   return (
+     <InternalTextInput
+       allowFontScaling={allowFontScaling}
++      maxFontSizeMultiplier={maxFontSizeMultiplier}
+       rejectResponderTermination={rejectResponderTermination}
+       underlineColorAndroid={underlineColorAndroid}
+       editable={readOnly !== undefined ? !readOnly : editable}
+diff --git a/node_modules/react-native/Libraries/Text/Text.js b/node_modules/react-native/Libraries/Text/Text.js
+index 4044f0f..d091217 100644
+--- a/node_modules/react-native/Libraries/Text/Text.js
++++ b/node_modules/react-native/Libraries/Text/Text.js
+@@ -91,6 +91,10 @@ const TextImpl: component(
+   const processedProps = restProps as {
+     ...NativeTextProps,
+   };
++  // QvaPay: el texto sigue al ajuste de tamaño del sistema, con tope (patches/react-native)
++  if (processedProps.maxFontSizeMultiplier == null) {
++    processedProps.maxFontSizeMultiplier = 1.3;
++  }
+   const _accessibilityLabel = ariaLabel ?? accessibilityLabel;
+   const _accessibilityStateDisabled =
+     ariaDisabled ?? accessibilityState?.disabled;

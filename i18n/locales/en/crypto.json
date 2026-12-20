@@ -1140,6 +1140,7 @@
 			"hint": "dApps connected with WalletConnect",
 			"subtitle": "Sites and apps connected to your wallet with WalletConnect.",
 			"empty": "Nothing connected",
+			"emptyHint": "Apps you connect with a WalletConnect QR or link show up here. The ones you open from the Apps tab disconnect on their own when you close them.",
 			"paste": "Paste link",
 			"disconnect": "Disconnect",
 			"disconnected": "Disconnected from {{name}}",

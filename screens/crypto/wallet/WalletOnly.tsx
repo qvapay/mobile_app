@@ -56,7 +56,7 @@ const WalletOnly = ({ navigation }: Props) => {
 	const containerStyles = useContainerStyles(theme)
 	const insets = useSafeAreaInsets()
 	// La barra inferior emulada flota sobre el contenido: su hueco se suma aquí (0 en iOS 26+)
-	const contentPadding = useContentPadding(24 + useTabBarClearance())
+	const contentPadding = useContentPadding(24 + useTabBarClearance({ ownHeader: true }))
 
 	const scrollRef = useRef<ScrollViewInstance>(null)
 	useTabScrollToTop(scrollRef)

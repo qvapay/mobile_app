@@ -49,8 +49,11 @@ const pbxprojPath = path.join(root, 'ios', 'QvaPay.xcodeproj', 'project.pbxproj'
 let pbxproj = fs.readFileSync(pbxprojPath, 'utf8')
 
 pbxproj = pbxproj.replace(/MARKETING_VERSION = [\d.]+;/g, `MARKETING_VERSION = ${versionName};`)
-pbxproj = pbxproj.replace(/CURRENT_PROJECT_VERSION = \d+;/g, `CURRENT_PROJECT_VERSION = ${versionCode};`)
+// El build de iOS es `<versionCode>.1`: el número sin sufijo lo usaron las builds con cuenta
+// que pasaron por TestFlight, y App Store Connect no admite repetirlo dentro de una versión
+const iosBuild = `${versionCode}.1`
+pbxproj = pbxproj.replace(/CURRENT_PROJECT_VERSION = [\d.]+;/g, `CURRENT_PROJECT_VERSION = ${iosBuild};`)
 
 fs.writeFileSync(pbxprojPath, pbxproj, 'utf8')
 
-console.log(`Synced version: ${versionName} (${versionCode}) → iOS`)
+console.log(`Synced version: ${versionName} (${iosBuild}) → iOS`)

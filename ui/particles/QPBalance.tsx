@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, useWindowDimensions } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { NumberFlow } from 'number-flow-react-native'
@@ -14,6 +14,9 @@ import { heroFontSize } from '../../helpers/heroFontSize'
 
 // Decimales por defecto: la app es de dinero, dos cifras
 const DEFAULT_FRACTION_DIGITS = 2
+
+// Tope del tamaño de texto del sistema, el mismo del parche de react-native
+const MAX_SYSTEM_FONT_SCALE = 1.3
 
 type QPBalanceBaseProps = {
 	fontSize: number
@@ -80,7 +83,10 @@ const QPBalanceAmount = ({ amount, animated, fractionDigits, fontSize, theme, st
 	// NumberFlow parte el número en un elemento por dígito, así que el
 	// adjustsFontSizeToFit del camino histórico no aplica: el ancho se controla
 	// encogiendo la fuente por longitud sobre la cadena que se va a pintar
-	const digitStyle = { fontSize: heroFontSize(formatted, fontSize), color: isNegative ? theme.colors.dangerText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.black }
+	// El héroe ya se mide para llenar el ancho: se le quita el aumento del tamaño de texto del
+	// sistema (con su tope, ver patches/react-native), que si no lo sacaría de la pantalla
+	const systemScale = Math.min(useWindowDimensions().fontScale || 1, MAX_SYSTEM_FONT_SCALE)
+	const digitStyle = { fontSize: heroFontSize(formatted, fontSize) / systemScale, color: isNegative ? theme.colors.dangerText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.black }
 
 	return (
 		// El símbolo y las cifras son elementos separados (y NumberFlow, uno por
@@ -93,7 +99,7 @@ const QPBalanceAmount = ({ amount, animated, fractionDigits, fontSize, theme, st
 			accessible
 			accessibilityRole="text"
 			accessibilityLabel={`Amount: ${isNegative ? '-' : ''}$${formatted}`}>
-			<Text style={[styles.currencySymbol, { color: isNegative ? theme.colors.dangerText : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold }]}>{isNegative ? '-$' : '$'}</Text>
+			<Text allowFontScaling={false} style={[styles.currencySymbol, { color: isNegative ? theme.colors.dangerText : theme.colors.secondaryText, fontSize: theme.typography.fontSize.xxxl, fontFamily: theme.typography.fontFamily.semiBold }]}>{isNegative ? '-$' : '$'}</Text>
 			{animated ? (
 				<NumberFlow
 					value={absolute}

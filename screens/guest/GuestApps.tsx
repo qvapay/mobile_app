@@ -55,7 +55,7 @@ const GuestApps = ({ navigation }: Props) => {
 	const textStyles = createTextStyles(theme)
 	const containerStyles = useContainerStyles(theme)
 	const insets = useSafeAreaInsets()
-	const contentPadding = useContentPadding(24 + useTabBarClearance())
+	const contentPadding = useContentPadding(24 + useTabBarClearance({ ownHeader: true }))
 	const scrollRef = useRef<ScrollViewInstance>(null)
 	useTabScrollToTop(scrollRef)
 

@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "O QvaPay usa a câmera para ler códigos QR de endereços e de apps que você queira conectar.";
+"NSFaceIDUsageDescription" = "O QvaPay usa o Face ID para desbloquear sua carteira e confirmar seus envios.";

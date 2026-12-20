@@ -18,9 +18,14 @@ import { tabBarClearance } from '../ui/glassTabBarMetrics'
  * @example
  * const contentPadding = useContentPadding(20 + useTabBarClearance())
  */
-export default function useTabBarClearance(): number {
+/** Lo que la barra nativa flotante de iOS 26+ sobresale del área segura, con algo de aire. */
+const NATIVE_BAR_CLEARANCE = 64
+
+export default function useTabBarClearance(options?: { ownHeader?: boolean }): number {
 	const insets = useSafeAreaInsets()
 	const { appearance } = useSettings()
-	if (supportsLiquidGlass) { return 0 }
+	// Con cabecera propia encima del scroll (pestañas sin sesión), iOS no le reserva solo el
+	// hueco de la barra nativa y la última fila quedaba debajo, sin poder tocarse
+	if (supportsLiquidGlass) { return options?.ownHeader ? NATIVE_BAR_CLEARANCE : 0 }
 	return tabBarClearance(insets.bottom, Boolean(appearance.bottomBarLabels))
 }

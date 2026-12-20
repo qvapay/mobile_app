@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		011B8C1E0E15437CBF74222F /* Rubik-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 12ACF633161A4FABBAEE647B /* Rubik-BoldItalic.ttf */; };
+		09B439138A9B5E735DEBF082 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A42C7F852CAFC25EC59DE4C2 /* InfoPlist.strings */; };
 		0BA98E85702F49D1A61CC099 /* JetBrainsMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 66D2E84719B54BDC8E67CBBD /* JetBrainsMono-Regular.ttf */; };
 		0E5D8362002048F99C8F5D6F /* Rubik-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 99059718B7394C3883C4903A /* Rubik-Bold.ttf */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
@@ -21,8 +22,6 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		80A19C15F0F44B52A1E98F14 /* notification.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 0721CD292AEB4B83975ACAAD /* notification.mp3 */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		A1C4E2F09D6B41F7A8B30C11 /* money_in.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1C4E2F09D6B41F7A8B30C12 /* money_in.caf */; };
-		A1C4E2F09D6B41F7A8B30C21 /* money_out.caf in Resources */ = {isa = PBXBuildFile; fileRef = A1C4E2F09D6B41F7A8B30C22 /* money_out.caf */; };
 		A318F63EDC4646A6BC353698 /* Rubik-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 744F72DE4FF142C5B9489AC9 /* Rubik-MediumItalic.ttf */; };
 		A480A40C4ECB40CDBFF36BD2 /* Rubik-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F5CBF97365B148819C5AB0B4 /* Rubik-ExtraBoldItalic.ttf */; };
 		A4C6241C9C09420B9B5C2957 /* Rubik-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E49E54F8521A475FBBDE6436 /* Rubik-Italic.ttf */; };
@@ -34,63 +33,10 @@
 		D6D1005CBECE4537BF0BA741 /* Rubik-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FF340230807742DD96C8FB8E /* Rubik-ExtraBold.ttf */; };
 		EEFA88516CD247B1AA840579 /* JetBrainsMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 62BFBDE4FE1F4891876C9CF5 /* JetBrainsMono-Medium.ttf */; };
 		F162D84EB401402DA05A14F7 /* money_out.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 9B210220A594402FA688441D /* money_out.mp3 */; };
-		N1000010000000000000000A /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = N1000001000000000000000A /* NotificationService.swift */; };
-		N1000071000000000000000A /* QvaPayNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = N1000006000000000000000A /* QvaPayNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		W1000010000000000000000A /* QvaPayWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = W1000001000000000000000A /* QvaPayWidgetBundle.swift */; };
-		W1000011000000000000000A /* P2PRatesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W1000002000000000000000A /* P2PRatesWidget.swift */; };
-		W1000012000000000000000A /* QvaPayAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = W1000003000000000000000A /* QvaPayAPI.swift */; };
-		W1000013000000000000000A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = W1000004000000000000000A /* Models.swift */; };
-		W1000014000000000000000A /* BalanceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W1000007000000000000000A /* BalanceWidget.swift */; };
-		W1000015000000000000000A /* P2POffersWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W1000008000000000000000A /* P2POffersWidget.swift */; };
-		W1000071000000000000000A /* QvaPayWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = W1000006000000000000000A /* QvaPayWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		W1000080000000000000000A /* Rubik-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8E9D94C077544204A97C61B0 /* Rubik-Black.ttf */; };
-		W1000081000000000000000A /* Rubik-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E8F0AB89ECF41FE9DBC1216 /* Rubik-Medium.ttf */; };
-		W1000082000000000000000A /* Rubik-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C02C8B1814194B3F9B8D38C0 /* Rubik-SemiBold.ttf */; };
-		W1000083000000000000000A /* Rubik-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F830386247324584A758F99F /* Rubik-Regular.ttf */; };
-		W2000010000000000000000A /* SharedStorageBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000001000000000000000A /* SharedStorageBridge.swift */; };
-		W2000011000000000000000A /* SharedStorageBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = W2000002000000000000000A /* SharedStorageBridge.m */; };
-		W2000012000000000000000A /* AppIconChanger.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000003000000000000000A /* AppIconChanger.swift */; };
-		W2000013000000000000000A /* AppIconChanger.m in Sources */ = {isa = PBXBuildFile; fileRef = W2000004000000000000000A /* AppIconChanger.m */; };
 		W2000014000000000000000A /* ScreenBrightness.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000005000000000000000A /* ScreenBrightness.swift */; };
 		W2000015000000000000000A /* ScreenBrightness.m in Sources */ = {isa = PBXBuildFile; fileRef = W2000006000000000000000A /* ScreenBrightness.m */; };
-		W2000016000000000000000A /* QPPush.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000007000000000000000A /* QPPush.swift */; };
-		W2000017000000000000000A /* QPPush.m in Sources */ = {isa = PBXBuildFile; fileRef = W2000008000000000000000A /* QPPush.m */; };
-		W2000018000000000000000A /* MiniAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000009000000000000000A /* MiniAppShortcuts.swift */; };
-		W2000019000000000000000A /* MiniAppShortcuts.m in Sources */ = {isa = PBXBuildFile; fileRef = W2000009100000000000000A /* MiniAppShortcuts.m */; };
 		W2000022000000000000000A /* QPBlurView.mm in Sources */ = {isa = PBXBuildFile; fileRef = W2000020000000000000000A /* QPBlurView.mm */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		N1000060000000000000000A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = N1000030000000000000000A;
-			remoteInfo = QvaPayNotificationService;
-		};
-		W1000060000000000000000A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = W1000030000000000000000A;
-			remoteInfo = QvaPayWidgetsExtension;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		W1000070000000000000000A /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				W1000071000000000000000A /* QvaPayWidgetsExtension.appex in Embed Foundation Extensions */,
-				N1000071000000000000000A /* QvaPayNotificationService.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		03197938F21847F3BA47AD8F /* money_in.mp3 */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_in.mp3; path = ../assets/sounds/money_in.mp3; sourceTree = "<group>"; };
@@ -114,11 +60,12 @@
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = QvaPay/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		8B927F05F87E4E96947FFBF8 /* Rubik-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Light.ttf"; path = "../assets/fonts/Rubik-Light.ttf"; sourceTree = "<group>"; };
 		8E9D94C077544204A97C61B0 /* Rubik-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Black.ttf"; path = "../assets/fonts/Rubik-Black.ttf"; sourceTree = "<group>"; };
+		958FF25FD79215029DC06628 /* pt-BR */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "QvaPay/pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		99059718B7394C3883C4903A /* Rubik-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Bold.ttf"; path = "../assets/fonts/Rubik-Bold.ttf"; sourceTree = "<group>"; };
 		9B210220A594402FA688441D /* money_out.mp3 */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_out.mp3; path = ../assets/sounds/money_out.mp3; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718A1B2C3D4 /* QvaPay.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = QvaPay.entitlements; path = QvaPay/QvaPay.entitlements; sourceTree = "<group>"; };
-		A1C4E2F09D6B41F7A8B30C12 /* money_in.caf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_in.caf; path = ../assets/sounds/money_in.caf; sourceTree = "<group>"; };
-		A1C4E2F09D6B41F7A8B30C22 /* money_out.caf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = money_out.caf; path = ../assets/sounds/money_out.caf; sourceTree = "<group>"; };
+		B3EA458E1474524F21AE238F /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = QvaPay/en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		B51AB7B990A1A15785AD3224 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = QvaPay/es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C02C8B1814194B3F9B8D38C0 /* Rubik-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-SemiBold.ttf"; path = "../assets/fonts/Rubik-SemiBold.ttf"; sourceTree = "<group>"; };
 		DCD46B1CF6A891714EE9EA8F /* Pods-QvaPay.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-QvaPay.debug.xcconfig"; path = "Target Support Files/Pods-QvaPay/Pods-QvaPay.debug.xcconfig"; sourceTree = "<group>"; };
 		E49E54F8521A475FBBDE6436 /* Rubik-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Italic.ttf"; path = "../assets/fonts/Rubik-Italic.ttf"; sourceTree = "<group>"; };
@@ -127,27 +74,8 @@
 		F5CBF97365B148819C5AB0B4 /* Rubik-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-ExtraBoldItalic.ttf"; path = "../assets/fonts/Rubik-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
 		F830386247324584A758F99F /* Rubik-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-Regular.ttf"; path = "../assets/fonts/Rubik-Regular.ttf"; sourceTree = "<group>"; };
 		FF340230807742DD96C8FB8E /* Rubik-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Rubik-ExtraBold.ttf"; path = "../assets/fonts/Rubik-ExtraBold.ttf"; sourceTree = "<group>"; };
-		N1000001000000000000000A /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
-		N1000005000000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		N1000006000000000000000A /* QvaPayNotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QvaPayNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		W1000001000000000000000A /* QvaPayWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QvaPayWidgetBundle.swift; sourceTree = "<group>"; };
-		W1000002000000000000000A /* P2PRatesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P2PRatesWidget.swift; sourceTree = "<group>"; };
-		W1000003000000000000000A /* QvaPayAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QvaPayAPI.swift; sourceTree = "<group>"; };
-		W1000004000000000000000A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		W1000005000000000000000A /* QvaPayWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QvaPayWidgets.entitlements; sourceTree = "<group>"; };
-		W1000006000000000000000A /* QvaPayWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QvaPayWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		W1000007000000000000000A /* BalanceWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceWidget.swift; sourceTree = "<group>"; };
-		W1000008000000000000000A /* P2POffersWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P2POffersWidget.swift; sourceTree = "<group>"; };
-		W2000001000000000000000A /* SharedStorageBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedStorageBridge.swift; path = QvaPay/SharedStorageBridge.swift; sourceTree = "<group>"; };
-		W2000002000000000000000A /* SharedStorageBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = SharedStorageBridge.m; path = QvaPay/SharedStorageBridge.m; sourceTree = "<group>"; };
-		W2000003000000000000000A /* AppIconChanger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppIconChanger.swift; path = QvaPay/AppIconChanger.swift; sourceTree = "<group>"; };
-		W2000004000000000000000A /* AppIconChanger.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = AppIconChanger.m; path = QvaPay/AppIconChanger.m; sourceTree = "<group>"; };
 		W2000005000000000000000A /* ScreenBrightness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenBrightness.swift; path = QvaPay/ScreenBrightness.swift; sourceTree = "<group>"; };
 		W2000006000000000000000A /* ScreenBrightness.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = ScreenBrightness.m; path = QvaPay/ScreenBrightness.m; sourceTree = "<group>"; };
-		W2000007000000000000000A /* QPPush.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QPPush.swift; path = QvaPay/QPPush.swift; sourceTree = "<group>"; };
-		W2000008000000000000000A /* QPPush.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = QPPush.m; path = QvaPay/QPPush.m; sourceTree = "<group>"; };
-		W2000009000000000000000A /* MiniAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MiniAppShortcuts.swift; path = QvaPay/MiniAppShortcuts.swift; sourceTree = "<group>"; };
-		W2000009100000000000000A /* MiniAppShortcuts.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = MiniAppShortcuts.m; path = QvaPay/MiniAppShortcuts.m; sourceTree = "<group>"; };
 		W2000020000000000000000A /* QPBlurView.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = QPBlurView.mm; path = QvaPay/QPBlurView.mm; sourceTree = "<group>"; };
 		W2000021000000000000000A /* QPBlurView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = QPBlurView.h; path = QvaPay/QPBlurView.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -158,20 +86,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A30747972A336B4CD31E75A /* Pods_QvaPay.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		N1000041000000000000000A /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		W1000041000000000000000A /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -187,20 +101,13 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				A1B2C3D4E5F60718A1B2C3D4 /* QvaPay.entitlements */,
-				W2000001000000000000000A /* SharedStorageBridge.swift */,
-				W2000002000000000000000A /* SharedStorageBridge.m */,
-				W2000003000000000000000A /* AppIconChanger.swift */,
-				W2000004000000000000000A /* AppIconChanger.m */,
 				W2000005000000000000000A /* ScreenBrightness.swift */,
 				W2000006000000000000000A /* ScreenBrightness.m */,
-				W2000007000000000000000A /* QPPush.swift */,
-				W2000008000000000000000A /* QPPush.m */,
-				W2000009000000000000000A /* MiniAppShortcuts.swift */,
-				W2000009100000000000000A /* MiniAppShortcuts.m */,
 				750C83FB2993084E343FD512 /* QPSecureView.h */,
 				13535756FD2F0D07659DC28B /* QPSecureView.mm */,
 				W2000021000000000000000A /* QPBlurView.h */,
 				W2000020000000000000000A /* QPBlurView.mm */,
+				A42C7F852CAFC25EC59DE4C2 /* InfoPlist.strings */,
 			);
 			name = QvaPay;
 			sourceTree = "<group>";
@@ -234,28 +141,16 @@
 				C02C8B1814194B3F9B8D38C0 /* Rubik-SemiBold.ttf */,
 				F113463BD7074ADABB90FFFD /* Rubik-SemiBoldItalic.ttf */,
 				03197938F21847F3BA47AD8F /* money_in.mp3 */,
-				A1C4E2F09D6B41F7A8B30C12 /* money_in.caf */,
 				0721CD292AEB4B83975ACAAD /* notification.mp3 */,
 				9B210220A594402FA688441D /* money_out.mp3 */,
-				A1C4E2F09D6B41F7A8B30C22 /* money_out.caf */,
 			);
 			name = Resources;
-			sourceTree = "<group>";
-		};
-		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Libraries;
 			sourceTree = "<group>";
 		};
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
 				13B07FAE1A68108700A75B9A /* QvaPay */,
-				W1000020000000000000000A /* QvaPayWidgets */,
-				832341AE1AAA6A7D00B99B32 /* Libraries */,
-				N1000020000000000000000A /* QvaPayNotificationService */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
@@ -270,8 +165,6 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* QvaPay.app */,
-				W1000006000000000000000A /* QvaPayWidgetsExtension.appex */,
-				N1000006000000000000000A /* QvaPayNotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -283,29 +176,6 @@
 				6118ACB2B698AABF0A7D97B1 /* Pods-QvaPay.release.xcconfig */,
 			);
 			path = Pods;
-			sourceTree = "<group>";
-		};
-		N1000020000000000000000A /* QvaPayNotificationService */ = {
-			isa = PBXGroup;
-			children = (
-				N1000001000000000000000A /* NotificationService.swift */,
-				N1000005000000000000000A /* Info.plist */,
-			);
-			path = QvaPayNotificationService;
-			sourceTree = "<group>";
-		};
-		W1000020000000000000000A /* QvaPayWidgets */ = {
-			isa = PBXGroup;
-			children = (
-				W1000001000000000000000A /* QvaPayWidgetBundle.swift */,
-				W1000002000000000000000A /* P2PRatesWidget.swift */,
-				W1000003000000000000000A /* QvaPayAPI.swift */,
-				W1000004000000000000000A /* Models.swift */,
-				W1000005000000000000000A /* QvaPayWidgets.entitlements */,
-				W1000007000000000000000A /* BalanceWidget.swift */,
-				W1000008000000000000000A /* P2POffersWidget.swift */,
-			);
-			path = QvaPayWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -322,52 +192,15 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				B6D9C87911E1A6CB6CEC2E0A /* [CP] Embed Pods Frameworks */,
 				E3FC559049A461C394DF2C66 /* [CP] Copy Pods Resources */,
-				W1000070000000000000000A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				W1000061000000000000000A /* PBXTargetDependency */,
-				N1000061000000000000000A /* PBXTargetDependency */,
 			);
 			name = QvaPay;
 			productName = QvaPay;
 			productReference = 13B07F961A680F5B00A75B9A /* QvaPay.app */;
 			productType = "com.apple.product-type.application";
-		};
-		N1000030000000000000000A /* QvaPayNotificationService */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = N1000052000000000000000A /* Build configuration list for PBXNativeTarget "QvaPayNotificationService" */;
-			buildPhases = (
-				N1000040000000000000000A /* Sources */,
-				N1000041000000000000000A /* Frameworks */,
-				N1000042000000000000000A /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = QvaPayNotificationService;
-			productName = QvaPayNotificationService;
-			productReference = N1000006000000000000000A /* QvaPayNotificationService.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		W1000030000000000000000A /* QvaPayWidgetsExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = W1000052000000000000000A /* Build configuration list for PBXNativeTarget "QvaPayWidgetsExtension" */;
-			buildPhases = (
-				W1000040000000000000000A /* Sources */,
-				W1000041000000000000000A /* Frameworks */,
-				W1000042000000000000000A /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = QvaPayWidgetsExtension;
-			productName = QvaPayWidgetsExtension;
-			productReference = W1000006000000000000000A /* QvaPayWidgetsExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -396,6 +229,8 @@
 			knownRegions = (
 				en,
 				Base,
+				es,
+				"pt-BR",
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
@@ -403,8 +238,6 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* QvaPay */,
-				W1000030000000000000000A /* QvaPayWidgetsExtension */,
-				N1000030000000000000000A /* QvaPayNotificationService */,
 			);
 		};
 /* End PBXProject section */
@@ -434,28 +267,9 @@
 				21B80A3051704DD8A6AB1317 /* Rubik-SemiBold.ttf in Resources */,
 				29E48705002D461B84EA169F /* Rubik-SemiBoldItalic.ttf in Resources */,
 				BDE8A477E53F40B6930662FD /* money_in.mp3 in Resources */,
-				A1C4E2F09D6B41F7A8B30C11 /* money_in.caf in Resources */,
 				80A19C15F0F44B52A1E98F14 /* notification.mp3 in Resources */,
 				F162D84EB401402DA05A14F7 /* money_out.mp3 in Resources */,
-				A1C4E2F09D6B41F7A8B30C21 /* money_out.caf in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		N1000042000000000000000A /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		W1000042000000000000000A /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				W1000080000000000000000A /* Rubik-Black.ttf in Resources */,
-				W1000081000000000000000A /* Rubik-Medium.ttf in Resources */,
-				W1000082000000000000000A /* Rubik-SemiBold.ttf in Resources */,
-				W1000083000000000000000A /* Rubik-Regular.ttf in Resources */,
+				09B439138A9B5E735DEBF082 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -476,7 +290,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n\n# Ensure Node is available\nif ! command -v node >/dev/null 2>&1; then\n  if [ -x /usr/local/bin/node ]; then\n    export PATH=\"/usr/local/bin:$PATH\"\n  fi\nfi\nexport NODE_BINARY=\"$(command -v node || echo /usr/local/bin/node)\"\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\nSENTRY_SCRIPT=\"../node_modules/@sentry/react-native/scripts/sentry-xcode.sh\"\n\nrun_with_env() {\n  if [ -x \"$WITH_ENVIRONMENT\" ]; then\n    /bin/sh -c \"$WITH_ENVIRONMENT \\\"$1\\\"\"\n  else\n    /bin/sh -c \"$1\"\n  fi\n}\n\nif [ -f \"$SENTRY_SCRIPT\" ]; then\n  run_with_env \"$SENTRY_SCRIPT\"\nelse\n  run_with_env \"$REACT_NATIVE_XCODE\"\nfi\n";
+			shellScript = "set -e\n\n# iOS es solo la wallet: su entrada es index.wallet.js (scripts/ios-wallet/README.md)\nexport ENTRY_FILE=index.wallet.js\n\n# Ensure Node is available\nif ! command -v node >/dev/null 2>&1; then\n  if [ -x /usr/local/bin/node ]; then\n    export PATH=\"/usr/local/bin:$PATH\"\n  fi\nfi\nexport NODE_BINARY=\"$(command -v node || echo /usr/local/bin/node)\"\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\nSENTRY_SCRIPT=\"../node_modules/@sentry/react-native/scripts/sentry-xcode.sh\"\n\nrun_with_env() {\n  if [ -x \"$WITH_ENVIRONMENT\" ]; then\n    /bin/sh -c \"$WITH_ENVIRONMENT \\\"$1\\\"\"\n  else\n    /bin/sh -c \"$1\"\n  fi\n}\n\nif [ -f \"$SENTRY_SCRIPT\" ]; then\n  run_with_env \"$SENTRY_SCRIPT\"\nelse\n  run_with_env \"$REACT_NATIVE_XCODE\"\nfi\n";
 		};
 		B6D9C87911E1A6CB6CEC2E0A /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -542,67 +356,37 @@
 			buildActionMask = 2147483647;
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
-				W2000010000000000000000A /* SharedStorageBridge.swift in Sources */,
-				W2000011000000000000000A /* SharedStorageBridge.m in Sources */,
-				W2000012000000000000000A /* AppIconChanger.swift in Sources */,
-				W2000013000000000000000A /* AppIconChanger.m in Sources */,
 				W2000014000000000000000A /* ScreenBrightness.swift in Sources */,
 				W2000015000000000000000A /* ScreenBrightness.m in Sources */,
-				W2000016000000000000000A /* QPPush.swift in Sources */,
-				W2000017000000000000000A /* QPPush.m in Sources */,
-				W2000018000000000000000A /* MiniAppShortcuts.swift in Sources */,
-				W2000019000000000000000A /* MiniAppShortcuts.m in Sources */,
 				18ABBA757990E51F31A9B592 /* QPSecureView.mm in Sources */,
 				W2000022000000000000000A /* QPBlurView.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		N1000040000000000000000A /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				N1000010000000000000000A /* NotificationService.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		W1000040000000000000000A /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				W1000010000000000000000A /* QvaPayWidgetBundle.swift in Sources */,
-				W1000011000000000000000A /* P2PRatesWidget.swift in Sources */,
-				W1000012000000000000000A /* QvaPayAPI.swift in Sources */,
-				W1000013000000000000000A /* Models.swift in Sources */,
-				W1000014000000000000000A /* BalanceWidget.swift in Sources */,
-				W1000015000000000000000A /* P2POffersWidget.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		N1000061000000000000000A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = N1000030000000000000000A /* QvaPayNotificationService */;
-			targetProxy = N1000060000000000000000A /* PBXContainerItemProxy */;
+/* Begin PBXVariantGroup section */
+		A42C7F852CAFC25EC59DE4C2 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B51AB7B990A1A15785AD3224 /* es */,
+				B3EA458E1474524F21AE238F /* en */,
+				958FF25FD79215029DC06628 /* pt-BR */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
 		};
-		W1000061000000000000000A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = W1000030000000000000000A /* QvaPayWidgetsExtension */;
-			targetProxy = W1000060000000000000000A /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = DCD46B1CF6A891714EE9EA8F /* Pods-QvaPay.debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconMidnight AppIconGold AppIconOcean AppIconPink AppIconNavidad AppIconHalloween AppIconBlackFriday";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = QvaPay/QvaPay.entitlements;
-				CURRENT_PROJECT_VERSION = 40208;
+				CURRENT_PROJECT_VERSION = 40208.1;
 				DEVELOPMENT_TEAM = CN9WDS6BJW;
 				ENABLE_BITCODE = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -627,7 +411,7 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
@@ -636,11 +420,10 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6118ACB2B698AABF0A7D97B1 /* Pods-QvaPay.release.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconMidnight AppIconGold AppIconOcean AppIconPink AppIconNavidad AppIconHalloween AppIconBlackFriday";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = QvaPay/QvaPay.entitlements;
-				CURRENT_PROJECT_VERSION = 40208;
+				CURRENT_PROJECT_VERSION = 40208.1;
 				DEVELOPMENT_TEAM = CN9WDS6BJW;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = QvaPay/Info.plist;
@@ -663,7 +446,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
@@ -907,122 +690,6 @@
 			};
 			name = Release;
 		};
-		N1000050000000000000000A /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40208;
-				DEVELOPMENT_TEAM = CN9WDS6BJW;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = QvaPayNotificationService/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "QvaPay Notification Service";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 4.2.8;
-				PRODUCT_BUNDLE_IDENTIFIER = com.qvapay.notificationservice;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		N1000051000000000000000A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40208;
-				DEVELOPMENT_TEAM = CN9WDS6BJW;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = QvaPayNotificationService/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "QvaPay Notification Service";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 4.2.8;
-				PRODUCT_BUNDLE_IDENTIFIER = com.qvapay.notificationservice;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		W1000050000000000000000A /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = QvaPayWidgets/QvaPayWidgets.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40208;
-				DEVELOPMENT_TEAM = CN9WDS6BJW;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = QvaPayWidgets/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "QvaPay Widgets";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 4.2.8;
-				PRODUCT_BUNDLE_IDENTIFIER = com.qvapay.widgets;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		W1000051000000000000000A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = QvaPayWidgets/QvaPayWidgets.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40208;
-				DEVELOPMENT_TEAM = CN9WDS6BJW;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = QvaPayWidgets/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "QvaPay Widgets";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 4.2.8;
-				PRODUCT_BUNDLE_IDENTIFIER = com.qvapay.widgets;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1040,24 +707,6 @@
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,
 				83CBBA211A601CBA00E9B192 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		N1000052000000000000000A /* Build configuration list for PBXNativeTarget "QvaPayNotificationService" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				N1000050000000000000000A /* Debug */,
-				N1000051000000000000000A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		W1000052000000000000000A /* Build configuration list for PBXNativeTarget "QvaPayWidgetsExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				W1000050000000000000000A /* Debug */,
-				W1000051000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

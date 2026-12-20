@@ -1,4 +1,4 @@
-# Edición wallet-only de iOS (npm run ios:wallet, sin Metro): alta completa y recorrido.
+# iOS, solo wallet (npm run ios:wallet, Release sin Metro): alta completa y recorrido.
 # Correr: maestro test .maestro/wallet-ios
 appId: com.qvapay
 env:

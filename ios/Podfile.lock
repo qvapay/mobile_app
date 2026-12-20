@@ -31,35 +31,11 @@ PODS:
   - boost (1.84.0)
   - BVLinearGradient (2.8.3):
     - React-Core
-  - DiditSDK/Core (4.16.2)
   - DoubleConversion (1.1.6)
   - fast_float (8.0.0)
   - FBLazyVector (0.88.2)
   - fmt (12.1.0)
   - glog (0.3.5)
-  - GoogleDataTransport (10.1.0):
-    - nanopb (~> 3.30910.0)
-    - PromisesObjC (~> 2.4)
-  - GoogleMLKit/BarcodeScanning (9.0.0):
-    - GoogleMLKit/MLKitCore
-    - MLKitBarcodeScanning (~> 8.0.0)
-  - GoogleMLKit/MLKitCore (9.0.0):
-    - MLKitCommon (~> 14.0.0)
-  - GoogleToolboxForMac/Defines (4.2.1)
-  - GoogleToolboxForMac/Logger (4.2.1):
-    - GoogleToolboxForMac/Defines (= 4.2.1)
-  - "GoogleToolboxForMac/NSData+zlib (4.2.1)":
-    - GoogleToolboxForMac/Defines (= 4.2.1)
-  - GoogleUtilities/Environment (8.1.2):
-    - GoogleUtilities/Privacy
-  - GoogleUtilities/Logger (8.1.2):
-    - GoogleUtilities/Environment
-    - GoogleUtilities/Privacy
-  - GoogleUtilities/Privacy (8.1.2)
-  - GoogleUtilities/UserDefaults (8.1.2):
-    - GoogleUtilities/Logger
-    - GoogleUtilities/Privacy
-  - GTMSessionFetcher/Core (3.5.0)
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
@@ -94,90 +70,6 @@ PODS:
     - RCTRequired
     - RCTTypeSafety
     - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - MLImage (1.0.0-beta8)
-  - MLKitBarcodeScanning (8.0.0):
-    - MLKitCommon (~> 14.0)
-    - MLKitVision (~> 10.0)
-  - MLKitCommon (14.0.0):
-    - GoogleDataTransport (~> 10.0)
-    - GoogleToolboxForMac/Logger (< 5.0, >= 4.2.1)
-    - "GoogleToolboxForMac/NSData+zlib (< 5.0, >= 4.2.1)"
-    - GoogleUtilities/Logger (~> 8.0)
-    - GoogleUtilities/UserDefaults (~> 8.0)
-    - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
-  - MLKitVision (10.0.0):
-    - GoogleToolboxForMac/Logger (< 5.0, >= 4.2.1)
-    - "GoogleToolboxForMac/NSData+zlib (< 5.0, >= 4.2.1)"
-    - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
-    - MLImage (= 1.0.0-beta8)
-    - MLKitCommon (~> 14.0)
-  - MunimBluetooth (0.10.2):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - NitroModules
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-callinvoker
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - nanopb (3.30910.0):
-    - nanopb/decode (= 3.30910.0)
-    - nanopb/encode (= 3.30910.0)
-  - nanopb/decode (3.30910.0)
-  - nanopb/encode (3.30910.0)
-  - NitroIap (17.6.2):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - NitroModules
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-callinvoker
     - React-Core
     - React-cxxstableapi
     - React-debug
@@ -256,7 +148,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - PromisesObjC (2.4.1)
   - QuickCrypto (1.1.9):
     - boost
     - DoubleConversion
@@ -2375,153 +2266,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-blob-util (0.25.3):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - react-native-contacts (8.0.10):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - react-native-document-picker (12.1.0):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - react-native-image-picker (8.3.0):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - react-native-in-app-review (4.4.2):
-    - React-Core
-  - react-native-passkey (3.7.1):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
   - react-native-quick-base64 (3.0.3):
     - boost
     - DoubleConversion
@@ -2672,8 +2416,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-version-check (3.5.0):
-    - React-Core
   - react-native-webview (14.0.1):
     - boost
     - DoubleConversion
@@ -3878,36 +3620,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - SdkReactNative (4.16.2):
-    - boost
-    - DiditSDK/Core (= 4.16.2)
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
   - SDWebImage (5.21.7):
     - SDWebImage/Core (= 5.21.7)
   - SDWebImage/Core (5.21.7)
@@ -3920,137 +3632,6 @@ PODS:
     - libwebp (~> 1.0)
     - SDWebImage/Core (~> 5.17)
   - SocketRocket (0.7.1)
-  - Stripe (26.15.0):
-    - StripeApplePay (= 26.15.0)
-    - StripeCore (= 26.15.0)
-    - StripeIssuing (= 26.15.0)
-    - StripePayments (= 26.15.0)
-    - StripePaymentsUI (= 26.15.0)
-    - StripeUICore (= 26.15.0)
-  - stripe-react-native (0.83.0):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - stripe-react-native/Core (= 0.83.0)
-    - stripe-react-native/NewArch (= 0.83.0)
-    - Yoga
-  - stripe-react-native/Core (0.83.0):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Stripe (= 26.15.0)
-    - StripeApplePay (= 26.15.0)
-    - StripeFinancialConnections (= 26.15.0)
-    - StripePayments (= 26.15.0)
-    - StripePaymentSheet (= 26.15.0)
-    - StripePaymentsUI (= 26.15.0)
-    - Yoga
-  - stripe-react-native/NewArch (0.83.0):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - hermes-engine
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - Yoga
-  - StripeApplePay (26.15.0):
-    - StripeCore (= 26.15.0)
-  - StripeCore (26.15.0)
-  - StripeFinancialConnections (26.15.0):
-    - StripeCore (= 26.15.0)
-    - StripeUICore (= 26.15.0)
-  - StripeFinancialConnectionsLite (26.15.0):
-    - StripeCore (= 26.15.0)
-  - StripeIssuing (26.15.0):
-    - StripeCore (= 26.15.0)
-    - StripePayments (= 26.15.0)
-    - StripePaymentsUI (= 26.15.0)
-  - StripePayments (26.15.0):
-    - StripeCore (= 26.15.0)
-    - StripePayments/Stripe3DS2 (= 26.15.0)
-  - StripePayments/Stripe3DS2 (26.15.0):
-    - StripeCore (= 26.15.0)
-  - StripePaymentSheet (26.15.0):
-    - StripeApplePay (= 26.15.0)
-    - StripeCore (= 26.15.0)
-    - StripeFinancialConnectionsLite (= 26.15.0)
-    - StripePayments (= 26.15.0)
-    - StripePaymentsUI (= 26.15.0)
-  - StripePaymentsUI (26.15.0):
-    - StripeCore (= 26.15.0)
-    - StripePayments (= 26.15.0)
-    - StripeUICore (= 26.15.0)
-  - StripeUICore (26.15.0):
-    - StripeCore (= 26.15.0)
   - VisionCamera (5.2.4):
     - boost
     - DoubleConversion
@@ -4083,47 +3664,12 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - VisionCameraBarcodeScanner (5.2.4):
-    - boost
-    - DoubleConversion
-    - fast_float
-    - fmt
-    - glog
-    - GoogleMLKit/BarcodeScanning (= 9.0.0)
-    - hermes-engine
-    - NitroImage
-    - NitroModules
-    - RCT-Folly
-    - RCT-Folly/Fabric
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-callinvoker
-    - React-Core
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - SocketRocket
-    - VisionCamera
-    - Yoga
   - Yoga (0.0.0)
 
 DEPENDENCIES:
   - "AsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
-  - DiditSDK/Core (from `https://raw.githubusercontent.com/didit-protocol/sdk-ios/4.16.2/DiditSDK.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - fast_float (from `../node_modules/react-native/third-party-podspecs/fast_float.podspec`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
@@ -4131,8 +3677,6 @@ DEPENDENCIES:
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - lottie-react-native (from `../node_modules/lottie-react-native`)
-  - MunimBluetooth (from `../node_modules/munim-bluetooth`)
-  - NitroIap (from `../node_modules/react-native-iap`)
   - NitroImage (from `../node_modules/react-native-nitro-image`)
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
   - QuickCrypto (from `../node_modules/react-native-quick-crypto`)
@@ -4176,16 +3720,9 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - React-mutationobservernativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver`)
-  - react-native-blob-util (from `../node_modules/react-native-blob-util`)
-  - react-native-contacts (from `../node_modules/react-native-contacts`)
-  - "react-native-document-picker (from `../node_modules/@react-native-documents/picker`)"
-  - react-native-image-picker (from `../node_modules/react-native-image-picker`)
-  - react-native-in-app-review (from `../node_modules/react-native-in-app-review`)
-  - react-native-passkey (from `../node_modules/react-native-passkey`)
   - react-native-quick-base64 (from `../node_modules/react-native-quick-base64`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-skia (from `../node_modules/react-native-skia`)
-  - react-native-version-check (from `../node_modules/react-native-version-check`)
   - react-native-webview (from `../node_modules/react-native-webview`)
   - React-NativeModulesApple (from `../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
   - React-networking (from `../node_modules/react-native/ReactCommon/react/networking`)
@@ -4235,46 +3772,22 @@ DEPENDENCIES:
   - RNSound (from `../node_modules/react-native-sound`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - RNWorklets (from `../node_modules/react-native-worklets`)
-  - "SdkReactNative (from `../node_modules/@didit-protocol/sdk-react-native`)"
   - SocketRocket (~> 0.7.1)
-  - "stripe-react-native (from `../node_modules/@stripe/stripe-react-native`)"
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
-  - VisionCameraBarcodeScanner (from `../node_modules/react-native-vision-camera-barcode-scanner`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
   trunk:
-    - GoogleDataTransport
-    - GoogleMLKit
-    - GoogleToolboxForMac
-    - GoogleUtilities
-    - GTMSessionFetcher
     - libavif
     - libdav1d
     - libwebp
     - lottie-ios
-    - MLImage
-    - MLKitBarcodeScanning
-    - MLKitCommon
-    - MLKitVision
-    - nanopb
-    - PromisesObjC
     - React-Codegen
     - SDWebImage
     - SDWebImageAVIFCoder
     - SDWebImageSVGCoder
     - SDWebImageWebPCoder
     - SocketRocket
-    - Stripe
-    - StripeApplePay
-    - StripeCore
-    - StripeFinancialConnections
-    - StripeFinancialConnectionsLite
-    - StripeIssuing
-    - StripePayments
-    - StripePaymentSheet
-    - StripePaymentsUI
-    - StripeUICore
 
 EXTERNAL SOURCES:
   AsyncStorage:
@@ -4283,8 +3796,6 @@ EXTERNAL SOURCES:
     :podspec: "../node_modules/react-native/third-party-podspecs/boost.podspec"
   BVLinearGradient:
     :path: "../node_modules/react-native-linear-gradient"
-  DiditSDK:
-    :podspec: https://raw.githubusercontent.com/didit-protocol/sdk-ios/4.16.2/DiditSDK.podspec
   DoubleConversion:
     :podspec: "../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec"
   fast_float:
@@ -4300,10 +3811,6 @@ EXTERNAL SOURCES:
     :tag: hermes-v260318099.0.5
   lottie-react-native:
     :path: "../node_modules/lottie-react-native"
-  MunimBluetooth:
-    :path: "../node_modules/munim-bluetooth"
-  NitroIap:
-    :path: "../node_modules/react-native-iap"
   NitroImage:
     :path: "../node_modules/react-native-nitro-image"
   NitroModules:
@@ -4388,26 +3895,12 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
   React-mutationobservernativemodule:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver"
-  react-native-blob-util:
-    :path: "../node_modules/react-native-blob-util"
-  react-native-contacts:
-    :path: "../node_modules/react-native-contacts"
-  react-native-document-picker:
-    :path: "../node_modules/@react-native-documents/picker"
-  react-native-image-picker:
-    :path: "../node_modules/react-native-image-picker"
-  react-native-in-app-review:
-    :path: "../node_modules/react-native-in-app-review"
-  react-native-passkey:
-    :path: "../node_modules/react-native-passkey"
   react-native-quick-base64:
     :path: "../node_modules/react-native-quick-base64"
   react-native-safe-area-context:
     :path: "../node_modules/react-native-safe-area-context"
   react-native-skia:
     :path: "../node_modules/react-native-skia"
-  react-native-version-check:
-    :path: "../node_modules/react-native-version-check"
   react-native-webview:
     :path: "../node_modules/react-native-webview"
   React-NativeModulesApple:
@@ -4506,14 +3999,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-svg"
   RNWorklets:
     :path: "../node_modules/react-native-worklets"
-  SdkReactNative:
-    :path: "../node_modules/@didit-protocol/sdk-react-native"
-  stripe-react-native:
-    :path: "../node_modules/@stripe/stripe-react-native"
   VisionCamera:
     :path: "../node_modules/react-native-vision-camera"
-  VisionCameraBarcodeScanner:
-    :path: "../node_modules/react-native-vision-camera-barcode-scanner"
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
@@ -4521,34 +4008,20 @@ SPEC CHECKSUMS:
   AsyncStorage: 071df5f1c71c0fb87134cc6312f65d0ea7dd02a5
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
-  DiditSDK: f91984b7a007745a4d9d2ed433856a695efe7b27
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   fast_float: b32c788ed9c6a8c584d114d0047beda9664e7cc6
   FBLazyVector: f9cfe129364a74079d4a842cd450a59652e1a35d
   fmt: 530618a01105dae0fa3a2f27c81ae11fa8f67eac
   glog: e56ede4028c4b7418e6b1195a36b1656bb35e225
-  GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
-  GoogleMLKit: b1eee21a41c57704fe72483b15c85cb2c0cd7444
-  GoogleToolboxForMac: d1a2cbf009c453f4d6ded37c105e2f67a32206d8
-  GoogleUtilities: 766ace00c6b10d8148408f329d10c4f051931850
-  GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
   libavif: 84bbb62fb232c3018d6f1bab79beea87e35de7b7
   libdav1d: 23581a4d8ec811ff171ed5e2e05cd27bad64c39f
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
   lottie-ios: 8f959969761e9c45d70353667d00af0e5b9cadb3
   lottie-react-native: e1d1e8b529f4853e850b0d85ff2039b61e3f01c4
-  MLImage: 0de5c6c2bf9e93b80ef752e2797f0836f03b58c0
-  MLKitBarcodeScanning: 39de223e7b1b8a8fbf10816a536dd292d8a39343
-  MLKitCommon: 47d47b50a031d00db62f1b0efe5a1d8b09a3b2e6
-  MLKitVision: 39a5a812db83c4a0794445088e567f3631c11961
-  MunimBluetooth: bc5ca62e59fa1c31698ec630ffd6ea2c9ca702ae
-  nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
-  NitroIap: b87308f3e809bdac2c8b1a45eeb4c0f8e4aebf63
   NitroImage: c74bccf2037c74d6495ad027e7d92b0ce2920a8b
   NitroModules: a6203d5f387596e9d956ef0feda35ae3a4f1909c
-  PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
-  QuickCrypto: 94764541dcb71ebf3103452bd4f32c13494ca773
+  QuickCrypto: 28e8465d4db49274c6037af4ef86b098364b2424
   RCT-Folly: 36c4f904fb6cd0219dcb76b94e9502d2a72fab0b
   RCTDeprecation: 50637fdcbc9ad0e806ca556f89c23308ac924040
   RCTRequired: 8f4426cdd330cca00973b2aefedb23aed95944df
@@ -4589,16 +4062,9 @@ SPEC CHECKSUMS:
   React-Mapbuffer: c062e432c724ce35de845813e2d744f662643adc
   React-microtasksnativemodule: 2f1799e89dd6f3fce006e5324b193984b77fe42c
   React-mutationobservernativemodule: 146658e83193689266fd1df9c3cab85c11faec67
-  react-native-blob-util: acfcd414f89240b4b801beafdd1c7e0d3e031a45
-  react-native-contacts: c3b3927bd44884a5d21a0878372c7baf69d59e2a
-  react-native-document-picker: 0259c70f8574f7a937f1aa98502b019a3c6d6104
-  react-native-image-picker: c8631b60394bc53184a4128a12af8a4730cfa7b8
-  react-native-in-app-review: 1516ba69d60d58053b7eb3aaaf8d2a5a74af8b57
-  react-native-passkey: a9cdcd8065e0a325e8e0d940d207b8a933d25f90
   react-native-quick-base64: c95218d0aaf2d35b0197a10260ef5c4077e86a63
   react-native-safe-area-context: bf2730548c1fc428170a180c6084360ff9d72ac1
   react-native-skia: 621f3f84a1c80f8bac26e614cf1d482325ca2966
-  react-native-version-check: 842a3b0e7221798cbe8c6abaf24aab3ed0b485ce
   react-native-webview: 5b569d5abb1b80f21e51736948f7795bcabf8495
   React-NativeModulesApple: 1ee448c5907d8bf08b4aae95b570eee285d51e83
   React-networking: 3d8a9a57e603bc91c1ad13069ce1883d5504d719
@@ -4648,27 +4114,14 @@ SPEC CHECKSUMS:
   RNSound: 548db06609c99d6156e1d2d635eda7df9ed055e9
   RNSVG: 457fc2516b2e574fdb7d17e145d63416cbaf5a1b
   RNWorklets: 6db0adafa36d9d31e67602e7bc0a0998e359292c
-  SdkReactNative: 879399b9482343f5d8fab0c589ae1a26afca5b55
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
   SDWebImageAVIFCoder: afe194a084e851f70228e4be35ef651df0fc5c57
   SDWebImageSVGCoder: 15a300a97ec1c8ac958f009c02220ac0402e936c
   SDWebImageWebPCoder: 0e06e365080397465cc73a7a9b472d8a3bd0f377
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
-  Stripe: 387bfcabed9303da9194aff5d4ebc2b0431fa79f
-  stripe-react-native: c86c8cf43eb7c448542b5a06e72c555e6b3d6a90
-  StripeApplePay: d185d912e2015d28dd1fb40e83f7297d8620d80d
-  StripeCore: db4bcbd58b1374afcaf2673ed247be2781fee8da
-  StripeFinancialConnections: 5800f4e9428d24166e80394298f9b13d88f39a97
-  StripeFinancialConnectionsLite: 48dd4e3bcb7e3c5e3a3e025f24451398922432a0
-  StripeIssuing: cb9aa751bf6aab8254498e963b52d460f6022581
-  StripePayments: 1cec94a98dd5378f7fbe1b66e90afcf110ea1c8d
-  StripePaymentSheet: f25e87b54699360b1fdf8c89f4a68740c4feefdc
-  StripePaymentsUI: ff5734dff3b5f2e75c5f61bc42a6960707e9e429
-  StripeUICore: f918b9633b5e24c8bbc5ebf592adf630d7762b9a
   VisionCamera: a6646904b8a7be135a2f93983ed76069185da190
-  VisionCameraBarcodeScanner: 26c71ba4b8a49247f1e41fa3cfa761728b69e051
   Yoga: 47b34db45985b1f544cea4337b59f8d2b367bf5b
 
-PODFILE CHECKSUM: 07bc0d9afcb0db5b118ed528d2102d0286a43749
+PODFILE CHECKSUM: 232bdc9d96d3db788d7bb7ce6a1fdf1a301a6b93
 
 COCOAPODS: 1.16.2

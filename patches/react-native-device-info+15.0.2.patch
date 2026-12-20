@@ -1,0 +1,41 @@
+diff --git a/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m b/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m
+index 948c561..8740ab5 100644
+--- a/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m
++++ b/node_modules/react-native-device-info/ios/RNDeviceInfo/RNDeviceInfo.m
+@@ -10,7 +10,6 @@
+ #include <arpa/inet.h>
+ #import <mach/mach.h>
+ #import <mach-o/arch.h>
+-#import <CoreLocation/CoreLocation.h>
+ #import <React/RCTUtils.h>
+ #import "RNDeviceInfo.h"
+ #import "DeviceUID.h"
+@@ -863,7 +862,7 @@ - (BOOL) isBatteryCharging {
+ }
+ 
+ - (BOOL) isLocationEnabled {
+-    return [CLLocationManager locationServicesEnabled];
++    return NO;
+ }
+ 
+ RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(isLocationEnabledSync) {
+@@ -992,14 +991,14 @@ - (unsigned long) getUsedMemory {
+ - (NSDictionary *) getAvailableLocationProviders {
+ #if !TARGET_OS_TV
+     return @{
+-              @"locationServicesEnabled": [NSNumber numberWithBool: [CLLocationManager locationServicesEnabled]],
+-              @"significantLocationChangeMonitoringAvailable": [NSNumber numberWithBool: [CLLocationManager significantLocationChangeMonitoringAvailable]],
+-              @"headingAvailable": [NSNumber numberWithBool: [CLLocationManager headingAvailable]],
+-              @"isRangingAvailable": [NSNumber numberWithBool: [CLLocationManager isRangingAvailable]]
++              @"locationServicesEnabled": [NSNumber numberWithBool: NO],
++              @"significantLocationChangeMonitoringAvailable": [NSNumber numberWithBool: NO],
++              @"headingAvailable": [NSNumber numberWithBool: NO],
++              @"isRangingAvailable": [NSNumber numberWithBool: NO]
+               };
+ #else
+     return @{
+-              @"locationServicesEnabled": [NSNumber numberWithBool: [CLLocationManager locationServicesEnabled]]
++              @"locationServicesEnabled": [NSNumber numberWithBool: NO]
+               };
+ #endif
+ }

@@ -8,9 +8,8 @@ export type AuthContextValue = ReturnType<typeof useAuthState>
 const unavailable = async () => ({ success: false as const, error: 'unavailable' })
 
 /**
- * La edición wallet-only no tiene cuenta: siempre «sin sesión». No lee ni borra el token
- * que la app completa (TestFlight, mismo bundle id) pudo dejar en el Keychain, así que
- * volver a instalarla conserva su sesión.
+ * iOS no tiene cuenta: siempre «sin sesión». No lee ni borra el token que una versión con
+ * cuenta (mismo bundle id) pudo dejar en el Keychain.
  */
 const NO_SESSION = {
 	isAuthenticated: false,
