@@ -81,10 +81,23 @@ describe('QPBalance con importe crudo', () => {
 	})
 
 	test('encoge la fuente solo con números largos: el auto-shrink nativo no aplica al partir los dígitos', async () => {
+		const scale = jest.spyOn(require('react-native'), 'useWindowDimensions').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 })
 		const normal = await render({ amount: 1234.56 })
 		const largo = await render({ amount: 12345678.9 })
 		expect(normal.root.findByType('NumberFlow').props.style.fontSize).toBe(50)
 		expect(largo.root.findByType('NumberFlow').props.style.fontSize).toBeLessThan(50)
+		scale.mockRestore()
+	})
+
+	test('descuenta el tamaño de texto del sistema, con el tope de 1,3: el héroe ya se mide para el ancho', async () => {
+		const scale = jest.spyOn(require('react-native'), 'useWindowDimensions')
+		scale.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1.2 })
+		const medio = await render({ amount: 1234.56 })
+		expect(medio.root.findByType('NumberFlow').props.style.fontSize).toBeCloseTo(50 / 1.2)
+		scale.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 3 })
+		const enorme = await render({ amount: 1234.56 })
+		expect(enorme.root.findByType('NumberFlow').props.style.fontSize).toBeCloseTo(50 / 1.3)
+		scale.mockRestore()
 	})
 
 	test('animated=false pinta un Text plano con el MISMO formato (scrubbing)', async () => {
