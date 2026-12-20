@@ -1,0 +1,127 @@
+# Edición wallet-only de iOS (npm run ios:wallet, sin Metro): alta completa y recorrido.
+# Correr: maestro test .maestro/wallet-ios
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: "welcome-wallet-link"
+    timeout: 30000
+- assertNotVisible:
+    id: "welcome-login"
+- assertNotVisible:
+    id: "welcome-register"
+- assertNotVisible: ".*P2P.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: wallet_ios_01_welcome
+- tapOn:
+    id: "welcome-wallet-link"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-onboarding-create"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/create_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-backup-reveal"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-backup-reveal"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/copy_seed.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-backup-continue"
+    retryTapIfNoChange: true
+- repeat:
+    times: 4
+    commands:
+      - runFlow: ../wallet-guest/subflows/answer_quiz_step.yaml
+
+# Wallet completa, pero ni P2P ni cuenta
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000
+- assertVisible:
+    id: "wallet-action-send"
+- assertVisible:
+    id: "wallet-action-receive"
+- assertVisible:
+    id: "wallet-action-swap"
+- assertNotVisible:
+    id: "wallet-action-p2p"
+- assertNotVisible:
+    id: "account-upsell-full"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: wallet_ios_02_home
+
+- tapOn:
+    id: "wallet-action-receive"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: ".*Bitcoin.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: wallet_ios_03_receive
+- tapOn:
+    point: "8%,9%"
+- extendedWaitUntil:
+    visible:
+      id: "guest-header-menu"
+    timeout: 10000
+
+- tapOn:
+    id: "guest-header-menu"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: wallet_ios_04_settings
+- scrollUntilVisible:
+    element:
+      id: "wallet-only-terms"
+    direction: DOWN
+- assertVisible:
+    id: "wallet-only-privacy"
+- assertNotVisible:
+    id: "wallet-settings-signin"
+- assertNotVisible:
+    id: "wallet-settings-register"
+- takeScreenshot: wallet_ios_05_settings_bottom
+
+# Arranque en frío: pide el PIN y vuelve a la wallet
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: "lock-key-1"
+    timeout: 20000
+- takeScreenshot: wallet_ios_06_lock
+- runFlow:
+    when:
+      visible:
+        id: "lock-key-1"
+    commands:
+      - tapOn:
+          id: "lock-key-1"
+      - tapOn:
+          id: "lock-key-2"
+      - tapOn:
+          id: "lock-key-3"
+      - tapOn:
+          id: "lock-key-4"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000

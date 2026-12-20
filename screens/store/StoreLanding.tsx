@@ -28,6 +28,7 @@ import { guestStoreOpen } from './guest/guestRules'
 import useGuestOrders from './guest/useGuestOrders'
 import { openGuestOrders } from './guest/guestOrdersModel'
 
+import { WALLET_ONLY } from '../../edition'
 import { ROUTES } from '../../routes'
 import type { RootStackParamList } from '../../types/navigation'
 
@@ -95,7 +96,7 @@ const StoreLanding = ({ mode }: Props) => {
 					testID="guest-store-closed"
 					icon="store"
 					title={t('store.guest.closed.title')}
-					body={t('store.guest.closed.body')}
+					body={t(WALLET_ONLY ? 'crypto.wallet.walletOnly.storeClosed' : 'store.guest.closed.body')}
 					onRetry={config.isError ? () => { config.refetch() } : undefined}
 					action={orders.length > 0 ? (
 						<QPButton title={t('store.guest.orders.title')} variant="secondary" size="md" onPress={() => navigation.navigate(ROUTES.GUEST_ORDERS)} />

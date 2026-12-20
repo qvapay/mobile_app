@@ -56,6 +56,7 @@ import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 
 // Navigation
 import { ROUTES } from '../../../routes'
+import { WALLET_ONLY } from '../../../edition'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '../../../types/navigation'
 import type { WalletTx } from '../../../types/domain'
@@ -232,7 +233,7 @@ const WalletAsset = ({ navigation, route }: Props) => {
 
 	useLayoutEffect(() => {
 		if (!asset) return
-		const openMarket = marketCoin
+		const openMarket = marketCoin && !WALLET_ONLY
 			? () => navigation.navigate(ROUTES.COIN_DETAIL_SCREEN, { tick: marketCoin.tick, name: marketCoin.name, initialData: marketCoin })
 			: null
 		navigation.setOptions({

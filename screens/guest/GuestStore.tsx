@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useTheme } from '../../theme/ThemeContext'
 import { useContainerStyles } from '../../theme/themeUtils'
-import QPIconButton from '../../ui/particles/QPIconButton'
+import { QPRootBarButton } from '../../ui/QPRootBar'
 import GuestHeader from './GuestHeader'
 import StoreLanding from '../store/StoreLanding'
 import { ROUTES } from '../../routes'
@@ -37,7 +37,7 @@ const GuestStore = ({ navigation }: Props) => {
 				<GuestHeader
 					signInTestID="guest-store-signin"
 					actions={(
-						<QPIconButton
+						<QPRootBarButton
 							icon="receipt"
 							label={t('store.guest.orders.title')}
 							testID="guest-store-orders-header"

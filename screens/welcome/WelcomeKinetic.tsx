@@ -20,6 +20,7 @@ import type { TFunction } from 'i18next'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 
 // Theme
+import { WALLET_ONLY } from '../../edition'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/ThemeContext'
 import { hexToRgba, scaleType } from '../../theme/themeUtils'
@@ -56,24 +57,25 @@ const kineticWords = (theme: Theme, t: TFunction) => [
 // Contenido de las tres columnas de marquesina: pills de monedas y features.
 // Cada columna lleva mezcla distinta para que el patrón no se note repetido.
 // Builder con t para el copy localizable; ticks y marcas (BTC, P2P, Gift Cards,
-// Invest, SQP, Crypto…) quedan literales a propósito.
+// Invest, SQP, Crypto…) quedan literales a propósito. La edición sin cuenta cambia
+// lo que no lleva (P2P, remesas, gift cards, pagos, SQP) por lo que sí.
 const marqueeColumns = (t: TFunction): MarqueeColumnConfig[] => [
 	{
 		duration: 26000, reverse: false, items: [
-			{ Icon: BtcIcon, label: 'BTC' }, { label: 'P2P' }, { Icon: UsdtIcon, label: 'USDT' },
-			{ label: t('welcome.kinetic.marquee.remittances') }, { Icon: SolIcon, label: 'SOL' }, { Icon: EthIcon, label: 'ETH' },
+			{ Icon: BtcIcon, label: 'BTC' }, { label: WALLET_ONLY ? 'dApps' : 'P2P' }, { Icon: UsdtIcon, label: 'USDT' },
+			{ label: WALLET_ONLY ? 'Staking' : t('welcome.kinetic.marquee.remittances') }, { Icon: SolIcon, label: 'SOL' }, { Icon: EthIcon, label: 'ETH' },
 		]
 	},
 	{
 		duration: 34000, reverse: true, items: [
-			{ label: t('welcome.kinetic.marquee.topups') }, { Icon: EthIcon, label: 'ETH' }, { label: 'Gift Cards' },
-			{ Icon: TonIcon, label: 'TON' }, { label: t('welcome.kinetic.marquee.payments') }, { label: 'USD' },
+			{ label: t('welcome.kinetic.marquee.topups') }, { Icon: EthIcon, label: 'ETH' }, { label: WALLET_ONLY ? 'eSIM' : 'Gift Cards' },
+			{ Icon: TonIcon, label: 'TON' }, { label: WALLET_ONLY ? 'Swap' : t('welcome.kinetic.marquee.payments') }, { label: 'USD' },
 		]
 	},
 	{
 		duration: 30000, reverse: false, items: [
 			{ Icon: BnbIcon, label: 'BNB' }, { label: t('welcome.kinetic.marquee.store') }, { label: 'Crypto' },
-			{ Icon: UsdtIcon, label: 'USDT' }, { label: 'SQP' }, { label: 'Crypto' },
+			{ Icon: UsdtIcon, label: 'USDT' }, { label: WALLET_ONLY ? 'QUSD' : 'SQP' }, { label: 'Crypto' },
 		]
 	},
 ]
@@ -229,7 +231,7 @@ const WelcomeKinetic = ({ onSecretLongPress, actions }: WelcomeKineticProps) => 
 				<Animated.Text
 					entering={reducedMotion ? undefined : FadeInDown.delay(400).duration(700)}
 					style={[styles.subtitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.md, lineHeight: scaleType(theme, 23) }]}>
-					{t('welcome.kinetic.subtitle')}
+					{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.welcomeSubtitle' : 'welcome.kinetic.subtitle')}
 				</Animated.Text>
 
 				{actions}

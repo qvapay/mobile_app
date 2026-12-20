@@ -342,6 +342,8 @@ const WalletSwap = ({ navigation, route }: Props) => {
 
 	// Una combinación imposible se dice AQUÍ, con su motivo, y deshabilita el botón: es mejor
 	// que enseñar una cotización que fallaría al confirmar.
+	// Sin sesión no hay par por defecto: hasta elegir los dos lados no hay nada que cotizar
+	const choosing = !isAuthenticated && (!pay || !receive)
 	const blocked = routed.mode === 'unsupported' && !!routed.reasonKey && !!pay && !!receive
 	// Cuenta TRON con dueño ajeno en CUALQUIER lado: pagar desde ella no se puede firmar, y
 	// recibir en ella (swap, o retiro del saldo QvaPay por el riel) es regalárselo a quien la controla
@@ -370,6 +372,7 @@ const WalletSwap = ({ navigation, route }: Props) => {
 	const busy = isExchange ? exchangeFlow.busy : swapFlow.busy
 	const ctaEnabled = !tronBlocked && !cipGate.blocking && (isRail ? !!railCoin : !blocked && engineView.ctaEnabled)
 	const ctaLabel = tronBlocked ? t('crypto.wallet.tronControl.blocked')
+		: choosing ? t('crypto.wallet.swap.cta.choose')
 		: blocked ? t(routed.reasonKey!)
 		: isRail ? t(routed.mode === 'withdraw' ? 'crypto.wallet.exchange.ctaWithdraw' : 'crypto.wallet.exchange.ctaDeposit')
 			: engineView.ctaLabel
@@ -486,7 +489,7 @@ const WalletSwap = ({ navigation, route }: Props) => {
 					<SwapRouteRow route={exchangeView.route} onPress={() => setRoutesOpen(true)} />
 				)}
 
-				<SwapDetails rate={view.rate} badge={isExchange ? undefined : swapView.badge} rows={view.rows} />
+				{!choosing && <SwapDetails rate={view.rate} badge={isExchange ? undefined : swapView.badge} rows={view.rows} />}
 
 				<SwapNotices notices={view.notices} />
 

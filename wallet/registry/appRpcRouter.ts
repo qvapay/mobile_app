@@ -12,6 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useSettings } from '../../settings/SettingsContext'
 import { applyCustomRpcs } from './customRpcs'
 import { withXStocks } from '../xstocks'
+import { WALLET_ONLY } from '../../edition'
 import type { CustomRpcMap } from './customRpcs'
 import { createRpcRouter, createTrailingWriter } from './rpcRouter'
 import type { HealthMap, RpcRouter } from './rpcRouter'
@@ -70,8 +71,12 @@ export const useEffectiveRegistry = (): RpcRegistry => {
 	const registry = useRegistry()
 	const { getSetting } = useSettings()
 	const custom = getSetting('crypto', 'customRpcs', NO_CUSTOM) as CustomRpcMap
-	// xStocks: mints fijados en código (ver wallet/xstocks.ts), nunca del registry remoto
-	return useMemo(() => withXStocks(applyCustomRpcs(registry, custom)), [registry, custom])
+	// xStocks: mints fijados en código (ver wallet/xstocks.ts), nunca del registry remoto.
+	// La edición wallet-only (App Store) no lleva acciones tokenizadas: ni se listan
+	return useMemo(() => {
+		const merged = applyCustomRpcs(registry, custom)
+		return WALLET_ONLY ? merged : withXStocks(merged)
+	}, [registry, custom])
 }
 
 /**

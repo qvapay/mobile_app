@@ -1,0 +1,10 @@
+# Arranque limpio de la edición wallet-only (borra datos y Keychain)
+appId: com.qvapay
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: "welcome-wallet-link"
+    timeout: 30000

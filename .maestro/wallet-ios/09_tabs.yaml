@@ -1,0 +1,63 @@
+# Las tres pestañas, el swap y el escáner, sin nada de la cuenta. No crea pedidos ni firma nada
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/import.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: ".*(Sign in|Log in|Register|Create your QvaPay).*"
+- takeScreenshot: wallet_ios_30_home
+- tapOn:
+    id: "wallet-action-swap"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- assertNotVisible: ".*QvaPay balance.*"
+- assertVisible: "Choose what to swap"
+- takeScreenshot: wallet_ios_31_swap
+- runFlow:
+    file: subflows/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000
+- tapOn:
+    id: "square.grid.2x2.fill"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "guest-apps"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 8000
+- assertNotVisible: ".*(Sign in|Log in|Register|Create your QvaPay).*"
+- takeScreenshot: wallet_ios_32_apps
+- tapOn:
+    id: "storefront.fill"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "store-department-topups"
+    timeout: 30000
+- assertVisible:
+    id: "store-department-esim"
+- assertNotVisible:
+    id: "store-department-giftcards"
+- assertNotVisible: ".*(Sign in|Log in|Register|Create your QvaPay).*"
+- takeScreenshot: wallet_ios_33_store
+- tapOn:
+    id: "store-department-topups"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: wallet_ios_34_topups
+- runFlow:
+    file: subflows/back.yaml
+- tapOn:
+    id: "store-department-esim"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: wallet_ios_35_esim

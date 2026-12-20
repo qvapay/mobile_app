@@ -18,8 +18,7 @@ import XStocksCard from '../stocks/components/XStocksCard'
 // UI
 import GuestHeader from '../../guest/GuestHeader'
 import QPButton from '../../../ui/particles/QPButton'
-import QPIcon from '../../../ui/particles/QPIcon'
-import QPPressable from '../../../ui/particles/QPPressable'
+import { QPRootBarButton } from '../../../ui/QPRootBar'
 import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import QPLoader from '../../../ui/particles/QPLoader'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
@@ -81,9 +80,7 @@ const WalletOnly = ({ navigation }: Props) => {
 				<GuestHeader
 					signIn={false}
 					actions={(
-						<QPPressable onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)} testID="wallet-only-scan" style={styles.scan} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('crypto.walletconnect.scan')}>
-							<QPIcon name="qrcode" size={22} color={theme.colors.primaryText} />
-						</QPPressable>
+						<QPRootBarButton icon="qrcode" label={t('crypto.walletconnect.scan')} testID="wallet-only-scan" onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)} />
 					)}
 				/>
 			) : (
@@ -128,7 +125,6 @@ const WalletOnly = ({ navigation }: Props) => {
 }
 
 const styles = StyleSheet.create({
-	scan: { padding: 8 },
 	content: { gap: 16, paddingTop: 8 },
 	emptyContent: { flexGrow: 1, justifyContent: 'center' },
 	center: { flex: 1, alignItems: 'center', justifyContent: 'center' },

@@ -1,0 +1,102 @@
+# Ajustes: nodos, tema, fuente, idioma y bloqueo, que no se puede desactivar con una wallet
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/import.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "guest-header-menu"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-settings-pin"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-settings-pin"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "applock-wallet-protected"
+    timeout: 15000
+- takeScreenshot: wallet_ios_14_lock
+- runFlow:
+    file: subflows/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-settings-pin"
+    timeout: 15000
+- tapOn: "Nodes.*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: wallet_ios_15_nodes
+- runFlow:
+    file: subflows/back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-settings-pin"
+    timeout: 15000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-only-terms"
+- tapOn: "Theme"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Light.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: wallet_ios_16_theme_light
+- runFlow:
+    file: subflows/back.yaml
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-only-terms"
+- tapOn: "Font"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: wallet_ios_17_font
+- runFlow:
+    file: subflows/back.yaml
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-only-terms"
+- tapOn: "Language"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Español.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: wallet_ios_18_language
+- runFlow:
+    file: subflows/back.yaml
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-only-terms"
+- assertVisible: "Idioma"
+- takeScreenshot: wallet_ios_19_settings_es
+- tapOn:
+    id: "wallet-settings-back"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000
+- assertVisible: "Enviar"
+- takeScreenshot: wallet_ios_20_home_light_es
+# El tema y el idioma sobreviven al reinicio
+- runFlow:
+    file: ../wallet-guest/subflows/cold_lock.yaml
+- runFlow:
+    file: ../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 30000
+- assertVisible: "Enviar"

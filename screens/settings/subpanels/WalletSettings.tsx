@@ -5,17 +5,16 @@ import { toast } from 'sonner-native'
 import { copyTextToClipboard } from '../../../helpers'
 import QPIcon from '../../../ui/particles/QPIcon'
 import { useNavigation, useNavigationState } from '@react-navigation/native'
-import type { NavigationProp } from '@react-navigation/native'
 
 // Routes
 import { hasWalletConnect } from '../../../wallet/walletconnect/config'
 import { ROUTES } from '../../../routes'
+import { WALLET_ONLY } from '../../../edition'
 
 // Tipos
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import type { RootStackParamList, SettingsStackParamList } from '../../../types/navigation'
-import { useAuth } from '../../../auth/AuthContext'
+import type { SettingsStackParamList } from '../../../types/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
@@ -40,6 +39,7 @@ import QPPressable from '../../../ui/particles/QPPressable'
 import QPCard from '../../../ui/particles/QPCard'
 import QPNotice from '../../../ui/particles/QPNotice'
 import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
+import WalletSettingsExtras from './WalletSettingsExtras'
 import WalletAuthModal from '../../crypto/wallet/components/WalletAuthModal'
 
 const FAMILIES = [
@@ -97,8 +97,6 @@ const WalletSettings = () => {
 
 	const { hasWallet, isBackedUp, addresses, recovery, revealMnemonic, deleteWallet } = useWallet()
 	const { releaseUnusedAppLock } = useAppLock()
-	const { isAuthenticated } = useAuth()
-	const rootNavigation = useNavigation<NavigationProp<RootStackParamList>>()
 	const { getSetting, updateSetting } = useSettings()
 	const walletBiometrics = getSetting('crypto', 'walletBiometrics', true) as boolean
 	const [biometryType, setBiometryType] = useState<string | null>(null)
@@ -244,29 +242,6 @@ const WalletSettings = () => {
 		</Modal>
 	)
 
-	// Sin sesión, este es el menú del modo wallet (se abre desde el logo): aquí vive la cuenta
-	const accountRow = (testID: string, icon: 'right-to-bracket' | 'user-plus', tint: string, title: string, hint: string, route: 'Login' | 'Register', last: boolean) => (
-		<QPPressable testID={testID} onPress={() => rootNavigation.navigate(route)} style={[styles.row, rowDivider(theme, last)]}>
-			<View style={[styles.rowIcon, { backgroundColor: tint }]}>
-				<QPIcon name={icon} size={13} color="#FFFFFF" />
-			</View>
-			<View style={styles.rowTexts}>
-				<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{title}</Text>
-				<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{hint}</Text>
-			</View>
-			<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
-		</QPPressable>
-	)
-	const accountSection = isAuthenticated ? null : (
-		<>
-			<QPSectionHeader title={t('crypto.wallet.settings.account')} variant="kicker" style={styles.sectionTitle} />
-			<QPCard flush style={styles.card}>
-				{accountRow('wallet-settings-signin', 'right-to-bracket', theme.colors.primary, t('crypto.wallet.guest.signIn'), t('crypto.wallet.settings.signInHint'), ROUTES.LOGIN_SCREEN, false)}
-				{accountRow('wallet-settings-register', 'user-plus', '#10B981', t('crypto.wallet.guest.upsell.cta'), t('crypto.wallet.settings.registerHint'), ROUTES.REGISTER_SCREEN, true)}
-			</QPCard>
-		</>
-	)
-
 	if (!hasWallet || !addresses) {
 		return (
 			<ScrollView style={containerStyles.subContainer} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -277,7 +252,7 @@ const WalletSettings = () => {
 				{recovery ? (
 					<QPCard testID="wallet-settings-recovery" style={styles.cardPadded}>
 						<QPNotice tone="warning" size="sm">{t('crypto.wallet.settings.unreadable')}</QPNotice>
-						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.deleteHint')}</Text>
+						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.deleteHint' : 'crypto.wallet.settings.deleteHint')}</Text>
 						<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" variant="dangerOutline" onPress={startUnreadableDelete} />
 					</QPCard>
 				) : (
@@ -287,7 +262,7 @@ const WalletSettings = () => {
 					</QPCard>
 				)}
 				{nodesSection}
-				{accountSection}
+				<WalletSettingsExtras />
 				{recovery && deleteModal}
 			</ScrollView>
 		)
@@ -320,7 +295,7 @@ const WalletSettings = () => {
 			<QPSectionHeader title={t('crypto.wallet.settings.phrase')} variant="kicker" style={styles.sectionTitle} />
 			<QPCard style={styles.cardPadded}>
 				{!isBackedUp && (
-					<QPNotice tone="warning" size="sm">{t('crypto.wallet.settings.notBackedUp')}</QPNotice>
+					<QPNotice tone="warning" size="sm">{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.notBackedUp' : 'crypto.wallet.settings.notBackedUp')}</QPNotice>
 				)}
 				{mnemonic ? (
 					<>
@@ -371,12 +346,12 @@ const WalletSettings = () => {
 
 			{nodesSection}
 
-			{accountSection}
+			<WalletSettingsExtras />
 
 			{/* Eliminar */}
 			<QPSectionHeader title={t('crypto.wallet.settings.dangerZone')} variant="kicker" style={styles.sectionTitle} />
 			<QPCard style={styles.cardPadded}>
-				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.deleteHint')}</Text>
+				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.deleteHint' : 'crypto.wallet.settings.deleteHint')}</Text>
 				<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" variant="dangerOutline" onPress={() => setPending('delete')} />
 			</QPCard>
 

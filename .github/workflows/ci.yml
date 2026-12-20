@@ -33,6 +33,9 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
 
+      - name: Edición wallet-only de iOS (tipos + sin código de la cuenta)
+        run: npm run ios:wallet:check
+
       - name: Design system (iconos al día + tokens sin retroceso, ver ui/DESIGN.md)
         run: |
           npm run icons:check

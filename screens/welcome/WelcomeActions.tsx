@@ -6,6 +6,8 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import QPIcon from '../../ui/particles/QPIcon'
 
+import { WALLET_ONLY } from '../../edition'
+
 // Theme
 import { useTheme } from '../../theme/ThemeContext'
 import { hexToRgba, scaleType } from '../../theme/themeUtils'
@@ -77,7 +79,7 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 
 	return (
 		<Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(500).duration(700)} style={styles.container}>
-			{pendingEmail && (
+			{!WALLET_ONLY && pendingEmail && (
 				<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN, { email: pendingEmail })} testID="welcome-pending-registration" style={styles.pendingLink} accessibilityRole="button">
 					<QPIcon name="envelope-open-text" size={14} color={theme.colors.primaryInk} />
 					<Text numberOfLines={2} style={{ flexShrink: 1, color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.sm }}>
@@ -95,7 +97,7 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 				/>
 				{showGuestStore && (
 					<QPButton
-						title={t('welcome.actions.guestStore')}
+						title={t(WALLET_ONLY ? 'crypto.wallet.walletOnly.welcomeStore' : 'welcome.actions.guestStore')}
 						icon="store"
 						testID="welcome-guest-store"
 						onPress={openGuestStore}
@@ -103,20 +105,22 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 						textStyle={{ fontSize: theme.typography.fontSize.lg }}
 					/>
 				)}
-				{/* La cuenta, en segundo plano: dos enlaces en una línea */}
-				<View style={styles.accountLinks}>
-					<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN)} testID="welcome-login" style={styles.accountLink} accessibilityRole="button">
-						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
-							{t('welcome.actions.signIn')}
-						</Text>
-					</QPPressable>
-					<Text style={{ color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.md }}>·</Text>
-					<QPPressable onPress={() => navigation.navigate(ROUTES.REGISTER_SCREEN)} testID="welcome-register" style={styles.accountLink} accessibilityRole="button">
-						<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
-							{t('welcome.actions.createAccount')}
-						</Text>
-					</QPPressable>
-				</View>
+				{/* La cuenta, en segundo plano: dos enlaces en una línea. No van en la edición sin cuenta */}
+				{!WALLET_ONLY && (
+					<View style={styles.accountLinks}>
+						<QPPressable onPress={() => navigation.navigate(ROUTES.LOGIN_SCREEN)} testID="welcome-login" style={styles.accountLink} accessibilityRole="button">
+							<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
+								{t('welcome.actions.signIn')}
+							</Text>
+						</QPPressable>
+						<Text style={{ color: theme.colors.tertiaryText, fontSize: theme.typography.fontSize.md }}>·</Text>
+						<QPPressable onPress={() => navigation.navigate(ROUTES.REGISTER_SCREEN)} testID="welcome-register" style={styles.accountLink} accessibilityRole="button">
+							<Text style={{ color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>
+								{t('welcome.actions.createAccount')}
+							</Text>
+						</QPPressable>
+					</View>
+				)}
 			</View>
 
 			{/* La frase de términos vive en UNA sola clave (el enlace va como <0> vía

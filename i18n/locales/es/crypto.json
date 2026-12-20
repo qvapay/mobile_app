@@ -434,6 +434,7 @@
 			"cta": {
 				"loading": "Cargando…",
 				"unavailable": "Swap no disponible",
+				"choose": "Elige qué cambias",
 				"walletNotRegistered": "Registra tu wallet",
 				"enterAmount": "Introduce un importe",
 				"insufficient": "Saldo {{symbol}} insuficiente",
@@ -649,6 +650,19 @@
 				"checkFailed": "No pudimos comprobar el intercambio. Inténtalo de nuevo.",
 				"foreign": "Este intercambio paga o devuelve a una dirección que no es de tu wallet. No se ha firmado nada.",
 				"pendingHash": "Enviado, a la espera de confirmación"
+			}
+		},
+		"walletOnly": {
+			"welcomeSubtitle": "Dólares digitales y cripto, en tu teléfono.",
+			"welcomeStore": "Ver la tienda",
+			"storeClosed": "Vuelve en un rato.",
+			"notBackedUp": "Todavía no confirmaste tu respaldo. Hazlo desde la pantalla principal antes de recibir fondos.",
+			"deleteHint": "Quita la wallet de este teléfono. Los fondos siguen en la cadena y solo se recuperan con la frase.",
+			"about": {
+				"title": "Información",
+				"support": "Soporte",
+				"privacy": "Política de privacidad",
+				"terms": "Términos y condiciones"
 			}
 		},
 		"guest": {

@@ -21,7 +21,7 @@ import QPChip from '../../ui/particles/QPChip'
 import QPCtaCard from '../../ui/particles/QPCtaCard'
 import QPEmptyState from '../../ui/particles/QPEmptyState'
 import QPIcon from '../../ui/particles/QPIcon'
-import QPIconButton from '../../ui/particles/QPIconButton'
+import { QPRootBarButton } from '../../ui/QPRootBar'
 import QPPressable from '../../ui/particles/QPPressable'
 import QPSectionHeader from '../../ui/particles/QPSectionHeader'
 import useContentPadding from '../../hooks/useContentPadding'
@@ -112,7 +112,7 @@ const GuestApps = ({ navigation }: Props) => {
 				signIn={!hasWallet}
 				signInTestID="guest-apps-signin"
 				actions={hasWallet ? (
-					<QPIconButton icon="qrcode" label={t('crypto.walletconnect.scan')} testID="guest-apps-scan" onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)} />
+					<QPRootBarButton icon="qrcode" label={t('crypto.walletconnect.scan')} testID="guest-apps-scan" onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)} />
 				) : undefined}
 			/>
 			<ScrollView ref={scrollRef} contentContainerStyle={[styles.content, contentPadding]} showsVerticalScrollIndicator={false}>

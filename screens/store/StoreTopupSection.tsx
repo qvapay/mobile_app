@@ -1,4 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native'
+import { WALLET_ONLY } from '../../edition'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
 
@@ -54,7 +55,7 @@ const StoreTopupSection = ({ topupCountries, topupSelected, topupBrands, onSelec
 			<QPSectionHeader
 				title={t('store.landing.departments.topups.title')}
 				hint={topupSelected?.code === 'CU'
-					? t('store.landing.topups.cubaHint')
+					? t(WALLET_ONLY ? 'store.topupIndex.cubaHint' : 'store.landing.topups.cubaHint')
 					: t('store.common.latamHint')}
 				subtitle={t('common.actions.seeAll')}
 				onPress={() => navigation.navigate(ROUTES.PHONE_TOPUP_INDEX, { country: topupSelected?.code })}

@@ -1,0 +1,24 @@
+# iOS, por el menú de la cabecera: Ajustes → «Eliminar wallet», que abre el modal del PIN de la
+# wallet. Lo deja listo para teclear (si la huella está armada, su diálogo cancelado)
+appId: com.qvapay
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "guest-header-menu"
+    retryTapIfNoChange: true
+- runFlow:
+    file: ../../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-settings-delete"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-settings-delete"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-auth-modal"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 3000

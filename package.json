@@ -1,12 +1,14 @@
 {
 	"name": "QvaPay",
-	"version": "4.2.7",
+	"version": "4.2.8",
 	"private": true,
 	"scripts": {
 		"android": "react-native run-android --main-activity .MainActivity",
 		"ios:build": "cd ios && xcodebuild -workspace QvaPay.xcworkspace -scheme QvaPay -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 16' build",
 		"ios": "react-native run-ios",
 		"ios:device": "bash scripts/run-ios-device.sh",
+		"ios:wallet": "bash scripts/ios-wallet/build.sh",
+		"ios:wallet:check": "node scripts/ios-wallet/typecheck.mjs",
 		"pods": "cd ios && pod install",
 		"lint": "eslint .",
 		"typecheck": "tsc --noEmit",
