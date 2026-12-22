@@ -1106,7 +1106,7 @@
 			"left_other": "Te quedan {{count}} cambios.",
 			"warning": "Tu dirección actual dejará de funcionar: quien la tenga guardada no podrá pagarte con ella. Queda reservada para ti y nadie más podrá usarla.",
 			"newName": "Nuevo nombre",
-			"confirm": "Cambiar nombre"
+			"confirm": "Cambiar"
 		},
 		"payments": {
 			"title": "Pagos recibidos",

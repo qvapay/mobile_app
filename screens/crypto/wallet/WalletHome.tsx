@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
@@ -35,6 +35,9 @@ import WalletAssetRow from './components/WalletAssetRow'
 import TronControlWarning from './components/TronControlWarning'
 import CustomNodeNotice, { useCustomNodeChains } from './components/CustomNodeNotice'
 import { isDevBuild, isStakingHubEnabled } from '../../../wallet/staking/capabilities'
+import WalletLightningRow from './lightning/WalletLightningRow'
+import { useLightningOverview } from './lightning/lightningQueries'
+import { lightningRowIndex, lightningTotalUsd } from '../../../wallet/lightning/lightningModel'
 
 // Navigation
 import { ROUTES } from '../../../routes'
@@ -68,12 +71,22 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 	// Cuenta TRON con dueño ajeno: el saldo se ve pero no es movible — se avisa arriba del todo
 	const tronControllers = useTronForeignControl()
 	const prices = usePriceMap()
+	// Lightning (saldo custodiado por QvaPay, dueño = la frase): suma al total y va en la lista
+	// por su valor. Sin la función en el servidor, o mientras no se sabe si hay dirección, no se pinta
+	const lightning = useLightningOverview()
+	const lightningUsd = lightningTotalUsd(lightning.state, prices.BTC)
+	// Con el servidor caído la fila se queda, con el último saldo que se supo si lo hay, y lo dice:
+	// si desapareciera, quien tiene sats creería haberlos perdido
+	const lightningFailed = lightning.registered === true && lightning.isStale
+	const showLightning = lightning.available && (lightning.state !== null || lightning.registered === false || lightningFailed)
+	const lightningIndex = useMemo(() => lightningRowIndex(visible.map(asset => asset.usd), lightningUsd), [visible, lightningUsd])
 
 	const { getSetting, updateSetting } = useSettings()
 	const showBalance = getSetting('privacy', 'showBalance', true) as boolean
 	const toggleBalance = useCallback(() => { updateSetting('privacy', 'showBalance', !showBalance) }, [showBalance, updateSetting])
 
-	useEffect(() => { if (refreshSignal && hasWallet) refetch() }, [refreshSignal, hasWallet, refetch])
+	const refetchLightning = lightning.refetch
+	useEffect(() => { if (refreshSignal && hasWallet) { refetch(); refetchLightning() } }, [refreshSignal, hasWallet, refetch, refetchLightning])
 
 	// Toast de error solo sin nada que pintar (convención de la app)
 	const errorShownRef = useRef(false)
@@ -95,6 +108,8 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 		}
 		navigation.navigate(ROUTES.WALLET_ASSET, { assetId: asset.id })
 	}, [navigation])
+
+	const openLightning = useCallback(() => navigation.navigate(ROUTES.WALLET_LIGHTNING), [navigation])
 
 	// Hasta hidratar la wallet y sembrar la foto de disco (milisegundos): nada antes que un skeleton de un frame
 	if (!isReady || (hasWallet && isHydrating)) return null
@@ -135,7 +150,7 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 	return (
 		<View style={styles.container}>
 			<WalletBalanceCard
-				total={total}
+				total={total + (lightningUsd ?? 0)}
 				showBalance={showBalance}
 				onToggleBalance={toggleBalance}
 				loading={isLoading}
@@ -174,19 +189,25 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 					? <QPSkeletonList rows={SKELETON_ROWS} style={styles.skeleton} />
 					: visible.map((asset, index) => {
 						const stock = asset.stock && asset.contract ? stockShares(asset.contract, asset.rawAmount) : null
+						const lightningHere = showLightning && index === lightningIndex
 						return (
-							<WalletAssetRow
-								key={asset.id}
-								asset={asset}
-								prices={prices}
-								stockShares={stock?.shares}
-								stockPrice={stock?.price}
-								showBalance={showBalance}
-								isLast={index === visible.length - 1}
-								onPress={openAsset}
-							/>
+							<Fragment key={asset.id}>
+								{lightningHere && <WalletLightningRow state={lightning.state} failed={lightningFailed} usd={lightningUsd} showBalance={showBalance} isLast={false} onPress={openLightning} />}
+								<WalletAssetRow
+									asset={asset}
+									prices={prices}
+									stockShares={stock?.shares}
+									stockPrice={stock?.price}
+									showBalance={showBalance}
+									isLast={index === visible.length - 1 && !(showLightning && lightningIndex >= visible.length)}
+									onPress={openAsset}
+								/>
+							</Fragment>
 						)
 					})}
+				{!isLoading && showLightning && lightningIndex >= visible.length && (
+					<WalletLightningRow state={lightning.state} failed={lightningFailed} usd={lightningUsd} showBalance={showBalance} isLast onPress={openLightning} />
+				)}
 
 				<View style={[styles.footerRow, { borderTopColor: theme.colors.line }]}>
 					<QPPressable onPress={() => navigation.navigate(ROUTES.WALLET_MANAGE_ASSETS)} testID="wallet-home-manage" style={styles.manage} accessibilityRole="button">

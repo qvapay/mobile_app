@@ -121,6 +121,10 @@ import WalletExchanges from './screens/crypto/wallet/WalletExchanges'
 import WalletEnergy from './screens/crypto/wallet/WalletEnergy'
 import WalletEnergyOrders from './screens/crypto/wallet/WalletEnergyOrders'
 import WalletEarn from './screens/crypto/wallet/WalletEarn'
+import WalletLightning from './screens/crypto/wallet/lightning/WalletLightning'
+import WalletLightningReceive from './screens/crypto/wallet/lightning/WalletLightningReceive'
+import WalletLightningSend from './screens/crypto/wallet/lightning/WalletLightningSend'
+import WalletLightningSettings from './screens/crypto/wallet/lightning/WalletLightningSettings'
 import WalletStake from './screens/crypto/wallet/WalletStake'
 import WalletStakeAction from './screens/crypto/wallet/WalletStakeAction'
 import WalletStakeSuccess from './screens/crypto/wallet/WalletStakeSuccess'
@@ -334,6 +338,11 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 	{ name: ROUTES.WALLET_STAKE, component: WalletStake, options: getHeaderOptions('') },
 	{ name: ROUTES.WALLET_STAKE_ACTION, component: WalletStakeAction, options: getHeaderOptions(t('navigation.headers.walletStakeAction')) },
 	{ name: ROUTES.WALLET_STAKE_SUCCESS, component: WalletStakeSuccess, options: { ...getHeaderOptions(''), headerShown: false, gestureEnabled: false } },
+	// Lightning de la wallet (saldo custodiado por QvaPay; dueño = la frase)
+	{ name: ROUTES.WALLET_LIGHTNING, component: WalletLightning, options: getHeaderOptions(t('navigation.headers.walletLightning')) },
+	{ name: ROUTES.WALLET_LIGHTNING_RECEIVE, component: WalletLightningReceive, options: getHeaderOptions(t('navigation.headers.walletLightningReceive')) },
+	{ name: ROUTES.WALLET_LIGHTNING_SEND, component: WalletLightningSend, options: getHeaderOptions(t('navigation.headers.walletLightningSend')) },
+	{ name: ROUTES.WALLET_LIGHTNING_SETTINGS, component: WalletLightningSettings, options: getHeaderOptions(t('navigation.headers.walletLightningSettings')) },
 
 	// QR Scan Screen
 	{ name: ROUTES.SCAN_SCREEN, component: Scan, options: { animation: 'slide_from_bottom', ...glassOverlayHeader(false) } },

@@ -7,6 +7,7 @@ import type { ScannedObject, ScannedObjectType } from 'react-native-vision-camer
 import { useIsFocused } from '@react-navigation/native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { toast } from 'sonner-native'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { ROUTES } from '../../routes'
 import type { RootStackParamList } from '../../types/navigation'
@@ -14,6 +15,9 @@ import { useTheme } from '../../theme/ThemeContext'
 import { useContainerStyles, useTextStyles } from '../../theme/themeUtils'
 import { parseAddressQR } from '../../helpers'
 import { parseWalletConnectLink } from '../../wallet/walletconnect/links'
+import { parseLightningInput } from '../../wallet/lightning/lnInput'
+import { useWallet } from '../../wallet/WalletContext'
+import { hasLightningAddress } from '../crypto/wallet/lightning/lightningQueries'
 import { wcConnectErrorKey } from '../crypto/wallet/walletconnect/WalletConnectHost'
 import { connectWcUri } from '../crypto/wallet/walletconnect/wcStore'
 import { supportsLiquidGlass } from '../../helpers/liquidGlass'
@@ -28,7 +32,9 @@ const RESCAN_MS = 2000
 
 /**
  * Escáner de la edición sin cuenta: la dirección a la que se va a enviar (abierto desde
- * Enviar) o el QR de una dApp (abierto desde la cabecera). Usa el lector de QR del propio iOS (AVFoundation), sin el SDK de Google.
+ * Enviar), el destino de un pago Lightning (abierto desde Pagar) o, desde la cabecera, el QR
+ * de una dApp o una factura Lightning si la wallet tiene su dirección. Usa el lector de QR del
+ * propio iOS (AVFoundation), sin el SDK de Google.
  */
 const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'Scan'>) => {
 
@@ -54,14 +60,27 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
 
+	const { addresses } = useWallet()
+	const queryClient = useQueryClient()
+	const evm = addresses?.evm
 	const assetId = route.params?.assetId
 	const fromSend = route.params?.returnTo === 'WalletSend'
+	const fromLightning = route.params?.returnTo === 'WalletLightningSend'
 	const onObjectsScanned = useCallback((objects: ScannedObject[]) => {
 		if (lockedRef.current) return
 		const value = objects.filter(isScannedCode).find(code => !!code.value)?.value
 		if (!value) return
 		lockedRef.current = true
 		const rescanSoon = () => { timerRef.current = setTimeout(() => { lockedRef.current = false }, RESCAN_MS) }
+		// Desde Pagar de Lightning solo vale un destino Lightning. `popTo` y no `navigate`, que
+		// apilaría otra copia de la pantalla
+		if (fromLightning) {
+			const lightning = parseLightningInput(value, { source: 'scan' })
+			if (lightning) { navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: lightning.value }); return }
+			toast.error(t('misc.scan.notLightning'))
+			rescanSoon()
+			return
+		}
 		const link = fromSend ? null : parseWalletConnectLink(value.trim())
 		if (link) {
 			if (link.kind !== 'pair') { rescanSoon(); return }
@@ -73,6 +92,9 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 			})
 			return
 		}
+		// Una factura Lightning desde la cabecera: se paga desde el saldo Lightning de la wallet
+		const lightning = !fromSend && hasLightningAddress(queryClient, evm) ? parseLightningInput(value, { source: 'scan' }) : null
+		if (lightning) { navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: lightning.value }); return }
 		const parsed = parseAddressQR(value.trim())
 		if (parsed && fromSend) {
 			// Vuelve a WalletSend (ya en el stack) fusionando los params
@@ -81,7 +103,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 		}
 		toast.error(t(fromSend ? 'misc.scan.notAnAddress' : parsed ? 'misc.scan.addressHint' : 'misc.scan.notRecognized'))
 		rescanSoon()
-	}, [navigation, assetId, fromSend, t])
+	}, [navigation, assetId, fromSend, fromLightning, queryClient, evm, t])
 	const output = useObjectOutput({ types: QR, onObjectsScanned })
 
 	if (!hasPermission) {

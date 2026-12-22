@@ -73,3 +73,36 @@ describe('buildQuiz', () => {
 		expect(pickQuizPositions(12, 3, descending)).toEqual([9, 10, 11])
 	})
 })
+
+describe('mnemonicToSeedAsync', () => {
+	const PHRASE = WORDS.join(' ')
+	const original = Object.getOwnPropertyDescriptor(globalThis, 'crypto')
+	const withSubtle = subtle => Object.defineProperty(globalThis, 'crypto', { value: { subtle }, configurable: true })
+	const fresh = () => { let seed; jest.isolateModules(() => { seed = require('./seed') }); return seed }
+
+	afterEach(() => Object.defineProperty(globalThis, 'crypto', original))
+
+	test('da la misma seed que el síncrono, también con espacios y mayúsculas', async () => {
+		const real = original.get ? original.get.call(globalThis).subtle : original.value.subtle
+		const deriveBits = jest.fn((...args) => real.deriveBits(...args))
+		withSubtle({ importKey: (...args) => real.importKey(...args), deriveBits })
+		const { mnemonicToSeed, mnemonicToSeedAsync } = fresh()
+		expect([...await mnemonicToSeedAsync(`  ${PHRASE.toUpperCase()} `)]).toEqual([...mnemonicToSeed(PHRASE)])
+		// El vector conocido + la frase: de verdad pasó por el nativo
+		expect(deriveBits).toHaveBeenCalledTimes(2)
+	})
+
+	test.each([
+		['sin PBKDF2 nativo', undefined],
+		['si el nativo falla', { importKey: () => Promise.reject(new Error('no')), deriveBits: jest.fn() }],
+		['si el nativo da otra cosa', { importKey: async () => ({}), deriveBits: async () => new Uint8Array(64).buffer }],
+	])('%s usa el síncrono', async (_name, subtle) => {
+		withSubtle(subtle)
+		const { mnemonicToSeed, mnemonicToSeedAsync } = fresh()
+		expect([...await mnemonicToSeedAsync(PHRASE)]).toEqual([...mnemonicToSeed(PHRASE)])
+	})
+
+	test('una frase inválida se rechaza igual que en el síncrono', async () => {
+		await expect(fresh().mnemonicToSeedAsync('hola mundo')).rejects.toThrow()
+	})
+})

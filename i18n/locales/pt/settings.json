@@ -1106,7 +1106,7 @@
 			"left_other": "Você ainda tem {{count}} trocas.",
 			"warning": "Seu endereço atual vai parar de funcionar: quem o tiver salvo não vai conseguir pagar você com ele. Ele fica reservado para você e ninguém mais pode usá-lo.",
 			"newName": "Novo nome",
-			"confirm": "Trocar nome"
+			"confirm": "Trocar"
 		},
 		"payments": {
 			"title": "Pagamentos recebidos",

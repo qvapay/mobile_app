@@ -1106,7 +1106,7 @@
 			"left_other": "You have {{count}} changes left.",
 			"warning": "Your current address will stop working: anyone who saved it won't be able to pay you with it. It stays reserved for you and nobody else can use it.",
 			"newName": "New name",
-			"confirm": "Change name"
+			"confirm": "Change"
 		},
 		"payments": {
 			"title": "Payments received",

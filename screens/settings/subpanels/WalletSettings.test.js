@@ -30,6 +30,7 @@ jest.mock('../../../hooks/useSecureScreen', () => ({ __esModule: true, default: 
 jest.mock('../../../ui/QPSecureView', () => 'QPSecureView')
 jest.mock('../../crypto/wallet/historyCache', () => ({ clearHistoryCaches: jest.fn(async () => {}) }))
 jest.mock('../../crypto/wallet/walletDiskCache', () => ({ clearWalletSnapshots: jest.fn(async () => {}) }))
+jest.mock('../../crypto/wallet/lightning/lightningQueries', () => ({ useLightningOverview: jest.fn(), clearLightningQueries: jest.fn() }))
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../../ui/particles/QPAddress', () => 'QPAddress')
@@ -47,6 +48,7 @@ import { useAppLock } from '../../../lock/AppLockContext'
 import { confirmDeviceOwner } from '../../../helpers/deviceOwnerProof'
 import { clearHistoryCaches } from '../../crypto/wallet/historyCache'
 import { clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
+import { clearLightningQueries, useLightningOverview } from '../../crypto/wallet/lightning/lightningQueries'
 import WalletSettings from './WalletSettings'
 
 const ADDRESSES = { evm: '0xAbC0000000000000000000000000000000000001', tron: 'T1', btc: 'bc1q1', stx: 'SP1', stxPublicKey: '02aa', sol: 'So1' }
@@ -54,6 +56,15 @@ const deleteWallet = jest.fn()
 const releaseUnusedAppLock = jest.fn(async () => true)
 const removeQueries = jest.fn()
 const navigation = { goBack: jest.fn(), navigate: jest.fn(), setOptions: jest.fn() }
+const NO_LIGHTNING = { available: false, checking: false, config: null, registered: null, state: null, isLoading: false, isError: false, refetch: jest.fn() }
+const lightningWith = (state) => ({ ...NO_LIGHTNING, available: true, registered: true, config: { domain: 'qvpay.me' }, state: {
+	address: { name: 'pepe', address: 'pepe@qvpay.me', lnurl: 'lnurl1', qr: 'lnurl1', status: 'active' },
+	renames_left: 1, balance_sat: 0, mode: 'sats', target: null, pending: { sat: 0, usd: null, usd_locked: false },
+	fees: { bps: 40, network_fee_usd: null }, receiving: true, reason_code: null,
+	limits: { min_sendable_sat: 1, max_sendable_sat: 1000000, daily_usd: null, used_24h_usd: null },
+	...state,
+} })
+const lightningWarning = () => tree.root.findAll(node => node.props.testID === 'wallet-delete-lightning')
 
 let tree
 const render = async () => { await act(async () => { tree = create(<WalletSettings />) }) }
@@ -79,6 +90,7 @@ beforeEach(() => {
 	useAppLock.mockReturnValue({ releaseUnusedAppLock })
 	useWallet.mockReturnValue({ hasWallet: true, isBackedUp: true, addresses: ADDRESSES, recovery: null, revealMnemonic: jest.fn(), deleteWallet })
 	deleteWallet.mockResolvedValue(true)
+	useLightningOverview.mockReturnValue(NO_LIGHTNING)
 })
 afterEach(() => { act(() => { tree?.unmount() }) })
 
@@ -99,6 +111,47 @@ describe('eliminar', () => {
 		expect(clearWalletSnapshots).toHaveBeenCalled()
 		expect(toast.success).toHaveBeenCalledWith('Wallet eliminada de este teléfono')
 		expect(navigation.goBack).toHaveBeenCalled()
+		// Lo de la Lightning de esa wallet no queda en memoria
+		expect(clearLightningQueries).toHaveBeenCalledTimes(1)
+	})
+
+	test('con saldo Lightning, la confirmación lo avisa (y más fuerte sin respaldo)', async () => {
+		useLightningOverview.mockReturnValue(lightningWith({ balance_sat: 2500 }))
+		await render()
+		await openDeleteWithPin()
+		expect(lightningWarning().length).toBeGreaterThan(0)
+		expect(texts().some(text => text.includes('2500') && text.includes('12 palabras'))).toBe(true)
+		act(() => { tree.unmount() })
+
+		useWallet.mockReturnValue({ hasWallet: true, isBackedUp: false, addresses: ADDRESSES, recovery: null, revealMnemonic: jest.fn(), deleteWallet })
+		await render()
+		await openDeleteWithPin()
+		expect(texts().some(text => text.includes('aún no has respaldado'))).toBe(true)
+	})
+
+	test('lo pendiente de convertir cuenta como saldo; sin nada, no hay aviso', async () => {
+		useLightningOverview.mockReturnValue(lightningWith({ mode: 'stable', pending: { sat: 900, usd: 0.8, usd_locked: false } }))
+		await render()
+		await openDeleteWithPin()
+		expect(texts().some(text => text.includes('900'))).toBe(true)
+		act(() => { tree.unmount() })
+
+		useLightningOverview.mockReturnValue(lightningWith({}))
+		await render()
+		await openDeleteWithPin()
+		expect(lightningWarning()).toHaveLength(0)
+	})
+
+	test('la fila de Lightning abre su pantalla; sin la función no se pinta', async () => {
+		await render()
+		expect(tree.root.findAll(node => node.props.testID === 'wallet-settings-lightning')).toHaveLength(0)
+		act(() => { tree.unmount() })
+
+		useLightningOverview.mockReturnValue(lightningWith({}))
+		await render()
+		const row = tree.root.find(node => node.type === 'QPPressable' && node.props.testID === 'wallet-settings-lightning')
+		act(() => { row.props.onPress() })
+		expect(navigation.navigate).toHaveBeenCalledWith('WalletLightning')
 	})
 
 	test('si la seed sigue en el teléfono NO se dice «eliminada» ni se limpia nada más', async () => {

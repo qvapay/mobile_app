@@ -6,8 +6,10 @@
  */
 import { getAppRpcRouter } from '../../../wallet/registry/appRpcRouter'
 import { getWalletMnemonic } from '../../../wallet/keystore'
-import { mnemonicToSeed } from '../../../wallet/seed'
+import { mnemonicToSeed, mnemonicToSeedAsync } from '../../../wallet/seed'
 import { derivePrivateKey } from '../../../wallet/derive'
+import { deriveLinkingKey } from '../../../wallet/lightning/lnurlAuth'
+import type { LinkingKey } from '../../../wallet/lightning/lnurlAuth'
 import type { RegistryChain } from '../../../wallet/registry/types'
 import { broadcastTronTransaction, isValidTronAddress, lookupTronTransaction, prepareTronSend, signTronTransaction, tronTxId, TRON_TX_RPC } from '../../../wallet/tron/tx'
 import type { PreparedTronSend } from '../../../wallet/tron/tx'
@@ -296,6 +298,23 @@ export const withWalletKey = async <T>(family: Parameters<typeof derivePrivateKe
 		return await fn(privateKey)
 	} finally {
 		privateKey.fill(0)
+	}
+}
+
+/**
+ * La misma puerta para la Lightning de la wallet: presta la clave de enlace LNURL-auth
+ * (LUD-05, `m/138'/…`) y la pública que le corresponde. Con ella se abre sesión y se firman
+ * pagar, convertir, el destino del auto-convert y renombrar. Quien llama ya pasó el PIN.
+ */
+export const withLightningKey = async <T>(fn: (key: LinkingKey) => T | Promise<T>): Promise<T> => {
+	const mnemonic = await getWalletMnemonic()
+	if (!mnemonic) throw new Error('wallet: sin seed en el dispositivo')
+	// Nativa y sin parar la pantalla: abrir sesión corre solo al entrar en la wallet
+	const key = deriveLinkingKey(await mnemonicToSeedAsync(mnemonic))
+	try {
+		return await fn(key)
+	} finally {
+		key.privateKey.fill(0)
 	}
 }
 

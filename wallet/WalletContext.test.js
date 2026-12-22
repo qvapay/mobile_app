@@ -24,11 +24,14 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 	default: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
 }))
 jest.mock('./keystore', () => ({
+	getLightningIdentity: jest.fn(async () => null),
 	getWalletCheck: jest.fn(),
 	getWalletMnemonic: jest.fn(),
+	removeLightningIdentity: jest.fn(async () => {}),
 	removeWalletCheck: jest.fn(),
 	removeWalletId: jest.fn(),
 	removeWalletMnemonic: jest.fn(),
+	setLightningIdentity: jest.fn(async () => {}),
 	setWalletCheck: jest.fn(),
 	setWalletMnemonic: jest.fn(),
 	walletSeedEntry: jest.fn(),
@@ -41,7 +44,8 @@ jest.mock('../auth/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: fal
 import React from 'react'
 import { act, create } from 'react-test-renderer'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { getWalletCheck, getWalletMnemonic, removeWalletCheck, removeWalletId, removeWalletMnemonic, setWalletCheck, setWalletMnemonic, walletSeedEntry } from './keystore'
+import { getWalletCheck, getWalletMnemonic, removeLightningIdentity, removeWalletCheck, removeWalletId, removeWalletMnemonic, setLightningIdentity, setWalletCheck, setWalletMnemonic, walletSeedEntry } from './keystore'
+import { deriveLinkingKey, linkingKeyHex } from './lightning/lnurlAuth'
 import { deriveAddresses } from './derive'
 import { mnemonicToSeed } from './seed'
 import { WalletProvider, useWallet } from './WalletContext'
@@ -304,6 +308,14 @@ describe('crear e importar en limpio', () => {
 		expect(seed).toBe(PHRASE)
 		expect(wallet.current).toMatchObject({ hasWallet: true, isBackedUp: true, addresses: ADDRESSES })
 	})
+
+	test('la identidad Lightning de la frase queda anotada: solo la clave pública, sin sesión', async () => {
+		const wallet = await renderWallet()
+		expect(await call(() => wallet.current.importWallet(PHRASE))).toBe(true)
+		const key = linkingKeyHex(deriveLinkingKey(mnemonicToSeed(PHRASE)).publicKey)
+		expect(setLightningIdentity).toHaveBeenCalledWith({ evm: ADDRESSES.evm, key, token: null, expiresAt: null })
+		expect(key).toMatch(/^0[23][0-9a-f]{64}$/)
+	})
 })
 
 describe('eliminar', () => {
@@ -327,5 +339,6 @@ describe('eliminar', () => {
 		expect(check).toBeNull()
 		expect(storedMeta()).toBeNull()
 		expect(removeWalletId).toHaveBeenCalledTimes(1)
+		expect(removeLightningIdentity).toHaveBeenCalledTimes(1)
 	})
 })

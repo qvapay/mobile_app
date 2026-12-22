@@ -32,9 +32,13 @@ import { supportsLiquidGlass } from '../../helpers/liquidGlass'
 
 // Helpers
 import { parseAddressQR, parseQRData } from '../../helpers'
+import { parseLightningInput } from '../../wallet/lightning/lnInput'
 import { parseWalletConnectLink } from '../../wallet/walletconnect/links'
 import { wcConnectErrorKey } from '../crypto/wallet/walletconnect/WalletConnectHost'
 import { connectWcUri } from '../crypto/wallet/walletconnect/wcStore'
+import { hasLightningAddress } from '../crypto/wallet/lightning/lightningQueries'
+import { useWallet } from '../../wallet/WalletContext'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner-native'
 import { useAnimatedValue } from '../../hooks/useAnimatedValue'
 
@@ -83,6 +87,8 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 
 	// User
 	const { user, isAuthenticated } = useAuth()
+	const { addresses } = useWallet()
+	const queryClient = useQueryClient()
 
 	// Idioma activo
 	const { t } = useTranslation()
@@ -107,8 +113,8 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 	// State
 	// «Mi QR» es el cobro de la CUENTA QvaPay (payme/<usuario>): sin sesión no hay cuenta que
 	// cobrar (salía un payme vacío), y desde Enviar de la wallet non-custodial lo que se busca es
-	// una dirección on-chain, no el saldo custodiado. En esos casos la pantalla solo escanea
-	const canShowMyQr = isAuthenticated && !!user && route.params?.returnTo !== 'WalletSend'
+	// un destino (dirección on-chain o factura), no el saldo custodiado. En esos casos la pantalla solo escanea
+	const canShowMyQr = isAuthenticated && !!user && !route.params?.returnTo
 	const initialMode = canShowMyQr ? route.params?.view || 'scan' : 'scan'
 	const [isScanning, setIsScanning] = useState(initialMode === 'scan')
 	const [isTorchEnabled, setIsTorchEnabled] = useState(false)
@@ -220,6 +226,17 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 			setIsScanning(true)
 		}, 2000)
 
+		// Desde Pagar de la Lightning de la wallet solo vale un destino Lightning (factura,
+		// LNURL, dirección con su esquema o un QR unificado con `lightning=`): nunca se va al
+		// retiro del saldo de la cuenta. `popTo` y no `navigate`, que apilaría otra copia
+		if (route.params?.returnTo === 'WalletLightningSend') {
+			const lightning = parseLightningInput(data, { source: 'scan' })
+			if (lightning) { navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: lightning.value }); return }
+			toast.error(t('misc.scan.notLightning'))
+			rescanSoon()
+			return
+		}
+
 		// WalletConnect (el QR de una dApp): vale con sesión y sin ella. Si empareja, se sale
 		// del escáner y la pantalla de conectar se abre sola (WalletConnectHost)
 		const wcLink = typeof data === 'string' ? parseWalletConnectLink(data.trim()) : null
@@ -233,8 +250,11 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 			return
 		}
 
-		// Sin sesión no hay saldo QvaPay: los QR de pago, de cobro y Lightning no llevan a nada
+		// Sin sesión no hay saldo QvaPay: los QR de pago y de cobro no llevan a nada. Una factura
+		// Lightning sí, si la wallet tiene su dirección: se paga desde su saldo
 		if (!isAuthenticated) {
+			const lightning = hasLightningAddress(queryClient, addresses?.evm) ? parseLightningInput(data, { source: 'scan' }) : null
+			if (lightning) { navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: lightning.value }); return }
 			const isAddress = typeof data === 'string' && !!parseAddressQR(data.trim())
 			toast.error(t(isAddress ? 'misc.scan.addressHint' : 'misc.scan.notRecognized'))
 			rescanSoon()

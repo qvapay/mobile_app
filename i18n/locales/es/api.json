@@ -157,5 +157,17 @@
 		"orderLoadFailed": "No se pudo consultar el pedido",
 		"deliveryFailed": "No se pudo abrir la entrega",
 		"refundFailed": "No se pudo guardar la dirección"
+	},
+	"walletLightning": {
+		"configFailed": "No se pudo obtener la configuración de Lightning",
+		"authFailed": "No se pudo abrir la sesión de Lightning",
+		"stateFailed": "No se pudo obtener tu saldo Lightning",
+		"nameFailed": "No se pudo comprobar el nombre",
+		"invoiceFailed": "No se pudo crear la factura",
+		"decodeFailed": "No se pudo leer el destino",
+		"payFailed": "No se pudo hacer el pago",
+		"modeFailed": "No se pudo guardar el ajuste",
+		"convertFailed": "No se pudo convertir",
+		"paymentsFailed": "No se pudieron obtener tus movimientos Lightning"
 	}
 }

@@ -24,6 +24,8 @@
 import * as Keychain from 'react-native-keychain'
 
 import { authenticateBiometricMarker, disableBiometricMarker, enableBiometricMarker, hasBiometricMarker } from '../helpers/biometricMarker'
+import { parseLnIdentity } from './lightning/lightningModel'
+import type { LnIdentity } from './lightning/lightningModel'
 
 const WALLET_SERVICE = 'com.qvapay.wallet'
 const WALLET_ACCOUNT = 'mnemonic'
@@ -210,4 +212,47 @@ export const getWalletId = (): Promise<string | null> => {
 export const removeWalletId = async (): Promise<void> => {
 	walletIdPromise = null
 	try { await Keychain.resetGenericPassword({ service: WALLET_ID_SERVICE }) } catch { }
+}
+
+// ---------------------------------------------------------------------------
+// Lightning de la wallet: identidad LNURL-auth y token de sesión
+// ---------------------------------------------------------------------------
+
+/**
+ * La PÚBLICA de enlace LUD-05 (sale de la seed, ver `wallet/lightning/lnurlAuth.ts`), la
+ * dirección EVM de la wallet a la que pertenece y el token de sesión de
+ * `/wallet/lightning`. Nada de esto descifra la seed ni firma: con el token se LEE el
+ * estado y se piden facturas; pagar, convertir o cambiar el destino exigen además una firma
+ * de la clave privada, que solo sale de la seed tras el PIN (`withLightningKey`).
+ *
+ * Disponible tras el primer desbloqueo (como el ID de wallet): leer el saldo Lightning no
+ * debe depender de que el teléfono esté desbloqueado justo en ese instante. Se borra con
+ * «Eliminar wallet»; una wallet nueva lo pisa (la dirección EVM no casa).
+ */
+const WALLET_LN_SERVICE = 'com.qvapay.walletln'
+
+export const getLightningIdentity = async (): Promise<LnIdentity | null> => {
+	try {
+		const stored = await Keychain.getGenericPassword({ service: WALLET_LN_SERVICE })
+		return stored ? parseLnIdentity(stored.password) : null
+	} catch {
+		return null
+	}
+}
+
+export const setLightningIdentity = async (identity: LnIdentity): Promise<boolean> => {
+	try {
+		await Keychain.setGenericPassword('walletln', JSON.stringify(identity), {
+			service: WALLET_LN_SERVICE,
+			accessible: Keychain.ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+		})
+		return true
+	} catch {
+		return false
+	}
+}
+
+/** Solo desde «Eliminar wallet» (y al crear/importar otra). */
+export const removeLightningIdentity = async (): Promise<void> => {
+	try { await Keychain.resetGenericPassword({ service: WALLET_LN_SERVICE }) } catch { }
 }

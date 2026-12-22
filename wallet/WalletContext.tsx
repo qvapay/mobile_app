@@ -22,7 +22,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createMnemonic, isValidMnemonic, mnemonicToSeed, normalizeMnemonic } from './seed'
 import { deriveAddresses } from './derive'
 import type { WalletAddresses } from './derive'
-import { getWalletCheck, getWalletMnemonic, removeWalletCheck, removeWalletId, removeWalletMnemonic, setWalletCheck, setWalletMnemonic, walletSeedEntry } from './keystore'
+import { getWalletCheck, getWalletMnemonic, removeLightningIdentity, removeWalletCheck, removeWalletId, removeWalletMnemonic, setLightningIdentity, setWalletCheck, setWalletMnemonic, walletSeedEntry } from './keystore'
+import { deriveLinkingKey, linkingKeyHex } from './lightning/lnurlAuth'
 import { hydrateWallet, sameWallet } from './walletHydration'
 import type { Hydration, HydrationDeps, WalletMeta, WalletRecovery } from './walletHydration'
 import { useAppRpcRouter } from './registry/appRpcRouter'
@@ -114,6 +115,20 @@ const HYDRATION_DEPS: HydrationDeps = {
 }
 
 /** Si la propia hidratación revienta no se sabe nada: jamás «sin wallet». */
+/**
+ * Guarda la identidad Lightning (pública LUD-05) con la seed que ya está en memoria: así la
+ * Lightning de la wallet no tiene que volver a pasar por PBKDF2 para saber si esta frase ya
+ * tiene una dirección. La privada se borra aquí mismo; firmar pasa por `withLightningKey`.
+ * Un fallo no impide crear la wallet: la identidad se deriva más tarde, al abrir Lightning.
+ */
+const rememberLightningIdentity = async (seed: Uint8Array, addresses: WalletAddresses): Promise<void> => {
+	try {
+		const key = deriveLinkingKey(seed)
+		key.privateKey.fill(0)
+		await setLightningIdentity({ evm: addresses.evm, key: linkingKeyHex(key.publicKey), token: null, expiresAt: null })
+	} catch { }
+}
+
 const UNKNOWN: Hydration = { kind: 'recovery', recovery: { addresses: null, reason: 'unknown' } }
 
 export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
@@ -249,8 +264,10 @@ export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
 		if (!(await canStoreNewSeed())) return null // ya hay wallet (usable o no): jamás pisarla
 		const mnemonic = createMnemonic()
 		if (!(await setWalletMnemonic(mnemonic))) return null
-		const addresses = deriveAddresses(mnemonicToSeed(mnemonic))
+		const seed = mnemonicToSeed(mnemonic)
+		const addresses = deriveAddresses(seed)
 		await setWalletCheck(addresses.evm)
+		await rememberLightningIdentity(seed, addresses)
 		await persistMeta({ addresses, backedUp: false })
 		return mnemonic
 	}, [persistMeta, canStoreNewSeed])
@@ -260,8 +277,10 @@ export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
 		if (!(await canStoreNewSeed())) return false
 		const mnemonic = normalizeMnemonic(input)
 		if (!(await setWalletMnemonic(mnemonic))) return false
-		const addresses = deriveAddresses(mnemonicToSeed(mnemonic))
+		const seed = mnemonicToSeed(mnemonic)
+		const addresses = deriveAddresses(seed)
 		await setWalletCheck(addresses.evm)
+		await rememberLightningIdentity(seed, addresses)
 		await persistMeta({ addresses, backedUp: true })
 		return true
 	}, [persistMeta, canStoreNewSeed])
@@ -274,11 +293,13 @@ export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
 		// suya, y pisar una seed que quizá solo falla ahora sería perder OTRA wallet
 		if (!current.addresses) return 'unverifiable'
 		const mnemonic = normalizeMnemonic(input)
-		const addresses = deriveAddresses(mnemonicToSeed(mnemonic))
+		const seed = mnemonicToSeed(mnemonic)
+		const addresses = deriveAddresses(seed)
 		if (!sameWallet(addresses, current.addresses)) return 'mismatch'
 		// Es la misma wallet: sobrescribir la entrada ilegible no pierde nada
 		if (!(await setWalletMnemonic(mnemonic, { overwrite: true }))) return 'failed'
 		await setWalletCheck(addresses.evm)
+		await rememberLightningIdentity(seed, addresses)
 		setRecovery(null)
 		await persistMeta({ addresses, backedUp: true })
 		return 'ok'
@@ -297,6 +318,7 @@ export const WalletProvider = ({ children }: { children: React.ReactNode }) => {
 		if (!(await removeWalletMnemonic())) return false
 		await removeWalletCheck()
 		await removeWalletId()
+		await removeLightningIdentity()
 		setRecovery(null)
 		await persistMeta(null)
 		return true

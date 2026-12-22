@@ -45,7 +45,11 @@
 		"cpfVerification": "Verify CPF",
 		"esim": "eSIM",
 		"guestOrders": "My orders",
-		"guestCheckout": "Your order"
+		"guestCheckout": "Your order",
+		"walletLightning": "Lightning",
+		"walletLightningReceive": "Receive via Lightning",
+		"walletLightningSend": "Pay via Lightning",
+		"walletLightningSettings": "Lightning settings"
 	},
 	"tabs": {
 		"home": "Home",

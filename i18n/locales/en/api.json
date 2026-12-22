@@ -157,5 +157,17 @@
 		"orderLoadFailed": "Couldn't check the order",
 		"deliveryFailed": "Couldn't open the delivery",
 		"refundFailed": "Couldn't save the address"
+	},
+	"walletLightning": {
+		"configFailed": "Could not load the Lightning settings",
+		"authFailed": "Could not open the Lightning session",
+		"stateFailed": "Could not load your Lightning balance",
+		"nameFailed": "Could not check the name",
+		"invoiceFailed": "Could not create the invoice",
+		"decodeFailed": "Could not read the destination",
+		"payFailed": "The payment could not be made",
+		"modeFailed": "Could not save the setting",
+		"convertFailed": "Could not convert",
+		"paymentsFailed": "Could not load your Lightning activity"
 	}
 }

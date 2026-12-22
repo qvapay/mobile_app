@@ -8,6 +8,7 @@
  */
 import { generateMnemonic, validateMnemonic, mnemonicToSeedSync } from '@scure/bip39'
 import { wordlist } from '@scure/bip39/wordlists/english.js'
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 /** 12 palabras = 128 bits de entropía (interop total con Trust/MetaMask/Sparrow). */
 export const MNEMONIC_STRENGTH_BITS = 128
@@ -26,6 +27,47 @@ export const isValidMnemonic = (input: string): boolean =>
 /** Mnemonic → seed BIP-39 de 64 bytes (PBKDF2-SHA512, 2048 iteraciones, sin passphrase). */
 export const mnemonicToSeed = (mnemonic: string): Uint8Array =>
 	mnemonicToSeedSync(normalizeMnemonic(mnemonic))
+
+type SubtlePbkdf2 = {
+	importKey: (format: 'raw', key: Uint8Array, algorithm: 'PBKDF2', extractable: false, usages: ['deriveBits']) => Promise<unknown>
+	deriveBits: (algorithm: { name: 'PBKDF2', hash: 'SHA-512', salt: Uint8Array, iterations: number }, key: unknown, length: number) => Promise<ArrayBuffer>
+}
+
+const nativeSeed = async (subtle: SubtlePbkdf2, mnemonic: string): Promise<Uint8Array> => {
+	const key = await subtle.importKey('raw', utf8ToBytes(mnemonic), 'PBKDF2', false, ['deriveBits'])
+	return new Uint8Array(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: utf8ToBytes('mnemonic'), iterations: 2048 }, key, 512))
+}
+
+/** Vector público de BIP-39 (Trezor, sin passphrase): con él se comprueba el PBKDF2 nativo. */
+const CHECK_MNEMONIC = `${'abandon '.repeat(11)}about`
+const CHECK_SEED = '5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4'
+
+let nativeCheck: Promise<SubtlePbkdf2 | null> | null = null
+
+/** El PBKDF2 nativo, solo si está y da la seed del vector. Se comprueba una vez por proceso. */
+const checkedSubtle = (): Promise<SubtlePbkdf2 | null> => {
+	nativeCheck ??= (async () => {
+		const subtle = (globalThis as { crypto?: { subtle?: SubtlePbkdf2 } }).crypto?.subtle
+		if (!subtle) return null
+		try { return bytesToHex(await nativeSeed(subtle, CHECK_MNEMONIC)) === CHECK_SEED ? subtle : null } catch { return null }
+	})()
+	return nativeCheck
+}
+
+/**
+ * La misma seed que `mnemonicToSeed`, con el PBKDF2 nativo y sin parar el hilo de JS: el
+ * síncrono son 1-2 s de pantalla congelada en Hermes. Es para lo que corre solo, sin un botón
+ * cargando delante (abrir la sesión Lightning al importar una frase). Si el nativo no está o no
+ * da el vector conocido, vuelve al síncrono.
+ */
+export const mnemonicToSeedAsync = async (mnemonic: string): Promise<Uint8Array> => {
+	const words = normalizeMnemonic(mnemonic)
+	const subtle = isValidMnemonic(words) ? await checkedSubtle() : null
+	if (subtle) {
+		try { return await nativeSeed(subtle, words) } catch { }
+	}
+	return mnemonicToSeedSync(words)
+}
 
 type RandomSource = (maxExclusive: number) => number
 

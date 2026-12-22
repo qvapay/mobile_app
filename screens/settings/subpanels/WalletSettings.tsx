@@ -5,6 +5,7 @@ import { toast } from 'sonner-native'
 import { copyTextToClipboard } from '../../../helpers'
 import QPIcon from '../../../ui/particles/QPIcon'
 import { useNavigation, useNavigationState } from '@react-navigation/native'
+import type { CompositeNavigationProp } from '@react-navigation/native'
 
 // Routes
 import { hasWalletConnect } from '../../../wallet/walletconnect/config'
@@ -14,7 +15,7 @@ import { WALLET_ONLY } from '../../../edition'
 // Tipos
 import QPAddress from '../../../ui/particles/QPAddress'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import type { SettingsStackParamList } from '../../../types/navigation'
+import type { RootStackParamList, SettingsStackParamList } from '../../../types/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
@@ -32,6 +33,11 @@ import useSecureScreen from '../../../hooks/useSecureScreen'
 import QPSecureView from '../../../ui/QPSecureView'
 import { clearHistoryCaches } from '../../crypto/wallet/historyCache'
 import { clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
+import { clearLightningQueries, useLightningOverview } from '../../crypto/wallet/lightning/lightningQueries'
+import LightningTestKeyRow from '../../crypto/wallet/lightning/LightningTestKeyRow'
+import { SATS_COLOR } from './lightning/satsColor'
+import { formatSat, lightningTotalSat } from '../../../wallet/lightning/lightningModel'
+import { getDateLocale } from '../../../i18n'
 
 // UI
 import QPButton from '../../../ui/particles/QPButton'
@@ -40,6 +46,7 @@ import QPCard from '../../../ui/particles/QPCard'
 import QPNotice from '../../../ui/particles/QPNotice'
 import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import WalletSettingsExtras from './WalletSettingsExtras'
+import WalletSettingsRow from './WalletSettingsRow'
 import WalletAuthModal from '../../crypto/wallet/components/WalletAuthModal'
 
 const FAMILIES = [
@@ -83,7 +90,7 @@ const WalletSettings = () => {
 	const { theme } = useTheme()
 	const textStyles = createTextStyles(theme)
 	const containerStyles = createContainerStyles(theme)
-	const navigation = useNavigation<NativeStackNavigationProp<SettingsStackParamList>>()
+	const navigation = useNavigation<CompositeNavigationProp<NativeStackNavigationProp<SettingsStackParamList>, NativeStackNavigationProp<RootStackParamList>>>()
 	const queryClient = useQueryClient()
 
 	// Modo wallet (sin sesión): se entra aquí como PRIMERA pantalla del stack
@@ -97,6 +104,10 @@ const WalletSettings = () => {
 
 	const { hasWallet, isBackedUp, addresses, recovery, revealMnemonic, deleteWallet } = useWallet()
 	const { releaseUnusedAppLock } = useAppLock()
+	// Lightning: su saldo lo guarda QvaPay y solo las 12 palabras lo recuperan, así que
+	// borrar la wallet con saldo se avisa aparte
+	const lightning = useLightningOverview()
+	const lightningSats = lightningTotalSat(lightning.state)
 	const { getSetting, updateSetting } = useSettings()
 	const walletBiometrics = getSetting('crypto', 'walletBiometrics', true) as boolean
 	const [biometryType, setBiometryType] = useState<string | null>(null)
@@ -166,6 +177,8 @@ const WalletSettings = () => {
 			queryClient.removeQueries({ queryKey: ['exchange', 'orders'] })
 			queryClient.removeQueries({ queryKey: ['exchange', 'order'] })
 			queryClient.removeQueries({ queryKey: ['exchange', 'quote'] })
+			// La identidad Lightning se borra con la seed (deleteWallet); sus datos tampoco quedan
+			clearLightningQueries(queryClient)
 			setConfirmDelete(false)
 			toast.success(t('crypto.wallet.settings.deleted'))
 			navigation.goBack()
@@ -231,6 +244,11 @@ const WalletSettings = () => {
 					</View>
 					<Text style={[textStyles.h4, styles.centered, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('crypto.wallet.settings.confirmTitle')}</Text>
 					<Text style={[textStyles.body, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.confirmBody')}</Text>
+					{lightningSats > 0 && (
+						<QPNotice tone="danger" size="sm" testID="wallet-delete-lightning">
+							{t(isBackedUp ? 'crypto.lightning.deleteWarning' : 'crypto.lightning.deleteWarningNoBackup', { amount: formatSat(lightningSats, getDateLocale()) })}
+						</QPNotice>
+					)}
 					<Pressable onPress={() => setAcknowledged(v => !v)} testID="wallet-delete-ack" style={styles.ackRow} accessibilityRole="switch" accessibilityState={{ checked: acknowledged }}>
 						<Text style={[textStyles.h5, styles.ackText, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.confirmAck')}</Text>
 						<Switch value={acknowledged} onValueChange={setAcknowledged} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.danger }} />
@@ -343,6 +361,25 @@ const WalletSettings = () => {
 					</QPCard>
 				</>
 			)}
+
+			{/* Lightning: la dirección y su modo viven en su propia pantalla */}
+			{lightning.available && (lightning.state !== null || lightning.registered === false) && (
+				<>
+					<QPSectionHeader title={t('crypto.lightning.title')} variant="kicker" style={styles.sectionTitle} />
+					<QPCard flush style={styles.card}>
+						<WalletSettingsRow
+							testID="wallet-settings-lightning"
+							icon="bolt"
+							color={SATS_COLOR}
+							title={lightning.state ? lightning.state.address.address : t('crypto.lightning.row.activate')}
+							hint={t('crypto.lightning.settingsHint')}
+							last
+							onPress={() => navigation.navigate(ROUTES.WALLET_LIGHTNING)}
+						/>
+					</QPCard>
+				</>
+			)}
+			<LightningTestKeyRow />
 
 			{nodesSection}
 
