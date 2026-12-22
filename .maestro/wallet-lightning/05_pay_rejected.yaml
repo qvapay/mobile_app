@@ -1,0 +1,154 @@
+# Lo que no se puede pagar se dice antes de confirmar, o al intentarlo, y nunca cobra
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=25000&drop=0&targets=0"
+- evalScript: ${output.before = output.ln.stats.payments}
+- runFlow: subflows/open_lightning.yaml
+# Ni factura ni dirección
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: "esto no es una factura"
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-not-lightning"
+    timeout: 5000
+- assertVisible:
+    id: "ln-pay"
+    enabled: false
+- runFlow: subflows/back_to_lightning.yaml
+# Caducada
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=expired"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-error"
+    timeout: 20000
+- assertVisible:
+    id: "ln-pay"
+    enabled: false
+- takeScreenshot: ln_05_expired
+- runFlow: subflows/back_to_lightning.yaml
+# Más de lo que hay
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=big"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-over-balance"
+    timeout: 20000
+- assertVisible:
+    id: "ln-pay"
+    enabled: false
+- takeScreenshot: ln_05_over_balance
+- runFlow: subflows/back_to_lightning.yaml
+# Llega para los 1.500, pero no para la comisión máxima de la ruta (15): el servidor lo
+# rechazaría después del PIN. Con 1.515 sí se puede
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=1514"
+- runFlow: subflows/refresh.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=normal"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-over-balance"
+    timeout: 20000
+- assertVisible:
+    id: "ln-pay"
+    enabled: false
+- takeScreenshot: ln_05_needs_fee
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=1515"
+# El saldo se relee solo cada 30 s
+- extendedWaitUntil:
+    visible:
+      id: "ln-pay"
+      enabled: true
+    timeout: 60000
+- runFlow: subflows/back_to_lightning.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=25000"
+- runFlow: subflows/refresh.yaml
+# Ya pagada y sin ruta: lo dice el servidor al pagar, sin cobrar
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=paid"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- runFlow: subflows/hold_pay.yaml
+- runFlow:
+    file: subflows/wait_rejected.yaml
+    env:
+      CODE: "LN_INVOICE_PAID"
+- runFlow: subflows/back_to_lightning.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=noroute"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- runFlow: subflows/hold_pay.yaml
+- runFlow:
+    file: subflows/wait_rejected.yaml
+    env:
+      CODE: "LN_ROUTE_FAILED"
+- runFlow: subflows/back_to_lightning.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.balance_sat === 25000 && output.ln.stats.payments === output.before}
+# La que tarda en confirmarse no es un fallo: queda en curso
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=pending"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-pending"
+    timeout: 30000
+- takeScreenshot: ln_05_pending
+- runFlow: subflows/send_done.yaml

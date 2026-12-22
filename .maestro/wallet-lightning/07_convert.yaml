@@ -1,0 +1,138 @@
+# Convertir lo que llega a USDT en Solana: el umbral mínimo se respeta, el destino es la
+# dirección de ESTA wallet, «Convertir ahora» exige mantener y PIN, y al llegar al umbral sale
+# solo. Al final se vuelve a quedarse los sats
+appId: com.qvapay
+env:
+  PIN: "1234"
+  USDT_SOL: "solana:Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=25000&drop=0&targets=1"
+- evalScript: ${output.conversions = output.ln.stats.conversions}
+- runFlow: subflows/open_lightning.yaml
+# La configuración guardada vale 10 minutos: tirar la relee
+- runFlow: subflows/refresh.yaml
+- tapOn:
+    id: "ln-mode"
+- extendedWaitUntil:
+    visible:
+      id: "ln-mode-stable"
+    timeout: 10000
+- tapOn:
+    id: "ln-mode-stable"
+# Con la lista ya pintada: si no, se bajaba de largo
+- extendedWaitUntil:
+    visible:
+      id: "ln-target-.*"
+    timeout: 15000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: ${'ln-target-' + USDT_SOL}
+- tapOn:
+    id: ${'ln-target-' + USDT_SOL}
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "ln-threshold"
+- tapOn:
+    id: "ln-threshold"
+    # Al final del texto: `eraseText` borra desde el cursor hacia atrás
+    point: "99%,50%"
+- eraseText: 8
+- inputText: "3"
+- extendedWaitUntil:
+    visible:
+      id: "ln-settings-save"
+      enabled: false
+    timeout: 5000
+- eraseText: 8
+- inputText: "10"
+- extendedWaitUntil:
+    visible:
+      id: "ln-settings-save"
+      enabled: true
+    timeout: 5000
+- takeScreenshot: ln_07_settings
+- tapOn:
+    id: "ln-settings-save"
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-lightning"
+    timeout: 30000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.mode === 'stable' && output.ln.account.target.asset === USDT_SOL && output.ln.account.target.threshold_usd === 10}
+# m/44'/501'/0'/0' de «abandon … about»
+- assertTrue: ${output.ln.account.target.address === 'HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk'}
+
+# 6.000 sats (5,98 $) no llegan al umbral: quedan por convertir, y se pueden convertir ya
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "receive?sat=6000"
+- assertTrue: ${output.ln.account.pending.usd === 5.98 && output.ln.account.balance_sat === 25000}
+- runFlow: subflows/refresh.yaml
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "ln-convert-now"
+- takeScreenshot: ln_07_pending
+- longPressOn:
+    id: "ln-convert-now"
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    notVisible:
+      id: "ln-convert-now"
+    timeout: 30000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.stats.conversions === output.conversions + 1 && output.ln.payments[0].payout.amount === '5.97'}
+
+# 12.000 sats cruzan el umbral: el pago a la wallet sale solo
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "receive?sat=12000"
+- assertTrue: ${output.ln.stats.conversions === output.conversions + 2 && output.ln.account.pending.sat === 0}
+- runFlow: subflows/refresh.yaml
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: ${'ln-payment-' + output.ln.payments[0].id}
+- takeScreenshot: ln_07_payouts
+
+# De vuelta a los sats
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_up_to.yaml
+    env:
+      TARGET: "ln-mode"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "ln-mode"
+- extendedWaitUntil:
+    visible:
+      id: "ln-mode-sats"
+    timeout: 10000
+- tapOn:
+    id: "ln-mode-sats"
+- tapOn:
+    id: "ln-settings-save"
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-lightning"
+    timeout: 30000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.mode === 'sats' && output.ln.account.target === null && output.ln.stats.signaturesBad === 0}

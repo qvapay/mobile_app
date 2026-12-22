@@ -1,0 +1,17 @@
+# Cerrar el teclado. En iOS `hideKeyboard` no puede con el numérico (no tiene tecla de retorno): se
+# toca una zona vacía de la pantalla, que es lo que lo cierra (QPKeyboardView)
+appId: com.qvapay
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "60%,36%"
+- waitForAnimationToEnd:
+    timeout: 2000

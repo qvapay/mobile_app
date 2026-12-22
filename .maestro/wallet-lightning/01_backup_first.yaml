@@ -1,0 +1,109 @@
+# Fuera de la lista de la beta no se ve nada. Con la función abierta, una wallet recién creada y sin respaldar ve Lightning, pero no puede activarla: antes, sus
+# 12 palabras. El respaldo se hace desde ahí y al terminar vuelve a Lightning, no a la home
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "reset"
+# En beta y con una clave que no está en la lista, el servidor responde 404
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?beta=ninguna"
+- runFlow: ../wallet-guest/subflows/fresh_start.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "welcome-wallet-link"
+    retryTapIfNoChange: true
+    waitToSettleTimeoutMs: 1500
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-onboarding-create"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/create_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-backup-reveal"
+    timeout: 30000
+# Se deja a medias y se entra a la wallet
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+    env:
+      TO: "Welcome"
+- extendedWaitUntil:
+    visible:
+      id: "welcome-wallet-link"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "welcome-wallet-link"
+    retryTapIfNoChange: true
+    waitToSettleTimeoutMs: 1500
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "wallet-asset-.*"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+# La clave se guardó al crear la wallet y viaja desde la PRIMERA consulta
+- assertTrue: ${output.ln.stats.configCalls > 0 && output.ln.stats.configWithoutKey === 0}
+- assertNotVisible:
+    id: "wallet-lightning-row.*"
+- takeScreenshot: ln_01_beta_hidden
+# Se abre a todos: aparece al refrescar, sin reiniciar la app
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?beta=off"
+- runFlow: subflows/refresh.yaml
+- runFlow:
+    file: subflows/tap_row.yaml
+    env:
+      WAIT_FOR: "ln-backup"
+- assertNotVisible:
+    id: "ln-activate"
+- takeScreenshot: ln_01_backup_first
+
+- tapOn:
+    id: "ln-backup"
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-backup-reveal"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-backup-reveal"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/copy_seed.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-backup-continue"
+    retryTapIfNoChange: true
+- repeat:
+    times: 4
+    commands:
+      - runFlow: ../wallet-guest/subflows/answer_quiz_step.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-activate"
+    timeout: 20000
+- assertNotVisible:
+    id: "ln-backup"

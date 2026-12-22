@@ -1,0 +1,44 @@
+# Lightning → Pagar a TO, con AMOUNT si el destino no lo trae y COMMENT si lo hay, mantener + PIN.
+# En Android escribe el servidor de prueba por adb (una factura letra a letra es minuto y medio);
+# en iOS, Maestro
+appId: com.qvapay
+---
+- runFlow: open_send.yaml
+- runFlow:
+    file: type_to.yaml
+- runFlow:
+    when:
+      true: ${typeof AMOUNT !== 'undefined' && !!AMOUNT}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "ln-send-amount"
+          timeout: 20000
+      - tapOn:
+          id: "ln-send-amount"
+      - inputText: ${AMOUNT}
+- runFlow:
+    when:
+      true: ${typeof COMMENT !== 'undefined' && !!COMMENT}
+    commands:
+      - runFlow: hide_keyboard.yaml
+      - runFlow:
+          file: ../../wallet-guest/subflows/scroll_down_to.yaml
+          env:
+            TARGET: "ln-send-comment"
+      - tapOn:
+          id: "ln-send-comment"
+      - inputText: ${COMMENT}
+      # En iOS «Pagar» va encima del teclado y la app lo cierra al pulsarlo
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - hideKeyboard
+- runFlow: ../../wallet-lightning/subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-sent"
+    timeout: 30000
+- takeScreenshot: ${'ln_cross_sent_' + maestro.platform}
+- runFlow: ../../wallet-lightning/subflows/send_done.yaml

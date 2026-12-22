@@ -9,13 +9,25 @@ appId: com.qvapay
 - tapOn:
     id: "welcome-wallet-link"
     retryTapIfNoChange: true
+    waitToSettleTimeoutMs: 1500
 - runFlow: dismiss_logbox.yaml
 # Los botones se habilitan al resolver el PIN en Keychain: reintentar si no cambia
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn:
-    id: "wallet-onboarding-import"
-    retryTapIfNoChange: true
+# El toast de LogBox puede salir DESPUÉS de cerrarlo arriba, y tapa justo este botón,
+# menos su borde de abajo: se toca ahí. Sin `retryTapIfNoChange`: un segundo toque cae en el fondo del modal del PIN y lo cierra
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "wallet-pin-setup-pin"
+    commands:
+      - runFlow: dismiss_logbox.yaml
+      - tapOn:
+          id: "wallet-onboarding-import"
+          point: "50%,90%"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - runFlow: create_pin.yaml
 - waitForAnimationToEnd:
     timeout: 3000
@@ -32,4 +44,4 @@ appId: com.qvapay
 - extendedWaitUntil:
     visible:
       id: "wallet-only"
-    timeout: 15000
+    timeout: 45000

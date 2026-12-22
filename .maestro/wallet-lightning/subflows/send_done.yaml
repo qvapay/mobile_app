@@ -1,0 +1,20 @@
+# «Listo» tras pagar. En una build de desarrollo el aviso de LogBox cae justo encima del botón y se
+# come el toque: se cierra antes, se toca el borde de abajo (el que deja libre) y se repite
+# mientras el resultado siga delante
+appId: com.qvapay
+---
+- repeat:
+    times: 3
+    while:
+      visible:
+        id: "ln-send-done"
+    commands:
+      - runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml
+      - tapOn:
+          id: "ln-send-done"
+          point: "50%,90%"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+- assertNotVisible:
+    id: "ln-send-done"

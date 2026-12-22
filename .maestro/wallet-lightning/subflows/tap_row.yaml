@@ -1,0 +1,33 @@
+# Desde la home de la wallet: buscar la fila de Lightning y entrar (WAIT_FOR = qué tiene que salir).
+# Los saldos y el aviso de TRON llegan después y mueven la lista, y el toast de LogBox tapa lo de
+# abajo: un toque puede caer fuera. Se reintenta solo si sigue en la home
+appId: com.qvapay
+---
+- runFlow:
+    file: find_row.yaml
+    env:
+      ROW: "wallet-lightning-row"
+- tapOn:
+    id: "wallet-lightning-row"
+    retryTapIfNoChange: true
+- repeat:
+    times: 2
+    while:
+      visible:
+        id: "wallet-lightning-row"
+    commands:
+      - runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml
+      - runFlow:
+          file: find_row.yaml
+          env:
+            ROW: "wallet-lightning-row"
+      - tapOn:
+          id: "wallet-lightning-row"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+- extendedWaitUntil:
+    visible:
+      id: ${WAIT_FOR}
+    timeout: 30000
+- runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml

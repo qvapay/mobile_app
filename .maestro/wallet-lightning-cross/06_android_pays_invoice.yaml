@@ -1,0 +1,27 @@
+# (6/7, Android) Paga la factura del iPhone: el importe viene en ella
+appId: com.qvapay
+env:
+  PIN: "1234"
+  NAME: "e2e-droid"
+---
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-ios"
+- evalScript: ${output.invoice = output.ln.invoice.bolt11}
+- runFlow: ../wallet-lightning/subflows/open_lightning.yaml
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      TO: ${output.invoice}
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-ios"
+- assertTrue: ${output.ln.account.balance_sat === 1350 && output.ln.payments[0].amount_sat === 250}
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-droid"
+- assertTrue: ${output.ln.account.balance_sat === 18650 && output.ln.stats.signaturesBad === 0}
+- runFlow: subflows/wait_balance.yaml

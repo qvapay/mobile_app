@@ -1,0 +1,22 @@
+# Maestro: la Lightning de la wallet, contra el servidor de prueba (scripts/ln-test-server.mjs).
+# Correr: DEVICE=emulator-5554 npm run e2e:lightning   (arranca el servidor y lo para al acabar)
+#   o a mano: node scripts/ln-test-server.mjs  +  maestro --device <id> test .maestro/wallet-lightning
+# BORRA LA WALLET del dispositivo (fresh_start): nunca en un teléfono con fondos.
+# Build de desarrollo con Metro: la app llama a la IP de config.ts, que es donde escucha el servidor.
+# Variables:
+#   PIN    → PIN del bloqueo (por defecto 1234)
+#   SERVER → dónde manda Maestro el servidor (por defecto http://127.0.0.1:3000)
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_backup_first
+    - 02_activate
+    - 03_receive
+    - 04_pay
+    - 05_pay_rejected
+    - 06_lost_reply
+    - 07_convert
+    - 08_rename_and_outages
+    - 09_restore

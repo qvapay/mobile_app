@@ -1,0 +1,144 @@
+# Cambiar el nombre (firmado), una sesión caducada que se renueva sola, el aviso de que no se
+# está cobrando, el servidor caído (la fila se queda y lo dice) y la función apagada (no se pinta)
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=25000&drop=0&targets=0&config=on&receiving=ok"
+- evalScript: ${output.renames = output.ln.account.renames_left}
+- runFlow: subflows/open_lightning.yaml
+- tapOn:
+    id: "ln-mode"
+- extendedWaitUntil:
+    visible:
+      id: "ln-rename"
+    timeout: 10000
+- runFlow:
+    when:
+      true: ${output.renames > 0}
+    commands:
+      - tapOn:
+          id: "ln-rename"
+      - extendedWaitUntil:
+          visible:
+            id: "ln-rename-name"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          id: "ln-rename-name"
+          # Al final del texto: `eraseText` borra desde el cursor hacia atrás
+          point: "99%,50%"
+      - eraseText: 40
+      - inputText: "satoshi"
+      - tapOn:
+          id: "ln-rename-confirm"
+      # Ocupado: la hoja se queda abierta y lo dice
+      - extendedWaitUntil:
+          visible:
+            id: "ln-rename-name-error"
+          timeout: 15000
+      - evalScript: ${output.newName = 'e2e-' + String(Date.now()).slice(-6)}
+      - eraseText: 40
+      - inputText: ${output.newName}
+      - takeScreenshot: ln_08_rename
+      - tapOn:
+          id: "ln-rename-confirm"
+      - extendedWaitUntil:
+          notVisible:
+            id: "ln-rename-name"
+          timeout: 20000
+      - runScript:
+          file: scripts/server.js
+          env:
+            DO: "state"
+      - assertTrue: ${output.ln.account.address.name === output.newName && output.ln.account.renames_left === output.renames - 1}
+- runFlow: subflows/back_to_lightning.yaml
+
+# Sesión caducada: se firma otra sin molestar
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?sessions=expire&balance=31000"
+- evalScript: ${output.sessions = output.ln.stats.sessions}
+- runFlow: subflows/refresh.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?receiving=LIMIT"
+- assertTrue: ${output.ln.stats.sessions === output.sessions + 1}
+- runFlow: subflows/refresh.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-not-receiving"
+    timeout: 20000
+- takeScreenshot: ln_08_not_receiving
+
+# Servidor caído y la app recién abierta: la fila sigue, con el último saldo y diciendo que no
+# se pudo actualizar
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?receiving=ok&config=down"
+- runFlow: ../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 30000
+- runFlow: ../wallet-guest/subflows/dismiss_logbox.yaml
+- runFlow:
+    file: subflows/find_row.yaml
+    env:
+      ROW: "wallet-lightning-row-failed"
+- assertVisible:
+    id: "wallet-lightning-row-failed"
+    containsDescendants:
+      - text: ".*31[.,]000 sats.*"
+- takeScreenshot: ln_08_server_down
+# Vuelve y la fila recupera el saldo sin reiniciar
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?config=on"
+- extendedWaitUntil:
+    visible:
+      id: "wallet-lightning-row"
+    timeout: 60000
+
+# Función apagada (404): al releer la configuración, no queda ni la pantalla ni la fila
+- tapOn:
+    id: "wallet-lightning-row"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-lightning"
+    timeout: 20000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?config=missing"
+- runFlow: subflows/refresh.yaml
+- extendedWaitUntil:
+    notVisible:
+      id: "wallet-lightning"
+    timeout: 20000
+- runFlow: ../wallet-guest/subflows/header_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 10000
+- assertNotVisible:
+    id: "wallet-lightning-row.*"
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?config=on"

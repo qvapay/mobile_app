@@ -1,0 +1,42 @@
+# (4/7, iPhone) Ve los 1.500 sats con el comentario del Android, le devuelve 400 a su dirección y
+# no puede pagarse a sí mismo
+appId: com.qvapay
+env:
+  PIN: "1234"
+  NAME: "e2e-ios"
+---
+- runFlow: ../wallet-lightning/subflows/open_lightning.yaml
+- runFlow: subflows/wait_balance.yaml
+- extendedWaitUntil:
+    visible: ".*Del Android.*"
+    timeout: 10000
+- takeScreenshot: ln_cross_04_iphone_received
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      TO: "e2e-droid@qvpay.me"
+      AMOUNT: "400"
+      COMMENT: "Del iPhone"
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-droid"
+- assertTrue: ${output.ln.account.balance_sat === 18900 && output.ln.payments[0].description === 'Del iPhone'}
+- runFlow: subflows/wait_balance.yaml
+# A su propia dirección no: lo dice al decodificar, antes de poder pagar
+- evalScript: ${output.paymentsBefore = output.ln.stats.payments}
+- runFlow: subflows/open_send.yaml
+- runFlow:
+    file: subflows/type_to.yaml
+    env:
+      TO: "e2e-ios@qvpay.me"
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-error"
+    timeout: 15000
+- takeScreenshot: ln_cross_04_iphone_self_pay
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-ios"
+- assertTrue: ${output.ln.stats.payments === output.paymentsBefore && output.ln.account.balance_sat === 1100}

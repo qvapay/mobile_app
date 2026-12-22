@@ -1,0 +1,18 @@
+# El saldo de la wallet NAME, tal como lo tiene el servidor, sale en la pantalla de Lightning
+appId: com.qvapay
+---
+- runScript:
+    file: ../../wallet-lightning/scripts/server.js
+    env:
+      DO: ${'state?name=' + NAME}
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "ln-balance"
+        text: ${output.balance}
+    commands:
+      - runFlow: ../../wallet-lightning/subflows/refresh.yaml
+- assertVisible:
+    id: "ln-balance"
+    text: ${output.balance}

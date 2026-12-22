@@ -1,0 +1,14 @@
+# Arranque en frío + PIN → Lightning. Cada flujo empieza así: se puede correr uno suelto
+# mientras la wallet que deja el 02 siga en el dispositivo
+appId: com.qvapay
+---
+- runFlow: ../../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 30000
+- runFlow:
+    file: tap_row.yaml
+    env:
+      WAIT_FOR: "wallet-lightning"

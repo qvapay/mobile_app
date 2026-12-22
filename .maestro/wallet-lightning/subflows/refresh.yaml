@@ -1,0 +1,9 @@
+# Tirar para refrescar en la pantalla de Lightning (saldo, configuración y movimientos)
+appId: com.qvapay
+---
+- swipe:
+    start: "50%,25%"
+    end: "50%,80%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 4000

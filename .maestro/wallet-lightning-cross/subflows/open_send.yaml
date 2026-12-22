@@ -1,0 +1,25 @@
+# Lightning → Pagar. Recién abierta, la pantalla aún se refresca y en iOS un toque puede perderse:
+# se repite mientras no salga el destino
+appId: com.qvapay
+---
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "ln-send-to"
+    commands:
+      - runFlow: ../../wallet-guest/subflows/dismiss_logbox.yaml
+      - tapOn:
+          id: "ln-send"
+          optional: true
+      - extendedWaitUntil:
+          visible:
+            id: "ln-send-to"
+          timeout: 5000
+          optional: true
+- assertVisible:
+    id: "ln-send-to"
+- waitForAnimationToEnd:
+    timeout: 2000

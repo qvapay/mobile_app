@@ -1,0 +1,11 @@
+# Lightning entre un Android y un iPhone (1/7, Android): importar «abandon … about» con la dirección
+# e2e-droid. Corre a la vez que el 02; antes, run.sh deja el servidor de cero y abierto a todos
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+  NAME: "e2e-droid"
+---
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+- runFlow: subflows/activate.yaml
+- takeScreenshot: ln_cross_01_android

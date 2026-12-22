@@ -1,0 +1,11 @@
+# Mantener «Pagar» y teclear el PIN. La firma y el envío vienen después
+appId: com.qvapay
+---
+- extendedWaitUntil:
+    visible:
+      id: "ln-pay"
+      enabled: true
+    timeout: 15000
+- longPressOn:
+    id: "ln-pay"
+- runFlow: ../../wallet-guest/subflows/wallet_auth_pin.yaml

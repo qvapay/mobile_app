@@ -1,0 +1,30 @@
+# Escribe TO en el destino de Pagar (ver pay.yaml) y comprueba que entró entero
+appId: com.qvapay
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - repeat:
+          times: 3
+          while:
+            notVisible:
+              id: "ln-send-to"
+              text: ${TO}
+          commands:
+            - tapOn:
+                id: "ln-send-to"
+            - runScript:
+                file: ../../wallet-lightning/scripts/server.js
+                env:
+                  DO: ${'type?device=' + DEVICE + '&text=' + TO}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "ln-send-to"
+      - inputText: ${TO}
+- assertVisible:
+    id: "ln-send-to"
+    text: ${TO}
