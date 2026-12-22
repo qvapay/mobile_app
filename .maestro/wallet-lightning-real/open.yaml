@@ -1,0 +1,9 @@
+# Abre la wallet SIN borrar nada y entra en Lightning. Si qpweb no tiene la función (404), o la
+# wallet no tiene dirección activada, falla aquí: no hay pasada en verde sin sats de por medio
+appId: com.qvapay
+---
+- runFlow: ../wallet-funded/subflows/open_wallet.yaml
+- runFlow:
+    file: ../wallet-lightning/subflows/tap_row.yaml
+    env:
+      WAIT_FOR: "ln-address"

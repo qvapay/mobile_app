@@ -1,0 +1,36 @@
+# (3/7, Android) Con 20.000 sats, paga 1.500 a la dirección del iPhone con un comentario. Entre
+# dos direcciones de QvaPay el pago es interno: sin comisión y le llega al momento
+appId: com.qvapay
+env:
+  PIN: "1234"
+  NAME: "e2e-droid"
+---
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.wallets.length === 2}
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "receive?name=e2e-droid&sat=20000&note=Fondos de prueba"
+- runFlow: ../wallet-lightning/subflows/open_lightning.yaml
+- runFlow: subflows/wait_balance.yaml
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      TO: "e2e-ios@qvpay.me"
+      AMOUNT: "1500"
+      COMMENT: "Del Android"
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-ios"
+- assertTrue: ${output.ln.account.balance_sat === 1500 && output.ln.payments[0].kind === 'receive' && output.ln.payments[0].description === 'Del Android'}
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-droid"
+- assertTrue: ${output.ln.account.balance_sat === 18500 && output.ln.payments[0].fee_sat === 0 && output.ln.stats.signaturesBad === 0}
+- runFlow: subflows/wait_balance.yaml
+- takeScreenshot: ln_cross_03_android_paid

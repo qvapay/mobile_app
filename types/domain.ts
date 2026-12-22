@@ -406,6 +406,137 @@ export type LightningAddressAction =
 	| { action: 'receive', receive_as: LnReceiveUnit }
 
 // ---------------------------------------------------------------------------
+// Lightning de la wallet (`/wallet/lightning/*`): saldo custodiado por QvaPay cuyo DUEÑO es
+// una clave de las 12 palabras (LNURL-auth), no una cuenta. Contrato en
+// ~/.claude/plans/wallet-lightning-contract.md
+// ---------------------------------------------------------------------------
+
+/** `sats` = los cobros se quedan como saldo Lightning; `stable` = se convierten y pagan a la wallet. */
+export type WalletLnMode = 'sats' | 'stable'
+
+/** Destino al que el servidor sabe pagar la conversión (`asset` = ID de activo de la wallet). */
+export type WalletLnTargetOption = {
+	asset: string
+	/** Coste de red estimado de UN pago a esa red, en USD (null = el servidor no lo sabe). */
+	network_fee_usd: number | null
+	/** Umbral mínimo para ESTA red (TRON cuesta más por pago que Solana o BSC). */
+	min_threshold_usd: number | null
+}
+
+/** `GET /wallet/lightning/config` (público). 404/503 = la función no existe: no se pinta. */
+export type WalletLnConfig = {
+	enabled: boolean
+	/** Dominio de las direcciones (`qvpay.me`); nunca fijo en la app. */
+	domain: string
+	/** Comisión de la conversión en puntos básicos (40 = 0,4 %). */
+	fee_bps: number
+	min_threshold_usd: number
+	default_threshold_usd: number
+	targets: WalletLnTargetOption[]
+	limits: { min_sendable_sat: number, max_sendable_sat: number, daily_usd: number | null }
+	/** Solo si se pidió con `?key=`: esa clave ya tiene una dirección. */
+	registered?: boolean
+}
+
+export type WalletLnAddress = {
+	name: string
+	address: string
+	lnurl: string
+	/** `lightning:` + LNURL: lo que va en el QR. */
+	qr: string
+	status: 'active' | 'paused' | 'blocked'
+}
+
+export type WalletLnTarget = { asset: string, address: string, threshold_usd: number }
+
+/** `GET /wallet/lightning` y respuesta de toda acción que cambia el estado. */
+export type WalletLnState = {
+	address: WalletLnAddress
+	renames_left: number
+	/** Saldo Lightning (custodiado), en sats. */
+	balance_sat: number
+	mode: WalletLnMode
+	target: WalletLnTarget | null
+	/**
+	 * Lo cobrado en modo `stable` que espera a llegar al umbral. `usd_locked`: el servidor ya
+	 * fijó el precio al cobrar y `usd` es exacto; si no, es una estimación al precio de ahora
+	 * (la conversión se hace al pagar).
+	 */
+	pending: { sat: number, usd: number | null, usd_locked: boolean }
+	fees: { bps: number, network_fee_usd: number | null }
+	/** false = no se puede cobrar ahora (`reason_code` dice por qué). */
+	receiving: boolean
+	reason_code: string | null
+	limits: { min_sendable_sat: number, max_sendable_sat: number, daily_usd: number | null, used_24h_usd: number | null }
+}
+
+/** Lo que la home y Ajustes necesitan saber de la Lightning de la wallet (`useLightningOverview`). */
+export type WalletLnOverview = {
+	/** La función existe para esta wallet. */
+	available: boolean
+	/** Aún no se sabe si existe (primera consulta de la config, sin copia en disco). */
+	checking: boolean
+	config: WalletLnConfig | null
+	/** true = tiene dirección; false = se puede activar; null = aún no se sabe. */
+	registered: boolean | null
+	state: WalletLnState | null
+	isLoading: boolean
+	/** No se pudo leer y no hay nada que enseñar. */
+	isError: boolean
+	/** Lo que se ve (si hay algo) no se pudo actualizar: el servidor no contesta. */
+	isStale: boolean
+	refetch: () => void
+}
+
+/** `POST /wallet/lightning/auth/verify`. `state` = null si esa clave aún no tiene dirección. */
+export type WalletLnSession = { token: string, expires_at: string, state: WalletLnState | null }
+
+export type WalletLnChallenge = { k1: string, expires_at: string }
+
+export type WalletLnNameCheck = { available: boolean, problem: 'length' | 'format' | 'reserved' | 'taken' | null }
+
+export type WalletLnPaymentKind = 'receive' | 'send' | 'conversion' | 'payout'
+export type WalletLnPaymentStatus = 'pending' | 'succeeded' | 'failed'
+
+export type WalletLnPayment = {
+	id: string
+	kind: WalletLnPaymentKind
+	status: WalletLnPaymentStatus
+	amount_sat: number
+	fee_sat: number
+	/** Valor en USD al momento (en `payout`, lo que se pagó). */
+	usd: number | null
+	/** Del pagador (no verificado) o la descripción de la factura. */
+	description: string | null
+	created_at: string
+	payment_hash: string | null
+	/** Solo en `payout`: el pago on-chain a la wallet. */
+	payout: { asset: string, address: string, amount: string, txid: string | null } | null
+}
+
+export type WalletLnPaymentsPage = { items: WalletLnPayment[], next_cursor: string | null }
+
+/** `amount_sat`: 0 = sin importe, lo pone quien paga. `expires_at`: null = el servidor no lo sabe. */
+export type WalletLnInvoice = { bolt11: string, payment_hash: string, amount_sat: number | null, expires_at: string | null }
+
+/** `POST /wallet/lightning/decode`: mismo contrato que `/lightning/decode` + `internal`. */
+export type WalletLnDecoded = {
+	kind: 'bolt11' | 'lnaddress' | 'lnurl'
+	amount_sat: number | null
+	min_sat: number | null
+	max_sat: number | null
+	description: string | null
+	expires_at: string | null
+	/** Destino de QvaPay (qvpay.me o factura propia): se liquida dentro, sin ruta Lightning. */
+	internal: boolean
+	/**
+	 * Tope de la comisión de ruta. Con importe fijo, el de ese importe; en una dirección o LNURL, el
+	 * de `max_sat`; null en una factura sin importe; 0 si es interno. Se lee con `maxRouteFeeSat`.
+	 */
+	max_fee_sat: number | null
+}
+
+// ---------------------------------------------------------------------------
 // Coins (`GET /coins/v2`)
 // ---------------------------------------------------------------------------
 

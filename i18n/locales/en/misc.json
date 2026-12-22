@@ -15,7 +15,8 @@
 		},
 		"notAnAddress": "That QR isn't a wallet address",
 		"addressHint": "To send to this address, open the asset and tap Send",
-		"notRecognized": "That QR isn't recognized"
+		"notRecognized": "That QR isn't recognized",
+		"notLightning": "That QR isn't a Lightning invoice or address"
 	},
 	"nearby": {
 		"title": "Pay nearby",

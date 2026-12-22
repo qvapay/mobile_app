@@ -1,0 +1,13 @@
+# (7/7, iPhone) La factura del 05, todavía en pantalla, se ve pagada sola; y el saldo, al día
+appId: com.qvapay
+env:
+  PIN: "1234"
+  NAME: "e2e-ios"
+---
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-paid"
+    timeout: 30000
+- takeScreenshot: ln_cross_07_iphone_paid
+- runFlow: ../wallet-lightning/subflows/open_lightning.yaml
+- runFlow: subflows/wait_balance.yaml

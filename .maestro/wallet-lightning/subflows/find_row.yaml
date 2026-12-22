@@ -1,0 +1,44 @@
+# Desde la home de la wallet: dejar a la vista la fila de Lightning (ROW = su testID). Va por su
+# valor dentro de la lista, que se rellena y reordena al llegar los saldos: se espera a que haya
+# lista y se baja a pasos cortos, porque un `scroll` entero la saltaba
+appId: com.qvapay
+---
+- extendedWaitUntil:
+    visible:
+      id: "wallet-asset-.*|wallet-lightning-row.*"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 6000
+- repeat:
+    times: 8
+    while:
+      notVisible:
+        id: ${ROW}
+    commands:
+      - swipe:
+          start: "50%,70%"
+          end: "50%,48%"
+          duration: 700
+# Un paso más, si se encontró bajando: la barra de pestañas flota y la fila puede asomar por
+# debajo de ella. Si llegó con la lista ya bajada, se insertó por encima de lo que se ve: subir
+- runFlow:
+    when:
+      visible:
+        id: ${ROW}
+    commands:
+      - swipe:
+          start: "50%,70%"
+          end: "50%,55%"
+          duration: 700
+- repeat:
+    times: 10
+    while:
+      notVisible:
+        id: ${ROW}
+    commands:
+      - swipe:
+          start: "50%,48%"
+          end: "50%,70%"
+          duration: 700
+- waitForAnimationToEnd:
+    timeout: 3000

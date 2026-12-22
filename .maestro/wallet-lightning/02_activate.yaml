@@ -1,0 +1,79 @@
+# Importar una frase conocida y activar su dirección: un nombre ocupado y uno reservado no
+# valen, y el dueño que ve el servidor es la clave LUD-05 de ESA frase, sin cuenta.
+# Deja la wallet y la dirección `e2e-habana` con las que siguen los demás flujos
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "reset"
+# El resto de la suite va en beta, con la clave de «abandon … about» en la lista: es como se
+# estrena en producción
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?beta=03295d8776e71baa6f08a262c82c926e196fde523d3599a07ead698dafe0737010"
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+# Ya viene con un nombre propuesto y libre
+- runFlow:
+    file: subflows/tap_row.yaml
+    env:
+      WAIT_FOR: "ln-name-available"
+- assertVisible:
+    id: "ln-activate"
+    enabled: true
+- takeScreenshot: ln_02_setup
+# Ocupado
+- tapOn:
+    id: "ln-name"
+    # Al final del texto: `eraseText` borra desde el cursor hacia atrás
+    point: "99%,50%"
+- eraseText: 40
+- inputText: "satoshi"
+- extendedWaitUntil:
+    visible:
+      id: "ln-name-taken"
+    timeout: 10000
+- assertVisible:
+    id: "ln-activate"
+    enabled: false
+# Reservado: lo dicen las reglas de la app, sin preguntar al servidor
+- eraseText: 40
+- inputText: "soporte"
+- extendedWaitUntil:
+    visible:
+      id: "ln-name-error"
+    timeout: 10000
+- assertVisible:
+    id: "ln-activate"
+    enabled: false
+- eraseText: 40
+- inputText: "e2e-habana"
+- extendedWaitUntil:
+    visible:
+      id: "ln-name-available"
+    timeout: 10000
+- tapOn:
+    id: "ln-activate"
+- extendedWaitUntil:
+    visible:
+      id: "ln-address"
+    timeout: 20000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.address.address === 'e2e-habana@qvpay.me'}
+# Vector LUD-05 de «abandon … about» para qvapay.com (el del contrato con qpweb)
+- assertTrue: ${output.ln.key === '03295d8776e71baa6f08a262c82c926e196fde523d3599a07ead698dafe0737010'}
+- assertVisible:
+    id: "ln-balance"
+    text: ${output.balance}
+# Sin saldo no hay nada que pagar
+- assertVisible:
+    id: "ln-send"
+    enabled: false
+- takeScreenshot: ln_02_active

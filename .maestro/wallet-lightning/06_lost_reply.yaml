@@ -1,0 +1,80 @@
+# El servidor paga y la respuesta no llega (datos móviles): se cobra UNA vez.
+# 1) Con una respuesta perdida, la app reintenta sola y cuenta un pago normal.
+# 2) Si no contesta nunca, dice «no pudimos confirmar», nunca «falló»; volver a pagar lo mismo
+#    no cobra otra vez y dice que ya se había hecho
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=25000&drop=0&targets=0"
+- evalScript: ${output.before = output.ln.stats.payments}
+- runFlow: subflows/open_lightning.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=normal"
+- evalScript: ${output.bolt11 = output.ln.bolt11}
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?drop=1"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.bolt11}
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-sent"
+    timeout: 40000
+- runFlow: subflows/send_done.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.balance_sat === 23497 && output.ln.stats.payments === output.before + 1 && output.ln.stats.replays > 0}
+
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=normal"
+- evalScript: ${output.bolt11 = output.ln.bolt11}
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?drop=50"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.bolt11}
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-unconfirmed"
+    timeout: 60000
+- takeScreenshot: ln_06_unconfirmed
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?drop=0"
+- assertTrue: ${output.ln.account.balance_sat === 21994 && output.ln.stats.payments === output.before + 2}
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-duplicate"
+    timeout: 40000
+- takeScreenshot: ln_06_duplicate
+- runFlow: subflows/send_done.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.balance_sat === 21994 && output.ln.stats.payments === output.before + 2}
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000

@@ -1,0 +1,11 @@
+# (2/7, iPhone) Otra frase (vector público de BIP-39, sin fondos que importen) con la dirección
+# e2e-ios. Es otra wallet para el mismo servidor
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "legal winner thank year wave sausage worth useful legal winner thank yellow"
+  NAME: "e2e-ios"
+---
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+- runFlow: subflows/activate.yaml
+- takeScreenshot: ln_cross_02_iphone

@@ -1,0 +1,23 @@
+# El servidor rechazó el pago con CODE y la app no lo da por hecho: sigue en el formulario, con
+# «Pagar» listo otra vez. El motivo sale en un aviso de 4 s que Maestro puede no llegar a ver
+appId: com.qvapay
+---
+- repeat:
+    times: 10
+    while:
+      true: ${!output.ln.stats || output.ln.stats.lastPay !== CODE}
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - runScript:
+          file: ../scripts/server.js
+          env:
+            DO: "state"
+- assertTrue: ${output.ln.stats.lastPay === CODE}
+- extendedWaitUntil:
+    visible:
+      id: "ln-pay"
+      enabled: true
+    timeout: 15000
+- assertNotVisible:
+    id: "ln-result-.*"

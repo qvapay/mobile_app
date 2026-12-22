@@ -1,0 +1,42 @@
+# Desde Lightning → Pagar, con TO escrito en el destino
+appId: com.qvapay
+---
+- tapOn:
+    id: "ln-send"
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-to"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+# Una factura letra a letra eran 1,5 minutos: la escribe el servidor de prueba de una vez, y se
+# comprueba que entró entera. Con sats de verdad (wallet-lightning-real) no hay servidor, y la
+# teclea Maestro. OJO: una expresión con otro `$` dentro (el final de una regex) no se evalúa y
+# cuenta como cierta
+- runFlow:
+    when:
+      true: ${typeof output.ln !== 'undefined' && !/[^A-Za-z0-9@._-]/.test(TO)}
+    commands:
+      - repeat:
+          times: 3
+          while:
+            notVisible:
+              id: "ln-send-to"
+              text: ${TO}
+          commands:
+            - tapOn:
+                id: "ln-send-to"
+            - runScript:
+                file: ../scripts/server.js
+                env:
+                  DO: ${'type?text=' + TO}
+      - assertVisible:
+          id: "ln-send-to"
+          text: ${TO}
+- runFlow:
+    when:
+      true: ${typeof output.ln === 'undefined' || /[^A-Za-z0-9@._-]/.test(TO)}
+    commands:
+      - tapOn:
+          id: "ln-send-to"
+      - inputText: ${TO}

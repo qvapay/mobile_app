@@ -1,12 +1,15 @@
 # Solo en dev: el toast de LogBox ("Open debugger to view warnings.") se
-# queda abajo y tapa los botones del pie. Se cierra con su ✕ si está
+# queda abajo y tapa los botones del pie. Se cierra con su ✕ si está.
+# «!, …» es el toast entero, con la ✕ al 95 %. Sin el «!» Maestro elige el texto de dentro, que no
+# llega a la ✕: tocarlo no lo cierra y abre el depurador en el ordenador
 appId: com.qvapay
 ---
 - runFlow:
     when:
       visible:
-        text: ".*Open debugger to view warnings.*"
+        text: "!, Open debugger to view warnings.*"
     commands:
       - tapOn:
-          text: ".*Open debugger to view warnings.*"
+          text: "!, Open debugger to view warnings.*"
           point: "95%,50%"
+          waitToSettleTimeoutMs: 1500

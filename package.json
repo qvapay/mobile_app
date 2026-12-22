@@ -1,6 +1,6 @@
 {
 	"name": "QvaPay",
-	"version": "4.2.8",
+	"version": "4.2.9",
 	"private": true,
 	"scripts": {
 		"android": "react-native run-android --main-activity .MainActivity",
@@ -36,7 +36,8 @@
 		"postinstall": "patch-package --error-on-fail",
 		"e2e:wallet": "maestro test .maestro --test-output-dir .maestro/output",
 		"e2e:guest-store": "maestro test .maestro/guest-store --test-output-dir .maestro/output",
-		"e2e:walletconnect": "node scripts/wc-test-dapp.mjs & DAPP_PID=$!; sleep 2; maestro test .maestro/walletconnect --test-output-dir .maestro/output; CODE=$?; kill $DAPP_PID; exit $CODE"
+		"e2e:walletconnect": "node scripts/wc-test-dapp.mjs & DAPP_PID=$!; sleep 2; maestro test .maestro/walletconnect --test-output-dir .maestro/output; CODE=$?; kill $DAPP_PID; exit $CODE",
+		"e2e:lightning": ": ${DEVICE:?Borra la wallet del dispositivo. Di cual: DEVICE=emulator-5554 npm run e2e:lightning}; DEVICE=$DEVICE node scripts/ln-test-server.mjs & LN_PID=$!; sleep 2; kill -0 $LN_PID || exit 1; maestro --device $DEVICE test .maestro/wallet-lightning --test-output-dir .maestro/output; CODE=$?; kill $LN_PID; exit $CODE"
 	},
 	"codegenConfig": {
 		"name": "QvaPaySpecs",

@@ -15,7 +15,8 @@
 		},
 		"notAnAddress": "Esse QR não é um endereço de carteira",
 		"addressHint": "Para enviar a este endereço, abra o ativo e toque em Enviar",
-		"notRecognized": "Esse QR não é reconhecido"
+		"notRecognized": "Esse QR não é reconhecido",
+		"notLightning": "Esse QR não é uma fatura nem um endereço Lightning"
 	},
 	"nearby": {
 		"title": "Pagar por perto",

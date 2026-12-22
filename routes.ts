@@ -138,6 +138,10 @@ export const ROUTES = {
 	WALLET_STAKE: "WalletStake",
 	WALLET_STAKE_ACTION: "WalletStakeAction",
 	WALLET_STAKE_SUCCESS: "WalletStakeSuccess",
+	WALLET_LIGHTNING: "WalletLightning",
+	WALLET_LIGHTNING_RECEIVE: "WalletLightningReceive",
+	WALLET_LIGHTNING_SEND: "WalletLightningSend",
+	WALLET_LIGHTNING_SETTINGS: "WalletLightningSettings",
 
 	// Acciones tokenizadas (xStocks) de la wallet
 	STOCKS_HOME: "StocksHome",

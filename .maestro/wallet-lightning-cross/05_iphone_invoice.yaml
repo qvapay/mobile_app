@@ -1,0 +1,38 @@
+# (5/7, iPhone) Una factura de 250 sats. Se queda en pantalla: el 07 comprueba que se ve pagada
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow: ../wallet-lightning/subflows/open_lightning.yaml
+- tapOn:
+    id: "ln-receive"
+- extendedWaitUntil:
+    visible:
+      id: "ln-tab-invoice"
+    timeout: 10000
+- tapOn:
+    id: "ln-tab-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-amount"
+    timeout: 10000
+- tapOn:
+    id: "ln-invoice-amount"
+- inputText: "250"
+- extendedWaitUntil:
+    visible:
+      id: "ln-create-invoice"
+      enabled: true
+    timeout: 5000
+- tapOn:
+    id: "ln-create-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-qr"
+    timeout: 15000
+- runScript:
+    file: ../wallet-lightning/scripts/server.js
+    env:
+      DO: "state?name=e2e-ios"
+- assertTrue: ${output.ln.invoice.amount_sat === 250}
+- takeScreenshot: ln_cross_05_iphone_invoice

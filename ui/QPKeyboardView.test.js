@@ -13,7 +13,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 
 import React from 'react'
-import { Keyboard, ScrollView, Text } from 'react-native'
+import { Keyboard, Platform, ScrollView, Text } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import QPKeyboardView from './QPKeyboardView'
 
@@ -67,6 +67,16 @@ test('keyboard show pads the container and tightens the footer; hide restores it
 	out = JSON.stringify(tree.toJSON())
 	expect(out).not.toContain('"paddingBottom":250')
 	expect(out).toContain('"paddingBottom":34')
+})
+
+test('en Android suma la barra de navegación, que el evento del teclado no cuenta', () => {
+	const os = Platform.OS
+	Platform.OS = 'android'
+	try {
+		const tree = renderView({ actions: <Text>SUBMIT</Text> })
+		act(() => { listeners.keyboardDidShow({ endCoordinates: { height: 250 } }) })
+		expect(JSON.stringify(tree.toJSON())).toContain('"paddingBottom":284')
+	} finally { Platform.OS = os }
 })
 
 test('spreads extra scrollViewProps onto the ScrollView', () => {

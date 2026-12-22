@@ -1,0 +1,48 @@
+# SATS DE VERDAD, cobrar: crea una factura en la app, deja su QR en pantalla (y en la captura
+# `ln_real_invoice`) y espera hasta 10 minutos a que la pagues desde otra wallet Lightning.
+#   maestro --device <id> test .maestro/wallet-lightning-real/receive.yaml -e LN_SATS=1000 -e PIN=<pin>
+appId: com.qvapay
+env:
+  PIN: ${PIN || "1234"}
+  LN_SATS: ${LN_SATS || "1000"}
+---
+- runFlow: open.yaml
+- tapOn:
+    id: "ln-receive"
+- extendedWaitUntil:
+    visible:
+      id: "ln-tab-invoice"
+    timeout: 15000
+- tapOn:
+    id: "ln-tab-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-amount"
+    timeout: 10000
+- tapOn:
+    id: "ln-invoice-amount"
+- inputText: ${LN_SATS}
+- extendedWaitUntil:
+    visible:
+      id: "ln-create-invoice"
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: "ln-create-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-qr"
+    timeout: 30000
+- takeScreenshot: ln_real_invoice
+- evalScript: ${console.log('Paga ' + LN_SATS + ' sats escaneando el QR del teléfono')}
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-paid"
+    timeout: 600000
+- takeScreenshot: ln_real_paid
+- tapOn:
+    id: "ln-invoice-done"
+- extendedWaitUntil:
+    visible:
+      id: "ln-payment-.*"
+    timeout: 30000

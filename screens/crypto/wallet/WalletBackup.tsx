@@ -35,7 +35,9 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WalletBackup'>
  * mnemonic vive solo en el estado local de esta pantalla: no viaja por
  * params de navegación ni queda en ningún contexto.
  */
-const WalletBackup = ({ navigation }: Props) => {
+const WalletBackup = ({ navigation, route }: Props) => {
+
+	const resume = !!route.params?.resume
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -102,8 +104,10 @@ const WalletBackup = ({ navigation }: Props) => {
 		}
 		await markBackedUp()
 		toast.success(t('crypto.wallet.backup.done'))
+		// Lo pidió una pantalla a medio hacer (activar Lightning): se vuelve a ella
+		if (resume && navigation.canGoBack()) { navigation.goBack(); return }
 		finishWalletSetup(navigation, isAuthenticated)
-	}, [quiz, quizIndex, words, markBackedUp, navigation, isAuthenticated, t])
+	}, [quiz, quizIndex, words, markBackedUp, resume, navigation, isAuthenticated, t])
 
 	if (!mnemonic) {
 		return (

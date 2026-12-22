@@ -8,7 +8,8 @@ appId: com.qvapay
 - extendedWaitUntil:
     visible:
       id: "onboard-skip|welcome-wallet-link"
-    timeout: 20000
+    # El primer arranque en dev baja y compila el bundle entero: 25 s en un emulador
+    timeout: 60000
 - runFlow:
     when:
       visible:
@@ -16,6 +17,9 @@ appId: com.qvapay
     commands:
       - tapOn:
           id: "onboard-skip"
+          # Welcome no para de moverse y Maestro espera a que se quede quieta tras el toque:
+          # sin este tope, 2,5 minutos por toque en un emulador
+          waitToSettleTimeoutMs: 1500
 - extendedWaitUntil:
     visible:
       id: "welcome-wallet-link"

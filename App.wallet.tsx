@@ -55,6 +55,10 @@ import WalletEarn from './screens/crypto/wallet/WalletEarn'
 import WalletStake from './screens/crypto/wallet/WalletStake'
 import WalletStakeAction from './screens/crypto/wallet/WalletStakeAction'
 import WalletStakeSuccess from './screens/crypto/wallet/WalletStakeSuccess'
+import WalletLightning from './screens/crypto/wallet/lightning/WalletLightning'
+import WalletLightningReceive from './screens/crypto/wallet/lightning/WalletLightningReceive'
+import WalletLightningSend from './screens/crypto/wallet/lightning/WalletLightningSend'
+import WalletLightningSettings from './screens/crypto/wallet/lightning/WalletLightningSettings'
 import WalletConnectHost from './screens/crypto/wallet/walletconnect/WalletConnectHost'
 import WalletConnectPrompt from './screens/crypto/wallet/walletconnect/WalletConnectPrompt'
 import DappBrowser from './screens/crypto/wallet/walletconnect/DappBrowser'
@@ -128,6 +132,11 @@ const buildScreens = (t: (key: string) => string): ScreenConfig[] => [
 	{ name: ROUTES.WALLET_STAKE, component: WalletStake, options: header('') },
 	{ name: ROUTES.WALLET_STAKE_ACTION, component: WalletStakeAction, options: header(t('navigation.headers.walletStakeAction')) },
 	{ name: ROUTES.WALLET_STAKE_SUCCESS, component: WalletStakeSuccess, options: { headerShown: false, gestureEnabled: false } },
+	// Lightning (saldo custodiado por QvaPay; dueño = la frase): solo se ve si el servidor la ofrece
+	{ name: ROUTES.WALLET_LIGHTNING, component: WalletLightning, options: header(t('navigation.headers.walletLightning')) },
+	{ name: ROUTES.WALLET_LIGHTNING_RECEIVE, component: WalletLightningReceive, options: header(t('navigation.headers.walletLightningReceive')) },
+	{ name: ROUTES.WALLET_LIGHTNING_SEND, component: WalletLightningSend, options: header(t('navigation.headers.walletLightningSend')) },
+	{ name: ROUTES.WALLET_LIGHTNING_SETTINGS, component: WalletLightningSettings, options: header(t('navigation.headers.walletLightningSettings')) },
 	// dApps: sin gesto (en la solicitud se sale contestando; en el navegador es el de la página)
 	{ name: ROUTES.WALLETCONNECT_PROMPT, component: WalletConnectPrompt, options: { headerShown: false, animation: 'slide_from_bottom', gestureEnabled: false } },
 	{ name: ROUTES.DAPP_BROWSER, component: DappBrowser, options: { headerShown: false, gestureEnabled: false } },

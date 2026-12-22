@@ -1,0 +1,156 @@
+# Cobrar: a la dirección, con una factura de monto fijo, con una sin monto y con una que caduca
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow: subflows/open_lightning.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=0&invoice_ttl=3600&targets=0&drop=0"
+- tapOn:
+    id: "ln-receive"
+- extendedWaitUntil:
+    visible:
+      id: "ln-tab-address"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: ln_03_address
+# Pagan a la dirección con la pantalla delante. El aviso «Recibiste…» dura 4 s y Maestro puede
+# no llegar a verlo: lo que se comprueba es que el saldo de detrás ya está al día
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "receive?sat=1234&note=Directo a la dirección"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow: subflows/back_to_lightning.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+- tapOn:
+    id: "ln-receive"
+- extendedWaitUntil:
+    visible:
+      id: "ln-tab-invoice"
+    timeout: 10000
+
+# Factura de 2.100 sats
+- tapOn:
+    id: "ln-tab-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-amount"
+    timeout: 10000
+- tapOn:
+    id: "ln-invoice-amount"
+# Por encima del máximo no se puede crear
+- inputText: "2000000"
+- extendedWaitUntil:
+    visible:
+      id: "ln-create-invoice"
+      enabled: false
+    timeout: 5000
+- eraseText: 10
+- inputText: "2100"
+- extendedWaitUntil:
+    visible:
+      id: "ln-create-invoice"
+      enabled: true
+    timeout: 5000
+- tapOn:
+    id: "ln-create-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-qr"
+    timeout: 15000
+- takeScreenshot: ln_03_invoice
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "settle"
+- assertTrue: ${output.ln.payments[0].amount_sat === 2100}
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-paid"
+    timeout: 20000
+- takeScreenshot: ln_03_paid
+# El resultado espera a que lo cierren
+- tapOn:
+    id: "ln-invoice-done"
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+
+# Factura sin monto: decide quien paga
+- tapOn:
+    id: "ln-receive"
+- extendedWaitUntil:
+    visible:
+      id: "ln-tab-invoice"
+    timeout: 10000
+- tapOn:
+    id: "ln-tab-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-create-invoice"
+      enabled: true
+    timeout: 10000
+- tapOn:
+    id: "ln-create-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-qr"
+    timeout: 15000
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "settle?sat=5000"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-paid"
+    timeout: 20000
+- tapOn:
+    id: "ln-invoice-done"
+
+# Una que caduca: deja de enseñar el QR y ofrece otra
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?invoice_ttl=8"
+- extendedWaitUntil:
+    visible:
+      id: "ln-receive"
+    timeout: 10000
+- tapOn:
+    id: "ln-receive"
+- extendedWaitUntil:
+    visible:
+      id: "ln-tab-invoice"
+    timeout: 10000
+- tapOn:
+    id: "ln-tab-invoice"
+- tapOn:
+    id: "ln-create-invoice"
+- extendedWaitUntil:
+    visible:
+      id: "ln-invoice-expired"
+    timeout: 30000
+- assertNotVisible:
+    id: "ln-invoice-qr"
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?invoice_ttl=3600"
+- runFlow: subflows/back_to_lightning.yaml
+- assertTrue: ${output.ln.account.balance_sat === 8334}
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000

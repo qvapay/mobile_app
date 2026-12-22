@@ -1,0 +1,138 @@
+# Pagar: una factura con monto, una sin monto y una dirección. Un toque no paga: hay que
+# mantener pulsado y teclear el PIN. El servidor comprueba la firma de cada pago
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?balance=25000&drop=0&targets=0"
+- evalScript: ${output.before = output.ln.stats.payments}
+- runFlow: subflows/open_lightning.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=normal"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- extendedWaitUntil:
+    visible:
+      id: "ln-pay"
+      enabled: true
+    timeout: 20000
+# La descripción sale de la factura, no de lo que se tecleó
+- assertVisible: ".*Café en La Habana.*"
+- takeScreenshot: ln_04_confirm
+- tapOn:
+    id: "ln-pay"
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertNotVisible:
+    id: "wallet-auth-modal"
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-sent"
+    timeout: 30000
+- takeScreenshot: ln_04_sent
+- runFlow: subflows/send_done.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+# 1.500 + 3 de ruta
+- assertTrue: ${output.ln.account.balance_sat === 23497 && output.ln.stats.payments === output.before + 1}
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+
+# Sin monto: por encima del saldo no se puede, 210 sí
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "invoice?kind=open"
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: ${output.ln.bolt11}
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-amount"
+    timeout: 20000
+- tapOn:
+    id: "ln-send-amount"
+- inputText: "30000"
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-amount-error"
+    timeout: 5000
+- assertVisible:
+    id: "ln-pay"
+    enabled: false
+- eraseText: 10
+- inputText: "210"
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-sent"
+    timeout: 30000
+- runFlow: subflows/send_done.yaml
+
+# Una Lightning Address
+- extendedWaitUntil:
+    visible:
+      id: "ln-send"
+    timeout: 10000
+- runFlow:
+    file: subflows/send_to.yaml
+    env:
+      TO: "hola@example.com"
+- extendedWaitUntil:
+    visible:
+      id: "ln-send-amount"
+    timeout: 20000
+- tapOn:
+    id: "ln-send-amount"
+- inputText: "1000"
+# El comentario va firmado; un «|» separaría campos en la firma, así que la app lo cambia
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "ln-send-comment"
+- tapOn:
+    id: "ln-send-comment"
+- inputText: "Gracias | pan"
+- hideKeyboard
+- runFlow: subflows/hold_pay.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-sent"
+    timeout: 30000
+- runFlow: subflows/send_done.yaml
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.account.balance_sat === 22281 && output.ln.stats.payments === output.before + 3}
+- assertTrue: ${output.ln.stats.signaturesBad === 0}
+- assertTrue: ${output.ln.payments[0].description === 'Gracias pan'}
+
+# El detalle de un movimiento
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: ${'ln-payment-' + output.ln.payments[2].id}
+- tapOn:
+    id: ${'ln-payment-' + output.ln.payments[2].id}
+- extendedWaitUntil:
+    visible: ".*Café en La Habana.*"
+    timeout: 10000
+- takeScreenshot: ln_04_detail

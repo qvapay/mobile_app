@@ -13,10 +13,13 @@ import { copyTextToClipboard } from '../../../../helpers'
 // Tipos
 import type { LightningAddress } from '../../../../types/domain'
 
-export const SATS_COLOR = '#F7931A'
+import { SATS_COLOR } from './satsColor'
+
+export { SATS_COLOR }
 
 type Props = {
-	address: LightningAddress
+	/** De la cuenta o de la wallet: solo hacen falta `address` (`name@dominio`) y `qr`. */
+	address: Pick<LightningAddress, 'address' | 'qr'>
 	/** Texto bajo la dirección (p. ej. «Toca para copiar»). */
 	hint?: string
 	/** Ancho máximo del QR (por defecto, el ancho de pantalla menos márgenes, tope 240). */

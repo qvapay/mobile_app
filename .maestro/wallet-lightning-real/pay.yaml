@@ -1,0 +1,41 @@
+# SATS DE VERDAD, pagar: GASTA el saldo Lightning de la wallet. Paga la factura (o dirección) de
+# LN_PAY; si no lleva monto, LN_SATS. Sin LN_PAY no hace nada y falla.
+#   maestro --device <id> test .maestro/wallet-lightning-real/pay.yaml -e LN_PAY=lnbc… -e PIN=<pin>
+appId: com.qvapay
+env:
+  PIN: ${PIN || "1234"}
+  LN_PAY: ${LN_PAY || ""}
+  LN_SATS: ${LN_SATS || "100"}
+---
+- assertTrue: ${LN_PAY.length > 5}
+- runFlow: open.yaml
+- runFlow:
+    file: ../wallet-lightning/subflows/send_to.yaml
+    env:
+      TO: ${LN_PAY}
+- extendedWaitUntil:
+    visible:
+      id: "ln-pay"
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: "ln-send-amount"
+    commands:
+      - tapOn:
+          id: "ln-send-amount"
+      - inputText: ${LN_SATS}
+- extendedWaitUntil:
+    visible:
+      id: "ln-pay"
+      enabled: true
+    timeout: 30000
+- takeScreenshot: ln_real_confirm
+- runFlow: ../wallet-lightning/subflows/hold_pay.yaml
+# «pending» también vale: hay pagos que tardan; lo que no vale es un error o «no pudimos confirmar»
+- extendedWaitUntil:
+    visible:
+      id: "ln-result-(sent|pending)"
+    timeout: 90000
+- takeScreenshot: ln_real_result
+- runFlow: ../wallet-lightning/subflows/send_done.yaml

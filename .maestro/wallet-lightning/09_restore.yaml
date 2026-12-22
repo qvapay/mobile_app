@@ -1,0 +1,59 @@
+# Eliminar la wallet con saldo Lightning avisa. Y en un teléfono en limpio, importar las mismas
+# 12 palabras devuelve la dirección, el saldo y los movimientos. Sin cuenta: son la única llave
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+---
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "set?config=on&balance=25000&drop=0&targets=0&receiving=ok"
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "receive?sat=777&note=Antes de borrar"
+- evalScript: ${output.address = output.ln.account.address.address}
+- runFlow: subflows/open_lightning.yaml
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+- runFlow: ../wallet-guest/subflows/header_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 10000
+- runFlow: ../wallet-guest/subflows/open_wallet_delete_gate.yaml
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-delete-ack"
+    timeout: 30000
+- assertVisible:
+    id: "wallet-delete-lightning"
+- takeScreenshot: ln_09_delete_warning
+
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+- runFlow:
+    file: subflows/tap_row.yaml
+    env:
+      WAIT_FOR: "ln-address"
+- assertVisible: ${output.address}
+- extendedWaitUntil:
+    visible:
+      id: "ln-balance"
+      text: ${output.balance}
+    timeout: 20000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: ${'ln-payment-' + output.ln.payments[0].id}
+- takeScreenshot: ln_09_restored
+# En toda la suite: ninguna firma mala y el token de la cuenta nunca viajó a estas rutas
+- runScript:
+    file: scripts/server.js
+    env:
+      DO: "state"
+- assertTrue: ${output.ln.stats.signaturesBad === 0 && output.ln.stats.accountTokenSeen === 0}

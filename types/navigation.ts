@@ -115,7 +115,7 @@ export type RootStackParamList = {
 	/** `name`/`icon` del directorio: pintan la cabecera mientras llega la ficha fresca. */
 	MiniAppHost: { slug: string, name?: string, icon?: string | null }
 	/** `returnTo`: una dirección escaneada vuelve a esa pantalla por params (WalletSend). */
-	Scan: { view?: 'scan' | 'show', returnTo?: 'WalletSend', assetId?: string } | undefined
+	Scan: { view?: 'scan' | 'show', returnTo?: 'WalletSend' | 'WalletLightningSend', assetId?: string } | undefined
 
 	// ── Transacciones ─────────────────────────────────────────────────────
 	Transactions: { showSearch?: boolean } | undefined
@@ -157,7 +157,8 @@ export type RootStackParamList = {
 	/** `guest`: alta sin cuenta desde Welcome (pide crear el PIN antes de la seed). */
 	WalletOnboarding: { guest?: boolean } | undefined
 	/** El mnemonic NUNCA viaja por params: Backup lo crea/lee él mismo (quiz interno). */
-	WalletBackup: undefined
+	/** `resume` = al terminar vuelve a la pantalla que lo pidió, en vez de a la home de la wallet. */
+	WalletBackup: { resume?: boolean } | undefined
 	WalletImport: undefined
 	/** `assetId` = `${chainKey}:native` | `${chainKey}:${contract}` (wallet/assets.ts). */
 	WalletAsset: { assetId: string }
@@ -210,6 +211,15 @@ export type RootStackParamList = {
 	/** `amount` en decimal humano verificado (ausente en acciones sin importe). */
 	/** `note: 'votePending'`: TRON congeló pero el voto no entró (hay que votar después). */
 	WalletStakeSuccess: { assetId: string, action: StakeAction, txid: string, amount?: string, note?: 'votePending' }
+	/**
+	 * Lightning de la wallet (saldo custodiado por QvaPay, dueño = clave de las 12 palabras).
+	 * Sin dirección, la misma pantalla ofrece activarla.
+	 */
+	WalletLightning: undefined
+	WalletLightningReceive: undefined
+	/** `input`: destino ya leído (escáner); se decodifica al llegar. */
+	WalletLightningSend: { input?: string } | undefined
+	WalletLightningSettings: undefined
 
 	// ── Store: recargas y gift cards ──────────────────────────────────────
 	PhoneTopupIndex: { country?: string } | undefined

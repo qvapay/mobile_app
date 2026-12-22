@@ -1,0 +1,25 @@
+# Volver de una pantalla de Lightning a la principal. Con el teclado abierto el primer «atrás»
+# solo lo cierra, así que puede hacer falta otro; pero al volver se descongelan la pantalla de
+# detrás y la home (hasta 10 s en un emulador con build de desarrollo): sin esa espera, el
+# segundo «atrás» salía también de ella
+appId: com.qvapay
+---
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "wallet-lightning"
+    commands:
+      - runFlow:
+          file: ../../wallet-guest/subflows/header_back.yaml
+          env:
+            TO: "WalletLightning"
+      - extendedWaitUntil:
+          visible:
+            id: "wallet-lightning"
+          timeout: 15000
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-lightning"
+    timeout: 10000

@@ -19,6 +19,8 @@ type Props = {
 	/** Error del servidor que la validación local no puede adelantar («ocupado»). */
 	serverError?: string | null
 	autoFocus?: boolean
+	/** E2E: el del campo; su error lleva `<testID>-error`. */
+	testID?: string
 }
 
 /**
@@ -26,7 +28,7 @@ type Props = {
  * dominio al lado y el veredicto de las reglas puras en vivo. El servidor sigue
  * siendo quien manda (un nombre válido aún puede estar ocupado).
  */
-const LnNameField = ({ value, onChange, domain, label, serverError, autoFocus }: Props) => {
+const LnNameField = ({ value, onChange, domain, label, serverError, autoFocus, testID }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -54,9 +56,10 @@ const LnNameField = ({ value, onChange, domain, label, serverError, autoFocus }:
 				suffixText={`@${domain}`}
 				textAlign="right"
 				returnKeyType="done"
+				testID={testID}
 			/>
 			{!!error && (
-				<Text style={{ color: theme.colors.dangerText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>
+				<Text testID={testID ? `${testID}-error` : undefined} style={{ color: theme.colors.dangerText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>
 					{error}
 				</Text>
 			)}

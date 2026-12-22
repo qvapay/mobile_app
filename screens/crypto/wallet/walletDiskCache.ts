@@ -66,6 +66,18 @@ export const saveWalletQuery = (evm: string | null | undefined, key: QueryKey, d
 		.catch(() => { /* sin disco: solo memoria */ })
 }
 
+/** Olvida una entrada de la foto: lo que decía ya no es verdad (no solo «no se pudo releer»). */
+export const dropWalletQuery = (evm: string | null | undefined, key: QueryKey): void => {
+	if (!evm) return
+	const mirror = mirrors.get(evm)
+	if (!mirror || !(JSON.stringify(key) in mirror)) return
+	delete mirror[JSON.stringify(key)]
+	const gen = generation
+	writeChain = writeChain
+		.then(() => (gen === generation ? AsyncStorage.setItem(storageKey(evm), encodeDiskJson(mirror)) : undefined))
+		.catch(() => { /* sin disco: solo memoria */ })
+}
+
 /**
  * Siembra en React Query lo guardado de esta wallet, sin pisar nada que ya
  * esté en memoria. `updatedAt` es el de la foto, así que la query nace vieja y

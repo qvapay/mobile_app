@@ -1,0 +1,28 @@
+# Wallet recién importada → Lightning → activar la dirección NAME. Necesita NAME en el entorno
+appId: com.qvapay
+---
+- runFlow:
+    file: ../../wallet-lightning/subflows/tap_row.yaml
+    env:
+      WAIT_FOR: "ln-name-available"
+- tapOn:
+    id: "ln-name"
+    # Al final del texto: `eraseText` borra desde el cursor hacia atrás
+    point: "99%,50%"
+- eraseText: 40
+- inputText: ${NAME}
+- extendedWaitUntil:
+    visible:
+      id: "ln-name-available"
+    timeout: 10000
+- tapOn:
+    id: "ln-activate"
+- extendedWaitUntil:
+    visible:
+      id: "ln-address"
+    timeout: 20000
+- runScript:
+    file: ../../wallet-lightning/scripts/server.js
+    env:
+      DO: ${'state?name=' + NAME}
+- assertTrue: ${output.ln.account.address.address === NAME + '@qvpay.me'}
