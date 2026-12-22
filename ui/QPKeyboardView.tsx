@@ -1,4 +1,4 @@
-import { ScrollView, TouchableWithoutFeedback, Keyboard, View, type ScrollViewInstance } from 'react-native'
+import { Keyboard, Platform, ScrollView, TouchableWithoutFeedback, View, type ScrollViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/ThemeContext'
 import { createContainerStyles } from '../theme/themeUtils'
@@ -42,9 +42,12 @@ const QPKeyboardView = ({
 	const containerStyles = createContainerStyles(theme)
 	const insets = useSafeAreaInsets()
 	const { keyboardHeight, keyboardVisible } = useKeyboardHeight()
+	// Android da el alto del teclado SIN la barra de navegación (ver QPKeyboardAvoidingView):
+	// sin sumarla, el teclado tapaba el borde de abajo del botón
+	const lift = keyboardHeight + (Platform.OS === 'android' ? insets.bottom : 0)
 
 	return (
-		<View style={[containerStyles.subContainer, keyboardVisible && { paddingBottom: keyboardHeight }]}>
+		<View style={[containerStyles.subContainer, keyboardVisible && { paddingBottom: lift }]}>
 			<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
 				<View style={{ flex: 1 }}>
 					<ScrollView
