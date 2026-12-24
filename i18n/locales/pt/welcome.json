@@ -7,21 +7,8 @@
 		"send": "Enviar",
 		"receive": "Receber",
 		"swap": "Trocar",
-		"topups": "Recargas"
-	},
-	"kinetic": {
-		"headline": "Seu dinheiro.",
-		"verb1": "Envia.",
-		"verb2": "Guarda.",
-		"verb3": "Investe.",
-		"verb4": "Recebe.",
-		"subtitle": "Dólares digitais, P2P e cripto para o Caribe.",
-		"marquee": {
-			"remittances": "Remessas",
-			"topups": "Recargas",
-			"payments": "Pagamentos",
-			"store": "Loja"
-		}
+		"topups": "Recargas",
+		"subtitle": "Dólares digitais e cripto, no seu telefone."
 	},
 	"actions": {
 		"createAccount": "Criar conta",

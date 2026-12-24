@@ -653,7 +653,6 @@
 			}
 		},
 		"walletOnly": {
-			"welcomeSubtitle": "Dólares digitales y cripto, en tu teléfono.",
 			"welcomeStore": "Ver la tienda",
 			"storeClosed": "Vuelve en un rato.",
 			"notBackedUp": "Todavía no confirmaste tu respaldo. Hazlo desde la pantalla principal antes de recibir fondos.",

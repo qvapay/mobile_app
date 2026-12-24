@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Text, View, StyleSheet, useWindowDimensions } from 'react-native'
+import { Text, View, StyleSheet, Platform, Pressable, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Svg, { Text as SvgText } from 'react-native-svg'
@@ -76,14 +76,15 @@ const Ribbon = ({ items, duration, reverse, frozen, background, color, fontFamil
 	)
 }
 
-type WelcomePosterProps = { actions: ReactNode }
+type WelcomePosterProps = { actions: ReactNode, onSecretLongPress?: () => void }
 
 /**
- * Hero «Cartel» de la bienvenida (edición sin cuenta, 2027): titular en mayúsculas a todo el
+ * Hero «Cartel» de la bienvenida, en todas las plataformas: titular en mayúsculas a todo el
  * ancho, con la segunda línea solo en contorno y la última en verde, y dos cintas diagonales
  * que corren en sentidos opuestos (redes y servicios). Los CTAs llegan en `actions`.
+ * `onSecretLongPress` es el gesto oculto de la app con cuenta: mantener 3 s el titular.
  */
-const WelcomePoster = ({ actions }: WelcomePosterProps) => {
+const WelcomePoster = ({ actions, onSecretLongPress }: WelcomePosterProps) => {
 
 	const { theme } = useTheme()
 	const { t } = useTranslation()
@@ -97,8 +98,10 @@ const WelcomePoster = ({ actions }: WelcomePosterProps) => {
 	const longest = Math.max(...lines.map(line => line.length))
 	const size = Math.floor(Math.min(HEADLINE_MAX, (width - SIDE * 2) / (longest * GLYPH_WIDTH), height * 0.085))
 	const lineHeight = Math.round(size * 0.92)
-	// El texto de SVG cae más bajo en su caja que el de React Native: se sube para igualar el interlineado
-	const lift = Math.round(size * OUTLINE_LIFT)
+	const ios = Platform.OS === 'ios'
+	// En iOS el texto de SVG cae más bajo en su caja que el de React Native: se sube para igualar el
+	// interlineado. En Android cae donde el de React Native (medido: subido quedaba ~9 dp alto)
+	const lift = ios ? Math.round(size * OUTLINE_LIFT) : 0
 	const headline = { fontSize: size, lineHeight, letterSpacing: -size * 0.02, fontFamily: theme.typography.fontFamily.black }
 
 	return (
@@ -109,23 +112,28 @@ const WelcomePoster = ({ actions }: WelcomePosterProps) => {
 					<BrandMark />
 				</Animated.View>
 
-				<Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(150).duration(700)} style={styles.headlineBlock} accessible accessibilityRole="header" accessibilityLabel={lines.join(' ')}>
-					<Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={[headline, { color: theme.colors.primaryText }]}>{lines[0]}</Text>
-					{/* Contorno: React Native no tiene trazo de texto, así que esta línea es SVG */}
-					<Svg width={width - SIDE * 2} height={lineHeight} style={{ marginTop: -lift, marginBottom: lift }}>
-						<SvgText x={STROKE} y={size * BASELINE} fontFamily="Rubik" fontWeight="900" fontSize={size} letterSpacing={-size * 0.02} fill="none" stroke={theme.colors.primaryText} strokeWidth={STROKE}>
-							{lines[1]}
-						</SvgText>
-					</Svg>
-					<Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={[headline, { color: theme.colors.primaryText }]}>{lines[2]}</Text>
-					<Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={[headline, { color: theme.colors.successText }]}>{lines[3]}</Text>
-				</Animated.View>
+				<Pressable onLongPress={onSecretLongPress} delayLongPress={3000} disabled={!onSecretLongPress}>
+					<Animated.View entering={reducedMotion ? undefined : FadeInDown.delay(150).duration(700)} style={styles.headlineBlock} accessible accessibilityRole="header" accessibilityLabel={lines.join(' ')}>
+						<Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={[headline, { color: theme.colors.primaryText }]}>{lines[0]}</Text>
+						{/* Contorno: React Native no tiene trazo de texto, así que esta línea es SVG. iOS encuentra la
+						    fuente por familia y peso (react-native-svg siempre pide un peso: con el nombre del fichero
+						    salía la Rubik de 400); Android solo por el nombre del fichero, y con «Rubik» + 900 caía en la
+						    del sistema con las letras montadas */}
+						<Svg width={width - SIDE * 2} height={lineHeight} style={{ marginTop: -lift, marginBottom: lift }}>
+							<SvgText x={STROKE} y={size * BASELINE} fontFamily={ios ? 'Rubik' : theme.typography.fontFamily.black} fontWeight={ios ? '900' : undefined} fontSize={size} letterSpacing={-size * 0.02} fill="none" stroke={theme.colors.primaryText} strokeWidth={STROKE}>
+								{lines[1]}
+							</SvgText>
+						</Svg>
+						<Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={[headline, { color: theme.colors.primaryText }]}>{lines[2]}</Text>
+						<Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={[headline, { color: theme.colors.successText }]}>{lines[3]}</Text>
+					</Animated.View>
+				</Pressable>
 
 				<Animated.Text
 					entering={reducedMotion ? undefined : FadeInDown.delay(400).duration(700)}
 					maxFontSizeMultiplier={1.3}
 					style={[styles.subtitle, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.md, lineHeight: scaleType(theme, 23) }]}>
-					{t('crypto.wallet.walletOnly.welcomeSubtitle')}
+					{t('welcome.poster.subtitle')}
 				</Animated.Text>
 
 				{/* Las cintas ocupan el hueco que quede entre el texto y los botones */}

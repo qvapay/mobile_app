@@ -9,17 +9,15 @@ import { useSettings } from '../../settings/SettingsContext'
 
 // Hero + CTAs compartidos
 import WelcomeActions from './WelcomeActions'
-import WelcomeKinetic from './WelcomeKinetic'
+import WelcomePoster from './WelcomePoster'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>
 
 /**
- * Unauthenticated landing screen. El hero es "Kinetic": wordmark QvaPay con
- * destello Skia, tipografía editorial con verbo rotatorio a color sobre
- * marquesinas diagonales infinitas (`WelcomeKinetic.tsx`); los CTAs
- * (Login / Register / términos / versión) viven en WelcomeActions.
- * Hidden gesture: long-press en el headline re-arma el onboarding
- * (`appearance.firstTime` + reset a Onboard).
+ * Unauthenticated landing screen. El hero es el «Cartel» (`WelcomePoster.tsx`), el mismo de
+ * iOS; los CTAs (wallet, tienda sin cuenta, login / registro, términos, versión) viven en
+ * WelcomeActions. Hidden gesture: mantener 3 s el titular re-arma el onboarding
+ * (`appearance.firstTime` + reset a Onboard); la edición sin cuenta no lo lleva.
  */
 const WelcomeScreen = ({ navigation }: Props) => {
 
@@ -35,8 +33,7 @@ const WelcomeScreen = ({ navigation }: Props) => {
 	}
 
 	return (
-		<WelcomeKinetic
-			navigation={navigation}
+		<WelcomePoster
 			onSecretLongPress={handleSecretLongPress}
 			actions={<WelcomeActions navigation={navigation} />}
 		/>

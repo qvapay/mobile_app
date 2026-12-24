@@ -7,21 +7,8 @@
 		"send": "Send",
 		"receive": "Receive",
 		"swap": "Swap",
-		"topups": "Top-ups"
-	},
-	"kinetic": {
-		"headline": "Your money.",
-		"verb1": "Send it.",
-		"verb2": "Save it.",
-		"verb3": "Invest it.",
-		"verb4": "Receive it.",
-		"subtitle": "Digital dollars, P2P and crypto for the Caribbean.",
-		"marquee": {
-			"remittances": "Remittances",
-			"topups": "Top-ups",
-			"payments": "Payments",
-			"store": "Store"
-		}
+		"topups": "Top-ups",
+		"subtitle": "Digital dollars and crypto, on your phone."
 	},
 	"actions": {
 		"createAccount": "Create account",
