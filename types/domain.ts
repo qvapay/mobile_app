@@ -509,6 +509,8 @@ export type WalletLnPayment = {
 	/** Del pagador (no verificado) o la descripción de la factura. */
 	description: string | null
 	created_at: string
+	/** Cuándo se liquidó (un cobro por factura se crea antes de pagarse). Opcional: un qpweb anterior no lo manda. */
+	settled_at?: string | null
 	payment_hash: string | null
 	/** Solo en `payout`: el pago on-chain a la wallet. */
 	payout: { asset: string, address: string, amount: string, txid: string | null } | null

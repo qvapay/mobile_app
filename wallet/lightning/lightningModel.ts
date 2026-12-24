@@ -307,6 +307,28 @@ export type PaymentDirection = 'in' | 'out' | 'neutral'
 export const paymentDirection = (payment: Pick<WalletLnPayment, 'kind'>): PaymentDirection =>
 	payment.kind === 'receive' ? 'in' : payment.kind === 'send' ? 'out' : 'neutral'
 
+/**
+ * Lo que un movimiento mueve del saldo, que es lo que se enseña en la fila: un pago resta su
+ * importe MÁS la comisión de ruta (el saldo baja 502 por un pago de 500 con 2 de comisión). El
+ * detalle sigue desglosando importe y comisión.
+ */
+export const paymentTotalSat = (payment: Pick<WalletLnPayment, 'kind' | 'amount_sat' | 'fee_sat'>): number =>
+	payment.kind === 'send' ? payment.amount_sat + Math.max(0, payment.fee_sat || 0) : payment.amount_sat
+
+/** El valor en USD de ese total, a la misma cotización que el importe (null si no la hay). */
+export const paymentTotalUsd = (payment: Pick<WalletLnPayment, 'kind' | 'amount_sat' | 'fee_sat' | 'usd'>): number | null => {
+	if (payment.usd === null) return null
+	if (payment.amount_sat <= 0) return payment.usd
+	return payment.usd * paymentTotalSat(payment) / payment.amount_sat
+}
+
+/**
+ * Cuándo pasó: un cobro por factura nace al crear la factura y se paga después, así que manda la
+ * hora en que se liquidó (`settled_at`) si el servidor la da; si no, la de creación.
+ */
+export const paymentTime = (payment: Pick<WalletLnPayment, 'created_at' | 'settled_at'>): string =>
+	payment.settled_at || payment.created_at
+
 /** Lo cobrado en un `receive` todavía sin confirmar no es saldo: se enseña aparte. */
 export const isSettled = (payment: Pick<WalletLnPayment, 'status'>): boolean => payment.status === 'succeeded'
 

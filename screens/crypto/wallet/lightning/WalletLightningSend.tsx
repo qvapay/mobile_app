@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Keyboard, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native'
 import Clipboard from '@react-native-clipboard/clipboard'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
@@ -40,6 +40,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WalletLightningSend'>
 
 const DECODE_DEBOUNCE_MS = 400
 const COMMENT_MAX = 140
+/** Aire bajo el resumen al desplazarlo sobre el teclado. */
+const SUMMARY_MARGIN = 16
 
 type Outcome = { payment: WalletLnPayment, duplicate: boolean }
 
@@ -107,6 +109,22 @@ const WalletLightningSend = ({ navigation, route }: Props) => {
 	}, [])
 
 	const scan = useCallback(() => navigation.navigate(ROUTES.SCAN_SCREEN, { view: 'scan', returnTo: 'WalletLightningSend' }), [navigation])
+
+	// Con el teclado abierto en el importe, el resumen (y su comisión) quedaba debajo de «Pagar»,
+	// sobre todo tras una factura larga en el destino. Al encogerse la vista por el teclado se
+	// desplaza lo justo para verlo entero, sin sacar el campo del importe por arriba
+	const scrollRef = useRef<ScrollViewInstance>(null)
+	const layout = useRef({ amountTop: 0, summaryBottom: 0, viewport: 0, amountFocused: false })
+	const revealSummary = useCallback(() => {
+		const { amountTop, summaryBottom, viewport, amountFocused } = layout.current
+		if (!amountFocused || !viewport || !summaryBottom) return
+		const y = Math.min(amountTop, summaryBottom + SUMMARY_MARGIN - viewport)
+		if (y > 0) scrollRef.current?.scrollTo({ y, animated: true })
+	}, [])
+	const onViewportLayout = useCallback((event: LayoutChangeEvent) => {
+		layout.current.viewport = event.nativeEvent.layout.height
+		revealSummary()
+	}, [revealSummary])
 
 	if (!state) return null
 
@@ -186,7 +204,8 @@ const WalletLightningSend = ({ navigation, route }: Props) => {
 
 	return (
 		<QPKeyboardView
-			scrollViewProps={{ contentContainerStyle: [containerStyles.scrollContainer, styles.content] }}
+			scrollViewRef={scrollRef}
+			scrollViewProps={{ contentContainerStyle: [containerStyles.scrollContainer, styles.content], onLayout: onViewportLayout }}
 			actions={
 				<QPButton
 					title={t('crypto.lightning.sendScreen.pay')}
@@ -236,7 +255,7 @@ const WalletLightningSend = ({ navigation, route }: Props) => {
 			{fixed !== null && !!balanceError && <QPNotice tone="danger" title={balanceError} testID="ln-send-over-balance" />}
 
 			{!!decoded && fixed === null && (
-				<View style={styles.field}>
+				<View style={styles.field} onLayout={event => { layout.current.amountTop = event.nativeEvent.layout.y }}>
 					<QPInput
 						prelabel={t('crypto.lightning.sendScreen.amountLabel')}
 						value={amount}
@@ -245,6 +264,8 @@ const WalletLightningSend = ({ navigation, route }: Props) => {
 						keyboardType="number-pad"
 						suffixText="sats"
 						maxLength={10}
+						onFocus={() => { layout.current.amountFocused = true; revealSummary() }}
+						onBlur={() => { layout.current.amountFocused = false }}
 						testID="ln-send-amount"
 					/>
 					<Text testID={amountError ? 'ln-send-amount-error' : undefined} style={{ color: amountError ? theme.colors.dangerText : theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>
@@ -254,15 +275,17 @@ const WalletLightningSend = ({ navigation, route }: Props) => {
 			)}
 
 			{!!decoded && !!input && (
-				<QPCard>
-					<QPKeyValueRow label={t('crypto.lightning.sendScreen.to')} value={isAddress ? input : shortInvoice(input)} mono={!isAddress} />
-					{!!decoded.description && <QPKeyValueRow label={t('crypto.lightning.sendScreen.description')} value={decoded.description} />}
-					{fixed !== null && <QPKeyValueRow label={t('crypto.lightning.sendScreen.amount')} value={t('crypto.lightning.sats', { amount: formatSat(fixed, locale) })} numeric />}
-					{!!decoded.expires_at && (
-						<QPKeyValueRow label={t('crypto.lightning.sendScreen.expires')} value={formatExpiry(decoded.expires_at, locale)} />
-					)}
-					<QPKeyValueRow label={t('crypto.lightning.sendScreen.fee')} value={feeText} last />
-				</QPCard>
+				<View onLayout={event => { layout.current.summaryBottom = event.nativeEvent.layout.y + event.nativeEvent.layout.height }}>
+					<QPCard>
+						<QPKeyValueRow label={t('crypto.lightning.sendScreen.to')} value={isAddress ? input : shortInvoice(input)} mono={!isAddress} />
+						{!!decoded.description && <QPKeyValueRow label={t('crypto.lightning.sendScreen.description')} value={decoded.description} />}
+						{fixed !== null && <QPKeyValueRow label={t('crypto.lightning.sendScreen.amount')} value={t('crypto.lightning.sats', { amount: formatSat(fixed, locale) })} numeric />}
+						{!!decoded.expires_at && (
+							<QPKeyValueRow label={t('crypto.lightning.sendScreen.expires')} value={formatExpiry(decoded.expires_at, locale)} />
+						)}
+						<QPKeyValueRow label={t('crypto.lightning.sendScreen.fee')} value={feeText} last />
+					</QPCard>
+				</View>
 			)}
 
 			{fixed !== null && !overBalance && (

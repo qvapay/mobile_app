@@ -5,7 +5,7 @@ import QPSheet from '../../../../ui/QPSheet'
 import QPKeyValueRow from '../../../../ui/particles/QPKeyValueRow'
 
 // Modelo
-import { formatSat } from '../../../../wallet/lightning/lightningModel'
+import { formatSat, paymentTime, paymentTotalSat } from '../../../../wallet/lightning/lightningModel'
 import { formatUsd } from '../walletFormat'
 import { getDateLocale } from '../../../../i18n'
 import type { WalletLnPayment } from '../../../../types/domain'
@@ -33,8 +33,9 @@ const LightningPaymentSheet = ({ payment, payoutLabel, onClose }: Props) => {
 					<QPKeyValueRow label={t('crypto.lightning.detail.amount')} value={sats(payment.amount_sat)} numeric />
 					{payment.usd !== null && <QPKeyValueRow label={t('crypto.lightning.detail.usd')} value={`≈ ${formatUsd(payment.usd)}`} numeric />}
 					{payment.fee_sat > 0 && <QPKeyValueRow label={t('crypto.lightning.detail.fee')} value={sats(payment.fee_sat)} numeric />}
+					{payment.kind === 'send' && payment.fee_sat > 0 && <QPKeyValueRow label={t('crypto.lightning.detail.total')} value={sats(paymentTotalSat(payment))} numeric />}
 					<QPKeyValueRow label={t('crypto.lightning.detail.status')} value={t(`crypto.lightning.payments.status.${payment.status}`)} />
-					<QPKeyValueRow label={t('crypto.lightning.detail.date')} value={new Date(payment.created_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })} />
+					<QPKeyValueRow label={t('crypto.lightning.detail.date')} value={new Date(paymentTime(payment)).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })} />
 					{!!payment.payout && (
 						<>
 							<QPKeyValueRow label={t('crypto.lightning.detail.payoutTo')} value={payoutLabel ?? payment.payout.asset} />
