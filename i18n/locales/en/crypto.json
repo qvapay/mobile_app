@@ -653,7 +653,6 @@
 			}
 		},
 		"walletOnly": {
-			"welcomeSubtitle": "Digital dollars and crypto, on your phone.",
 			"welcomeStore": "Browse the store",
 			"storeClosed": "Come back in a while.",
 			"notBackedUp": "You haven't confirmed your backup yet. Do it from the main screen before receiving funds.",

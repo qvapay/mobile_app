@@ -49,7 +49,7 @@ const WelcomeActions = ({ navigation }: WelcomeActionsProps) => {
 	// Theme
 	const { theme } = useTheme()
 
-	// Sin animaciones del sistema no se pide `entering`: ver WelcomeKinetic
+	// Sin animaciones del sistema no se pide `entering`: ver WelcomePoster
 	const reducedMotion = useReducedMotion()
 
 	// Idioma activo

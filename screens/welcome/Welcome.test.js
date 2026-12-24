@@ -1,8 +1,8 @@
 /**
- * Smoke tests del WelcomeScreen (hero Kinetic): monta sin crashear, el verbo
- * del headline rota con el tiempo, los CTAs navegan a Login/Register y el
- * long-press del headline re-arma el onboarding — node environment con los
- * colaboradores nativos mockeados (ver Register.test.js para el patrón).
+ * Smoke tests del WelcomeScreen (hero «Cartel», el mismo en todas las plataformas): monta sin
+ * crashear con su titular, los CTAs navegan y el long-press del titular re-arma el onboarding
+ * (solo en la app con cuenta) — node environment con los colaboradores nativos mockeados (ver
+ * Register.test.js para el patrón).
  * @jest-environment node
  */
 jest.mock('../../theme/ThemeContext', () => {
@@ -44,15 +44,11 @@ jest.mock('react-native-reanimated', () => {
 		FadeOutUp: builder(),
 	}
 })
-jest.mock('react-native-linear-gradient', () => 'LinearGradient')
-// react-native-svg (halo radial del BrandMark)
+// react-native-svg (la línea en contorno del titular)
 jest.mock('react-native-svg', () => ({
 	__esModule: true,
 	default: 'Svg',
-	Circle: 'Circle',
-	Defs: 'Defs',
-	RadialGradient: 'RadialGradient',
-	Stop: 'Stop',
+	Text: 'SvgText',
 }))
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: 'SafeAreaView' }))
 jest.mock('react-native-device-info', () => ({ getVersion: () => '0.0.0' }))
@@ -60,12 +56,6 @@ jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 jest.mock('../../wallet/WalletContext', () => ({ useWallet: jest.fn() }))
 jest.mock('../store/guest/guestQueries', () => ({ useGuestConfigQuery: jest.fn() }))
-jest.mock('../../assets/images/coins/btc.svg', () => 'BtcSvg')
-jest.mock('../../assets/images/coins/eth.svg', () => 'EthSvg')
-jest.mock('../../assets/images/coins/usdt.svg', () => 'UsdtSvg')
-jest.mock('../../assets/images/coins/sol.svg', () => 'SolSvg')
-jest.mock('../../assets/images/coins/bnb.svg', () => 'BnbSvg')
-jest.mock('../../assets/images/coins/ton.svg', () => 'TonSvg')
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -74,7 +64,7 @@ import { useWallet } from '../../wallet/WalletContext'
 import { useGuestConfigQuery } from '../store/guest/guestQueries'
 import { ROUTES } from '../../routes'
 import WelcomeScreen from './Welcome'
-import WelcomeKinetic from './WelcomeKinetic'
+import WelcomePoster from './WelcomePoster'
 
 const updateSetting = jest.fn()
 const navigation = { navigate: jest.fn(), reset: jest.fn() }
@@ -102,28 +92,46 @@ afterEach(() => {
 	jest.useRealTimers()
 })
 
-describe('hero Kinetic', () => {
-	test('monta el hero Kinetic con el wordmark de la marca', () => {
+describe('hero Cartel', () => {
+	const texts = (tree) => tree.root.findAllByType('Text').map((t) => t.props.children).flat()
+
+	test('monta el cartel con la marca, el titular y el subtítulo', () => {
 		const tree = renderWelcome()
-		expect(tree.root.findByType(WelcomeKinetic)).toBeDefined()
-		const brand = tree.root.findAllByType('Text')
-			.find((t) => t.props.children === 'QvaPay')
-		expect(brand).toBeDefined()
+		expect(tree.root.findByType(WelcomePoster)).toBeDefined()
+		expect(texts(tree)).toEqual(expect.arrayContaining(['QvaPay', 'TU', 'TUS', 'LLAVES.', 'Dólares digitales y cripto, en tu teléfono.']))
+		// La segunda línea va en contorno, con SVG
+		expect(tree.root.findByType('SvgText').props.children).toBe('DINERO.')
 	})
 
-	test('el verbo del headline rota con el tiempo', () => {
-		const tree = renderWelcome()
-		const wordOf = () => tree.root.findAllByType('Text')
-			.map((t) => t.props.children).flat().find((c) => typeof c === 'string' && c.endsWith('.') && c !== 'Tu dinero.')
-		const first = wordOf()
-		act(() => { jest.advanceTimersByTime(2500) })
-		expect(wordOf()).not.toBe(first)
+	test('el contorno va en Rubik Black: por familia y peso en iOS, por el nombre del fichero en Android', () => {
+		const { Platform } = require('react-native')
+		const os = Platform.OS
+		const svgText = () => renderWelcome().root.findByType('SvgText').props
+		try {
+			Platform.OS = 'ios'
+			expect(svgText()).toMatchObject({ fontFamily: 'Rubik', fontWeight: '900' })
+			Platform.OS = 'android'
+			expect(svgText().fontFamily).toBe('Rubik-Black')
+			expect(svgText().fontWeight).toBeUndefined()
+		} finally { Platform.OS = os }
+	})
+
+	test('solo en iOS el contorno se sube para igualar el interlineado', () => {
+		const { Platform } = require('react-native')
+		const os = Platform.OS
+		const marginTop = () => renderWelcome().root.findByType('Svg').props.style.marginTop
+		try {
+			Platform.OS = 'ios'
+			expect(marginTop()).toBeLessThan(0)
+			Platform.OS = 'android'
+			expect(Math.abs(marginTop())).toBe(0)
+		} finally { Platform.OS = os }
 	})
 
 	const entering = (tree) => tree.root.findAll((n) => typeof n.type === 'string' && n.props.entering !== undefined)
 
 	test('con animaciones, la marca, el titular, el subtítulo y los botones entran animados', () => {
-		expect(entering(renderWelcome())).toHaveLength(5)
+		expect(entering(renderWelcome())).toHaveLength(4)
 	})
 
 	test('con las animaciones del sistema quitadas ninguna vista depende de `entering` para verse', () => {
@@ -176,8 +184,15 @@ describe('acciones', () => {
 	test('el long-press del headline re-arma el onboarding y resetea a Onboard', async () => {
 		const tree = renderWelcome()
 		const headline = tree.root.findAllByProps({ delayLongPress: 3000 })[0]
+		expect(headline.props.disabled).toBe(false)
 		await act(async () => { headline.props.onLongPress() })
 		expect(updateSetting).toHaveBeenCalledWith('appearance', 'firstTime', true)
 		expect(navigation.reset).toHaveBeenCalledWith({ index: 0, routes: [{ name: ROUTES.ONBOARD_SCREEN }] })
+	})
+
+	test('sin el gesto (edición sin cuenta) el titular no responde a mantenerlo', () => {
+		let tree
+		act(() => { tree = create(<WelcomePoster actions={null} />) })
+		expect(tree.root.findAllByProps({ delayLongPress: 3000 })[0].props.disabled).toBe(true)
 	})
 })
