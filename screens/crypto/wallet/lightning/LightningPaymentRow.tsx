@@ -12,7 +12,7 @@ import type { IconName } from '../../../../ui/icons/map'
 import QPPressable from '../../../../ui/particles/QPPressable'
 
 // Modelo
-import { formatSat, paymentDirection } from '../../../../wallet/lightning/lightningModel'
+import { formatSat, paymentDirection, paymentTime, paymentTotalSat, paymentTotalUsd } from '../../../../wallet/lightning/lightningModel'
 import { formatUsd } from '../walletFormat'
 import { getDateLocale } from '../../../../i18n'
 import type { WalletLnPayment, WalletLnPaymentKind } from '../../../../types/domain'
@@ -34,8 +34,9 @@ type Props = {
 }
 
 /**
- * Un movimiento de la Lightning de la wallet. Un cobro suma, un pago resta; convertir y pagar
- * a la propia wallet no son gastos y van sin signo. Lo pendiente o fallido lo dice el subtítulo.
+ * Un movimiento de la Lightning de la wallet. Un cobro suma, un pago resta (con su comisión: lo
+ * que bajó el saldo); convertir y pagar a la propia wallet no son gastos y van sin signo. Lo
+ * pendiente o fallido lo dice el subtítulo.
  */
 const LightningPaymentRow = ({ payment, payoutLabel, showBalance, last, onPress }: Props) => {
 
@@ -46,14 +47,15 @@ const LightningPaymentRow = ({ payment, payoutLabel, showBalance, last, onPress 
 	const amountColor = payment.status === 'failed'
 		? theme.colors.tertiaryText
 		: direction === 'in' ? theme.colors.successText : theme.colors.primaryText
-	const date = new Date(payment.created_at).toLocaleString(getDateLocale(), { dateStyle: 'medium', timeStyle: 'short' })
+	const date = new Date(paymentTime(payment)).toLocaleString(getDateLocale(), { dateStyle: 'medium', timeStyle: 'short' })
 	const status = payment.status === 'succeeded' ? null : t(`crypto.lightning.payments.status.${payment.status}`)
 	const title = payment.kind === 'payout' && payoutLabel
 		? t('crypto.lightning.payments.kind.payoutTo', { asset: payoutLabel })
 		: t(`crypto.lightning.payments.kind.${payment.kind}`)
 	const amount = payment.kind === 'payout' && payment.payout
 		? `${payment.payout.amount} ${payoutLabel?.split(' ')[0] ?? ''}`.trim()
-		: t('crypto.lightning.sats', { amount: formatSat(payment.amount_sat, getDateLocale()) })
+		: t('crypto.lightning.sats', { amount: formatSat(paymentTotalSat(payment), getDateLocale()) })
+	const usd = paymentTotalUsd(payment)
 
 	return (
 		<QPPressable onPress={() => onPress(payment)} style={[styles.row, rowDivider(theme, last)]} accessibilityRole="button" testID={`ln-payment-${payment.id}`}>
@@ -73,8 +75,8 @@ const LightningPaymentRow = ({ payment, payoutLabel, showBalance, last, onPress 
 				<Text numberOfLines={1} style={[{ color: amountColor, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }, payment.status === 'failed' && styles.struck]}>
 					{showBalance ? `${sign}${amount}` : '••••'}
 				</Text>
-				{showBalance && payment.usd !== null && payment.kind !== 'payout' && (
-					<Text style={{ color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>≈ {formatUsd(payment.usd)}</Text>
+				{showBalance && usd !== null && payment.kind !== 'payout' && (
+					<Text style={{ color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>≈ {formatUsd(usd)}</Text>
 				)}
 			</View>
 		</QPPressable>

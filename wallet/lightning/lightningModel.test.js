@@ -3,7 +3,7 @@
  */
 import {
 	SESSION_SKEW_MS, bpsToPercent, parseLnIdentity, balanceMoved, lightningRowIndex, lightningTotalSat, lightningTotalUsd, conversionCost, defaultThresholdFor, errorCodeOf, formatExpiry, formatSat, isSessionError,
-	lightningErrorKey, maxRouteFeeSat, minThresholdFor, modeChanged, newestReceive, parseLnConfig, parseThreshold, paymentDirection,
+	lightningErrorKey, maxRouteFeeSat, minThresholdFor, modeChanged, newestReceive, parseLnConfig, parseThreshold, paymentDirection, paymentTime, paymentTotalSat, paymentTotalUsd,
 	payoutTargets, pendingProgress, satsToUsd, usableSession,
 } from './lightningModel'
 
@@ -208,6 +208,24 @@ describe('historial', () => {
 		expect(paymentDirection({ kind: 'send' })).toBe('out')
 		expect(paymentDirection({ kind: 'payout' })).toBe('neutral')
 		expect(paymentDirection({ kind: 'conversion' })).toBe('neutral')
+	})
+	test('un pago resta su importe más la comisión; lo demás, su importe', () => {
+		expect(paymentTotalSat({ kind: 'send', amount_sat: 500, fee_sat: 2 })).toBe(502)
+		expect(paymentTotalSat({ kind: 'send', amount_sat: 300, fee_sat: 0 })).toBe(300)
+		expect(paymentTotalSat({ kind: 'receive', amount_sat: 9609, fee_sat: 0 })).toBe(9609)
+		expect(paymentTotalSat({ kind: 'conversion', amount_sat: 1000, fee_sat: 4 })).toBe(1000)
+		expect(paymentTotalSat({ kind: 'send', amount_sat: 100, fee_sat: -1 })).toBe(100)
+	})
+	test('el USD del total, a la cotización del importe', () => {
+		expect(paymentTotalUsd({ kind: 'send', amount_sat: 500, fee_sat: 5, usd: 0.2 })).toBeCloseTo(0.202)
+		expect(paymentTotalUsd({ kind: 'receive', amount_sat: 500, fee_sat: 0, usd: 0.2 })).toBe(0.2)
+		expect(paymentTotalUsd({ kind: 'send', amount_sat: 500, fee_sat: 5, usd: null })).toBeNull()
+		expect(paymentTotalUsd({ kind: 'send', amount_sat: 0, fee_sat: 5, usd: 0 })).toBe(0)
+	})
+	test('la hora es la de liquidación si el servidor la da', () => {
+		expect(paymentTime({ created_at: '2026-12-23T16:22:00Z', settled_at: '2026-12-23T16:24:00Z' })).toBe('2026-12-23T16:24:00Z')
+		expect(paymentTime({ created_at: '2026-12-23T16:22:00Z', settled_at: null })).toBe('2026-12-23T16:22:00Z')
+		expect(paymentTime({ created_at: '2026-12-23T16:22:00Z' })).toBe('2026-12-23T16:22:00Z')
 	})
 	test('el cobro confirmado más reciente que no se ha visto', () => {
 		const payments = [

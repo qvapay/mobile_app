@@ -262,8 +262,6 @@ const WalletLightning = ({ navigation }: Props) => {
 				<QPButton title={t('crypto.lightning.payments.more')} variant="ghost" size="md" loading={payments.isFetchingNextPage} onPress={() => { payments.fetchNextPage().catch(() => toast.error(t('crypto.lightning.loadError'))) }} />
 			)}
 
-			<QPNotice tone="neutral" icon="shield-halved" size="sm">{t('crypto.lightning.custody')}</QPNotice>
-
 			<WalletAuthModal visible={convertAuth} subtitle={t('crypto.lightning.pending.authSubtitle', { asset: targetLabel ?? '' })} onClose={() => setConvertAuth(false)} onAuthorized={onConvertAuthorized} />
 			<LightningPaymentSheet payment={detail} payoutLabel={detail ? payoutLabelOf(detail) : null} onClose={() => setDetail(null)} />
 		</ScrollView>
