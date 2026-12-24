@@ -31,7 +31,7 @@ import QPKeyboardAvoidingView from '../../../ui/QPKeyboardAvoidingView'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 import TronControlWarning from './components/TronControlWarning'
-import { AddressSpans } from '../../../ui/particles/QPAddress'
+import QPAddress, { AddressSpans } from '../../../ui/particles/QPAddress'
 
 // Navigation
 import { ROUTES } from '../../../routes'
@@ -49,7 +49,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WalletSend'>
  */
 const WalletSend = ({ navigation, route }: Props) => {
 
-	const { assetId, address: scannedAddress } = route.params ?? {}
+	const { assetId, address: scannedAddress, amount: scannedAmount, assetIds } = route.params ?? {}
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
@@ -63,6 +63,8 @@ const WalletSend = ({ navigation, route }: Props) => {
 	const showBalance = getSetting('privacy', 'showBalance', true) as boolean
 
 	const sendable = useMemo(() => all.filter(canSendAsset), [all])
+	// Una dirección escaneada que vale para varios activos: el selector solo ofrece esos
+	const choices = useMemo(() => (assetIds?.length ? sendable.filter(item => assetIds.includes(item.id)) : sendable), [sendable, assetIds])
 	const asset = useMemo(() => all.find(a => a.id === assetId), [all, assetId])
 	const ownAddress = asset && addresses ? addressForKind(addresses, asset.kind) : null
 
@@ -102,8 +104,15 @@ const WalletSend = ({ navigation, route }: Props) => {
 		return () => { cancelled = true }
 	}, [asset, registry])
 
-	// El escáner vuelve con la dirección en params (navigate a esta pantalla las fusiona)
+	// El escáner vuelve con la dirección en params (navigate a esta pantalla las fusiona), y con el
+	// importe si el QR lo pide: una propuesta que el usuario ve y puede cambiar antes de seguir
 	useEffect(() => { if (scannedAddress) setTo(scannedAddress.trim()) }, [scannedAddress])
+	// El importe del QR va en unidades del token: fuera el modo USD y las unidades fijadas por MÁX
+	useEffect(() => {
+		if (!scannedAmount) return
+		setAmount(scannedAmount)
+		setUnitState(prev => ({ ...prev, mode: 'token', exact: null }))
+	}, [scannedAmount])
 
 	const paste = useCallback(async () => {
 		const text = (await Clipboard.getString()).trim()
@@ -180,13 +189,17 @@ const WalletSend = ({ navigation, route }: Props) => {
 	if (!asset) {
 		return (
 			<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.pickerContent} showsVerticalScrollIndicator={false}>
-				<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>{t('crypto.wallet.send.pickTitle')}</Text>
+				<View style={styles.pickerHead}>
+					<Text style={[textStyles.h2, { color: theme.colors.primaryText }]}>{t(scannedAddress ? 'crypto.wallet.send.pickForAddress' : 'crypto.wallet.send.pickTitle')}</Text>
+					{!!scannedAddress && <QPAddress address={scannedAddress} visible={{ head: 10, tail: 8 }} style={[textStyles.caption, { color: theme.colors.secondaryText }]} numberOfLines={1} testID="wallet-send-scanned-address" />}
+				</View>
 				<QPCard flush style={{ paddingHorizontal: theme.spacing.smd }}>
-					{sendable.map((item: AssetView, index) => (
+					{choices.map((item: AssetView, index) => (
 						<QPPressable
 							key={item.id}
 							onPress={() => navigation.setParams({ assetId: item.id })}
-							style={[styles.pickerRow, rowDivider(theme, index === sendable.length - 1)]}
+							style={[styles.pickerRow, rowDivider(theme, index === choices.length - 1)]}
+							testID={`wallet-send-pick-${item.id}`}
 						>
 							<QPAssetIcon logoTick={item.logoTick} networkTick={item.networkTick} size={36} />
 							<View style={styles.pickerInfo}>
@@ -318,6 +331,7 @@ const parseUnitsSafe = (decimal: string, decimals: number): bigint => {
 
 const styles = StyleSheet.create({
 	pickerContent: { gap: 16, paddingBottom: 40 },
+	pickerHead: { gap: 4 },
 	pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 	pickerInfo: { flex: 1 },
 	scroll: { flex: 1 },

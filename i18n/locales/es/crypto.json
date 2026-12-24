@@ -255,6 +255,7 @@
 		},
 		"send": {
 			"pickTitle": "¿Qué quieres enviar?",
+			"pickForAddress": "¿Qué quieres enviar a esta dirección?",
 			"toLabel": "Destino",
 			"paste": "Pegar",
 			"scan": "Escanear",
