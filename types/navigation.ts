@@ -165,8 +165,11 @@ export type RootStackParamList = {
 	/** Sin assetId abre el selector de activo. */
 	WalletReceive: { assetId?: string } | undefined
 	WalletManageAssets: undefined
-	/** Sin assetId abre el selector; `address` la trae el escáner de vuelta. */
-	WalletSend: { assetId?: string, address?: string } | undefined
+	/**
+	 * Sin assetId abre el selector. Del escáner: `address`, el importe que pida el QR (`amount`,
+	 * decimal humano) y, si encajan varios activos, `assetIds` (el selector solo ofrece esos).
+	 */
+	WalletSend: { assetId?: string, address?: string, amount?: string, assetIds?: string[] } | undefined
 	/** `amount` en decimal humano ya validado por WalletSend. */
 	/**
 	 * `exchangeUuid`: el envío es el depósito de un intercambio, así que al confirmarse

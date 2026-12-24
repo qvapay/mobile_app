@@ -7,8 +7,7 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import i18n, { getDateLocale } from './i18n'
 import { serverNow } from './helpers/serverClock'
 import type { Coin } from './types/domain'
-import { isValidSolanaAddress } from './wallet/solana/codec'
-import { isValidBtcAddress } from './wallet/btc/tx'
+import { parsePaymentUri } from './wallet/paymentUri'
 
 /** Intent de pago Lightning parseado de un QR. */
 export type LightningIntent = { type: 'lightning', invoice: string, amountSats: number | null }
@@ -107,38 +106,14 @@ const bolt11AmountSats = (invoice: string): number | null => {
  * Dirección suelta o con esquema (`tron:T…`, `ethereum:0x…`, `bitcoin:…`
  * BIP-21, EIP-681 con `@chainId`/`?value=` recortados y, en un `/transfer` de
  * token, el destinatario de `address=`, nunca el contrato). TRON base58 (T + 33),
- * EVM 0x + 40 hex, BTC mainnet de cualquier tipo (bc1q/bc1p, 3…, 1…). Nada
- * más: un texto cualquiera no es una dirección.
+ * EVM 0x + 40 hex, BTC mainnet de cualquier tipo (bc1q/bc1p, 3…, 1…), Stacks y
+ * Solana. Nada más: un texto cualquiera no es una dirección. Lo lee
+ * `wallet/paymentUri`, que además saca la red, el token y el importe que pide.
  * @param raw - Payload crudo ya recortado.
  */
 const parseAddressQR = (raw: string): AddressIntent | null => {
-	// `solana:` es el esquema de Solana Pay (solana:<dirección>?amount=…)
-	const withoutScheme = raw.replace(/^(bitcoin|tron|ethereum|solana|stacks):(\/\/)?/i, '')
-	// EIP-681 admite `pay-` delante de la dirección (ethereum:pay-0x…)
-	const target = /^ethereum:/i.test(raw) ? withoutScheme.replace(/^pay-/i, '') : withoutScheme
-	// EIP-681 con llamada a función: `<contrato>@<cadena>/transfer?address=<destino>&uint256=…`.
-	// La dirección de delante es el CONTRATO del token y el destino viaja en `address`:
-	// devolver la de delante haría enviar los tokens a su propio contrato, y se perderían.
-	// Cualquier otra función (approve…) no es un pago, así que no es una dirección
-	const call = target.match(/^(0x[0-9a-fA-F]{40})(?:@\d+)?\/([A-Za-z0-9_]+)(?:\?(.*))?$/)
-	if (call) {
-		if (call[2] !== 'transfer') { return null }
-		const to = (call[3] ?? '').split('&').map(param => param.split('=')).find(([key]) => key === 'address')?.[1]
-		return to && /^0x[0-9a-fA-F]{40}$/.test(to) ? { type: 'address', family: 'evm', address: to } : null
-	}
-	const bare = target.split(/[?@]/)[0].trim()
-	if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(bare)) { return { type: 'address', family: 'tron', address: bare } }
-	if (/^0x[0-9a-fA-F]{40}$/.test(bare)) { return { type: 'address', family: 'evm', address: bare } }
-	// BTC con su checksum (y no solo la forma): un base58 que empieza por 1 o 3
-	// también puede ser de Solana, y lo que decide es el checksum. bech32 va en
-	// minúsculas (los QR BIP-21 la escriben en MAYÚSCULAS para ocupar menos);
-	// base58 distingue mayúsculas, así que se deja tal cual
-	const btc = /^bc1/i.test(bare) ? bare.toLowerCase() : bare
-	if (/^(bc1|[13])/i.test(btc) && isValidBtcAddress(btc)) { return { type: 'address', family: 'btc', address: btc } }
-	if (/^S[PM][0-9A-HJKMNP-TV-Z]{28,41}$/.test(bare)) { return { type: 'address', family: 'stacks', address: bare } }
-	// Al final: base58 de 32 bytes (una TRON también es base58, pero de 25 bytes y ya salió arriba)
-	if (isValidSolanaAddress(bare)) { return { type: 'address', family: 'solana', address: bare } }
-	return null
+	const uri = parsePaymentUri(raw)
+	return uri ? { type: 'address', family: uri.family, address: uri.address } : null
 }
 
 /**

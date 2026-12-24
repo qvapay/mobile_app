@@ -31,14 +31,10 @@ import useGlassHeaderButtons from '../../hooks/useGlassHeaderButtons'
 import { supportsLiquidGlass } from '../../helpers/liquidGlass'
 
 // Helpers
-import { parseAddressQR, parseQRData } from '../../helpers'
-import { parseLightningInput } from '../../wallet/lightning/lnInput'
-import { parseWalletConnectLink } from '../../wallet/walletconnect/links'
+import { parseQRData } from '../../helpers'
 import { wcConnectErrorKey } from '../crypto/wallet/walletconnect/WalletConnectHost'
 import { connectWcUri } from '../crypto/wallet/walletconnect/wcStore'
-import { hasLightningAddress } from '../crypto/wallet/lightning/lightningQueries'
-import { useWallet } from '../../wallet/WalletContext'
-import { useQueryClient } from '@tanstack/react-query'
+import { scanErrorText, useScanDecision } from './useScanDecision'
 import { toast } from 'sonner-native'
 import { useAnimatedValue } from '../../hooks/useAnimatedValue'
 
@@ -78,7 +74,10 @@ const buildScanLayout = (screenWidth: number, screenHeight: number) => {
  * QR scanner and personal payment QR, toggleable in one screen (Vision Camera 5 +
  * vision-camera-barcode-scanner).
  * Accepts `route.params.view` ("scan" | "show") to choose the initial mode.
- * Scanned codes go through `parseQRData`: pay invoices replace to the Pay sheet,
+ * Scanned codes go first through `scanDecision` (the «smart QR» shared with iOS:
+ * WalletConnect, Lightning and on-chain addresses of any wallet network, which open
+ * WalletSend with the destination filled). With a session, the rest goes through
+ * `parseQRData`: pay invoices replace to the Pay sheet,
  * payme user codes go to Send, and payme codes with an amount jump straight to
  * SendConfirm. Scanning locks via ref after each hit and re-arms after 2s to
  * avoid rapid-fire duplicates. The "show" mode renders qvapay.com/payme/{username}.
@@ -87,8 +86,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 
 	// User
 	const { user, isAuthenticated } = useAuth()
-	const { addresses } = useWallet()
-	const queryClient = useQueryClient()
+	const decide = useScanDecision({ returnTo: route.params?.returnTo, assetId: route.params?.assetId, account: isAuthenticated })
 
 	// Idioma activo
 	const { t } = useTranslation()
@@ -118,6 +116,13 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 	const initialMode = canShowMyQr ? route.params?.view || 'scan' : 'scan'
 	const [isScanning, setIsScanning] = useState(initialMode === 'scan')
 	const [isTorchEnabled, setIsTorchEnabled] = useState(false)
+	// La linterna solo se toca si el usuario la ha encendido alguna vez: mandar «apagada» a una
+	// cámara que aún no está activa (o que se acaba de parar tras leer un QR) lanza en Android
+	const [torchUsed, setTorchUsed] = useState(false)
+	const toggleTorch = useCallback(() => {
+		setTorchUsed(true)
+		setIsTorchEnabled(prev => !prev)
+	}, [])
 	const [viewMode, setViewMode] = useState(initialMode) // 'scan' | 'show'
 
 	// Brillo al máximo solo mientras se enseña el QR propio (no al escanear)
@@ -174,7 +179,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 		right: [viewMode === 'scan' && {
 			label: t('navigation.headerItems.flashlight'),
 			sfSymbol: isTorchEnabled ? 'flashlight.on.fill' : 'flashlight.off.fill',
-			onPress: () => setIsTorchEnabled(prev => !prev),
+			onPress: toggleTorch,
 		}],
 		leftCustom: canShowMyQr ? {
 			key: `${viewMode}|${glassSwitchWidth}|${t('misc.scan.modeSwitch.scan')}`,
@@ -202,63 +207,41 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 		isScanningRef.current = false
 		setIsScanning(false)
 
-		// Desde Enviar de la wallet solo vale una dirección on-chain. Un QR unificado
-		// (bitcoin:…?lightning=…) da su dirección, y uno de pago, de cobro o Lightning
-		// avisa en vez de llevar a los flujos del saldo custodiado
-		if (route.params?.returnTo === 'WalletSend') {
-			const walletAddress = typeof data === 'string' ? parseAddressQR(data.trim()) : null
-			if (walletAddress) {
-				// Vuelve a WalletSend (ya en el stack): navigate a una ruta existente
-				// retrocede hasta ella fusionando los params, sin apilar otra copia
-				navigation.navigate(ROUTES.WALLET_SEND, { assetId: route.params.assetId, address: walletAddress.address })
-			} else {
-				toast.error(t('misc.scan.notAnAddress'))
-			}
-			setTimeout(() => {
-				isScanningRef.current = true
-				setIsScanning(true)
-			}, 2000)
-			return
-		}
-
 		const rescanSoon = () => setTimeout(() => {
 			isScanningRef.current = true
 			setIsScanning(true)
 		}, 2000)
 
-		// Desde Pagar de la Lightning de la wallet solo vale un destino Lightning (factura,
-		// LNURL, dirección con su esquema o un QR unificado con `lightning=`): nunca se va al
-		// retiro del saldo de la cuenta. `popTo` y no `navigate`, que apilaría otra copia
-		if (route.params?.returnTo === 'WalletLightningSend') {
-			const lightning = parseLightningInput(data, { source: 'scan' })
-			if (lightning) { navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: lightning.value }); return }
-			toast.error(t('misc.scan.notLightning'))
-			rescanSoon()
-			return
-		}
-
-		// WalletConnect (el QR de una dApp): vale con sesión y sin ella. Si empareja, se sale
-		// del escáner y la pantalla de conectar se abre sola (WalletConnectHost)
-		const wcLink = typeof data === 'string' ? parseWalletConnectLink(data.trim()) : null
-		if (wcLink) {
-			if (wcLink.kind !== 'pair') { rescanSoon(); return }
-			connectWcUri(wcLink.uri).then(result => {
-				if (result === 'ok') { navigation.goBack(); return }
-				toast.error(t(wcConnectErrorKey(result)))
+		// El «QR inteligente» (`scanDecision`, el mismo que en iOS): WalletConnect, Lightning y las
+		// direcciones de cualquier red de la wallet, con o sin sesión. Lo que es de la cuenta (QR de
+		// cobro y de pago, facturas pagadas desde el saldo) sigue abajo
+		const decision = decide(data)
+		switch (decision.kind) {
+			case 'walletconnect':
+				// Si empareja, se sale del escáner y la pantalla de conectar se abre sola (WalletConnectHost)
+				connectWcUri(decision.uri).then(result => {
+					if (result === 'ok') { navigation.goBack(); return }
+					toast.error(t(wcConnectErrorKey(result)))
+					rescanSoon()
+				})
+				return
+			// `popTo` y no `navigate`, que apilaría otra copia de la pantalla. Desde Enviar vuelve a
+			// ella fusionando los params; desde la cabecera, la abre en el lugar del escáner
+			case 'lightning':
+				navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: decision.input })
+				return
+			case 'send':
+				navigation.popTo(ROUTES.WALLET_SEND, decision.params, { merge: true })
+				return
+			case 'error':
+				toast.error(scanErrorText(t, decision))
 				rescanSoon()
-			})
-			return
-		}
-
-		// Sin sesión no hay saldo QvaPay: los QR de pago y de cobro no llevan a nada. Una factura
-		// Lightning sí, si la wallet tiene su dirección: se paga desde su saldo
-		if (!isAuthenticated) {
-			const lightning = hasLightningAddress(queryClient, addresses?.evm) ? parseLightningInput(data, { source: 'scan' }) : null
-			if (lightning) { navigation.popTo(ROUTES.WALLET_LIGHTNING_SEND, { input: lightning.value }); return }
-			const isAddress = typeof data === 'string' && !!parseAddressQR(data.trim())
-			toast.error(t(isAddress ? 'misc.scan.addressHint' : 'misc.scan.notRecognized'))
-			rescanSoon()
-			return
+				return
+			case 'ignore':
+				rescanSoon()
+				return
+			case 'account':
+				break
 		}
 
 		const parsedData = parseQRData(data)
@@ -285,6 +268,8 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 				// cual (runtime intacto), con cast local — mismatch reportado
 				lnAmountSats: parsedData.amountSats as number | undefined,
 			})
+		} else {
+			toast.error(t('misc.scan.notRecognized'))
 		}
 
 		// Re-enable scanning after a short delay (allows navigation to complete)
@@ -342,8 +327,9 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 							isActive={isScanning}
 							outputs={[scannerOutput]}
 							// Vision Camera 5 (`torch` de la v4 ya no existe y la linterna no
-							// encendía). Sin linterna, `setTorchMode('on')` lanza: no se pide
-							torchMode={isTorchEnabled && device.hasTorch ? 'on' : 'off'}
+							// encendía). Sin linterna, `setTorchMode('on')` lanza: no se pide. Con la
+							// cámara parada, o sin haberla encendido nunca, no se manda nada
+							torchMode={isScanning && torchUsed ? (isTorchEnabled && device.hasTorch ? 'on' : 'off') : undefined}
 						/>
 					)}
 
@@ -402,7 +388,7 @@ const Scan = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 
 					/>}
 				</View>
 				{viewMode === 'scan' ? (
-					<Pressable onPress={() => setIsTorchEnabled((prev) => !prev)} style={styles.topButton} hitSlop={10}>
+					<Pressable onPress={toggleTorch} style={styles.topButton} hitSlop={10}>
 						<QPIcon name="lightbulb" size={20} color={'white'} />
 					</Pressable>
 				) : (<View style={{ width: ROOT_BAR_SLOT }} />)}

@@ -14,9 +14,14 @@
 			"myQr": "Meu QR"
 		},
 		"notAnAddress": "Esse QR não é um endereço de carteira",
-		"addressHint": "Para enviar a este endereço, abra o ativo e toque em Enviar",
 		"notRecognized": "Esse QR não é reconhecido",
-		"notLightning": "Esse QR não é uma fatura nem um endereço Lightning"
+		"notLightning": "Esse QR não é uma fatura nem um endereço Lightning",
+		"otherNetwork": "Esse endereço não é da rede {{network}}",
+		"networkMissing": "Sua carteira não tem a rede desse endereço",
+		"tokenMissing": "Esse QR pede um token que sua carteira não tem",
+		"lightningInactive": "Para pagar faturas Lightning, ative seu endereço na carteira",
+		"lightningUnavailable": "Sua carteira ainda não paga faturas Lightning",
+		"noWallet": "Para enviar a este endereço, crie sua carteira"
 	},
 	"nearby": {
 		"title": "Pagar por perto",
