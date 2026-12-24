@@ -1,6 +1,8 @@
-QvaPay 4.2.4 (pruebas internas):
-• Wallet: conéctate a dApps con WalletConnect. Escanea su QR desde la wallet o la pestaña Apps.
-• Pestaña Apps: catálogo de dApps que se abren dentro de QvaPay, con la wallet ya detectada.
-• Firma de mensajes, permisos (Permit, Permit2) y transacciones en Ethereum, BNB Chain, Polygon y Base, con aviso de qué token, a quién y cuánto.
-• Ajustes → Wallet → Conexiones: ver y cerrar sesiones.
-Solo redes EVM por ahora. Probar con importes mínimos.
+QvaPay 4.2.10 (pruebas internas):
+• Escáner inteligente: direcciones de cualquier red de la wallet, con su importe, facturas Lightning y QR de WalletConnect.
+• Nueva bienvenida.
+• Lightning en la wallet: beta, solo para claves invitadas.
+• Ahorros: ya no admite depósitos; el saldo se retira cuando quieras.
+• P2P: quién paga y aviso de pagar solo a la tarjeta de la oferta.
+• Datos personales: el aviso de dirección lleva a lo que falta.
+• React Native 0.88.2 y parches de seguridad.
