@@ -1018,42 +1018,6 @@ export type P2PMarketAverages = Record<string, {
 }>
 
 // ---------------------------------------------------------------------------
-// Savings
-// ---------------------------------------------------------------------------
-
-/**
- * Resumen de ahorro (`['savings','summary']`). El backend ha mandado tanto
- * camelCase como snake_case en los totales (el cliente lee `camel || snake`),
- * y `rate`/`currentRate` conviven — ambos se mantienen hasta unificar en qpweb.
- */
-export type SavingsSummary = {
-	/** Puede ser NEGATIVO (deuda). */
-	balance: number
-	rate?: number
-	currentRate?: number
-	/** Siempre true desde el 17 dic 2026. Informativo: nada lo lee para reabrir los depósitos. */
-	depositsClosed?: boolean
-	/** Con deuda, lo máximo que se puede pagar; si no, 0. Se lee con `savingsDebt`. */
-	debtRepaymentMax?: number
-	totalDeposited?: Decimal
-	total_deposited?: Decimal
-	totalWithdrawn?: Decimal
-	total_withdrawn?: Decimal
-	totalEarned?: Decimal
-	total_earned?: Decimal
-}
-
-/** Movimiento de ahorro — camelCase, a diferencia del resto de la API. */
-export type SavingsMovement = {
-	id: string | number
-	type: 'deposit' | 'withdraw' | 'withdrawal' | 'roundup' | 'earning' | 'admin_debit'
-	/** Aquí sí es number (el cliente hace Math.abs(amount).toFixed sin Number()). */
-	amount: number
-	description?: string
-	createdAt: string
-}
-
-// ---------------------------------------------------------------------------
 // Quick pay (`GET /transaction/latestusers`)
 // ---------------------------------------------------------------------------
 

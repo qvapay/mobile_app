@@ -131,7 +131,7 @@ describe('refresco', () => {
 		await act(async () => { await refreshDone })
 	})
 
-	test('refreshing sube y baja en el tirón (BalanceCard lo usa como flanco)', async () => {
+	test('refreshing sube y baja solo en el tirón', async () => {
 		const feed = await renderFeed()
 		expect(feed.current.refreshing).toBe(false)
 

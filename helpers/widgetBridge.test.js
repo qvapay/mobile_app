@@ -14,7 +14,7 @@ jest.mock('react-native', () => ({
 }))
 
 import { NativeModules, Platform } from 'react-native'
-import { updateWidgetBalance, updateWidgetSavings, clearWidgetSavings, updateWidgetP2POffers, reloadWidgets } from './widgetBridge'
+import { updateWidgetBalance, updateWidgetP2POffers, reloadWidgets } from './widgetBridge'
 
 const { SharedStorage } = NativeModules
 const NOW = new Date('2026-07-07T12:00:00.000Z').getTime()
@@ -60,47 +60,6 @@ describe('updateWidgetBalance', () => {
 	test('fails silently when the native write throws', async () => {
 		SharedStorage.setWidgetData.mockRejectedValue(new Error('no app group'))
 		await expect(updateWidgetBalance(1, 'x')).resolves.toBeUndefined()
-	})
-})
-
-describe('updateWidgetSavings', () => {
-	// Clave APARTE de `balance`: el widget grande esconde su bloque de ahorro
-	// mientras no exista, en vez de pintar un $0.00 que no es real
-	test('writes the savings snapshot under its own key', async () => {
-		await updateWidgetSavings(842.1, 3.75)
-		const [key, json] = SharedStorage.setWidgetData.mock.calls[0]
-		expect(key).toBe('savings')
-		expect(JSON.parse(json)).toEqual({ balance: 842.1, rate: 3.75, updatedAt: NOW })
-	})
-
-	test('normalizes decimal-strings like the balance path', async () => {
-		await updateWidgetSavings('842.10', '3.75')
-		const json = JSON.parse(SharedStorage.setWidgetData.mock.calls[0][1])
-		expect(json.balance).toBe(842.1)
-		expect(json.rate).toBe(3.75)
-	})
-
-	// Ahorros ya no admite depositos: en cero no hay bloque que pintar
-	test.each([[0], ['0.00'], [null], [undefined]])('clears the key on a %p balance instead of writing 0', async (balance) => {
-		await updateWidgetSavings(balance, 3.75)
-		expect(SharedStorage.setWidgetData.mock.calls).toEqual([['savings', '']])
-	})
-
-	test('keeps publishing a debt', async () => {
-		await updateWidgetSavings('-12.50', 3.75)
-		expect(JSON.parse(SharedStorage.setWidgetData.mock.calls[0][1]).balance).toBe(-12.5)
-	})
-
-	test('clearWidgetSavings empties the key and fails silently', async () => {
-		await clearWidgetSavings()
-		expect(SharedStorage.setWidgetData).toHaveBeenCalledWith('savings', '')
-		SharedStorage.setWidgetData.mockRejectedValue(new Error('no app group'))
-		await expect(clearWidgetSavings()).resolves.toBeUndefined()
-	})
-
-	test('fails silently when the native write throws', async () => {
-		SharedStorage.setWidgetData.mockRejectedValue(new Error('no app group'))
-		await expect(updateWidgetSavings(1, 1)).resolves.toBeUndefined()
 	})
 })
 

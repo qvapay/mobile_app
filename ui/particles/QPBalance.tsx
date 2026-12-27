@@ -117,8 +117,8 @@ const QPBalanceAmount = ({ amount, animated, fractionDigits, fontSize, theme, st
 
 /**
  * Hero balance figure: "$" symbol plus the amount in the theme's black weight.
- * Savings balances can go negative (admin-managed debts): the sign renders
- * BEFORE the symbol ("-$12.50") and the whole figure switches to the danger color.
+ * A negative amount renders the sign BEFORE the symbol ("-$12.50") and the
+ * whole figure switches to the danger color.
  *
  * Dos APIs: con `amount` (importe crudo) los dígitos ruedan al cambiar de valor
  * — ver QPBalanceAmount —; con `formattedAmount` se pinta un único Text con

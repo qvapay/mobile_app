@@ -5,7 +5,7 @@
  * y rotada solo tras éxito confirmado (2xx parseado). El servidor la
  * namespacea por usuario y endpoint.
  *
- * Desde el 2026-11-27 la llevan también la tienda, GOLD con saldo y ahorros,
+ * Desde el 2026-11-27 la llevan también la tienda y GOLD con saldo,
  * y en esas rutas el servidor comprueba además los DATOS: la misma clave con
  * otros datos es un 422 `IDEMPOTENCY_KEY_REUSED`. Ahí la clave se ata a lo que
  * se manda (`runIdempotent`), no al montaje de una pantalla.
@@ -146,7 +146,7 @@ const canonical = (value: unknown): unknown => {
  * misma firma son idénticos, así que el servidor les calcula la misma huella
  * (la saca solo del cuerpo) y nunca responde `IDEMPOTENCY_KEY_REUSED`.
  *
- * @param scope - Nombre de la operación (`store:voucher`, `saving:deposit`…).
+ * @param scope - Nombre de la operación (`store:voucher`, `store:esim`…).
  * @param payload - Cuerpo de la petición, sin la clave.
  * @returns Texto estable para ese cuerpo.
  */

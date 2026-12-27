@@ -114,7 +114,6 @@ export const ROUTES = {
 	SESSIONS: "Sessions",
 
 	// Invest Screens
-	SAVINGS_SCREEN: "Savings",
 	COIN_DETAIL_SCREEN: "CoinDetail",
 	WALLET_ONLY: "WalletOnly",
 	WALLET_ONBOARDING: "WalletOnboarding",

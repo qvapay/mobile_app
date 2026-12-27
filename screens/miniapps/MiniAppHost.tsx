@@ -102,7 +102,7 @@ const MiniAppHost = ({ route, navigation }: Props) => {
 	const close = useCallback(() => navigation.goBack(), [navigation])
 	const onReady = useCallback(() => setReady(true), [])
 
-	// Iniciar sesión y pagar exigen KYC: mismo gate y modal que Enviar/Ahorros
+	// Iniciar sesión y pagar exigen KYC: mismo gate y modal que Enviar/Extraer
 	const { requireKyc, gateVisible, gateMessage, closeGate } = useKycGate()
 	const requireMiniAppKyc = useCallback(() => requireKyc({ message: t('miniapps.kycGate.message') }), [requireKyc, t])
 

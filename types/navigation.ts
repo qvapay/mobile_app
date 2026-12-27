@@ -148,7 +148,6 @@ export type RootStackParamList = {
 	P2PPromote: { coin?: string, type?: 'sell' | 'buy' } | undefined
 
 	// ── Crypto ────────────────────────────────────────────────────────────
-	Savings: { action?: 'deposit' | 'withdraw', savings?: Record<string, unknown> } | undefined
 	CoinDetail: { tick: string, name?: string, initialData?: Coin | EnrichedCoin }
 
 	// ── Wallet self-custody (branch crypto) ───────────────────────────────

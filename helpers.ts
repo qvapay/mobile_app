@@ -482,8 +482,7 @@ const tinyfiNumber = (number: number | string | null | undefined): string => {
 
 /**
  * Money formatter with the sign BEFORE the symbol: "$12.50" / "-$12.50".
- * Savings balances can be negative (admin-managed debts); painting them red
- * is each screen's call via `Number(value) < 0`.
+ * Painting a negative amount red is each screen's call via `Number(value) < 0`.
  */
 const formatMoney = (value: number | string | null | undefined): string => {
 	const n = Number(value) || 0

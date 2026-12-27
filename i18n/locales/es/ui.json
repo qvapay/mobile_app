@@ -30,9 +30,6 @@
 			"send": "Enviar",
 			"trade": "P2P"
 		},
-		"savings": {
-			"withdraw": "Retirar"
-		},
 		"kycGateMessage": "Para extraer fondos necesitas tener tu identidad verificada. Es rápido y solo se hace una vez."
 	},
 	"addressPicker": {

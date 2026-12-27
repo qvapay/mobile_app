@@ -65,7 +65,9 @@ describe('linking config', () => {
 		expect(linking.config.screens[ROUTES.ADD]).toBe('add')
 		expect(linking.config.screens[ROUTES.WITHDRAW]).toBe('withdraw')
 		expect(linking.config.screens[ROUTES.SEND]).toBe('send')
-		expect(linking.config.screens[ROUTES.SAVINGS_SCREEN]).toBe('savings')
+		// Ahorros cerró: ni ruta ni enlace
+		expect(ROUTES.SAVINGS_SCREEN).toBeUndefined()
+		expect(Object.values(linking.config.screens)).not.toContain('savings')
 	})
 
 	test('maps home and p2p tabs inside MainStack', () => {

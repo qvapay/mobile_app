@@ -37,7 +37,6 @@ export const CACHE_KEYS = {
 	MARKET_SHOP: 'market_shop', // + ':<slug>'
 	MARKET_ORDERS: 'market_orders',
 	INVEST_DATA: 'invest_data',
-	SAVINGS_SUMMARY: 'savings_summary',
 }
 
 /**

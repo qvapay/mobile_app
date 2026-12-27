@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 // APIs
 import { coinsApi } from '../../api/coinsApi'
-import { savingApi } from '../../api/savingApi'
 import { stocksApi } from '../../api/stocksApi'
 
 import { unwrap } from '../../api/unwrap'
@@ -25,11 +24,7 @@ export type P2pPair = {
 	count: number
 }
 
-/**
- * Raíz de las claves del dashboard de Invest. El resumen de ahorros NO cuelga
- * de aquí: vive bajo `['savings', …]` porque lo comparte el BalanceCard del
- * Home — el refresco de Invest revalida ambas raíces.
- */
+/** Raíz de las claves del dashboard de Invest. */
 export const CRYPTO_QUERY_KEY = ['crypto']
 
 // Raíles P2P que muestra el modal de mercado (P2PMarketModal, tab P2P)
@@ -86,16 +81,6 @@ export const useCryptoCoinsQuery = () => useQuery({
 		// Los históricos en paralelo; fallos parciales no tumban la lista
 		const historyResults = await Promise.all(ticks.map(tick => coinsApi.priceHistory(tick, '24H')))
 		return enrichCoins(rawCoins, ticks, historyResults)
-	},
-	placeholderData: previous => previous,
-})
-
-/** Movimientos recientes de la cuenta de ahorro. */
-export const useSavingsMovementsQuery = (take = 20) => useQuery({
-	queryKey: ['savings', 'movements', take],
-	queryFn: async () => {
-		const data = unwrap(await savingApi.getTransactions(take))
-		return Array.isArray(data) ? data : []
 	},
 	placeholderData: previous => previous,
 })

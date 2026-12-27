@@ -23,43 +23,6 @@
 		"offers_other": "{{count}} ofertas",
 		"empty": "Sin datos"
 	},
-	"savings": {
-		"closedTitle": "Ahorros ya no acepta depósitos",
-		"closedBody": "Tu saldo sigue siendo tuyo: puedes retirarlo a tu balance principal cuando quieras.",
-		"closedDebtBody": "Solo puedes depositar para pagar tu deuda pendiente, hasta dejar el saldo en cero.",
-		"payDebt": "Pagar deuda",
-		"emptyTitle": "No tienes saldo en ahorros",
-		"goHome": "Ir al inicio",
-		"kycGateMessage": "Para pagar tu deuda de ahorros necesitas tener tu identidad verificada. Es rápido y solo se hace una vez.",
-		"totalDeposited": "Total depositado",
-		"totalWithdrawn": "Total retirado",
-		"earnings": "Ganancias",
-		"activity": "Actividad",
-		"emptyActivity": "Las operaciones aparecerán aquí",
-		"disclaimer": "El servicio de ahorros de QvaPay genera intereses sobre tu balance depositado. Los fondos pueden ser retirados en cualquier momento. Las tasas de interés están sujetas a cambios.",
-		"termsOfService": "Términos del servicio",
-		"maxPayment": "Máximo a pagar: {{amount}}",
-		"inSavings": "En ahorros: {{amount}}",
-		"useMax": "Usar máximo",
-		"txTypes": {
-			"deposit": "Depósito",
-			"withdrawal": "Retiro",
-			"earning": "Ganancia",
-			"roundup": "Redondeo",
-			"adminDebit": "Anticipo"
-		},
-		"toasts": {
-			"minAmount": "El monto mínimo es {{amount}}",
-			"debtCap": "No puedes pagar más de lo que debes",
-			"insufficientBalance": "Balance insuficiente",
-			"insufficientSavings": "Balance de ahorros insuficiente",
-			"debtPayment": "Pago realizado",
-			"debtPaid": "Deuda saldada",
-			"withdrawDone": "Retiro realizado",
-			"operationError": "Error en la operación",
-			"networkError": "Error de red"
-		}
-	},
 	"coinDetail": {
 		"goldUpsell": "Explora el precio punto a punto con GOLD",
 		"periodHigh": "Máximo ({{timeframe}})",

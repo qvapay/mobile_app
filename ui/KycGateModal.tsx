@@ -16,7 +16,7 @@ type KycGateModalProps = {
 
 /**
  * Modal "Verifícate primero": intercepta acciones que el backend rechazaría
- * sin KYC (envíos grandes, retiros grandes, ahorro) y ofrece el salto directo
+ * sin KYC (envíos grandes, retiros grandes) y ofrece el salto directo
  * a la pantalla de verificación. Es un `QPDialog` (velo, fade, el fondo cierra).
  * Gobernado por `useKycGate`.
  *

@@ -173,9 +173,9 @@ describe('clave atada a los datos de la operación', () => {
 	})
 
 	test('la clave caduca con la ventana del servidor', () => {
-		const key = idempotencyKeyFor('saving:deposit', { amount: 25 }, 1000)
-		expect(idempotencyKeyFor('saving:deposit', { amount: 25 }, 1000 + PAYLOAD_KEY_TTL_MS - 1)).toBe(key)
-		expect(idempotencyKeyFor('saving:deposit', { amount: 25 }, 1000 + PAYLOAD_KEY_TTL_MS)).not.toBe(key)
+		const key = idempotencyKeyFor('store:topup', { amount: 25 }, 1000)
+		expect(idempotencyKeyFor('store:topup', { amount: 25 }, 1000 + PAYLOAD_KEY_TTL_MS - 1)).toBe(key)
+		expect(idempotencyKeyFor('store:topup', { amount: 25 }, 1000 + PAYLOAD_KEY_TTL_MS)).not.toBe(key)
 	})
 
 	test('isIdempotencyKeyReused solo con el 422 del contrato', () => {

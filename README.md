@@ -62,7 +62,7 @@ A digital USD balance, a self-custody multi-chain wallet, a P2P marketplace, sto
 - USD-equivalent digital balance (QUSD) plus **spendable satoshis**: Lightning withdrawals, store discounts, bolt11 scanning and your own **Lightning Address**
 - **Card deposits** through a native payment sheet, with the balance credited in real time
 - Instant transfers confirmed with a PIN or TOTP, and **repeat any transfer** from its receipt
-- **Idempotency keys** on every money operation (transfers, withdrawals, P2P, store, GOLD, savings), so a retry can never charge twice
+- **Idempotency keys** on every money operation (transfers, withdrawals, P2P, store, GOLD), so a retry can never charge twice
 - **Saved payment methods** that fill withdrawal and P2P forms in one tap, and USD cash delivery priced by zone
 - Merchant invoice payments on the Pay screen, reachable by deep link
 - Transaction history with real-time **SSE streaming**, filters and PDF receipts

@@ -8,7 +8,6 @@
 jest.mock('../../api/coinsApi', () => ({ coinsApi: { index: jest.fn(), priceHistory: jest.fn() } }))
 jest.mock('../../api/p2pApi', () => ({ p2pApi: { getAverages: jest.fn() } }))
 jest.mock('../../api/stocksApi', () => ({ stocksApi: { priceHistory: jest.fn() } }))
-jest.mock('../../api/savingApi', () => ({ savingApi: { getSummary: jest.fn() } }))
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -90,7 +89,7 @@ describe('carga y refresco', () => {
 		expect(dashboard.current.coins.length).toBeGreaterThan(0)
 	})
 
-	test('el refresco revalida solo la raíz del dashboard (el ahorro ya no vive aquí)', async () => {
+	test('el refresco revalida solo la raíz del dashboard', async () => {
 		const dashboard = await renderDashboard()
 
 		started = []

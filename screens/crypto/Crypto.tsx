@@ -127,8 +127,8 @@ const ExploreRow = ({ item, theme, textStyles, isLast }: ExploreRowProps) => {
 /**
  * Crypto tab: home de la wallet self-custody arriba y, al final, los mercados:
  * Cripto (las populares, de `useCryptoDashboard`) y Stocks (las xStocks). Las
- * medias del mercado P2P viven en el tab P2P (botón del header → P2PMarketModal)
- * y el ahorro se abre desde el BalanceCard del Home. Una cripto abre CoinDetail
+ * medias del mercado P2P viven en el tab P2P (botón del header → P2PMarketModal).
+ * Una cripto abre CoinDetail
  * (con `initialData` para pintar al instante) y una acción, XStockDetail.
  */
 const Crypto = ({ navigation }: CryptoProps) => {

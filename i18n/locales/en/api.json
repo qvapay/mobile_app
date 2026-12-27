@@ -60,13 +60,6 @@
 		"withdrawFailed": "Couldn't complete the withdrawal",
 		"lightningInvalid": "Invalid Lightning destination"
 	},
-	"saving": {
-		"summaryLoadFailed": "Couldn't load the savings summary",
-		"depositFailed": "Couldn't complete the deposit",
-		"withdrawFailed": "Couldn't complete the withdrawal",
-		"transactionsLoadFailed": "Couldn't load transactions",
-		"earningsLoadFailed": "Couldn't load earnings"
-	},
 	"stocks": {
 		"historyLoadFailed": "Couldn't load the history"
 	},

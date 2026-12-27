@@ -24,7 +24,7 @@ const EXCLUDE = [
 	/\.test\.[jt]sx?$/,
 	/^auth\/(screens|hooks)\//,
 	/^auth\/useAuthState\./,
-	/^api\/(authApi|userApi|p2pApi|transferApi|withdrawApi|payApi|savingApi|shopApi|topupApi|pixApi|energyApi|miniappsApi|announcementApi|blogApi|promoApi|pushApi|marketApi|swapApi)\./,
+	/^api\/(authApi|userApi|p2pApi|transferApi|withdrawApi|payApi|shopApi|topupApi|pixApi|energyApi|miniappsApi|announcementApi|blogApi|promoApi|pushApi|marketApi|swapApi)\./,
 	/^screens\/(MainStack|add|help|home|miniapps|nearby|onboard|p2p|topup|transaction|whatsnew)(\/|\.)/,
 	/^screens\/keypad\/(?!keypadAmount\.)/,
 	/^screens\/withdraw\/(?!withdrawDestination\.)/,

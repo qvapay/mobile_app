@@ -585,9 +585,9 @@ describe('push listeners', () => {
 	test('a tap reports the delivery as opened and follows the deeplink over the type', async () => {
 		settle()
 		await renderAppNav()
-		await act(async () => { pushListeners.opened({ data: { type: 'promo', deeplink: 'https://www.qvapay.com/savings', did: 'd-1' } }) })
-		expect(trackPushOpened).toHaveBeenCalledWith({ type: 'promo', deeplink: 'https://www.qvapay.com/savings', did: 'd-1' })
-		expect(navigation.navigate).toHaveBeenCalledWith('Savings')
+		await act(async () => { pushListeners.opened({ data: { type: 'promo', deeplink: 'https://www.qvapay.com/send', did: 'd-1' } }) })
+		expect(trackPushOpened).toHaveBeenCalledWith({ type: 'promo', deeplink: 'https://www.qvapay.com/send', did: 'd-1' })
+		expect(navigation.navigate).toHaveBeenCalledWith('Send')
 		await act(async () => { pushListeners.opened({ data: { deeplink: 'qvapay://p2p' } }) })
 		expect(navigation.navigate).toHaveBeenCalledWith('MainStack', { screen: 'P2P' })
 	})

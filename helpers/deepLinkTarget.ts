@@ -60,7 +60,7 @@ const p2pTabParams = (query: Record<string, string>): Record<string, unknown> | 
 /**
  * Ruta que abre una URL de QvaPay.
  *
- * @param url - p. ej. `https://www.qvapay.com/p2p/<uuid>?order=<uuid>` o `qvapay://savings`.
+ * @param url - p. ej. `https://www.qvapay.com/p2p/<uuid>?order=<uuid>` o `qvapay://send`.
  * @returns `{ name, params? }`, o null si no es un destino que la app sepa abrir.
  */
 export const resolveDeepLinkTarget = (url: string | null | undefined): DeepLinkTarget | null => {
@@ -109,7 +109,6 @@ export const resolveDeepLinkTarget = (url: string | null | undefined): DeepLinkT
 		case 'add': return segments.length === 1 ? { name: ROUTES.ADD, ...(query.coin ? { params: { preselectedCoin: query.coin } } : {}) } : null
 		case 'withdraw': return segments.length === 1 ? { name: ROUTES.WITHDRAW } : null
 		case 'send': return segments.length === 1 ? { name: ROUTES.SEND } : null
-		case 'savings': return segments.length === 1 ? { name: ROUTES.SAVINGS_SCREEN } : null
 		case 'home': return segments.length === 1 ? tab(ROUTES.HOME_SCREEN) : null
 		case 'crypto': return segments.length === 1 ? tab(ROUTES.CRYPTO_SCREEN) : null
 		default:

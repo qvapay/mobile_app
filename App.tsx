@@ -94,7 +94,6 @@ import Scan from './screens/scan/Scan'
 import NearbyPay from './screens/nearby/NearbyPay'
 
 // Invest Screens
-import Savings from './screens/crypto/Savings'
 import CoinDetail from './screens/crypto/CoinDetail'
 import WalletOnboarding from './screens/crypto/wallet/WalletOnboarding'
 import GuestTabs from './screens/guest/GuestTabs'
@@ -299,8 +298,6 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 		},
 	},
 
-	// Savings Screen
-	{ name: ROUTES.SAVINGS_SCREEN, component: Savings, options: getHeaderOptions(t('navigation.headers.savings')) },
 
 	// Stock Detail Screen
 	{ name: ROUTES.COIN_DETAIL_SCREEN, component: CoinDetail, options: ({ route }: any) => getHeaderOptions(route.params?.name || '') },

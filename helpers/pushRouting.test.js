@@ -100,10 +100,15 @@ describe('resolvePushTarget', () => {
 			.toEqual({ screen: 'P2POffer', params: { p2p_uuid: 'p-1', order: 'o-1' } })
 	})
 
-	test('carrito, gold y ahorros tienen su pantalla', () => {
+	test('carrito y gold tienen su pantalla', () => {
 		expect(resolvePushTarget({ type: 'cart_message', cart_id: 7 })).toEqual({ screen: 'AssistedCart' })
 		expect(resolvePushTarget({ type: 'gold_expired' })).toEqual({ screen: 'GoldCheck' })
-		expect(resolvePushTarget({ type: 'savings_debt' })).toEqual({ screen: 'Savings' })
+	})
+
+	// Ahorros cerró el 26 dic 2026: una push vieja abre la app y nada más
+	test('las pushes de ahorros ya no navegan', () => {
+		expect(resolvePushTarget({ type: 'savings_debt' })).toBeNull()
+		expect(resolvePushNavigation({ type: 'savings_earning', deeplink: 'https://www.qvapay.com/savings' })).toBeNull()
 	})
 
 	test('un tipo desconocido no navega a ninguna parte', () => {
@@ -151,8 +156,8 @@ describe('puesto promocionado', () => {
 
 describe('resolvePushNavigation', () => {
 	test('el deeplink del backend manda sobre el tipo', () => {
-		expect(resolvePushNavigation({ type: 'transfer_received', transaction_uuid: 't-1', deeplink: 'https://www.qvapay.com/savings' }))
-			.toEqual({ screen: 'Savings', params: undefined })
+		expect(resolvePushNavigation({ type: 'transfer_received', transaction_uuid: 't-1', deeplink: 'https://www.qvapay.com/send' }))
+			.toEqual({ screen: 'Send', params: undefined })
 		expect(resolvePushNavigation({ type: 'promo', deeplink: 'qvapay://p2p/p-9?order=o-1' }))
 			.toEqual({ screen: 'P2POffer', params: { p2p_uuid: 'p-9', order: 'o-1' } })
 	})
