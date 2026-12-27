@@ -10,7 +10,7 @@ const STORAGE_KEYS = {
 }
 
 // Empuje sutil pero persistente: más intentos y menos cooldown que el banner
-// de push, porque el KYC desbloquea features (P2P, ahorro, límites) y la web
+// de push, porque el KYC desbloquea features (P2P, límites) y la web
 // ya lo trata como parte del onboarding.
 const MAX_BANNER_DISMISSALS = 5
 const BANNER_COOLDOWN_MS = 5 * 24 * 60 * 60 * 1000 // 5 días

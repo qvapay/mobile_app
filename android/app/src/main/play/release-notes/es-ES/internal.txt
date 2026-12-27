@@ -2,7 +2,7 @@ QvaPay 4.2.10 (pruebas internas):
 • Escáner inteligente: direcciones de cualquier red de la wallet, con su importe, facturas Lightning y QR de WalletConnect.
 • Nueva bienvenida.
 • Lightning en la wallet: beta, solo para claves invitadas.
-• Ahorros: ya no admite depósitos; el saldo se retira cuando quieras.
+• Ahorros cerró: ya no aparece en la app ni en el widget.
 • P2P: quién paga y aviso de pagar solo a la tarjeta de la oferta.
 • Datos personales: el aviso de dirección lleva a lo que falta.
 • React Native 0.88.2 y parches de seguridad.

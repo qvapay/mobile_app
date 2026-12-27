@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
-import { useSharedValue } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import useContentPadding from '../../hooks/useContentPadding'
 import useTabBarClearance from '../../hooks/useTabBarClearance'
@@ -177,11 +176,6 @@ const Home = ({ navigation }: HomeProps) => {
 	// solo uno a la vez para no apilar avisos)
 	const kycPrompt = useKycPrompt()
 
-	// Progreso continuo del pager del BalanceCard (0 = cuenta, 1 = ahorros) —
-	// lo escribe el scroll del card y lo consume ActionButtons para morphear
-	// la botonera al ritmo del dedo
-	const balancePageProgress = useSharedValue(0)
-
 	// Feed data + refresh
 	const {
 		latestTransactions,
@@ -224,9 +218,9 @@ const Home = ({ navigation }: HomeProps) => {
 				{/* `user` y `balance` son opcionales en el tipo pero esta pantalla solo
 				    se monta autenticada (MainStack corta si no hay user): aserción, sin
 				    tocar el runtime */}
-				<BalanceCard balance={user!.balance!} navigation={navigation as unknown as RootNav} refreshing={refreshing} pageProgress={balancePageProgress} />
+				<BalanceCard balance={user!.balance!} />
 
-				<ActionButtons navigation={navigation} pageProgress={balancePageProgress} />
+				<ActionButtons navigation={navigation} />
 
 				{kycPrompt.shouldShowBanner
 					? <KycPromptBanner navigation={navigation} prompt={kycPrompt} />

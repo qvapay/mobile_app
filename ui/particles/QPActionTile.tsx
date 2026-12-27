@@ -8,7 +8,7 @@ import { useTheme } from '../../theme/ThemeContext'
 // UI
 import QPPressable from './QPPressable'
 
-/** Alto de la botonera bajo el héroe de saldo (Home, Savings, wallet). */
+/** Alto de la botonera bajo el héroe de saldo (Home, wallet). */
 export const ACTION_ROW_HEIGHT = 56
 
 export type ActionTileItem = {
@@ -26,8 +26,7 @@ export type ActionTileItem = {
  * el RELLENO de marca con tinta blanca (Depositar, Retirar, Enviar, P2P son las acciones
  * principales y un gris sobre la página gris no se veía); en oscuro, `elevation` con el texto
  * del tema. Atenuado (gate KYC), el gris de siempre: se lee como «aún no». Ocupa todo su
- * contenedor (flex 1): el padre decide la fila (estática en la wallet, animada con parallax en
- * el Home).
+ * contenedor (flex 1): el padre decide la fila (`QPActionTileRow` en el Home y en la wallet).
  */
 const QPActionTile = ({ icon, label, onPress, dimmed, testID }: ActionTileItem) => {
 
@@ -46,7 +45,7 @@ const QPActionTile = ({ icon, label, onPress, dimmed, testID }: ActionTileItem) 
 	)
 }
 
-/** Fila estática de tiles (la del Home es animada y usa QPActionTile por dentro). */
+/** Fila de tiles bajo el héroe de saldo (Home y wallet). */
 export const QPActionTileRow = ({ actions }: { actions: ActionTileItem[] }) => (
 	<View style={styles.row}>
 		{actions.map(action => (

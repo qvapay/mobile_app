@@ -11,7 +11,7 @@ type Props = {
 /**
  * Puntos de paginación bajo el héroe de saldo. Con una sola página no pinta
  * puntos pero RESERVA su fila: así el bloque saldo + botonera mide lo mismo
- * en el Home (pager de 2) y en la wallet (1 página).
+ * en el Home y en la wallet (una página cada uno hoy).
  */
 const BalancePagerDots = ({ count, activeIndex = 0 }: Props) => {
 

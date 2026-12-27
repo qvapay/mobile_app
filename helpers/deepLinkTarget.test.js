@@ -50,7 +50,8 @@ test('store, mini-apps and widget shortcuts', () => {
 	expect(resolveDeepLinkTarget(`https://www.qvapay.com/store/mi-tienda/${UUID}`)).toEqual({ name: 'MarketProduct', params: { uuid: UUID } })
 	expect(resolveDeepLinkTarget('https://www.qvapay.com/apps/mi-app')).toEqual({ name: 'MiniAppHost', params: { slug: 'mi-app' } })
 	expect(resolveDeepLinkTarget('https://www.qvapay.com/apps')).toEqual({ name: 'MiniApps' })
-	expect(resolveDeepLinkTarget('qvapay://savings')).toEqual({ name: 'Savings' })
+	// Ahorros cerró el 26 dic 2026: su enlace ya no lleva a ninguna pantalla
+	expect(resolveDeepLinkTarget('qvapay://savings')).toBeNull()
 	expect(resolveDeepLinkTarget('qvapay://add')).toEqual({ name: 'Add' })
 	// `?coin=` preselecciona la moneda del depósito (las «Vía P2P» abren su bloque)
 	expect(resolveDeepLinkTarget('qvapay://add?coin=ETECSA')).toEqual({ name: 'Add', params: { preselectedCoin: 'ETECSA' } })

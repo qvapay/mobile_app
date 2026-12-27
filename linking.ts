@@ -17,7 +17,7 @@ import { isWalletConnectLink } from './wallet/walletconnect/links'
  *   /apps/:slug    → MiniAppHost (mini-app publicada; la URL que se comparte)
  *   /apps          → MiniApps (catálogo)
  *   /home, /crypto, /p2p → tabs inside MainStack
- *   /add, /withdraw, /send, /savings → accesos directos de los widgets
+ *   /add, /withdraw, /send → accesos directos de los widgets
  *
  * Links that arrive while unauthenticated are NOT resolved here — App.tsx's
  * `pendingDeepLinkRef` stashes the URL (see hooks/useAppNavigation) and
@@ -45,12 +45,11 @@ const linking: LinkingOptions<RootStackParamList> = {
 			[ROUTES.PAY_SCREEN]: 'pay/:uuid',
 			[ROUTES.TOPUP_SCREEN]: 'topup',
 			// Accesos directos de los widgets de pantalla de inicio: los botones
-			// mandan qvapay://add|withdraw|send|savings y sin estas entradas la app
+			// mandan qvapay://add|withdraw|send y sin estas entradas la app
 			// abria en el Home sin navegar a ningun sitio
 			[ROUTES.ADD]: 'add',
 			[ROUTES.WITHDRAW]: 'withdraw',
 			[ROUTES.SEND]: 'send',
-			[ROUTES.SAVINGS_SCREEN]: 'savings',
 			// El patrón de producto (2 segmentos) va antes que el de tienda (1)
 			[ROUTES.MARKET_PRODUCT]: 'store/:slug/:uuid',
 			[ROUTES.MARKET_STORE]: 'store/:slug',

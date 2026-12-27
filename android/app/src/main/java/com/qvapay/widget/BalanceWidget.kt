@@ -15,7 +15,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
-import android.view.View
 import android.widget.RemoteViews
 import com.qvapay.R
 import org.json.JSONObject
@@ -27,9 +26,7 @@ import java.util.Locale
  * (2x2, 4x2 y 4x4) y con tema claro/oscuro por `values-night`.
  *
  * Los datos los publica `helpers/widgetBridge.ts` en las SharedPreferences
- * `qvapay_widget_data`: la clave `balance` siempre, y `savings` solo si la cuenta
- * tiene saldo o deuda en ahorros — vacía o ausente, el tamaño grande esconde su
- * bloque.
+ * `qvapay_widget_data`, clave `balance`.
  */
 class BalanceWidget : AppWidgetProvider() {
 
@@ -63,11 +60,7 @@ class BalanceWidget : AppWidgetProvider() {
         private const val TALL_DP = 250
 
         /** Lo que el widget necesita pintar, ya normalizado. */
-        private data class Snapshot(
-            val balance: Double,
-            val savings: Double?,
-            val rate: Double
-        )
+        private data class Snapshot(val balance: Double)
 
         fun updateAllWidgets(
             context: Context,
@@ -84,13 +77,8 @@ class BalanceWidget : AppWidgetProvider() {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
             val balance = readJson(prefs.getString("balance", null))?.optDouble("balance", 0.0) ?: 0.0
-            val savingsJson = readJson(prefs.getString("savings", null))
 
-            return Snapshot(
-                balance = balance,
-                savings = savingsJson?.optDouble("balance", 0.0),
-                rate = savingsJson?.optDouble("rate", 0.0) ?: 0.0
-            )
+            return Snapshot(balance = balance)
         }
 
         private fun readJson(raw: String?): JSONObject? {
@@ -106,11 +94,6 @@ class BalanceWidget : AppWidgetProvider() {
             }
             return formatter.format(value)
         }
-
-        /** La tasa se enseña sin decimales cuando es entera (3.75% pero 4%). */
-        private fun rate(value: Double): String =
-            if (value == Math.floor(value)) String.format(Locale.getDefault(), "%.0f", value)
-            else String.format(Locale.getDefault(), "%.2f", value)
 
         private fun updateWidget(
             context: Context,
@@ -205,24 +188,6 @@ class BalanceWidget : AppWidgetProvider() {
             if (layoutId != R.layout.widget_balance_small) {
                 views.setOnClickPendingIntent(R.id.btn_withdraw, link(context, "qvapay://withdraw", 2))
                 views.setOnClickPendingIntent(R.id.btn_trade, link(context, "qvapay://p2p", 4))
-            }
-
-            if (layoutId == R.layout.widget_balance_large) {
-                val savings = snapshot.savings
-                if (savings == null) {
-                    views.setViewVisibility(R.id.savings_block, View.GONE)
-                } else {
-                    views.setViewVisibility(R.id.savings_block, View.VISIBLE)
-                    views.setTextViewText(R.id.savings_amount, "$" + money(savings))
-                    views.setTextViewText(
-                        R.id.savings_rate,
-                        context.getString(R.string.widget_rate_suffix, rate(snapshot.rate))
-                    )
-                    // Ahorros no admite depósitos: solo queda retirar, y con deuda
-                    // (saldo negativo) tampoco hay nada que retirar.
-                    views.setViewVisibility(R.id.btn_savings_withdraw, if (savings > 0) View.VISIBLE else View.GONE)
-                    views.setOnClickPendingIntent(R.id.btn_savings_withdraw, link(context, "qvapay://savings", 5))
-                }
             }
 
             return views

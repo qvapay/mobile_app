@@ -60,13 +60,6 @@
 		"withdrawFailed": "No se pudo completar la extracción",
 		"lightningInvalid": "Destino Lightning inválido"
 	},
-	"saving": {
-		"summaryLoadFailed": "No se pudo obtener el resumen de ahorros",
-		"depositFailed": "No se pudo realizar el depósito",
-		"withdrawFailed": "No se pudo realizar el retiro",
-		"transactionsLoadFailed": "No se pudieron obtener las transacciones",
-		"earningsLoadFailed": "No se pudieron obtener las ganancias"
-	},
 	"stocks": {
 		"historyLoadFailed": "No se pudo obtener el historial"
 	},

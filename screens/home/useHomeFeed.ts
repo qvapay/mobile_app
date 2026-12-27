@@ -49,9 +49,8 @@ export default function useHomeFeed() {
 	const { updateUser } = useAuth()
 	const queryClient = useQueryClient()
 
-	// `refreshing` es un estado propio y NO `useIsFetching`: BalanceCard lo usa
-	// como flanco de subida para recargar el resumen de ahorros, así que solo
-	// debe activarse en un tirón del usuario, no en cada revalidación de fondo
+	// `refreshing` es un estado propio y NO `useIsFetching`: solo debe activarse
+	// en un tirón del usuario, no en cada revalidación de fondo
 	const [refreshing, setRefreshing] = useState(false)
 	const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null)
 

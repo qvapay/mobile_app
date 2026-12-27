@@ -6,7 +6,7 @@ import { Platform, Keyboard, type KeyboardEvent } from 'react-native'
  * `will` events for a fluid follow, Android only fires `did*`. Preferred over
  * KeyboardAvoidingView, which is unreliable inside RN `Modal`s with
  * `statusBarTranslucent` on Android. Shared by QPKeyboardView, P2POffer and
- * the Savings deposit/withdraw modal.
+ * the keyboard-avoiding views.
  *
  * @returns `{ keyboardHeight, keyboardVisible }`
  */

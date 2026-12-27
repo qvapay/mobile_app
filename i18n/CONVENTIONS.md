@@ -90,7 +90,7 @@ existentes sin tocarlas. Las mejoras de copy son commits separados posteriores.
 
 Depositar→Deposit · Extraer/Retirar→Withdraw · retiro→withdrawal · Enviar→Send ·
 Recibir→Receive · saldo→balance · monto→amount · tasa→rate · comisión→fee ·
-oferta→offer · anuncio→listing · Comprar/Vender→Buy/Sell · Ahorros→Savings ·
+oferta→offer · anuncio→listing · Comprar/Vender→Buy/Sell ·
 Invertir→Invest · Recarga(s) móvil(es)→Mobile top-up(s) · recargar→top up ·
 Tarjetas de regalo→Gift cards · Tienda/Tiendas→Store/Stores · carrito→cart ·
 Pedido→Order · Mis Compras→My Purchases · Compras asistidas→Assisted shopping ·
@@ -115,7 +115,7 @@ nombres propios), sin traducciones literales rígidas — "No se pudo cargar X" 
 contraseña→senha · Extraer/retiro→Sacar/saque · Depositar→Depositar ·
 saldo→saldo · monto→valor · tasa (cambio)→cotação · comisión→tarifa ·
 huella→impressão digital · Ajustes→Configurações · Iniciar sesión→Entrar ·
-Cerrar sesión→Sair · Regístrate→Criar conta · Ahorros→Poupança ·
+Cerrar sesión→Sair · Regístrate→Criar conta ·
 Invertir→Investir · carrito→carrinho · Pedido→Pedido · Tienda→Loja ·
 envío→frete · dirección→endereço · Tarjetas de regalo→Gift cards (anglicismo
 estándar BR) · billetera→carteira · Eliminar→Excluir · Reintentar→Tentar de

@@ -60,13 +60,6 @@
 		"withdrawFailed": "Não foi possível concluir o saque",
 		"lightningInvalid": "Destino Lightning inválido"
 	},
-	"saving": {
-		"summaryLoadFailed": "Não foi possível obter o resumo da poupança",
-		"depositFailed": "Não foi possível realizar o depósito",
-		"withdrawFailed": "Não foi possível realizar o saque",
-		"transactionsLoadFailed": "Não foi possível obter as transações",
-		"earningsLoadFailed": "Não foi possível obter os rendimentos"
-	},
 	"stocks": {
 		"historyLoadFailed": "Não foi possível obter o histórico"
 	},

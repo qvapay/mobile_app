@@ -1,23 +1,12 @@
 /**
- * Render tests de la botonera del Home (dos filas sincronizadas con el pager
- * del BalanceCard): los 4 tiles de la cuenta (Depositar/Extraer/Enviar/Pagar)
- * y la pill de ahorros que navega a Savings con la acción pre-cargada —
- * node environment con theme, reanimated y particles mockeados.
+ * Render tests de la botonera del Home: los 4 tiles de la cuenta
+ * (Depositar/Extraer/Enviar/P2P) — node environment con theme y particles
+ * mockeados.
  * @jest-environment node
  */
 jest.mock('../theme/ThemeContext', () => {
 	const { createTheme } = jest.requireActual('../theme/themeTokens')
 	return { useTheme: () => ({ theme: createTheme(true) }) }
-})
-jest.mock('react-native-reanimated', () => {
-	const { View } = require('react-native')
-	return {
-		__esModule: true,
-		default: { View },
-		useAnimatedStyle: () => ({}),
-		useAnimatedReaction: () => {},
-		useSharedValue: (v) => ({ value: v }),
-	}
 })
 jest.mock('./particles/QPPressable', () => 'QPPressable')
 jest.mock('./KycGateModal', () => 'KycGateModal')
@@ -25,10 +14,6 @@ jest.mock('./KycGateModal', () => 'KycGateModal')
 // Usuario verificado por defecto; los tests de gate lo vacían
 let mockUser = { kyc: true }
 jest.mock('../auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }))
-
-// Resumen de ahorros: con saldo por defecto; cada test pone el suyo
-let mockSavings = { balance: 50, debtRepaymentMax: 0 }
-jest.mock('../hooks/useSavingsSummaryQuery', () => ({ useSavingsSummaryQuery: () => ({ data: mockSavings }) }))
 
 import React from 'react'
 import { act, create } from 'react-test-renderer'
@@ -55,25 +40,9 @@ const renderRow = (navigation = { navigate: jest.fn() }) => {
 
 afterEach(() => {
 	mockUser = { kyc: true }
-	mockSavings = { balance: 50, debtRepaymentMax: 0 }
 })
 
-test('con saldo en ahorros: los 4 tiles de la cuenta y Retirar', () => {
-	const tree = renderRow()
-	expect(labelsOf(tree)).toEqual(['Depositar', 'Extraer', 'Enviar', 'P2P', 'Retirar'])
-})
-
-test('con deuda, Pagar deuda en lugar de Retirar', () => {
-	mockSavings = { balance: -12.5, debtRepaymentMax: 12.5 }
-	const navigation = { navigate: jest.fn() }
-	const tree = renderRow(navigation)
-	expect(labelsOf(tree)).toEqual(['Depositar', 'Extraer', 'Enviar', 'P2P', 'Pagar deuda'])
-	pressByLabel(tree, 'Pagar deuda')
-	expect(navigation.navigate).toHaveBeenLastCalledWith(ROUTES.SAVINGS_SCREEN, { action: 'deposit' })
-})
-
-test.each([[{ balance: 0 }], [undefined]])('sin ahorros (%p) no hay segunda fila', (savings) => {
-	mockSavings = savings
+test('la botonera son los 4 tiles de la cuenta', () => {
 	expect(labelsOf(renderRow())).toEqual(['Depositar', 'Extraer', 'Enviar', 'P2P'])
 })
 
@@ -113,11 +82,4 @@ test('sin KYC, Extraer no navega: se atenúa y abre el KycGateModal', () => {
 	// Cerrar el modal lo desmonta del estado del gate
 	act(() => { modal.props.onClose() })
 	expect(tree.root.findByType('KycGateModal').props.visible).toBe(false)
-})
-
-test('la pill de ahorros abre Savings con la acción pre-cargada', () => {
-	const navigation = { navigate: jest.fn() }
-	const tree = renderRow(navigation)
-	pressByLabel(tree, 'Retirar')
-	expect(navigation.navigate).toHaveBeenLastCalledWith(ROUTES.SAVINGS_SCREEN, { action: 'withdraw' })
 })

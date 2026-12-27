@@ -20,16 +20,16 @@ class SharedStorageModule(reactContext: ReactApplicationContext) :
     fun setWidgetData(key: String, value: String, promise: Promise) {
         try {
             val prefs = reactApplicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit().putString(key, value).apply()
+            // `savings` la escribian las versiones con Ahorros (cerro el 26 dic
+            // 2026): nadie la lee ya y no debe quedarse en el telefono
+            prefs.edit().putString(key, value).remove("savings").apply()
 
             // Trigger widget updates
             val appWidgetManager = AppWidgetManager.getInstance(reactApplicationContext)
 
-            // Update balance widgets. `savings` alimenta el bloque de ahorro
-            // del tamano grande: sin escucharla, publicar el resumen no
-            // repintaria nada en Android (reloadWidgets es no-op aqui a
-            // proposito, el refresco lo dispara este modulo).
-            if (key == "balance" || key == "savings") {
+            // Update balance widgets (reloadWidgets es no-op aqui a proposito,
+            // el refresco lo dispara este modulo).
+            if (key == "balance") {
                 val balanceComponent = ComponentName(reactApplicationContext, BalanceWidget::class.java)
                 val balanceIds = appWidgetManager.getAppWidgetIds(balanceComponent)
                 if (balanceIds.isNotEmpty()) {
