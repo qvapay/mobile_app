@@ -1,9 +1,17 @@
 /**
  * @jest-environment node
  */
-import { applyAmount, applyRate, applyReceive, formatRate, receiveDecimals, trimFixed } from './p2pCreateRate'
+import { applyTyped, formatRate, receiveDecimals, resetForCoin, trimFixed } from './p2pCreateRate'
 
-const EMPTY = { amount: '', receive: '', rate: '' }
+const EMPTY = { amount: '', receive: '', rate: '', typed: [] }
+
+/** Teclea cifra a cifra, como una persona: meter el número de golpe escondía el fallo. */
+const type = (fields, field, text, decimals = 2) => {
+	let next = applyTyped(fields, field, '', decimals)
+	for (let i = 1; i <= text.length; i++) next = applyTyped(next, field, text.slice(0, i), decimals)
+	return next
+}
+const numbers = ({ amount, receive, rate }) => ({ amount, receive, rate })
 
 describe('receiveDecimals', () => {
 	it('8 en cripto, 2 en el resto', () => {
@@ -28,51 +36,60 @@ describe('trimFixed / formatRate', () => {
 	})
 })
 
-describe('applyRate', () => {
-	it('con importe, recalcula lo recibido', () => {
-		expect(applyRate({ amount: '5', receive: '6000', rate: '1200' }, '1300', 2)).toEqual({ amount: '5', receive: '6500', rate: '1300' })
+describe('applyTyped: con dos sale el tercero', () => {
+	const OFFER = { amount: '12.5', receive: '8125', rate: '650' }
+
+	it.each([
+		['amount', 'receive'], ['amount', 'rate'],
+		['receive', 'amount'], ['receive', 'rate'],
+		['rate', 'amount'], ['rate', 'receive'],
+	])('%s y después %s', (first, second) => {
+		const fields = type(type(EMPTY, first, OFFER[first]), second, OFFER[second])
+		expect(numbers(fields)).toEqual(OFFER)
+		expect(fields.typed).toEqual([first, second])
 	})
-	it('sin importe y con lo recibido, saca el importe', () => {
-		expect(applyRate({ amount: '', receive: '6500', rate: '' }, '1300', 2)).toEqual({ amount: '5', receive: '6500', rate: '1300' })
+
+	it('con uno solo no calcula nada', () => {
+		expect(numbers(type(EMPTY, 'receive', '8125'))).toEqual({ amount: '', receive: '8125', rate: '' })
 	})
-	it('a medio teclear (vacío o "0.") no toca los importes', () => {
-		const fields = { amount: '5', receive: '6500', rate: '1300' }
-		expect(applyRate(fields, '', 2)).toEqual({ ...fields, rate: '' })
-		expect(applyRate(fields, '0.', 2)).toEqual({ ...fields, rate: '0.' })
-	})
-	it('redondea lo recibido a los decimales de la moneda', () => {
-		expect(applyRate({ ...EMPTY, amount: '3' }, '0.0000105', 8).receive).toBe('0.0000315')
-		expect(applyRate({ ...EMPTY, amount: '1.11' }, '333.333', 2).receive).toBe('370')
+
+	it('cripto: 8 decimales en lo recibido', () => {
+		expect(type(type(EMPTY, 'amount', '3', 8), 'rate', '0.0000105', 8).receive).toBe('0.0000315')
 	})
 })
 
-describe('applyAmount', () => {
-	it('con tasa fija, cada importe nuevo calcula lo recibido (varias ofertas seguidas)', () => {
-		let fields = applyRate(EMPTY, '1300', 2)
-		fields = applyAmount(fields, '5', 2)
-		expect(fields).toEqual({ amount: '5', receive: '6500', rate: '1300' })
-		fields = applyAmount(fields, '12.5', 2)
-		expect(fields).toEqual({ amount: '12.5', receive: '16250', rate: '1300' })
+describe('applyTyped: corregir después', () => {
+	const paidAndGot = type(type(EMPTY, 'amount', '12.5'), 'receive', '8125')
+
+	it('importe y recibido tecleados: cambiar el importe mueve la tasa, no lo recibido', () => {
+		expect(numbers(type(paidAndGot, 'amount', '10'))).toEqual({ amount: '10', receive: '8125', rate: '812.5' })
 	})
-	it('vaciar el importe vacía lo recibido pero conserva la tasa', () => {
-		expect(applyAmount({ amount: '5', receive: '6500', rate: '1300' }, '', 2)).toEqual({ amount: '', receive: '', rate: '1300' })
+
+	it('teclear el que estaba calculado: se queda el último tecleado y se recalcula el más antiguo', () => {
+		expect(numbers(type(paidAndGot, 'rate', '500'))).toEqual({ amount: '16.25', receive: '8125', rate: '500' })
 	})
-	it('sin tasa y con lo recibido puesto, la deriva', () => {
-		expect(applyAmount({ ...EMPTY, receive: '6500' }, '5', 2)).toEqual({ amount: '5', receive: '6500', rate: '1300' })
+
+	it('con la tasa puesta, cada importe nuevo calcula lo recibido (varias ofertas seguidas)', () => {
+		const fields = type(type(EMPTY, 'rate', '650'), 'amount', '5')
+		expect(numbers(fields)).toEqual({ amount: '5', receive: '3250', rate: '650' })
+		expect(numbers(type(fields, 'amount', '12.5'))).toEqual({ amount: '12.5', receive: '8125', rate: '650' })
 	})
-	it('sin tasa ni recibido, solo el importe', () => {
-		expect(applyAmount(EMPTY, '5', 2)).toEqual({ ...EMPTY, amount: '5' })
+
+	it('vaciar uno tecleado vacía el calculado y respeta el otro', () => {
+		expect(applyTyped(paidAndGot, 'amount', '', 2)).toEqual({ amount: '', receive: '8125', rate: '', typed: ['receive'] })
+	})
+
+	it('vaciar el calculado o dejarlo a medias no toca los tecleados', () => {
+		expect(numbers(applyTyped(paidAndGot, 'rate', '', 2))).toEqual({ amount: '12.5', receive: '8125', rate: '' })
+		expect(numbers(applyTyped(paidAndGot, 'rate', '0.', 2))).toEqual({ amount: '12.5', receive: '8125', rate: '0.' })
 	})
 })
 
-describe('applyReceive', () => {
-	it('con importe, la tasa sigue a lo recibido (como en la web)', () => {
-		expect(applyReceive({ amount: '5', receive: '6500', rate: '1300' }, '6600')).toEqual({ amount: '5', receive: '6600', rate: '1320' })
-	})
-	it('vaciar lo recibido conserva la tasa', () => {
-		expect(applyReceive({ amount: '5', receive: '6500', rate: '1300' }, '')).toEqual({ amount: '5', receive: '', rate: '1300' })
-	})
-	it('sin importe y con tasa, saca el importe', () => {
-		expect(applyReceive({ ...EMPTY, rate: '1300' }, '6500')).toEqual({ amount: '5', receive: '6500', rate: '1300' })
+describe('resetForCoin', () => {
+	it('conserva solo el importe en QUSD, que cuenta como tecleado', () => {
+		const fields = resetForCoin('12.5')
+		expect(fields).toEqual({ amount: '12.5', receive: '', rate: '', typed: ['amount'] })
+		expect(numbers(type(fields, 'rate', '650'))).toEqual({ amount: '12.5', receive: '8125', rate: '650' })
+		expect(resetForCoin('')).toEqual(EMPTY)
 	})
 })

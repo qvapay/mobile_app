@@ -2,14 +2,24 @@
 // `app/(dashboard)/p2p/create/wizard.tsx`). PURO: sin react-native, se testea con
 // `@jest-environment node`.
 //
-// La tasa es «1 QUSD = X moneda». Quien publica varias ofertas suele saber SU tasa y
-// no el total: la escribe una vez y cada importe nuevo calcula lo que se recibe. El
-// servidor no la recibe: `POST /p2p/create` sigue llevando `amount` y `receive`.
+// La tasa es «1 QUSD = X moneda». Con dos números cualesquiera sale el tercero, en el
+// orden que sea: mandan los dos últimos que TECLEÓ la persona y solo se recalcula el
+// otro. El servidor no recibe la tasa: `POST /p2p/create` sigue llevando `amount` y
+// `receive`.
 
 import type { Coin } from '../../types/domain'
 
-/** Los tres números del formulario, como los strings de sus inputs. */
-export type RateFields = { amount: string, receive: string, rate: string }
+/** Los campos de los tres números del formulario. */
+export type RateField = 'amount' | 'receive' | 'rate'
+
+/**
+ * Los strings de sus inputs y cuáles son de la persona (máximo dos, el más reciente al final). Sin
+ * `typed`, un número calculado con la primera cifra pasaba por tecleado en la segunda y
+ * acababa pisando el que la persona sí había escrito.
+ */
+export type RateFields = Record<RateField, string> & { typed: RateField[] }
+
+const RATE_FIELDS: RateField[] = ['amount', 'receive', 'rate']
 
 /** QUSD: centavos, igual que el resto de importes de saldo. */
 const AMOUNT_DECIMALS = 2
@@ -36,42 +46,32 @@ export const trimFixed = (value: number, decimals: number): string => {
  */
 export const formatRate = (rate: number): string => trimFixed(rate, rate >= 1 ? 4 : 8)
 
-/**
- * Se teclea el importe en QUSD. Con tasa, lo recibido sale de ella (vaciar el importe
- * vacía lo recibido); sin tasa y con lo recibido puesto, la tasa sale de los dos.
- */
-export function applyAmount(fields: RateFields, amount: string, decimals: number): RateFields {
-	const paid = positive(amount)
+/** El número que falta, a partir de los otros dos (ambos positivos). */
+const derive = (field: RateField, fields: RateFields, decimals: number): string => {
+	const amount = positive(fields.amount)
+	const receive = positive(fields.receive)
 	const rate = positive(fields.rate)
-	if (rate) return { ...fields, amount, receive: paid ? trimFixed(paid * rate, decimals) : '' }
-	const got = positive(fields.receive)
-	if (paid && got) return { ...fields, amount, rate: formatRate(got / paid) }
-	return { ...fields, amount }
+	if (field === 'amount') return trimFixed(receive / rate, AMOUNT_DECIMALS)
+	if (field === 'receive') return trimFixed(amount * rate, decimals)
+	return formatRate(receive / amount)
 }
 
 /**
- * Se teclea lo recibido. Con importe, la tasa lo sigue (como en la web); sin importe y
- * con tasa, el importe sale de ella.
+ * Se teclea uno de los tres números. Los dos últimos tecleados se respetan tal cual y el
+ * tercero sale de ellos. Vaciar un campo (o dejarlo a medias, «0.») deja de contarlo: lo
+ * que se había calculado con él se vacía, lo tecleado en los demás no se toca.
  */
-export function applyReceive(fields: RateFields, receive: string): RateFields {
-	const got = positive(receive)
-	const paid = positive(fields.amount)
-	if (paid) return { ...fields, receive, rate: got ? formatRate(got / paid) : fields.rate }
-	const rate = positive(fields.rate)
-	if (rate && got) return { ...fields, receive, amount: trimFixed(got / rate, AMOUNT_DECIMALS) }
-	return { ...fields, receive }
+export function applyTyped(fields: RateFields, field: RateField, text: string, decimals: number): RateFields {
+	const others = fields.typed.filter(f => f !== field)
+	const typed = positive(text) ? [...others, field].slice(-2) : others
+	const next: RateFields = { ...fields, [field]: text, typed }
+	for (const f of RATE_FIELDS) {
+		if (f === field || typed.includes(f)) continue
+		next[f] = typed.length === 2 ? derive(f, next, decimals) : ''
+	}
+	return next
 }
 
-/**
- * Se teclea la tasa. Manda el importe en QUSD: lo recibido se recalcula con ella. Sin
- * importe, lo recibido se queda y el importe sale de la tasa.
- */
-export function applyRate(fields: RateFields, rate: string, decimals: number): RateFields {
-	const r = positive(rate)
-	if (!r) return { ...fields, rate }
-	const paid = positive(fields.amount)
-	if (paid) return { ...fields, rate, receive: trimFixed(paid * r, decimals) }
-	const got = positive(fields.receive)
-	if (got) return { ...fields, rate, amount: trimFixed(got / r, AMOUNT_DECIMALS) }
-	return { ...fields, rate }
-}
+/** Otra moneda: la tasa y lo recibido eran de la anterior; el importe en QUSD se queda. */
+export const resetForCoin = (amount: string): RateFields =>
+	({ amount, receive: '', rate: '', typed: positive(amount) ? ['amount'] : [] })

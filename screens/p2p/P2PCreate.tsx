@@ -21,6 +21,8 @@ import { EMPTY_PAYER, payerApplies, payerChoiceComplete, payerPayload } from "./
 import type { PayerChoice } from "./p2pPayer"
 import { missingP2PRequirements } from "./p2pRequirements"
 import { checkCreateRange } from "./p2pFlexible"
+import { resetForCoin } from "./p2pCreateRate"
+import type { RateField } from "./p2pCreateRate"
 import { EMPTY_REQUIREMENTS, P2P_MESSAGE_MAX, requirementsPayload } from "./p2pApplicantRequirements"
 import type { ApplicantRequirements } from "./p2pApplicantRequirements"
 
@@ -56,6 +58,8 @@ export type P2PCreateFormState = {
 	receive: string
 	/** Tasa «1 QUSD = X moneda» (solo de la UI: el servidor recibe `amount` y `receive`). */
 	rate: string
+	/** Cuáles de los tres números tecleó la persona (los otros se calculan, ver p2pCreateRate). */
+	rateTyped: RateField[]
 	message: string
 	advancedOpen: boolean
 	onlyVIP: boolean
@@ -117,7 +121,7 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 
 	// Offer form
 	const scrollRef = useRef<ScrollViewInstance>(null)
-	const [form, dispatchForm] = useReducer(setFieldReducer<P2PCreateFormState>, { type: "buy", amount: "", receive: "", rate: "", message: "", advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: "", orderMax: "", requirements: EMPTY_REQUIREMENTS } as P2PCreateFormState)
+	const [form, dispatchForm] = useReducer(setFieldReducer<P2PCreateFormState>, { type: "buy", amount: "", receive: "", rate: "", rateTyped: [], message: "", advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: "", orderMax: "", requirements: EMPTY_REQUIREMENTS } as P2PCreateFormState)
 	const { type, amount, receive, message, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
 	// Crear por rango exige KYC (403 FLEXIBLE_NOT_ENABLED si no; antes era solo VIP). En
 	// la práctica siempre se cumple: el gate del P2P ya pide KYC para llegar aquí
@@ -181,8 +185,10 @@ const P2PCreate = ({ navigation }: NativeStackScreenProps<RootStackParamList, 'P
 	const handleCoinSelect = (selected: Coin) => {
 		// La tasa y lo recibido van en la moneda de antes: con otra no significan nada
 		if (selectedCoin && selectedCoin.tick !== selected.tick) {
-			setFormField("rate", "")
-			setFormField("receive", "")
+			const next = resetForCoin(amount)
+			setFormField("rate", next.rate)
+			setFormField("receive", next.receive)
+			setFormField("rateTyped", next.typed)
 		}
 		setSelectedCoin(selected)
 		setShowCoinPicker(false)

@@ -147,6 +147,17 @@ describe('publish button state', () => {
 	})
 })
 
+describe('cambiar de moneda', () => {
+	test('vacía la tasa y lo recibido, y deja el importe como único tecleado', async () => {
+		const tree = await renderCreate()
+		await fillOffer(tree, { coin: USDT })
+		setField(tree, 'rate', '9.6')
+		setField(tree, 'rateTyped', ['receive', 'rate'])
+		selectCoin(tree, BANK_CUP)
+		expect(formPanel(tree).props.form).toEqual(expect.objectContaining({ amount: '50', receive: '', rate: '', rateTyped: ['amount'] }))
+	})
+})
+
 describe('publish validations', () => {
 	test('rejects publishing without a coin', async () => {
 		const tree = await renderCreate()

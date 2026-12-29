@@ -14,8 +14,8 @@ import P2PApplicantRequirementsPicker from './P2PApplicantRequirementsPicker'
 import P2PCashPlaceFields from './P2PCashPlaceFields'
 import type { CashPlaceKeys } from './p2pCashPlace'
 import { activeRequirementsCount, P2P_MESSAGE_MAX } from './p2pApplicantRequirements'
-import { applyAmount, applyRate, applyReceive, receiveDecimals } from './p2pCreateRate'
-import type { RateFields } from './p2pCreateRate'
+import { applyTyped, receiveDecimals } from './p2pCreateRate'
+import type { RateField } from './p2pCreateRate'
 import { scaleType, tint } from '../../theme/themeUtils'
 
 import { isWalletFieldName } from '../../helpers/addressHighlight'
@@ -61,7 +61,7 @@ const PERCENT_CHIPS = [25, 50, 100] as const
 const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm, onChangeWorkingField, cashPlace = null, onOpenCoinPicker, onLaunchSavedMethods, canCreateFlexible, onRevealAdvanced, user, theme, textStyles, containerStyles }: P2PCreateFormProps) => {
 
 	const { t } = useTranslation()
-	const { type, amount, receive, rate, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
+	const { type, amount, receive, rate, rateTyped, message, advancedOpen, onlyVIP, privateOffer, flexible, orderMin, orderMax, requirements } = form
 	const isGold = !!user?.golden_check
 	const advancedCount = [onlyVIP, privateOffer, isGold && !!message.trim()].filter(Boolean).length + activeRequirementsCount(requirements)
 
@@ -80,13 +80,14 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 	// Importe, recibido y tasa se mueven juntos (reglas en p2pCreateRate): solo se
 	// escribe lo que cambió
 	const decimals = receiveDecimals(selectedCoin)
-	const fields: RateFields = { amount, receive, rate }
-	const setRateFields = (next: RateFields) => {
+	const onRateField = (field: RateField, text: string) => {
+		const next = applyTyped({ amount, receive, rate, typed: rateTyped }, field, text, decimals)
 		if (next.amount !== amount) onField('amount', next.amount)
 		if (next.receive !== receive) onField('receive', next.receive)
 		if (next.rate !== rate) onField('rate', next.rate)
+		onField('rateTyped', next.typed)
 	}
-	const onAmount = (v: string) => setRateFields(applyAmount(fields, v, decimals))
+	const onAmount = (v: string) => onRateField('amount', v)
 
 	/**
 	 * Porcentajes del saldo, solo al VENDER: comprando se entrega moneda, no saldo, así que
@@ -108,7 +109,7 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 			<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>1 QUSD =</Text>
 			<TextInput
 				value={rate}
-				onChangeText={(v) => setRateFields(applyRate(fields, sanitizeAmountInput(v, 8), decimals))}
+				onChangeText={(v) => onRateField('rate', sanitizeAmountInput(v, 8))}
 				placeholder="0"
 				placeholderTextColor={theme.colors.placeholder}
 				keyboardType="decimal-pad"
@@ -173,7 +174,7 @@ const P2PCreateForm = ({ form, onField, selectedCoin, workingFields, workingForm
 						onPress: onOpenCoinPicker,
 					}}
 					amount={receive}
-					onChangeAmount={(v: string) => setRateFields(applyReceive(fields, sanitizeAmountInput(v, 8)))}
+					onChangeAmount={(v: string) => onRateField('receive', sanitizeAmountInput(v, 8))}
 					fiatLabel=""
 					balanceLabel=""
 					balanceAccessory={rateField}
