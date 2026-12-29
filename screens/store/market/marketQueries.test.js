@@ -6,7 +6,7 @@
 // ejercita la lógica pura de paginación
 jest.mock('../../../api/marketApi', () => ({ marketApi: {} }))
 
-import { getNextOrdersPage, flattenOrders, ORDERS_PAGE_SIZE, getNextStoresPage, flattenStores, STORES_PAGE_SIZE } from './marketQueries'
+import { getNextOrdersPage, flattenOrders, ORDERS_PAGE_SIZE, getNextStoresPage, flattenStores, STORES_PAGE_SIZE, getNextCatalogPage, mergeCatalog, CATALOG_PAGE_SIZE } from './marketQueries'
 
 const page = (uuids, total) => ({ orders: uuids.map(uuid => ({ uuid })), total })
 
@@ -67,5 +67,32 @@ describe('flattenStores', () => {
 	test('tolera páginas vacías o datos ausentes', () => {
 		expect(flattenStores(undefined)).toEqual([])
 		expect(flattenStores([{ stores: null, total: 0 }])).toEqual([])
+	})
+})
+
+const products = (from, to) => Array.from({ length: to - from }, (_, i) => ({ uuid: `p${from + i}` }))
+
+describe('catálogo de una tienda', () => {
+	test('avanza mientras lo acumulado no alcance el total', () => {
+		const p1 = { products: products(0, CATALOG_PAGE_SIZE), total: 30 }
+		expect(getNextCatalogPage(p1, [p1], 1)).toBe(2)
+
+		const p2 = { products: products(CATALOG_PAGE_SIZE, 30), total: 30 }
+		expect(getNextCatalogPage(p2, [p1, p2], 2)).toBeUndefined()
+	})
+
+	test('sin total o con página vacía corta (no pide en bucle)', () => {
+		const p1 = { products: products(0, 2), total: 99 }
+		expect(getNextCatalogPage({ products: products(0, 2), total: null }, [p1], 1)).toBeUndefined()
+		expect(getNextCatalogPage({ products: [], total: 99 }, [p1, { products: [], total: 99 }], 2)).toBeUndefined()
+	})
+
+	test('une los embebidos con las páginas sin repetir ni saltar ninguno', () => {
+		const merged = mergeCatalog(products(0, 12), [
+			{ products: products(0, 24), total: 30 },
+			{ products: products(23, 30), total: 30 },
+		])
+		expect(merged).toEqual(products(0, 30))
+		expect(mergeCatalog(undefined, undefined)).toEqual([])
 	})
 })

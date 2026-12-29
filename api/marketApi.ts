@@ -130,7 +130,8 @@ export const marketApi = {
 
 	/**
 	 * Cross-store product catalog with filters and ranking
-	 * (`GET /market/catalog`). Public.
+	 * (`GET /market/catalog`). Public. Silent: infinite scroll shows its own
+	 * placeholder instead of the global loading bar.
 	 *
 	 * @param params - Catalog filters; `shop` limits to one store's products.
 	 * @returns `{ success, data?, error?, status? }` — `data` is `{ products, total, page, take }`.
@@ -138,7 +139,7 @@ export const marketApi = {
 	getCatalog: async (params: MarketCatalogParams = {}): Promise<ApiResult<unknown>> => {
 		const qs = buildQuery(params)
 		const url = qs ? `/market/catalog?${qs}` : '/market/catalog'
-		return wrap(() => apiClient.get(url), i18n.t('api.market.catalogLoadFailed'))
+		return wrap(() => apiClient.get(url, { silent: true }), i18n.t('api.market.catalogLoadFailed'))
 	},
 
 	/**
