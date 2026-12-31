@@ -22,7 +22,12 @@ type QPKeyboardViewProps = {
  * footer (usually the submit QPButton) that rides above the keyboard.
  * Tracks keyboard height manually via `useKeyboardHeight` instead of
  * KeyboardAvoidingView. Tapping anywhere outside inputs dismisses the
- * keyboard (`keyboardShouldPersistTaps="handled"` keeps buttons tappable).
+ * keyboard: the ScrollView does it itself (`keyboardShouldPersistTaps="handled"`,
+ * which also keeps buttons tappable) and the footer has its own touchable.
+ *
+ * Nothing that claims touches may WRAP the ScrollView: on Android the view that
+ * holds the JS responder intercepts the gesture, so a touchable ancestor froze the
+ * scroll whenever the drag started on text or on a gap instead of on a button.
  *
  * @param props
  * @param props.children - Scrollable form content.
@@ -48,24 +53,22 @@ const QPKeyboardView = ({
 
 	return (
 		<View style={[containerStyles.subContainer, keyboardVisible && { paddingBottom: lift }]}>
-			<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-				<View style={{ flex: 1 }}>
-					<ScrollView
-						ref={scrollViewRef}
-						contentContainerStyle={containerStyles.scrollContainer}
-						showsVerticalScrollIndicator={false}
-						keyboardShouldPersistTaps="handled"
-						{...scrollViewProps}
-					>
-						{children}
-					</ScrollView>
-					{actions && (
-						<View style={[containerStyles.bottomButtonContainer, { paddingBottom: keyboardVisible ? 8 : (insets.bottom || 16) }, actionsContainerStyle]}>
-							{actions}
-						</View>
-					)}
-				</View>
-			</TouchableWithoutFeedback>
+			<ScrollView
+				ref={scrollViewRef}
+				contentContainerStyle={containerStyles.scrollContainer}
+				showsVerticalScrollIndicator={false}
+				keyboardShouldPersistTaps="handled"
+				{...scrollViewProps}
+			>
+				{children}
+			</ScrollView>
+			{actions && (
+				<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+					<View style={[containerStyles.bottomButtonContainer, { paddingBottom: keyboardVisible ? 8 : (insets.bottom || 16) }, actionsContainerStyle]}>
+						{actions}
+					</View>
+				</TouchableWithoutFeedback>
+			)}
 		</View>
 	)
 }
