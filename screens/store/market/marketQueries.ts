@@ -139,8 +139,8 @@ export const useMarketStoresInfiniteQuery = (category: string): UseInfiniteQuery
 /**
  * Escaparate de una tienda (`GET /market/stores/{slug}`): la tienda con sus
  * primeros productos embebidos. Clave por slug — reemplaza al caché manual
- * `market_shop:{slug}` de dataCache. Las páginas extra del catálogo son
- * estado local de MarketStore.tsx (se descartan en cada refresh, como antes).
+ * `market_shop:{slug}` de dataCache. El resto del catálogo llega por
+ * `useMarketShopCatalogInfiniteQuery`.
  *
  * @param slug - Slug público de la tienda.
  * @returns La query con `{ store, products }`.
@@ -153,6 +153,75 @@ export const useMarketShopQuery = (slug: string | undefined): UseQueryResult<{ s
 	},
 	enabled: !!slug,
 	placeholderData: previous => previous,
+})
+
+/** Página de `GET /market/catalog?shop=` tal y como la normaliza la query infinita. */
+export type CatalogPage = { products: MarketProductDetail[], total: number | null }
+
+/** Tamaño de página del catálogo de una tienda. */
+export const CATALOG_PAGE_SIZE = 24
+
+/**
+ * Política de paginación del catálogo de una tienda: la misma que la del índice
+ * (sin `total` o con una página vacía se acaba el scroll).
+ *
+ * @param lastPage - Última página recibida.
+ * @param allPages - Todas las páginas acumuladas.
+ * @param lastPageParam - Número de la última página pedida.
+ * @returns La página siguiente, o undefined cuando no hay más.
+ */
+export const getNextCatalogPage = (lastPage: CatalogPage, allPages: CatalogPage[], lastPageParam: number): number | undefined => {
+	const total = lastPage?.total
+	if (total == null || !lastPage.products?.length) return undefined
+	const loaded = allPages.reduce((sum, page) => sum + (page.products?.length || 0), 0)
+	return loaded < total ? lastPageParam + 1 : undefined
+}
+
+/**
+ * Une los productos embebidos en la tienda con las páginas del catálogo,
+ * deduplicando por uuid: la página 1 repite los embebidos, y un producto nuevo
+ * entre dos fetches corre los offsets.
+ *
+ * @param embedded - Productos que trae `GET /market/stores/{slug}`.
+ * @param pages - Páginas acumuladas por la query infinita.
+ * @returns Productos aplanados y sin duplicados.
+ */
+export const mergeCatalog = (embedded?: MarketProductDetail[], pages?: CatalogPage[]): MarketProductDetail[] => {
+	const seen = new Set<string>()
+	const flat: MarketProductDetail[] = []
+	for (const product of [...(embedded || []), ...(pages || []).flatMap(page => page.products || [])]) {
+		if (product?.uuid && seen.has(product.uuid)) continue
+		if (product?.uuid) seen.add(product.uuid)
+		flat.push(product)
+	}
+	return flat
+}
+
+/** Clave del catálogo paginado de una tienda (el pull-to-refresh la recorta). */
+export const marketShopCatalogKey = (slug: string | undefined) => ['market', 'shop', slug, 'catalog'] as const
+
+/**
+ * Catálogo de una tienda (`GET /market/catalog?shop=`) con scroll infinito.
+ * Vive lo que la pantalla (`gcTime: 0`, sin disco): volver a una tienda muy
+ * recorrida no revalida todas sus páginas en cadena, y el arranque en frío ya
+ * lo dan los productos embebidos en `useMarketShopQuery`.
+ *
+ * @param slug - Slug público de la tienda.
+ * @param enabled - Si la tienda tiene más productos que los embebidos.
+ * @returns La query infinita del catálogo.
+ */
+export const useMarketShopCatalogInfiniteQuery = (slug: string | undefined, enabled: boolean): UseInfiniteQueryResult<InfiniteData<CatalogPage, number>> => useInfiniteQuery({
+	queryKey: marketShopCatalogKey(slug),
+	queryFn: async ({ pageParam }): Promise<CatalogPage> => {
+		const data = unwrap(await marketApi.getCatalog({ shop: slug, page: pageParam, take: CATALOG_PAGE_SIZE, sort: 'newest' })) as { products?: MarketProductDetail[], total?: number | null } | null
+		return { products: data?.products || [], total: data?.total ?? null }
+	},
+	initialPageParam: 1,
+	getNextPageParam: getNextCatalogPage,
+	enabled,
+	staleTime: Infinity,
+	gcTime: 0,
+	meta: { noPersist: true },
 })
 
 /**

@@ -1,6 +1,5 @@
 {
 	"common": {
-		"loadMore": "Carregar mais",
 		"soldBy": "Vendido por",
 		"total": "Total",
 		"productFallback": "Produto",
@@ -75,8 +74,7 @@
 			"fallbackTitle": "Loja no QvaPay"
 		},
 		"toasts": {
-			"loadErrorTitle": "Loja",
-			"productsErrorTitle": "Produtos"
+			"loadErrorTitle": "Loja"
 		}
 	},
 	"product": {

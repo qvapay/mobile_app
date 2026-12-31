@@ -64,10 +64,10 @@ describe('getStore / getProduct', () => {
 
 describe('getCatalog / search', () => {
 
-	test('serializes shop filter and pagination', async () => {
+	test('catalog is silent and serializes shop filter and pagination', async () => {
 		apiClient.get.mockResolvedValueOnce(ok({ products: [] }))
 		await marketApi.getCatalog({ shop: 'tienda', page: 2 })
-		expect(apiClient.get).toHaveBeenCalledWith('/market/catalog?shop=tienda&page=2')
+		expect(apiClient.get).toHaveBeenCalledWith('/market/catalog?shop=tienda&page=2', { silent: true })
 	})
 
 	test('search is silent, trims and requires 2+ chars', async () => {

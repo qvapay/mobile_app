@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { View, Text, StyleSheet, ScrollView, Pressable, Linking, Share, useWindowDimensions } from 'react-native'
+import { View, Text, StyleSheet, Pressable, Linking, Share, useWindowDimensions } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useQueryClient } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import type { RefreshControlProps } from 'react-native'
 import type { EdgeInsets } from 'react-native-safe-area-context'
@@ -16,14 +17,16 @@ import { useTheme } from '../../../theme/ThemeContext'
 import { createContainerStyles, createTextStyles, hexToRgba, tint, toneInk } from '../../../theme/themeUtils'
 
 import QPLoader from '../../../ui/particles/QPLoader'
+import QPButton from '../../../ui/particles/QPButton'
 import QPCard from '../../../ui/particles/QPCard'
 import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import OperatorAvatar from '../../../ui/store/OperatorAvatar'
 import ProductTile from '../../../ui/store/ProductTile'
+import ProductTileSkeleton from '../../../ui/store/ProductTileSkeleton'
 import { createHiddenRefreshControl } from '../../../ui/QPRefreshIndicator'
 
-import { marketApi } from '../../../api/marketApi'
-import { useMarketShopQuery } from './marketQueries'
+import { trimToFirstPage } from '../../../api/queryUtils'
+import { marketShopCatalogKey, mergeCatalog, useMarketShopCatalogInfiniteQuery, useMarketShopQuery } from './marketQueries'
 import { mediaUrl } from '../../../helpers/mediaUrl'
 import { ROUTES } from '../../../routes'
 import useGlassHeaderButtons from '../../../hooks/useGlassHeaderButtons'
@@ -38,23 +41,16 @@ import type { RootStackParamList } from '../../../types/navigation'
 import type { MarketProductDetail } from './marketQueries'
 import type { ApiError } from '../../../api/unwrap'
 
-/** Páginas extra del catálogo por tienda (estado local sobre la query). */
-type ExtraCatalog = { products: MarketProductDetail[], page: number, total: number | null, exhausted: boolean }
-
 // Cover total (status bar incluido) = 20% del alto de pantalla, igual que
 // P2PUser — headerShown:false arranca en y=0, sin márgenes negativos
 const COVER_HEIGHT_RATIO = 0.2
 
-// Detalle embebido: 12 productos; el resto pagina contra el catálogo por tienda.
-const CATALOG_PAGE_SIZE = 24
+// 16 de sección − 5 de padding de celda
+const GRID_PADDING = 11
 
-// Páginas extra del catálogo cargadas con "Cargar más" — estado local que se
-// descarta en cada refresh (la primera tanda viene embebida en la query).
-// page: 0 = aún no se ha pedido ninguna página del catálogo: el primer toque
-// pide la página 1 (24 productos, los 12 embebidos se deduplican por uuid),
-// así las posiciones 13–24 no se saltan. Antes arrancaba en 1 y el primer
-// toque pedía directamente la página 2.
-const initialExtra: ExtraCatalog = { products: [], page: 0, total: null, exhausted: false }
+// Se pide la página siguiente a esta distancia del final, en altos de pantalla:
+// con una conexión normal llega antes de que se vea el pie
+const PRELOAD_SCREENS = 1.5
 
 /**
  * Floating controls over the cover (Scan/Profile look): back pill on the left
@@ -92,8 +88,8 @@ const FloatingTopBar = ({ insets, onBack, onCart, cartCount, theme }: FloatingTo
  * background and the shop logo overhanging the cover inside a ring. Identity
  * (name, rating, socials) is centered below; then returns policy and the
  * product grid. First 12 products arrive embedded in
- * `GET /market/stores/{slug}`; "Cargar más" pages the per-store catalog
- * (`GET /market/catalog?shop=`). Route params: `{ slug }`.
+ * `GET /market/stores/{slug}`; the rest is an infinite scroll over the
+ * per-store catalog (`GET /market/catalog?shop=`). Route params: `{ slug }`.
  */
 const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'MarketStore'>) => {
 
@@ -104,6 +100,7 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 	const textStyles = createTextStyles(theme)
 	const insets = useSafeAreaInsets()
 	const contentPadding = useContentPadding(24)
+	const listPadding = useMemo(() => ({ ...contentPadding, paddingHorizontal: GRID_PADDING }), [contentPadding])
 	const { width, height: windowHeight } = useWindowDimensions()
 	const numColumns = width >= 1024 ? 4 : width >= 600 ? 3 : 2
 	const { count: cartCount } = useMarketCart()
@@ -111,8 +108,7 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 	// Cover extends behind the status bar (header is disabled for this screen).
 	const totalCoverHeight = Math.round(windowHeight * COVER_HEIGHT_RATIO)
 
-	const [extra, setExtra] = useState(initialExtra)
-	const [loadingMore, setLoadingMore] = useState(false)
+	const queryClient = useQueryClient()
 	const [refreshing, setRefreshing] = useState(false)
 	const [policyOpen, setPolicyOpen] = useState(false)
 
@@ -123,19 +119,15 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 	const store = shopQuery.data?.store || null
 	const loading = shopQuery.isPending
 
-	// Embebidos + páginas extra, dedup por uuid (offsets corridos pueden repetir)
-	const products = useMemo(() => {
-		const seen = new Set()
-		const merged = []
-		for (const p of [...(shopQuery.data?.products || []), ...extra.products]) {
-			if (p?.uuid && seen.has(p.uuid)) continue
-			if (p?.uuid) seen.add(p.uuid)
-			merged.push(p)
-		}
-		return merged
-	}, [shopQuery.data, extra.products])
+	// Resto del catálogo: la página 1 se pide al abrir si hay más que lo embebido
+	const embedded = shopQuery.data?.products
+	const catalogQuery = useMarketShopCatalogInfiniteQuery(slug, !!store && (store.product_count ?? 0) > (embedded?.length ?? 0))
+	const { hasNextPage, isFetching: catalogFetching, fetchNextPage, refetch: refetchCatalog } = catalogQuery
+	const catalogPages = catalogQuery.data?.pages
+	const products = useMemo(() => mergeCatalog(embedded, catalogPages), [embedded, catalogPages])
 
-	const catalogTotal = extra.total ?? store?.product_count ?? null
+	// Tras un fallo no se insiste solo: el pie ofrece «Reintentar»
+	const catalogFailed = catalogQuery.isError && !catalogFetching
 
 	// El toast solo sin NADA que pintar; un 404 devuelve al índice, como antes
 	useEffect(() => {
@@ -146,36 +138,23 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 		}
 	}, [shopQuery.isError, shopQuery.data, shopQuery.error, navigation, t])
 
-	// "Cargar más": pagina el catálogo por tienda (estado local sobre la query)
-	const loadMore = useCallback(async () => {
-		setLoadingMore(true)
-		const nextPage = extra.page + 1
-		const res = await marketApi.getCatalog({ shop: slug, page: nextPage, take: CATALOG_PAGE_SIZE, sort: 'newest' })
-		if (res.success) {
-			// `marketApi.getCatalog` devuelve `unknown`: la pantalla lee productos + total
-			const incoming = (res.data as { products?: MarketProductDetail[] } | undefined)?.products || []
-			setExtra(prev => ({
-				products: [...prev.products, ...incoming],
-				page: nextPage,
-				total: (res.data as { total?: number | null } | undefined)?.total ?? prev.total,
-				// Una página vacía es el final del catálogo: esconder "Cargar más"
-				// aunque el total guardado aún diga que faltan productos
-				exhausted: prev.exhausted || incoming.length === 0,
-			}))
-		} else {
-			toast.error(t('market.store.toasts.productsErrorTitle'), { description: res.error })
-		}
-		setLoadingMore(false)
-	}, [slug, extra.page, t])
+	// Si el final llega con una página en vuelo no se pierde: FlashList vuelve a
+	// avisar cuando cambian los datos
+	const loadMore = useCallback(() => {
+		if (hasNextPage && !catalogFetching && !catalogFailed) fetchNextPage()
+	}, [hasNextPage, catalogFetching, catalogFailed, fetchNextPage])
 
+	// Recortar a la página 1 antes de refetch: un refresh = UNA petición de catálogo
 	const onRefresh = useCallback(async () => {
 		setRefreshing(true)
 		try {
-			setExtra(initialExtra)
-			await refetchShop()
+			const catalogKey = marketShopCatalogKey(slug)
+			const hasCatalog = !!queryClient.getQueryData(catalogKey)
+			queryClient.setQueryData(catalogKey, trimToFirstPage)
+			await Promise.all([refetchShop(), hasCatalog ? refetchCatalog() : null])
 		} catch { /* lo anterior sigue en pantalla */ }
 		finally { setRefreshing(false) }
-	}, [refetchShop])
+	}, [slug, queryClient, refetchShop, refetchCatalog])
 
 	const goBack = useCallback(() => { navigation.goBack() }, [navigation])
 	const goCart = useCallback(() => { navigation.navigate(ROUTES.MARKET_CART) }, [navigation])
@@ -234,155 +213,161 @@ const MarketStore = ({ navigation, route }: NativeStackScreenProps<RootStackPara
 		const href = socialHref(network, value)
 		if (href) { socials.push({ network, href }) }
 	}
-	const hasMore = !extra.exhausted && catalogTotal != null && products.length < catalogTotal
 
 	const renderProduct = ({ item }: { item: MarketProductDetail }) => (
-		<View style={{ flex: 1 / numColumns, padding: 5 }}>
+		<View style={styles.cell}>
 			<ProductTile product={item} onPress={() => navigation.navigate(ROUTES.MARKET_PRODUCT, { uuid: item.uuid as string })} />
 		</View>
 	)
 
+	const header = (
+		<View style={styles.header}>
+			{/* Cover full-bleed hasta el status bar (tratamiento perfil) */}
+			<View style={{ height: totalCoverHeight, backgroundColor: theme.colors.surface }}>
+				{cover && (
+					<FastImage
+						source={{ uri: cover, priority: FastImage.priority.high, cache: FastImage.cacheControl.immutable }}
+						style={StyleSheet.absoluteFill}
+						resizeMode={FastImage.resizeMode.cover}
+					/>
+				)}
+				{/* Scrim superior: legibilidad de los pills flotantes */}
+				<LinearGradient
+					colors={['rgba(0,0,0,0.55)', 'rgba(0,0,0,0.15)', 'transparent']}
+					start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
+					style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56 }}
+				/>
+				{/* Fade inferior hacia el fondo de la pantalla */}
+				<LinearGradient
+					colors={['transparent', theme.colors.background]}
+					start={{ x: 0.5, y: 0.55 }} end={{ x: 0.5, y: 1 }}
+					style={StyleSheet.absoluteFill}
+				/>
+				{/* Logo sobresaliendo del cover, con anillo que funde con el fondo */}
+				<View style={styles.logoWrap}>
+					<View style={[styles.logoRing, { borderColor: theme.colors.background, backgroundColor: theme.colors.surface }]}>
+						<OperatorAvatar brand={store.name} logoUrl={store.logo} size="lg" featured={!!store.featured} />
+					</View>
+				</View>
+			</View>
+
+			{/* Identidad centrada (estilo perfil) */}
+			<View style={styles.identity}>
+				<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, textAlign: 'center' }]} numberOfLines={2}>
+					{store.name}
+				</Text>
+				{!!metaLine && (
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 4, textAlign: 'center' }]} numberOfLines={1}>
+						{metaLine}
+					</Text>
+				)}
+				{!!store.description && (
+					<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginTop: 12, textAlign: 'center' }]}>
+						{store.description}
+					</Text>
+				)}
+				<View style={styles.socialsRow}>
+					{socials.map(({ network, href }) => {
+						const social = MARKET_SOCIAL_ICONS[network]
+						if (!social) return null
+						// X y el globo web no tienen color de marca usable en dark → theme
+						const color = social.color || theme.colors.primaryText
+						return (
+							<Pressable
+								key={network}
+								onPress={() => Linking.openURL(href)}
+								hitSlop={6}
+								style={[styles.socialCircle, { backgroundColor: hexToRgba(color, 0.1) }]}
+							>
+								{/* Icono y color de marca vienen de MARKET_SOCIAL_ICONS (dato, no literales) */}
+								<QPIcon name={social.icon} size={17} color={color} />
+							</Pressable>
+						)
+					})}
+					{/* Compartir tienda — siempre presente, cierra la fila */}
+					<Pressable
+						onPress={handleShare}
+						hitSlop={6}
+						style={[styles.socialCircle, { backgroundColor: tint(theme, 'primary') }]}
+					>
+						<QPIcon name="share-nodes" size={16} color={toneInk(theme, 'primary')} />
+					</Pressable>
+				</View>
+			</View>
+
+			{/* Política de devoluciones (colapsable) — antes del grid: con scroll
+			    infinito, al pie no se alcanzaría hasta agotar el catálogo */}
+			{!!store.returns_policy && (
+				<View style={styles.section}>
+					<QPCard onPress={() => setPolicyOpen(o => !o)} style={styles.policyCard}>
+						<View style={styles.policyHeader}>
+							<Text style={[textStyles.kicker, styles.grow, { color: theme.colors.tertiaryText }]}>
+								{t('market.store.returnsPolicy')}
+							</Text>
+							<QPIcon name={policyOpen ? 'chevron-down' : 'chevron-right'} size={12} color={theme.colors.tertiaryText} />
+						</View>
+						{policyOpen && (
+							<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.sm }]}>
+								{store.returns_policy}
+							</Text>
+						)}
+					</QPCard>
+				</View>
+			)}
+
+			{/* Productos */}
+			<View style={[styles.section, styles.gridHeader]}>
+				<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.store.products')}</Text>
+				{store.product_count != null && (
+					<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
+						{t('market.common.products', { count: store.product_count })}
+					</Text>
+				)}
+			</View>
+		</View>
+	)
+
+	// Pie: el hueco de las siguientes tarjetas mientras quede catálogo, o reintentar
+	let footer: ReactElement | null = null
+	if (catalogFailed) {
+		footer = (
+			<View style={styles.footerError}>
+				<Text style={[textStyles.caption, { color: theme.colors.secondaryText, textAlign: 'center' }]}>{t('api.market.catalogLoadFailed')}</Text>
+				<QPButton title={t('common.actions.retry')} variant="ghost" size="md" onPress={() => { fetchNextPage() }} testID="market-store-retry" />
+			</View>
+		)
+	} else if (hasNextPage || catalogQuery.isLoading) {
+		footer = (
+			<View style={styles.footerSkeleton} accessibilityLabel="loading">
+				{Array.from({ length: numColumns * 2 }, (_, i) => (
+					<View key={i} style={[styles.cell, { width: `${100 / numColumns}%` }]}><ProductTileSkeleton /></View>
+				))}
+			</View>
+		)
+	}
+
 	return (
 		<View style={containerStyles.container}>
-			<ScrollView
-				contentContainerStyle={contentPadding}
+			<FlashList
+				data={products}
+				keyExtractor={(item) => item.uuid as string}
+				renderItem={renderProduct}
+				numColumns={numColumns}
+				key={numColumns}
+				contentContainerStyle={listPadding}
 				showsVerticalScrollIndicator={false}
 				contentInsetAdjustmentBehavior="never"
 				refreshControl={createHiddenRefreshControl(refreshing, onRefresh) as ReactElement<RefreshControlProps>}
-			>
-				{/* Cover full-bleed hasta el status bar (tratamiento perfil) */}
-				<View style={{ height: totalCoverHeight, backgroundColor: theme.colors.surface }}>
-					{cover && (
-						<FastImage
-							source={{ uri: cover, priority: FastImage.priority.high, cache: FastImage.cacheControl.immutable }}
-							style={StyleSheet.absoluteFill}
-							resizeMode={FastImage.resizeMode.cover}
-						/>
-					)}
-					{/* Scrim superior: legibilidad de los pills flotantes */}
-					<LinearGradient
-						colors={['rgba(0,0,0,0.55)', 'rgba(0,0,0,0.15)', 'transparent']}
-						start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }}
-						style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 56 }}
-					/>
-					{/* Fade inferior hacia el fondo de la pantalla */}
-					<LinearGradient
-						colors={['transparent', theme.colors.background]}
-						start={{ x: 0.5, y: 0.55 }} end={{ x: 0.5, y: 1 }}
-						style={StyleSheet.absoluteFill}
-					/>
-					{/* Logo sobresaliendo del cover, con anillo que funde con el fondo */}
-					<View style={styles.logoWrap}>
-						<View style={[styles.logoRing, { borderColor: theme.colors.background, backgroundColor: theme.colors.surface }]}>
-							<OperatorAvatar brand={store.name} logoUrl={store.logo} size="lg" featured={!!store.featured} />
-						</View>
-					</View>
-				</View>
-
-				{/* Identidad centrada (estilo perfil) */}
-				<View style={styles.identity}>
-					<Text style={[textStyles.h3, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold, textAlign: 'center' }]} numberOfLines={2}>
-						{store.name}
-					</Text>
-					{!!metaLine && (
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText, marginTop: 4, textAlign: 'center' }]} numberOfLines={1}>
-							{metaLine}
-						</Text>
-					)}
-					{!!store.description && (
-						<Text style={[textStyles.body, { color: theme.colors.secondaryText, marginTop: 12, textAlign: 'center' }]}>
-							{store.description}
-						</Text>
-					)}
-					<View style={styles.socialsRow}>
-						{socials.map(({ network, href }) => {
-							const social = MARKET_SOCIAL_ICONS[network]
-							if (!social) return null
-							// X y el globo web no tienen color de marca usable en dark → theme
-							const color = social.color || theme.colors.primaryText
-							return (
-								<Pressable
-									key={network}
-									onPress={() => Linking.openURL(href)}
-									hitSlop={6}
-									style={[styles.socialCircle, { backgroundColor: hexToRgba(color, 0.1) }]}
-								>
-									{/* Icono y color de marca vienen de MARKET_SOCIAL_ICONS (dato, no literales) */}
-									<QPIcon name={social.icon} size={17} color={color} />
-								</Pressable>
-							)
-						})}
-						{/* Compartir tienda — siempre presente, cierra la fila */}
-						<Pressable
-							onPress={handleShare}
-							hitSlop={6}
-							style={[styles.socialCircle, { backgroundColor: tint(theme, 'primary') }]}
-						>
-							<QPIcon name="share-nodes" size={16} color={toneInk(theme, 'primary')} />
-						</Pressable>
-					</View>
-				</View>
-
-				{/* Productos */}
-				<View style={[styles.section, styles.gridHeader]}>
-					<Text style={[textStyles.h5, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('market.store.products')}</Text>
-					{store.product_count != null && (
-						<Text style={[textStyles.caption, { color: theme.colors.tertiaryText }]}>
-							{t('market.common.products', { count: store.product_count })}
-						</Text>
-					)}
-				</View>
-
-				{products.length === 0 ? (
-					<View style={styles.section}>
+				onEndReached={loadMore}
+				onEndReachedThreshold={PRELOAD_SCREENS}
+				ListHeaderComponent={header}
+				ListEmptyComponent={footer ? null : (
+					<View style={styles.empty}>
 						<QPEmptyState variant="card" icon="box-open" title={t('market.store.emptyProducts')} />
 					</View>
-				) : (
-					<View style={styles.gridWrap}>
-						<FlashList
-							data={products}
-							keyExtractor={(item) => item.uuid as string}
-							renderItem={renderProduct}
-							numColumns={numColumns}
-							key={numColumns}
-							scrollEnabled={false}
-						/>
-						{hasMore && (
-							<View style={{ alignItems: 'center', marginTop: theme.spacing.md }}>
-								{loadingMore ? (
-									<QPLoader />
-								) : (
-									<Text
-										onPress={loadMore}
-										style={[textStyles.h6, { color: theme.colors.primaryInk, fontFamily: theme.typography.fontFamily.semiBold, paddingVertical: theme.spacing.smd, paddingHorizontal: theme.spacing.lg }]}
-									>
-										{t('market.common.loadMore')}
-									</Text>
-								)}
-							</View>
-						)}
-					</View>
 				)}
-
-				{/* Política de devoluciones (colapsable) — al pie, como letra pequeña */}
-				{!!store.returns_policy && (
-					<View style={styles.section}>
-						<QPCard onPress={() => setPolicyOpen(o => !o)} style={styles.policyCard}>
-							<View style={styles.policyHeader}>
-								<Text style={[textStyles.kicker, styles.grow, { color: theme.colors.tertiaryText }]}>
-									{t('market.store.returnsPolicy')}
-								</Text>
-								<QPIcon name={policyOpen ? 'chevron-down' : 'chevron-right'} size={12} color={theme.colors.tertiaryText} />
-							</View>
-							{policyOpen && (
-								<Text style={[textStyles.caption, { color: theme.colors.secondaryText, marginTop: theme.spacing.sm }]}>
-									{store.returns_policy}
-								</Text>
-							)}
-						</QPCard>
-					</View>
-				)}
-			</ScrollView>
+				ListFooterComponent={footer}
+			/>
 
 			<FloatingTopBar insets={insets} onBack={goBack} onCart={goCart} cartCount={cartCount} theme={theme} />
 		</View>
@@ -481,9 +466,24 @@ const styles = StyleSheet.create({
 		marginTop: 20,
 		marginBottom: 12,
 	},
-	// 16 de sección − 5 de padding de celda = 11
-	gridWrap: {
-		paddingHorizontal: 11,
+	// La cabecera deshace el margen del grid: el cover va de borde a borde
+	header: {
+		marginHorizontal: -GRID_PADDING,
+	},
+	cell: {
+		padding: 5,
+	},
+	empty: {
+		paddingHorizontal: 5,
+	},
+	footerSkeleton: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+	},
+	footerError: {
+		alignItems: 'center',
+		paddingVertical: 16,
+		gap: 8,
 	},
 })
 
