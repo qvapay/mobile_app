@@ -187,6 +187,11 @@
      "symbol": "USDC",
      "address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
      "decimals": 18
+    },
+    {
+     "symbol": "QUSD",
+     "address": "0x3CeFc72C4d7c07C4158D9BE1c0AE056eF71fF637",
+     "decimals": 8
     }
    ],
    "rpcs": [

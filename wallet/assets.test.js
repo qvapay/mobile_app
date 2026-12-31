@@ -14,6 +14,8 @@ import {
 	findAssetForCoin,
 	findCoinForAsset,
 	isAssetVisible,
+	isDefaultAsset,
+	isHouseToken,
 	isSameAddress,
 	sortAssets,
 	moveItem,
@@ -52,6 +54,26 @@ describe('buildAssetCatalog', () => {
 		expect(find('polygon', 'POL')).toMatchObject({ priceTick: 'MATICMAINNET', logoTick: 'MATIC', networkTick: 'MATIC' })
 		expect(find('polygon', 'USDC').networkTick).toBe('MATIC')
 	})
+
+	test('QUSD en BNB Chain: su contrato y sus 8 decimales, aparte del QUSD de Stacks', () => {
+		// Contrato comprobado en la cadena (symbol QUSD, name QvaPayUSD, decimals 8) el 2026-12-30.
+		// USDT y USDC en esta red llevan 18: el 8 no se copia de ellos
+		const qusdBsc = find('bsc', 'QUSD')
+		expect(qusdBsc).toMatchObject({
+			id: 'bsc:0x3CeFc72C4d7c07C4158D9BE1c0AE056eF71fF637',
+			contract: '0x3CeFc72C4d7c07C4158D9BE1c0AE056eF71fF637',
+			decimals: 8,
+			kind: 'evm',
+			chainName: 'BNB Chain',
+			stable: true,
+			logoTick: 'QUSD',
+			networkTick: 'BNBBSC',
+		})
+		expect(qusdBsc.id).not.toBe(find('stacks', 'QUSD').id)
+		// El par 1:1 con el saldo y el primer puesto de la lista siguen siendo del de Stacks
+		expect(isHouseToken(find('stacks', 'QUSD'))).toBe(true)
+		expect(isHouseToken(qusdBsc)).toBe(false)
+	})
 })
 
 describe('valoración y visibilidad', () => {
@@ -65,6 +87,18 @@ describe('valoración y visibilidad', () => {
 		const usdtBsc = find('bsc', 'USDT')
 		const view = toAssetView(usdtBsc, { [usdtBsc.id]: '300000000000000000000' }, PRICES)
 		expect(view).toMatchObject({ amount: '300', amountLabel: '300', usd: 300, hasBalance: true })
+	})
+
+	test('QUSD en BNB Chain: 8 decimales, 1 USD, y su fila sale al tener saldo', () => {
+		const qusdBsc = find('bsc', 'QUSD')
+		const view = toAssetView(qusdBsc, { [qusdBsc.id]: '2550000000' }, PRICES)
+		expect(view).toMatchObject({ amount: '25.5', usd: 25.5, hasBalance: true })
+		expect(isAssetVisible(view, {})).toBe(true)
+		// Fuera de la lista base: en cero no ocupa fila hasta que se enciende en Gestionar activos
+		const empty = toAssetView(qusdBsc, {}, PRICES)
+		expect(isDefaultAsset(qusdBsc)).toBe(false)
+		expect(isAssetVisible(empty, {})).toBe(false)
+		expect(isAssetVisible(empty, { [qusdBsc.id]: true })).toBe(true)
 	})
 
 	test('base visible aunque esté en cero; extra visible solo con saldo; prefs mandan', () => {
@@ -168,6 +202,7 @@ describe('puente con el catálogo de QvaPay', () => {
 		{ tick: 'USDCBASE', network: 'BASE' }, { tick: 'USDTMATIC', network: 'POL' }, { tick: 'MATICMAINNET', network: null },
 		{ tick: 'BTC', network: 'BTC' }, { tick: 'BTCLN', network: 'BTC' }, { tick: 'USDTSOL', network: 'SOL' }, { tick: 'EURCBASE', network: 'BASE' },
 		{ tick: 'SOL', network: null }, { tick: 'USDCSOL', network: 'SOL' }, { tick: 'TRUMP', network: 'SOL' },
+		{ tick: 'QUSDBSC', network: 'BSC' },
 	]
 	const id = (tick) => findAssetForCoin(catalog, COINS.find(c => c.tick === tick))?.id ?? null
 
@@ -185,6 +220,8 @@ describe('puente con el catálogo de QvaPay', () => {
 		expect(id('USDTSOL')).toBe(find('solana', 'USDT').id)
 		expect(id('USDCSOL')).toBe(find('solana', 'USDC').id)
 		expect(id('SOL')).toBe('solana:native')
+		// QUSD en BNB Chain (moneda de depósito de qpweb): al de BSC, nunca al de Stacks
+		expect(id('QUSDBSC')).toBe(find('bsc', 'QUSD').id)
 	})
 
 	test('sin puente: Lightning, redes ajenas, tokens fuera del registry, sin network', () => {
@@ -198,6 +235,8 @@ describe('puente con el catálogo de QvaPay', () => {
 		expect(findCoinForAsset(COINS, catalog, find('tron', 'USDT')).tick).toBe('USDT')
 		expect(findCoinForAsset(COINS, catalog, find('bsc', 'BNB')).tick).toBe('BNBBSC')
 		expect(findCoinForAsset(COINS, catalog, find('polygon', 'USDC'))).toBeNull()
+		expect(findCoinForAsset(COINS, catalog, find('bsc', 'QUSD')).tick).toBe('QUSDBSC')
+		expect(findCoinForAsset(COINS, catalog, find('stacks', 'QUSD'))).toBeNull()
 	})
 })
 

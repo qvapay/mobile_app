@@ -259,7 +259,12 @@ export const isAssetVisible = (view: AssetView, prefs: AssetVisibility): boolean
 	return isDefaultAsset(view) || view.hasBalance || view.hasStake
 }
 
-/** El token de QvaPay va SIEMPRE primero, tenga el saldo que tenga (decisión de producto 2026-09-15). */
+/**
+ * El token de QvaPay va SIEMPRE primero, tenga el saldo que tenga (decisión de producto 2026-09-15).
+ * Es el QUSD de STACKS, el que tiene el par 1:1 con el saldo. El QUSD de BNB Chain (en el registry
+ * desde 2026-12-30) es un token más: otra cadena y otro contrato, sin par ni primer puesto, y entra
+ * al saldo por el riel de depósito (moneda `QUSDBSC`).
+ */
 export const isHouseToken = (asset: Pick<WalletAsset, 'chainKey' | 'symbol'>): boolean => asset.chainKey === 'stacks' && asset.symbol.toUpperCase() === 'QUSD'
 
 /**
