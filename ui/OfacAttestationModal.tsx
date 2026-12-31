@@ -67,7 +67,8 @@ const OfacAttestationModal = ({ visible, scope, context, tick, onConfirm, onClos
 		}
 	}
 
-	const copy = useMemo(() => ofacCopyFor(context, language), [context, language])
+	// Las declaraciones dependen del propósito: remesa familiar y donativo llevan el familiar cercano y la emigración
+	const copy = useMemo(() => ofacCopyFor(context, language, value.purposeCode), [context, language, value.purposeCode])
 	const purposes = purposesForScope(scope)
 	const singlePurpose = purposes.length === 1
 	const checkedCount = ATTESTATION_KEYS.filter(k => value.attestations[k]).length

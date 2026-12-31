@@ -29,6 +29,20 @@ export type OfacPurposeCode = 'P-1' | 'P-2' | 'P-3' | 'P-4' | 'W-1'
 
 export type OfacAttestationKey = 'notProhibitedOfficial' | 'notProhibitedPartyMember' | 'notRestrictedList' | 'lawfulPurpose'
 
+/**
+ * Versión del texto que enseña `helpers/ofacCopy.ts` (ATTESTATION_TEXT_VERSION de qpweb). Viaja en
+ * `compliance.textVersion`: el servidor guarda la certificación con el texto de ESA versión, así que solo se sube
+ * cuando la copia de `ofacCopy.ts` es, palabra por palabra, la de esa versión en qpweb. Sin ella el servidor
+ * registra el texto más antiguo (v2026-09-29).
+ */
+export const OFAC_TEXT_VERSION = 'v2026-12-31'
+
+/**
+ * Propósitos cuyas declaraciones nombran al familiar cercano (las dos primeras) y la emigración (la cuarta):
+ * remesa familiar y donativo, los dos que descansan en 31 CFR § 515.570.
+ */
+export const REMITTANCE_PURPOSES: readonly OfacPurposeCode[] = ['P-1', 'P-3']
+
 /** Estado del formulario mientras el usuario lo rellena. */
 export type OfacComplianceValue = {
 	purposeCode: OfacPurposeCode
@@ -42,6 +56,7 @@ export type OfacCompliancePayload = {
 	attestations: Record<OfacAttestationKey, true>
 	purposeNote?: string
 	language: string
+	textVersion: string
 }
 
 // Grafías reales de `coins` (USDCASH, CUPCASH) y las viejas (USD_CASH, CUP_CASH):
@@ -122,6 +137,7 @@ export const buildCompliancePayload = (value: OfacComplianceValue, scope: OfacSc
 		attestations: { notProhibitedOfficial: true, notProhibitedPartyMember: true, notRestrictedList: true, lawfulPurpose: true },
 		...(note && { purposeNote: note }),
 		language: String(language || 'es').slice(0, 5),
+		textVersion: OFAC_TEXT_VERSION,
 	}
 }
 

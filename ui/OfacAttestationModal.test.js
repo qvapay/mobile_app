@@ -70,7 +70,47 @@ test('confirming hands over the backend payload with the chosen purpose', () => 
 		attestations: { notProhibitedOfficial: true, notProhibitedPartyMember: true, notRestrictedList: true, lawfulPurpose: true },
 		purposeNote: 'Ayuda a mi tía',
 		language: 'es',
+		textVersion: 'v2026-12-31',
 	})
+})
+
+test('family remittance and donation name the close relative and emigration; the other purposes do not', () => {
+	const tree = renderModal()
+	// El texto de una casilla: los hijos que son texto, sin pasar por JSON
+	const statement = (key) => box(tree, key).findAll(n => typeof n.props.children === 'string').map(n => n.props.children).join(' ')
+	// P-1 (remesa familiar) viene preseleccionado en un método cubano que no es telecom
+	expect(statement('notProhibitedOfficial')).toContain('(31 CFR § 515.337) ni familiar cercano de uno ("close relative", 31 CFR § 515.339).')
+	expect(statement('notProhibitedPartyMember')).toContain('(31 CFR § 515.338) ni familiar cercano de uno')
+	expect(statement('lawfulPurpose')).toContain('El propósito del pago es lícito y corresponde al propósito que declaro; los fondos no financiarán actividad comercial prohibida. La remesa no se hace con fines relacionados con la emigración (31 CFR § 515.570).')
+	expect(statement('notRestrictedList')).not.toContain('familiar cercano')
+	// P-2 (pago al sector privado) y P-4 (recarga): las cuatro declaraciones base
+	for (const index of [1, 3]) {
+		act(() => { purposeOptions(tree)[index].props.onPress() })
+		expect(text(tree)).not.toContain('familiar cercano')
+		expect(text(tree)).not.toContain('emigración')
+		expect(statement('lawfulPurpose')).toContain('corresponde al propósito que declaro; los fondos no financiarán actividad comercial prohibida.')
+	}
+	// P-3 (donativo): igual que la remesa
+	act(() => { purposeOptions(tree)[2].props.onPress() })
+	expect(statement('notProhibitedOfficial')).toContain('ni familiar cercano de uno')
+	expect(statement('lawfulPurpose')).toContain('La remesa no se hace con fines relacionados con la emigración (31 CFR § 515.570).')
+	// En inglés
+	const en = tree.root.findAll(n => n.props.accessibilityRole === 'radio' && n.type !== 'QPPressable' && typeof n.props.onPress === 'function')[1]
+	act(() => { en.props.onPress() })
+	expect(statement('notProhibitedPartyMember')).toContain('or a close relative of one (31 CFR § 515.339).')
+	expect(statement('lawfulPurpose')).toContain('The remittance is not made for emigration-related purposes (31 CFR § 515.570).')
+	// La cuarta ya no cita una licencia general (texto anterior al 16 dic 2026)
+	expect(text(tree)).not.toContain('cited general license')
+})
+
+test('the payload says which text version was shown, also for the own-wallet attestation', () => {
+	const onConfirm = jest.fn()
+	const tree = renderModal({ scope: 'crypto_out', context: 'crypto', tick: 'USDT', onConfirm })
+	expect(text(tree)).not.toContain('familiar cercano')
+	expect(text(tree)).not.toContain('emigración')
+	checkAll(tree)
+	act(() => { confirmButton(tree).props.onPress() })
+	expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ purposeCode: 'W-1', textVersion: 'v2026-12-31' }))
 })
 
 test('ETECSA preselects the telecom purpose (P-4)', () => {

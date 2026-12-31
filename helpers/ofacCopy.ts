@@ -8,8 +8,14 @@
  * servidor (`text_version`). Traducirlo aquí (p. ej. al portugués) sería
  * certificar un texto que nadie aprobó. El usuario elige es/en en el propio
  * modal y el idioma viaja en `compliance.language`. Cualquier cambio: primero en
- * qpweb, luego aquí, palabra por palabra.
+ * qpweb, luego aquí, palabra por palabra, y se sube `OFAC_TEXT_VERSION`
+ * (`helpers/ofacCompliance.ts`) a la versión de qpweb que se copió.
+ *
+ * Texto v2026-12-31 (qpweb `attestationStatements`): en remesa familiar (P-1) y
+ * donativo (P-3) las dos primeras declaraciones nombran al familiar cercano y la
+ * cuarta termina con la frase de emigración; en P-2 y P-4 las cuatro son las base.
  */
+import { REMITTANCE_PURPOSES } from './ofacCompliance'
 import type { OfacAttestationKey, OfacContext, OfacPurposeCode } from './ofacCompliance'
 
 export type OfacLanguage = 'es' | 'en'
@@ -31,6 +37,10 @@ type OfacCopy = {
 	penalty: string
 	purposes: Record<OfacPurposeCode, { label: string, summary: string }>
 	attestations: Record<OfacAttestationKey, string>
+	/** P-1 y P-3: las dos primeras declaraciones, con el familiar cercano (31 CFR § 515.339). */
+	closeRelative: Pick<Record<OfacAttestationKey, string>, 'notProhibitedOfficial' | 'notProhibitedPartyMember'>
+	/** P-1 y P-3: frase que se añade al final de la cuarta declaración. */
+	emigration: string
 	cryptoAttestations: Record<OfacAttestationKey, string>
 	contexts: Record<OfacContext, ContextCopy>
 }
@@ -57,8 +67,13 @@ const ES: OfacCopy = {
 		notProhibitedOfficial: 'El beneficiario no es un "prohibited official of the Government of Cuba" (31 CFR § 515.337).',
 		notProhibitedPartyMember: 'El beneficiario no es un "prohibited member of the Cuban Communist Party" (31 CFR § 515.338).',
 		notRestrictedList: 'El beneficiario no figura en la lista SDN de OFAC ni en la Cuba Restricted List del Departamento de Estado.',
-		lawfulPurpose: 'El propósito del pago es lícito y coincide con la licencia general citada; los fondos no financiarán actividad comercial prohibida.',
+		lawfulPurpose: 'El propósito del pago es lícito y corresponde al propósito que declaro; los fondos no financiarán actividad comercial prohibida.',
 	},
+	closeRelative: {
+		notProhibitedOfficial: 'El beneficiario no es un "prohibited official of the Government of Cuba" (31 CFR § 515.337) ni familiar cercano de uno ("close relative", 31 CFR § 515.339).',
+		notProhibitedPartyMember: 'El beneficiario no es un "prohibited member of the Cuban Communist Party" (31 CFR § 515.338) ni familiar cercano de uno ("close relative", 31 CFR § 515.339).',
+	},
+	emigration: 'La remesa no se hace con fines relacionados con la emigración (31 CFR § 515.570).',
 	cryptoAttestations: {
 		notProhibitedOfficial: 'La billetera de destino es mía: soy el titular y el único beneficiario de los fondos que retiro. No la controla ni la recibe un tercero.',
 		notProhibitedPartyMember: 'No estoy retirando en nombre de otra persona ni transferiré estos fondos a un funcionario prohibido del Gobierno cubano ni a un miembro prohibido del Partido.',
@@ -109,8 +124,13 @@ const EN: OfacCopy = {
 		notProhibitedOfficial: 'The beneficiary is not a "prohibited official of the Government of Cuba" (31 CFR § 515.337).',
 		notProhibitedPartyMember: 'The beneficiary is not a "prohibited member of the Cuban Communist Party" (31 CFR § 515.338).',
 		notRestrictedList: "The beneficiary is not on OFAC's SDN List or on the State Department's Cuba Restricted List.",
-		lawfulPurpose: 'The purpose of the payment is lawful and matches the cited general license; the funds will not finance prohibited commercial activity.',
+		lawfulPurpose: 'The purpose of the payment is lawful and corresponds to the purpose I declare; the funds will not finance prohibited commercial activity.',
 	},
+	closeRelative: {
+		notProhibitedOfficial: 'The beneficiary is not a "prohibited official of the Government of Cuba" (31 CFR § 515.337) or a close relative of one (31 CFR § 515.339).',
+		notProhibitedPartyMember: 'The beneficiary is not a "prohibited member of the Cuban Communist Party" (31 CFR § 515.338) or a close relative of one (31 CFR § 515.339).',
+	},
+	emigration: 'The remittance is not made for emigration-related purposes (31 CFR § 515.570).',
 	cryptoAttestations: {
 		notProhibitedOfficial: 'The destination wallet is mine: I am the holder and the sole beneficiary of the funds I withdraw. No third party controls or receives it.',
 		notProhibitedPartyMember: 'I am not withdrawing on behalf of another person and I will not transfer these funds to a prohibited official of the Cuban Government or a prohibited member of the Party.',
@@ -145,12 +165,23 @@ const COPY: Record<OfacLanguage, OfacCopy> = { es: ES, en: EN }
 export const defaultOfacLanguage = (appLanguage: string | null | undefined): OfacLanguage =>
 	String(appLanguage || '').toLowerCase().startsWith('es') ? 'es' : 'en'
 
-/** Copy resuelto de un bloque: cabecera, párrafo, casillas y pie, para un contexto e idioma. */
-export const ofacCopyFor = (context: OfacContext, language: OfacLanguage) => {
+/**
+ * Las cuatro declaraciones que se enseñan, según el propósito elegido (espejo de `attestationStatements` de qpweb):
+ * autocustodia (W-1) tiene las suyas; remesa familiar y donativo nombran al familiar cercano en las dos primeras y
+ * la emigración al final de la cuarta; el resto, las base. Siempre las mismas cuatro claves.
+ */
+export const ofacStatementsFor = (context: OfacContext, language: OfacLanguage, purposeCode?: OfacPurposeCode | null): Record<OfacAttestationKey, string> => {
+	const base = COPY[language] || ES
+	if (context === 'crypto') return base.cryptoAttestations
+	if (!purposeCode || !REMITTANCE_PURPOSES.includes(purposeCode)) return base.attestations
+	return { ...base.attestations, ...base.closeRelative, lawfulPurpose: `${base.attestations.lawfulPurpose} ${base.emigration}` }
+}
+
+/** Copy resuelto de un bloque: cabecera, párrafo, casillas y pie, para un contexto, un idioma y un propósito. */
+export const ofacCopyFor = (context: OfacContext, language: OfacLanguage, purposeCode?: OfacPurposeCode | null) => {
 	const base = COPY[language] || ES
 	const ctx = base.contexts[context] || base.contexts.withdraw
 	const isFunding = context === 'topup' || context === 'deposit_bank'
-	const isCrypto = context === 'crypto'
 	return {
 		title: ctx.title || base.title,
 		kicker: ctx.kicker || base.kicker,
@@ -161,6 +192,6 @@ export const ofacCopyFor = (context: OfacContext, language: OfacLanguage) => {
 		notePlaceholder: base.notePlaceholder,
 		footer: `${base.penalty} ${ctx.footer}`,
 		purposes: base.purposes,
-		attestations: isCrypto ? base.cryptoAttestations : base.attestations,
+		attestations: ofacStatementsFor(context, language, purposeCode),
 	}
 }
