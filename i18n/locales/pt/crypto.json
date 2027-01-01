@@ -169,6 +169,9 @@
 			"staleChains_other": "Não conseguimos atualizar {{count}} redes. Você vê o último saldo conhecido.",
 			"loadError": "Não foi possível carregar os saldos da sua carteira.",
 			"manageAssets": "Gerenciar ativos",
+			"pinned": "{{asset}} fixada no topo. Segure de novo para soltar.",
+			"unpinned": "{{asset}} não está mais fixada",
+			"pinnedLabel": "fixada",
 			"security": "Segurança"
 		},
 		"asset": {
@@ -219,8 +222,8 @@
 			"orderTitle": "Ordem na sua carteira",
 			"orderAuto": "Automática por valor",
 			"orderReset": "Voltar ao automático",
-			"orderHint": "Arraste pelo ≡ para ordenar. Ativos novos aparecem no final.",
-			"orderPinned": "Sempre primeiro",
+			"orderHint": "Arraste pelo ≡ para ordenar. Ativos novos aparecem no final. Segure uma moeda na sua carteira para fixá-la no topo.",
+			"pinnedTitle": "Fixadas",
 			"moveUp": "Subir",
 			"moveDown": "Descer"
 		},

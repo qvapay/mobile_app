@@ -142,6 +142,8 @@ export const DEFAULT_SETTINGS = {
 		visibleAssets: {} as Record<string, boolean>,
 		/** Orden manual de la home de la wallet (ids, arrastrando en "Gestionar activos"). Vacío = automático por valor. */
 		assetOrder: [] as string[],
+		/** Activos fijados arriba de la home de la wallet (ids; se mantiene pulsada la fila para fijar o soltar). */
+		pinnedAssets: [] as string[],
 		/** Ocultar entradas de menos de $0.01 en la actividad (dust / address poisoning). */
 		hideDust: true,
 		/** Face ID / Touch ID como atajo del PIN al firmar y ver la frase (marcador propio en Keychain). */

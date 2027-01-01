@@ -29,7 +29,7 @@ import type { WalletAddresses } from '../../../wallet/derive'
 import { applyBalances, balanceIncrease, chaseBalance } from './balanceUpdates'
 import type { BalanceSample, BalanceStore } from './balanceUpdates'
 import { addressForKind, isAssetVisible, sortAssets, toAssetView, tokenAssetId, totalUsd } from '../../../wallet/assets'
-import type { AssetOrder, AssetView, AssetVisibility, PriceMap, RawBalances, WalletAsset } from '../../../wallet/assets'
+import type { AssetOrder, AssetView, AssetVisibility, PinnedAssets, PriceMap, RawBalances, WalletAsset } from '../../../wallet/assets'
 import { getTronChainParams, getTronResources, TRON_TX_RPC } from '../../../wallet/tron/tx'
 import type { TronChainParams, TronResources } from '../../../wallet/tron/tx'
 import { getTronAccountControl } from '../../../wallet/tron/control'
@@ -79,6 +79,7 @@ const TRON_RESOURCES_STALE_MS = 15_000
 
 const NO_PREFS: AssetVisibility = {}
 const NO_ORDER: AssetOrder = []
+const NO_PINS: PinnedAssets = []
 
 /**
  * Activos cuyo historial debe pedirse saltando la caché del proxy (hasta ese
@@ -443,7 +444,8 @@ export const useWalletAssets = () => {
 		() => catalog.map(asset => toAssetView(asset, balances ?? {}, prices)),
 		[catalog, balances, prices],
 	)
-	const visible = useMemo(() => sortAssets(all.filter(view => isAssetVisible(view, prefs)), order), [all, prefs, order])
+	const pinned = getSetting('crypto', 'pinnedAssets', NO_PINS) as PinnedAssets
+	const visible = useMemo(() => sortAssets(all.filter(view => isAssetVisible(view, prefs)), order, pinned), [all, prefs, order, pinned])
 	// El total es el de lo que se VE (como Trust/SafePal): ocultar un activo lo saca de la suma
 	const total = useMemo(() => totalUsd(visible), [visible])
 
@@ -456,9 +458,16 @@ export const useWalletAssets = () => {
 		updateSetting('crypto', 'assetOrder', next)
 	}, [updateSetting])
 
+	/** Fijados arriba (ids, en su orden). */
+	const setPinned = useCallback((next: PinnedAssets) => {
+		updateSetting('crypto', 'pinnedAssets', next)
+	}, [updateSetting])
+
 	return {
 		all,
 		visible,
+		pinned,
+		setPinned,
 		prefs,
 		total,
 		setAssetVisible,
