@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
@@ -84,7 +84,12 @@ const WalletBackup = ({ navigation, route }: Props) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
+	// Una visita crea UNA wallet: si React repitiera este efecto, quedaría otra sin respaldar y la
+	// frase en pantalla podría no ser la de la que está en uso
+	const startedRef = useRef(false)
 	useEffect(() => {
+		if (startedRef.current) return
+		startedRef.current = true
 		if (isBackedUp && !add) return
 		if (hasWallet && !add) setAuthVisible(true)
 		else load()
