@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native"
+import QPMenuRow from "../../ui/QPMenuRow"
 import QPModalCard from "../../ui/QPModalCard"
 import QPIcon from '../../ui/particles/QPIcon'
 import { useTranslation } from "react-i18next"
@@ -15,7 +16,6 @@ import type { ModalGate } from "../../ui/useModalGate"
 import { displayName } from "../../helpers/displayName"
 import { REPORT_DESCRIPTION_MAX, REPORT_REASONS } from "./userModeration"
 
-import type { IconName } from '../../ui/icons/map'
 import type { Theme } from "../../theme/ThemeContext"
 import { scaleType, tint, toneInk } from "../../theme/themeUtils"
 import type { TextStyles, ContainerStyles } from "../../theme/themeUtils"
@@ -81,10 +81,10 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 										{username ? <Text style={[textStyles.h7, { color: theme.colors.secondaryText }]} numberOfLines={1}>@{username}</Text> : null}
 									</View>
 								</View>
-								<MenuRow icon="flag" label={t('p2p.moderation.report')} onPress={() => setView("report")} theme={theme} textStyles={textStyles} testID="moderation-report" />
+								<QPMenuRow icon="flag" label={t('p2p.moderation.report')} onPress={() => setView("report")} testID="moderation-report" />
 								{blocked
-									? <MenuRow icon="user-check" label={t('p2p.moderation.unblock')} onPress={() => setView("unblock")} theme={theme} textStyles={textStyles} testID="moderation-unblock" />
-									: <MenuRow icon="user-slash" label={t('p2p.moderation.block')} onPress={() => setView("block")} danger theme={theme} textStyles={textStyles} testID="moderation-block" />}
+									? <QPMenuRow icon="user-check" label={t('p2p.moderation.unblock')} onPress={() => setView("unblock")} testID="moderation-unblock" />
+									: <QPMenuRow icon="user-slash" label={t('p2p.moderation.block')} onPress={() => setView("block")} tone="danger" testID="moderation-block" />}
 							</>
 						)}
 
@@ -167,29 +167,6 @@ const SheetCard = ({ target, gate, blocked, busy, onClose, onReport, onBlock, on
 	)
 }
 
-type MenuRowProps = {
-	icon: IconName
-	label: string
-	onPress: () => void
-	danger?: boolean
-	theme: Theme
-	textStyles: TextStyles
-	testID?: string
-}
-
-/** Fila del menú: caja de icono tintada (roja si destruye) y la etiqueta. */
-const MenuRow = ({ icon, label, onPress, danger = false, theme, textStyles, testID }: MenuRowProps) => {
-	const tone = danger ? "danger" : "neutral"
-	return (
-		<Pressable onPress={onPress} style={styles.row} accessibilityRole="button" testID={testID}>
-			<View style={[styles.rowIcon, { backgroundColor: tint(theme, tone), borderRadius: theme.borderRadius.control }]}>
-				<QPIcon name={icon} size={16} color={danger ? toneInk(theme, tone) : theme.colors.primaryText} />
-			</View>
-			<Text style={[textStyles.h6, { color: danger ? theme.colors.dangerText : theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium }]}>{label}</Text>
-		</Pressable>
-	)
-}
-
 const CancelLink = ({ onPress, disabled, theme, textStyles }: { onPress: () => void, disabled: boolean, theme: Theme, textStyles: TextStyles }) => {
 	const { t } = useTranslation()
 	return (
@@ -204,8 +181,6 @@ const styles = StyleSheet.create({
 	card: { maxHeight: "85%" },
 	header: { flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 12, marginBottom: 4, borderBottomWidth: StyleSheet.hairlineWidth },
 	headerText: { flex: 1 },
-	row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
-	rowIcon: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
 	titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 4 },
 	subtitle: { textAlign: "center", marginBottom: 16 },
 	label: { marginBottom: 8 },

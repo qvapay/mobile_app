@@ -103,6 +103,7 @@ el concepto exacto se usa el más cercano de la propia librería (como la web: i
 | Modal centrado | `QPDialog` (siempre pasa por `useModalGate`; `iconNode`, `showClose`, `onDismissed`) | `<Modal>` + overlay + tarjeta a mano |
 | Confirmar una acción | `QPConfirmDialog` (`tone="danger"` si es irreversible) | `Alert.alert` en dinero |
 | Hoja inferior | `QPSheet` | |
+| Fila de un menú ⋯ | `QPMenuRow` (`tone` `neutral \| primary \| danger`) | `width` en `QPIcon` para separar: centra el dibujo y se come el hueco; el espacio va en el `gap` de la fila |
 | QR | `QPQRCode` | `QRCodeStyled` con sus casts |
 | Resultado (enviado, verificado) | `QPResultHero` (círculo de 64; `iconNode` para FaceIDIcon) | círculos de 80–100 con halo |
 | Beneficios / pasos | `QPBulletList` (`color` de marca), `QPStepList` | «•» a mano, `Step` locales |
