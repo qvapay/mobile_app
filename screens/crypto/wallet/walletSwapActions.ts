@@ -97,19 +97,20 @@ export const signOnchainSwap = (prepared: PreparedOnchainSwap): Promise<SignedOn
 	switch (prepared.family) {
 		case 'evm': {
 			const inner = prepared.inner
-			return withWalletKey('evm', async key => ({ family: 'evm', signed: await signEvmSwapStep(inner, key) }))
+			return withWalletKey('evm', inner.intent.owner, async key => ({ family: 'evm', signed: await signEvmSwapStep(inner, key) }))
 		}
 		case 'solana': {
 			const inner = prepared.inner
-			return withWalletKey('solana', async key => ({ family: 'solana', signed: signSolanaSwap(inner, key) }))
+			return withWalletKey('solana', inner.intent.owner, async key => ({ family: 'solana', signed: signSolanaSwap(inner, key) }))
 		}
 		case 'tron': {
 			const raw = prepared.inner.tx.raw_data_hex
-			return withWalletKey('tron', async key => ({ family: 'tron', signature: signTronTransaction(raw, key) }))
+			const { owner } = prepared.inner.intent
+			return withWalletKey('tron', owner, async key => ({ family: 'tron', signature: signTronTransaction(raw, key) }))
 		}
 		case 'btc': {
 			const inner = prepared.inner
-			return withWalletKey('btc', async key => ({ family: 'btc', signed: signThorchainBtcSwap(inner, key) }))
+			return withWalletKey('btc', inner.intent.from, async key => ({ family: 'btc', signed: signThorchainBtcSwap(inner, key) }))
 		}
 	}
 }

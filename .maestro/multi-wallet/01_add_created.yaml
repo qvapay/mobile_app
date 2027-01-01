@@ -1,0 +1,80 @@
+# Con una wallet ya puesta, crear otra: no pide otro PIN, enseña SUS 12 palabras y queda en uso
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+---
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet 1"
+- runFlow:
+    file: subflows/open_list.yaml
+- assertNotVisible:
+    id: "wallet-list-item-1"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-list-add"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-onboarding-create"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-onboarding-create"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-backup-reveal"
+    timeout: 30000
+- assertNotVisible:
+    id: "wallet-pin-setup-pin"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-backup-reveal"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/copy_seed.yaml
+# Otra frase, no la de la wallet que ya había (12 palabras iguales a «abandon» sería imposible)
+- assertTrue: ${!(output.w1 === 'abandon' && output.w2 === 'abandon' && output.w3 === 'abandon')}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-backup-continue"
+    retryTapIfNoChange: true
+- repeat:
+    times: 4
+    commands:
+      - runFlow: ../wallet-guest/subflows/answer_quiz_step.yaml
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet 2"
+# Sus cuentas no son las de la primera
+- runFlow:
+    file: subflows/open_settings.yaml
+- assertNotVisible:
+    text: ".*0x9858EfFD.*EcaEda94.*"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- runFlow:
+    file: subflows/open_list.yaml
+- assertVisible:
+    id: "wallet-list-item-0"
+    text: "Wallet 1"
+    checked: false
+- assertVisible:
+    id: "wallet-list-item-1"
+    text: "Wallet 2"
+    checked: true
+- takeScreenshot: mw_01_list
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 15000

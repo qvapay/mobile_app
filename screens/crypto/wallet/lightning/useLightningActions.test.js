@@ -98,7 +98,8 @@ describe('comentario', () => {
 
 	test('va firmado, y es el mismo que viaja', async () => {
 		const { signed, body } = await sent('Gracias')
-		expect(signed).toEqual(['pay', ['ana@example.com', 900, 'Gracias']])
+		// Lo último es la wallet dueña: con otra en uso no se firma
+		expect(signed).toEqual(['pay', ['ana@example.com', 900, 'Gracias'], '0xabc'])
 		expect(body.comment).toBe('Gracias')
 	})
 

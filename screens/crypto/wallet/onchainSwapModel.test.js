@@ -54,6 +54,11 @@ describe('cotizar pidiendo rutas on-chain', () => {
 		expect(onchainQuoteParams(ADDRESSES)).toEqual({ onchain: ['evm', 'solana', 'tron', 'btc'], addresses: { evm: ADDRESSES.evm, solana: ADDRESSES.sol, tron: ADDRESSES.tron, btc: ADDRESSES.btc } })
 		expect(onchainQuoteParams(null)).toEqual({})
 	})
+	test('una clave privada solo pide y manda su red', () => {
+		const none = { evm: '', sol: '', tron: '', btc: '', stx: '' }
+		expect(onchainQuoteParams({ ...none, sol: ADDRESSES.sol })).toEqual({ onchain: ['solana'], addresses: { solana: ADDRESSES.sol } })
+		expect(onchainQuoteParams({ ...none, stx: 'SP1' })).toEqual({})
+	})
 })
 
 describe('EVM (LI.FI)', () => {

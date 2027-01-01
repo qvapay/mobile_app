@@ -26,8 +26,8 @@ import { getDateLocale } from '../../../../i18n'
 import { formatPercent, formatSat, newestReceive, satsToUsd } from '../../../../wallet/lightning/lightningModel'
 import { useAssetCatalog, usePriceMap } from '../walletQueries'
 import { formatUsd } from '../walletFormat'
-import { useWallet } from '../../../../wallet/WalletContext'
 import { lnStateKey, refreshLightningPayments, useLightningOverview, useLightningPayments } from './lightningQueries'
+import { useLightningOwner } from './useLightningOwner'
 import { useLightningActions } from './useLightningActions'
 import { lightningErrorText } from './lightningErrors'
 import type { WalletLnInvoice } from '../../../../types/domain'
@@ -70,7 +70,7 @@ const WalletLightningReceive = ({ navigation }: Props) => {
 
 	// Vigilar cobros: el primer lote cuenta como visto; lo que llegue después se anuncia
 	const queryClient = useQueryClient()
-	const evm = useWallet().addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	useEffect(() => {
 		const timer = setInterval(() => refreshLightningPayments(queryClient, evm), WATCH_MS)
 		return () => clearInterval(timer)

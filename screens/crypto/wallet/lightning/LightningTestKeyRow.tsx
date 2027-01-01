@@ -5,11 +5,11 @@ import { toast } from 'sonner-native'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { copyTextToClipboard } from '../../../../helpers'
-import { useWallet } from '../../../../wallet/WalletContext'
 import QPCard from '../../../../ui/particles/QPCard'
 import WalletSettingsRow from '../../../settings/subpanels/WalletSettingsRow'
 import { SATS_COLOR } from '../../../settings/subpanels/lightning/satsColor'
 import { lnConfigKey } from './lightningQueries'
+import { useLightningOwner } from './useLightningOwner'
 import { getLightningKeyFor } from './lightningSession'
 
 /**
@@ -21,7 +21,7 @@ import { getLightningKeyFor } from './lightningSession'
 const LightningTestKeyRow = () => {
 	const { t } = useTranslation()
 	const queryClient = useQueryClient()
-	const evm = useWallet().addresses?.evm ?? ''
+	const evm = useLightningOwner()
 
 	const copy = useCallback(async () => {
 		const key = await getLightningKeyFor(evm)

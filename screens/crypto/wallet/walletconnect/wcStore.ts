@@ -7,6 +7,9 @@
  * Es también quien decide qué pasa con cada evento del SDK: una solicitud se contesta sola,
  * se rechaza o entra en la cola (`routing.ts`), y nada de una dApp bloqueada llega a la cola.
  */
+import { toast } from 'sonner-native'
+
+import i18n from '../../../../i18n'
 import { SIGN_EXPIRY_MARGIN_MS } from '../../../../wallet/walletconnect/config'
 import type { WcFamily } from '../../../../wallet/walletconnect/caip'
 import { proposalRejection, rejection, type WcRejectReason, type WcRpcError } from '../../../../wallet/walletconnect/errors'
@@ -14,7 +17,7 @@ import type { SupportedNamespaces, WcAddresses } from '../../../../wallet/wallet
 import type { WcPolicy } from '../../../../wallet/walletconnect/policy'
 import { EMPTY_QUEUE, itemKey, nextExpiry, queueReducer, type QueueAction, type QueueItem, type QueueState } from '../../../../wallet/walletconnect/queue'
 import { routeRequest } from '../../../../wallet/walletconnect/routing'
-import { sessionView, type SessionView } from '../../../../wallet/walletconnect/sessions'
+import { isSessionOf, sessionView, type SessionView } from '../../../../wallet/walletconnect/sessions'
 import { parseWcUri, type WcUriProblem } from '../../../../wallet/walletconnect/uri'
 import { classifyOrigin, type VerifyContextLike } from '../../../../wallet/walletconnect/verify'
 import type { RpcRegistry } from '../../../../wallet/registry/types'
@@ -22,7 +25,7 @@ import {
 	isWalletConnectRunning, resumeWalletConnect, startWalletConnect, stopWalletConnect, wcApprove, wcDisconnect, wcEmit, wcPair, wcRejectProposal,
 	wcRespond, wcSession, wcSessions, type WcClientHandlers, type WcProposalEvent, type WcRequestEvent,
 } from './wcClient'
-import { writeWcHasSessions } from './wcStorageBackend'
+import { writeWcHasSessions, writeWcOwner } from './wcStorageBackend'
 
 export type WcProposalPayload = { type: 'proposal', id: number, params: WcProposalEvent['params'], verifyContext: VerifyContextLike }
 export type WcRequestPayload = {
@@ -56,7 +59,10 @@ export type WcSnapshot = {
 export type WcContext = {
 	registry: RpcRegistry
 	policy: WcPolicy
+	/** Las de la wallet en uso: solo ella conecta y firma. */
 	addresses: WcAddresses
+	/** Dirección EVM de todas las wallets del teléfono; null si de alguna no se sabe. */
+	owners: string[] | null
 	/** Hay una wallet legible. En recuperación o sin wallet, todo se rechaza. */
 	usable: boolean
 }
@@ -133,9 +139,10 @@ export const rejectBrowserConnect = (item: WcQueueItem, reason: WcRejectReason =
 
 /** Relee las sesiones del SDK y anota en disco si queda alguna. */
 export const refreshWcSessions = (): void => {
-	const sessions = wcSessions().map(sessionView)
-	set({ sessions })
-	writeWcHasSessions(sessions.length > 0)
+	const all = wcSessions().map(sessionView)
+	// Se enseñan las de la wallet en uso; la marca cuenta las de todas (decide si arrancar)
+	set({ sessions: all.filter(view => isSessionOf(view, context?.addresses.evm)) })
+	writeWcHasSessions(all.length > 0)
 }
 
 const reject = (event: WcRequestEvent, reason: WcRejectReason): void => {
@@ -155,6 +162,13 @@ const onRequest = (event: WcRequestEvent): void => {
 	if (origin.state === 'blocked') {
 		reject(event, 'blocked')
 		wcDisconnect(event.topic).then(refreshWcSessions)
+		return
+	}
+
+	// La sesión es de otra wallet del teléfono: esta no firma por ella, y se le dice al usuario
+	if (!isSessionOf(view, ctx.addresses.evm)) {
+		reject(event, 'unauthorized')
+		toast.info(i18n.t('crypto.walletconnect.otherWallet', { host: view.peer.host ?? view.peer.name }))
 		return
 	}
 
@@ -226,9 +240,12 @@ export const ensureWcStarted = async (): Promise<boolean> => {
 	if (!ctx || !ctx.usable || !ctx.policy.enabled || !ctx.addresses.evm) return false
 	if (isWalletConnectRunning()) return true
 	set({ status: 'starting' })
-	const ok = await startWalletConnect(ctx.addresses.evm, handlers)
+	const ok = await startWalletConnect(ctx.addresses.evm, ctx.owners, handlers)
 	set({ status: ok ? 'ready' : 'failed' })
-	if (ok) refreshWcSessions()
+	if (ok) {
+		refreshWcSessions()
+		dropOrphanWcSessions()
+	}
 	return ok
 }
 
@@ -262,6 +279,27 @@ export const shutdownWc = async (): Promise<void> => {
 	rejectQueue('wallet-unavailable')
 	await stopWalletConnect({ wipe: true })
 	set({ status: 'idle', sessions: [] })
+}
+
+/**
+ * Se cambió de wallet: lo que esperaba era de la anterior y ya no se puede contestar bien. Sus
+ * sesiones siguen vivas para cuando se vuelva a ella; se enseñan las de la nueva.
+ */
+export const switchWcWallet = (): void => {
+	rejectQueue('wallet-unavailable')
+	if (isWalletConnectRunning()) refreshWcSessions()
+}
+
+/** Fuera las sesiones de una wallet que ya no está en el teléfono. */
+export const dropOrphanWcSessions = async (): Promise<void> => {
+	const ctx = context
+	if (!ctx?.owners || !ctx.addresses.evm || !isWalletConnectRunning()) return
+	const { owners } = ctx
+	// La marca de dueño pasa a una que sigue estando, o el próximo arranque lo vaciaría todo
+	await writeWcOwner(ctx.addresses.evm)
+	for (const view of wcSessions().map(sessionView)) {
+		if (!owners.some(evm => isSessionOf(view, evm))) await disconnectWcSession(view.topic)
+	}
 }
 
 /** La wallet dejó de poder firmar (recuperación): se rechaza lo que espera, las sesiones se conservan. */

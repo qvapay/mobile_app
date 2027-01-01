@@ -12,9 +12,13 @@
  *   `WalletAuthModal`). Una sola apertura a la vez (single-flight).
  * - **Caducidad**: con el token a punto de caducar se abre otra antes de pedir nada; si el
  *   servidor dice que ya no vale (`LN_SESSION_*`), se abre otra UNA vez y se repite.
+ * - **Varias wallets**: cada una tiene su identidad en su hueco del Keychain. Una apertura en
+ *   curso solo la comparte quien pregunta por la MISMA wallet, y escribe en el hueco de la que
+ *   estaba en uso al empezar aunque se cambie a mitad.
  */
 import { walletLightningApi } from '../../../../api/walletLightningApi'
 import { getLightningIdentity, setLightningIdentity } from '../../../../wallet/keystore'
+import { getActiveWallet } from '../../../../wallet/activeWallet'
 import { isValidK1, linkingKeyHex, signK1, signOperation, signableOperation } from '../../../../wallet/lightning/lnurlAuth'
 import type { SignedAction } from '../../../../wallet/lightning/lnurlAuth'
 import { errorCodeOf, isSessionError, usableSession } from '../../../../wallet/lightning/lightningModel'
@@ -26,27 +30,30 @@ import type { WalletLnState } from '../../../../types/domain'
 const sameWallet = (identity: LnIdentity | null, evm: string): identity is LnIdentity =>
 	!!identity && identity.evm.toLowerCase() === evm.toLowerCase()
 
-let identityFlight: Promise<LnIdentity | null> | null = null
+const identityFlights = new Map<string, Promise<LnIdentity | null>>()
 
 /**
  * Identidad de ESTA wallet (por su dirección EVM). La de otra wallet que quedara en el
  * Keychain no se hereda: se deriva la buena y se pisa. null = sin seed legible ahora.
  */
 export const getLightningIdentityFor = (evm: string): Promise<LnIdentity | null> => {
-	if (identityFlight) return identityFlight
-	identityFlight = (async () => {
-		const stored = await getLightningIdentity()
+	const running = identityFlights.get(evm)
+	if (running) return running
+	const { id } = getActiveWallet()
+	const flight = (async () => {
+		const stored = await getLightningIdentity(id)
 		if (sameWallet(stored, evm)) return stored
 		try {
-			const key = await withLightningKey(linking => linkingKeyHex(linking.publicKey))
+			const key = await withLightningKey(evm, linking => linkingKeyHex(linking.publicKey))
 			const identity: LnIdentity = { evm, key, token: null, expiresAt: null }
-			await setLightningIdentity(identity)
+			await setLightningIdentity(identity, id)
 			return identity
 		} catch {
 			return null
 		}
-	})().finally(() => { identityFlight = null })
-	return identityFlight
+	})().finally(() => { identityFlights.delete(evm) })
+	identityFlights.set(evm, flight)
+	return flight
 }
 
 /**
@@ -63,7 +70,7 @@ export const getLightningKeyFor = async (evm: string): Promise<string | null> =>
 
 export type OpenedSession = { token: string, state: WalletLnState | null }
 
-let sessionFlight: Promise<OpenedSession> | null = null
+const sessionFlights = new Map<string, Promise<OpenedSession>>()
 
 /** Un fallo del servidor como excepción, con su `status` y su `code` (para `localFailure`). */
 const failure = (result: ApiResult<unknown>): Error => {
@@ -80,10 +87,11 @@ const freshNonce = async (): Promise<string> => {
 }
 
 const openSession = async (evm: string): Promise<OpenedSession> => {
+	const { id } = getActiveWallet()
 	const identity = await getLightningIdentityFor(evm)
 	if (!identity) throw new Error('lightning: sin identidad')
 	const k1 = await freshNonce()
-	const signed = await withLightningKey(linking => {
+	const signed = await withLightningKey(evm, linking => {
 		// La seed de ahora tiene que ser la de la identidad guardada: si no, se firmaría por otra cuenta
 		if (linkingKeyHex(linking.publicKey) !== identity.key) throw new Error('lightning: la identidad no casa con la seed')
 		return signK1(k1, linking.privateKey)
@@ -92,7 +100,7 @@ const openSession = async (evm: string): Promise<OpenedSession> => {
 	if (!verified.success || !verified.data?.token) throw failure(verified)
 	const { token, expires_at: expires, state } = verified.data
 	const expiresAt = Date.parse(expires)
-	await setLightningIdentity({ ...identity, token, expiresAt: Number.isFinite(expiresAt) ? expiresAt : null })
+	await setLightningIdentity({ ...identity, token, expiresAt: Number.isFinite(expiresAt) ? expiresAt : null }, id)
 	return { token, state: state ?? null }
 }
 
@@ -105,8 +113,16 @@ export const getLightningSession = async (evm: string, { force = false }: { forc
 		const token = usableSession(await getLightningIdentity(), evm, Date.now())
 		if (token) return token
 	}
-	if (!sessionFlight) sessionFlight = openSession(evm).finally(() => { sessionFlight = null })
-	return (await sessionFlight).token
+	return (await openLightningSession(evm)).token
+}
+
+/** Abre sesión siempre y devuelve también el estado (null = esta frase aún no tiene dirección). */
+const openLightningSession = (evm: string): Promise<OpenedSession> => {
+	const running = sessionFlights.get(evm)
+	if (running) return running
+	const flight = openSession(evm).finally(() => { sessionFlights.delete(evm) })
+	sessionFlights.set(evm, flight)
+	return flight
 }
 
 /** Llama con el token y, si el servidor lo da por muerto, abre otra sesión y repite UNA vez. */
@@ -120,11 +136,11 @@ export type SignedOperation = { nonce: string, sig: string }
 
 /**
  * Firma una operación (pagar, convertir, destino, renombrar) sobre un nonce recién pedido.
- * Solo detrás del PIN: lee la seed.
+ * Solo detrás del PIN: lee la seed. `evm`: la wallet dueña; con otra en uso no se firma.
  */
-export const signLightningOperation = async (action: SignedAction, fields: Array<string | number | null | undefined>): Promise<SignedOperation> => {
+export const signLightningOperation = async (action: SignedAction, fields: Array<string | number | null | undefined>, evm: string): Promise<SignedOperation> => {
 	const nonce = await freshNonce()
 	const payload = signableOperation(action, nonce, fields)
-	const sig = await withLightningKey(linking => signOperation(payload, linking.privateKey))
+	const sig = await withLightningKey(evm, linking => signOperation(payload, linking.privateKey))
 	return { nonce, sig }
 }

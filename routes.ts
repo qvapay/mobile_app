@@ -118,6 +118,7 @@ export const ROUTES = {
 	WALLET_ONBOARDING: "WalletOnboarding",
 	WALLET_BACKUP: "WalletBackup",
 	WALLET_IMPORT: "WalletImport",
+	WALLET_LIST: "WalletList",
 	WALLET_ASSET: "WalletAsset",
 	WALLET_RECEIVE: "WalletReceive",
 	WALLET_MANAGE_ASSETS: "WalletManageAssets",

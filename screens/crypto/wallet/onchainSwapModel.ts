@@ -45,11 +45,13 @@ export const routeForPrepare = async (current: OnchainRoute, now: number, fetchR
 export const ONCHAIN_SWAP_FAMILIES: Array<'evm' | 'solana' | 'tron' | 'btc'> = ['evm', 'solana', 'tron', 'btc']
 
 /** Lo que la cotización manda para que el backend ofrezca rutas on-chain. */
-export const onchainQuoteParams = (addresses: WalletAddresses | null) => (
-	ONCHAIN_SWAP_FAMILIES.length && addresses
-		? { onchain: ONCHAIN_SWAP_FAMILIES, addresses: { evm: addresses.evm, solana: addresses.sol, tron: addresses.tron, btc: addresses.btc } }
-		: {}
-)
+export const onchainQuoteParams = (addresses: WalletAddresses | null) => {
+	if (!addresses) return {}
+	const own = { evm: addresses.evm, solana: addresses.sol, tron: addresses.tron, btc: addresses.btc }
+	// Una clave privada solo firma en su red: las demás ni se piden ni se mandan vacías
+	const onchain = ONCHAIN_SWAP_FAMILIES.filter(family => !!own[family])
+	return onchain.length ? { onchain, addresses: Object.fromEntries(onchain.map(family => [family, own[family]])) } : {}
+}
 
 /** Cuánto puede quedar el mínimo garantizado por debajo de lo enseñado: 0,5% de deslizamiento + 1% de deriva + holgura. */
 export const MAX_MIN_OUT_GAP_BPS = 300n

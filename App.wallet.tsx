@@ -40,6 +40,7 @@ import GuestTabs from './screens/guest/GuestTabs'
 import WalletOnboarding from './screens/crypto/wallet/WalletOnboarding'
 import WalletBackup from './screens/crypto/wallet/WalletBackup'
 import WalletImport from './screens/crypto/wallet/WalletImport'
+import WalletList from './screens/crypto/wallet/WalletList'
 import WalletAsset from './screens/crypto/wallet/WalletAsset'
 import WalletReceive from './screens/crypto/wallet/WalletReceive'
 import WalletManageAssets from './screens/crypto/wallet/WalletManageAssets'
@@ -116,6 +117,7 @@ const buildScreens = (t: (key: string) => string): ScreenConfig[] => [
 	{ name: ROUTES.WALLET_ONBOARDING, component: WalletOnboarding, options: header('') },
 	{ name: ROUTES.WALLET_BACKUP, component: WalletBackup, options: header('') },
 	{ name: ROUTES.WALLET_IMPORT, component: WalletImport, options: header(t('navigation.headers.walletImport')) },
+	{ name: ROUTES.WALLET_LIST, component: WalletList, options: header(t('navigation.headers.walletList')) },
 	{ name: ROUTES.WALLET_ASSET, component: WalletAsset, options: header('') },
 	{ name: ROUTES.WALLET_RECEIVE, component: WalletReceive, options: header(t('navigation.headers.walletReceive')) },
 	{ name: ROUTES.WALLET_MANAGE_ASSETS, component: WalletManageAssets, options: header(t('navigation.headers.walletManageAssets')) },

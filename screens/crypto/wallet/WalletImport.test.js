@@ -14,6 +14,9 @@ jest.mock('../../../auth/AuthContext', () => ({ useAuth: () => ({ isAuthenticate
 jest.mock('../../../hooks/useSecureScreen', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('../../../ui/QPSecureView', () => 'QPSecureView')
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
+jest.mock('../../../ui/particles/QPSegmented', () => 'QPSegmented')
+jest.mock('../../../ui/particles/QPChip', () => 'QPChip')
+jest.mock('../../../ui/particles/QPAddress', () => 'QPAddress')
 jest.mock('../../../ui/QPKeyboardAvoidingView', () => 'QPKeyboardAvoidingView')
 jest.mock('./finishWalletSetup', () => ({ finishWalletSetup: jest.fn() }))
 
@@ -28,10 +31,11 @@ const PHRASE = 'legal winner thank year wave sausage worth useful legal winner t
 const ADDRESSES = { evm: '0xAbC0000000000000000000000000000000000001', tron: 'T1', btc: 'bc1q1', stx: 'SP1', stxPublicKey: '02aa', sol: 'So1' }
 const importWallet = jest.fn()
 const restoreWallet = jest.fn()
+const addWallet = jest.fn()
 const navigation = { popToTop: jest.fn(), reset: jest.fn() }
 
 let tree
-const render = async () => { await act(async () => { tree = create(<WalletImport navigation={navigation} route={{}} />) }) }
+const render = async (params) => { await act(async () => { tree = create(<WalletImport navigation={navigation} route={{ params }} />) }) }
 const input = () => tree.root.find(node => node.props.testID === 'wallet-import-input' && typeof node.props.onChangeText === 'function')
 const submit = () => tree.root.find(node => node.type === 'QPButton' && node.props.testID === 'wallet-import-submit')
 const texts = () => tree.root.findAll(node => typeof node.props.children === 'string').map(node => node.props.children)
@@ -40,7 +44,7 @@ const press = () => act(async () => { await submit().props.onPress() })
 
 beforeEach(() => {
 	jest.clearAllMocks()
-	useWallet.mockReturnValue({ importWallet, restoreWallet, recovery: null })
+	useWallet.mockReturnValue({ importWallet, addWallet, restoreWallet, recovery: null })
 })
 afterEach(() => { act(() => { tree?.unmount() }) })
 
@@ -75,7 +79,7 @@ describe('importar (sin wallet en el teléfono)', () => {
 })
 
 describe('restaurar (wallet en recovery)', () => {
-	beforeEach(() => { useWallet.mockReturnValue({ importWallet, restoreWallet, recovery: { addresses: ADDRESSES, reason: 'unreadable' } }) })
+	beforeEach(() => { useWallet.mockReturnValue({ importWallet, addWallet, restoreWallet, recovery: { addresses: ADDRESSES, reason: 'unreadable' } }) })
 
 	test('la pantalla lo dice y usa restoreWallet, nunca importWallet', async () => {
 		restoreWallet.mockResolvedValue('ok')
@@ -106,8 +110,75 @@ describe('restaurar (wallet en recovery)', () => {
 	// Restaurar bien quita `recovery` del contexto: la pantalla no debe pasar a «importar» a medias
 	test('sigue siendo «restaurar» aunque el contexto deje de estar en recovery', async () => {
 		await render()
-		useWallet.mockReturnValue({ importWallet, restoreWallet, recovery: null })
+		useWallet.mockReturnValue({ importWallet, addWallet, restoreWallet, recovery: null })
 		act(() => { tree.update(<WalletImport navigation={navigation} route={{}} />) })
 		expect(texts()).toContain('Restaurar wallet')
+	})
+})
+
+describe('clave privada', () => {
+	// Clave privada 1: su cuenta es conocida en todas partes
+	const KEY = `0x${'0'.repeat(63)}1`
+	const useKey = () => act(() => { tree.root.findByType('QPSegmented').props.onChange('key') })
+	const pickFamily = family => act(() => { tree.root.find(node => node.type === 'QPChip' && node.props.testID === `wallet-import-family-${family}`).props.onPress() })
+	const account = () => tree.root.findAll(node => node.type === 'QPAddress').map(node => node.props.address)
+
+	test('enseña la cuenta que abre y la importa, aunque sea la primera wallet', async () => {
+		addWallet.mockResolvedValue({ ok: true, id: 'x', mnemonic: null })
+		await render()
+		useKey()
+		type(KEY)
+		expect(account()).toEqual(['0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf'])
+		await press()
+		expect(addWallet).toHaveBeenCalledWith({ kind: 'privateKey', family: 'evm', key: KEY })
+		expect(importWallet).not.toHaveBeenCalled()
+		expect(finishWalletSetup).toHaveBeenCalledWith(navigation, true)
+	})
+
+	test('la misma clave en otra red es otra cuenta; en Solana no vale y se dice', async () => {
+		await render()
+		useKey()
+		type(KEY)
+		pickFamily('tron')
+		expect(account()[0]).toMatch(/^T/)
+		pickFamily('solana')
+		expect(account()).toEqual([])
+		expect(texts()).toContain('Esa clave es de otra red. Cambia la red de arriba.')
+		expect(submit().props.disabled).toBe(true)
+	})
+
+	test('repetida: dice en qué wallet está', async () => {
+		addWallet.mockResolvedValue({ ok: false, reason: 'duplicate', name: 'Ahorros' })
+		await render({ add: true })
+		useKey()
+		type(KEY)
+		await press()
+		expect(toast.error).toHaveBeenCalledWith('Ya tienes esas llaves en «Ahorros».')
+		expect(finishWalletSetup).not.toHaveBeenCalled()
+	})
+
+	test('restaurar una de clave privada pide su clave, sin elegir red ni modo', async () => {
+		useWallet.mockReturnValue({ importWallet, addWallet, restoreWallet, keyFamily: 'evm', recovery: { addresses: ADDRESSES, reason: 'unreadable' } })
+		restoreWallet.mockResolvedValue('mismatch')
+		await render()
+		expect(tree.root.findAllByType('QPSegmented')).toHaveLength(0)
+		type(KEY)
+		await press()
+		expect(restoreWallet).toHaveBeenCalledWith(KEY)
+		expect(toast.error).toHaveBeenCalledWith('Esa clave es de otra wallet. Revisa que sea la de esta.')
+	})
+})
+
+describe('añadir otra (`add`)', () => {
+	test('la frase se añade, y una ilegible en uso no lo convierte en «restaurar»', async () => {
+		useWallet.mockReturnValue({ importWallet, addWallet, restoreWallet, keyFamily: null, recovery: { addresses: ADDRESSES, reason: 'unreadable' } })
+		addWallet.mockResolvedValue({ ok: true, id: 'x', mnemonic: null })
+		await render({ add: true })
+		expect(texts()).toContain('Importar wallet')
+		type(PHRASE)
+		await press()
+		expect(addWallet).toHaveBeenCalledWith({ kind: 'mnemonic', phrase: PHRASE })
+		expect(importWallet).not.toHaveBeenCalled()
+		expect(restoreWallet).not.toHaveBeenCalled()
 	})
 })

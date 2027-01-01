@@ -30,7 +30,8 @@ export const useSwapPairs = () => {
 	const [pairId, setPairId] = useState<string | null>(null)
 
 	const query = useQuery({
-		queryKey: SWAP_PAIRS_KEY,
+		// La respuesta trae la dirección registrada: con otra wallet en uso se vuelve a pedir
+		queryKey: [...SWAP_PAIRS_KEY, addresses?.stx ?? ''],
 		queryFn: async () => { const r = await swapApi.getPairs(); if (!r.success) throw new ApiError(r.error ?? 'swap', r.status); if (!r.data) throw new ApiError('swap'); return r.data },
 		staleTime: 30_000,
 		meta: { noPersist: true },
@@ -52,8 +53,13 @@ export const useSwapPairs = () => {
 	// La wallet solo está lista si la dirección registrada en el backend para esa familia
 	// de red es EXACTAMENTE la que tiene esta instalación (si no, el swap iría a otra wallet)
 	const family = pair ? WALLET_FAMILY_BY_NETWORK[pair.network] : undefined
-	const registered = family ? (query.data?.wallet as Record<string, string | null> | undefined)?.[family] ?? null : null
 	const localAddress = asset && addresses ? addressForKind(addresses, asset.kind) : null
+	// Con varias wallets la de esta puede no ser la última registrada, y el backend acepta
+	// cualquiera de las conocidas (`<familia>_known`)
+	const remote = query.data?.wallet as Record<string, string | string[] | null> | undefined
+	const known = family ? remote?.[`${family}_known`] : null
+	const current = family ? remote?.[family] : null
+	const registered = localAddress && Array.isArray(known) && known.includes(localAddress) ? localAddress : typeof current === 'string' ? current : null
 
 	return {
 		query,

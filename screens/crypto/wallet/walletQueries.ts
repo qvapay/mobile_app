@@ -24,6 +24,7 @@ import { getAppRpcRouter, useEffectiveRegistry } from '../../../wallet/registry/
 import { useAssetCatalog } from './useAssetCatalog'
 import { fetchAllBalances, fetchAssetBalance, fetchChainBalances, fetchSlowBalances, mergeBalances } from '../../../wallet/chains'
 import type { WalletBalancesResult } from '../../../wallet/chains'
+import { walletScope } from '../../../wallet/derive'
 import type { WalletAddresses } from '../../../wallet/derive'
 import { applyBalances, balanceIncrease, chaseBalance } from './balanceUpdates'
 import type { BalanceSample, BalanceStore } from './balanceUpdates'
@@ -105,7 +106,10 @@ export const refreshHistoryAfterSend = (queryClient: QueryClient, assetId: strin
 }
 
 const balancesKeyOf = (addresses: WalletAddresses | null | undefined): QueryKey =>
-	[...WALLET_BALANCES_KEY, addresses?.evm ?? '', addresses?.tron ?? '', addresses?.btc ?? '']
+	// Una clave privada de otra familia no tiene ninguna de las tres: la suya va al final
+	[...WALLET_BALANCES_KEY, addresses?.evm ?? '', addresses?.tron ?? '', addresses?.btc ?? '', ...(addresses && !addresses.evm ? [walletScope(addresses)] : [])]
+
+const scopeOf = (addresses: WalletAddresses | null | undefined): string | undefined => (addresses ? walletScope(addresses) : undefined)
 
 /** La caché de saldos de una wallet, como la ven las reglas puras de `balanceUpdates`. */
 const balanceStore = (queryClient: QueryClient, queryKey: QueryKey): BalanceStore => ({
@@ -132,7 +136,7 @@ export const useWalletBalancesQuery = () => {
 	const isFocused = useIsFocused()
 	// La foto de disco se siembra ANTES de pedir: pinta al instante y además
 	// sirve de `previous` a fetchAllBalances (una cadena caída conserva lo último)
-	const primed = useWalletQueriesPrimed(queryClient, addresses?.evm)
+	const primed = useWalletQueriesPrimed(queryClient, scopeOf(addresses))
 
 	const queryKey = useMemo(() => balancesKeyOf(addresses), [addresses])
 	const slowKey = useMemo(() => [...WALLET_SLOW_BALANCES_KEY, addresses?.sol ?? ''], [addresses])
@@ -160,13 +164,13 @@ export const useWalletBalancesQuery = () => {
 				updatedAt: result.updatedAt,
 			}
 			// A disco sin `failedChains`: al arrancar no hay pasada que haya fallado aún
-			saveWalletQuery(addresses?.evm, queryKey, { ...final, failedChains: [] })
+			saveWalletQuery(scopeOf(addresses), queryKey, { ...final, failedChains: [] })
 			return final
 		},
 		enabled: !!addresses && primed,
 		staleTime: BALANCES_STALE_MS,
 		refetchInterval: isFocused ? BALANCES_STALE_MS : false,
-		placeholderData: previous => previous,
+		// Sin `placeholderData`: la clave solo cambia al cambiar de wallet, y serían saldos de otra
 		meta: { noPersist: true },
 	})
 
@@ -178,7 +182,7 @@ export const useWalletBalancesQuery = () => {
 			applyBalances(balanceStore(queryClient, queryKey), slow)
 			return slow
 		},
-		enabled: !!addresses && primed,
+		enabled: !!addresses?.sol && primed,
 		staleTime: SLOW_BALANCES_STALE_MS,
 		refetchInterval: isFocused ? SLOW_BALANCES_STALE_MS : false,
 		retry: 1,
@@ -195,17 +199,18 @@ export const useWalletBalancesQuery = () => {
 	// Saldo que cambia = movimiento nuevo: invalida el historial de ESE activo
 	// (y solo de ese). La primera pasada no compara con nada: no hay historial
 	// en caché que refrescar.
-	const previousRef = useRef<RawBalances | null>(null)
+	const previousRef = useRef<{ key: QueryKey, balances: RawBalances } | null>(null)
 	const balances = query.data?.balances
 	useEffect(() => {
 		if (!balances) return
 		const previous = previousRef.current
-		previousRef.current = balances
-		if (!previous) return
+		previousRef.current = { key: queryKey, balances }
+		// Otra clave = otra wallet: sus saldos distintos no son movimientos
+		if (!previous || previous.key !== queryKey) return
 		for (const [id, value] of Object.entries(balances)) {
-			if (previous[id] !== value) queryClient.invalidateQueries({ queryKey: [...WALLET_HISTORY_KEY, id] })
+			if (previous.balances[id] !== value) queryClient.invalidateQueries({ queryKey: [...WALLET_HISTORY_KEY, id] })
 		}
-	}, [balances, queryClient])
+	}, [balances, queryKey, queryClient])
 
 	return query
 }
@@ -333,7 +338,6 @@ export const useTronResourcesQuery = (address: string | null | undefined) => {
 		enabled: !!address,
 		staleTime: TRON_RESOURCES_STALE_MS,
 		refetchInterval: isFocused ? TRON_RESOURCES_STALE_MS : false,
-		placeholderData: previous => previous,
 		meta: { noPersist: true },
 	})
 }
@@ -386,14 +390,16 @@ const holdsXStock = (result: WalletBalancesResult | undefined): boolean =>
  * sin observar la query: no la activa ni la refresca en pantallas que no la piden.
  */
 export const useHoldsXStocks = (): boolean => {
+	const { addresses } = useWallet()
 	const cache = useQueryClient().getQueryCache()
+	const queryKey = useMemo(() => balancesKeyOf(addresses), [addresses])
 	const subscribe = useCallback((onChange: () => void) => cache.subscribe(event => {
 		const [root, kind] = event.query.queryKey
 		if (root === WALLET_BALANCES_KEY[0] && kind === WALLET_BALANCES_KEY[1]) onChange()
 	}), [cache])
 	const read = useCallback(
-		() => cache.findAll({ queryKey: WALLET_BALANCES_KEY }).some(query => holdsXStock(query.state.data as WalletBalancesResult | undefined)),
-		[cache],
+		() => holdsXStock(cache.find({ queryKey })?.state.data as WalletBalancesResult | undefined),
+		[cache, queryKey],
 	)
 	return useSyncExternalStore(subscribe, read)
 }
@@ -427,7 +433,7 @@ export const useWalletAssets = () => {
 	const prices = usePriceMap()
 	const balancesQuery = useWalletBalancesQuery()
 	const { addresses } = useWallet()
-	const primed = useWalletQueriesPrimed(useQueryClient(), addresses?.evm)
+	const primed = useWalletQueriesPrimed(useQueryClient(), scopeOf(addresses))
 	const { getSetting, updateSetting } = useSettings()
 	const prefs = getSetting('crypto', 'visibleAssets', NO_PREFS) as AssetVisibility
 	const order = getSetting('crypto', 'assetOrder', NO_ORDER) as AssetOrder
@@ -545,7 +551,8 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 		enabled: !!asset && !!address,
 		retry: (failureCount, error) => error?.status !== 503 && shouldRetry(failureCount, error),
 		staleTime: HISTORY_STALE_MS,
-		placeholderData: previous => previous,
+		// Solo entre claves de la misma wallet: el historial de otra no es «lo de antes»
+		placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[3] === address ? previous : undefined),
 		meta: { noPersist: true },
 	})
 

@@ -9,6 +9,7 @@ import { useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
+import { MAX_WALLETS } from '../../../wallet/walletList'
 import useSecureScreen from '../../../hooks/useSecureScreen'
 import QPSecureView from '../../../ui/QPSecureView'
 import { useAuth } from '../../../auth/AuthContext'
@@ -38,6 +39,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WalletBackup'>
 const WalletBackup = ({ navigation, route }: Props) => {
 
 	const resume = !!route.params?.resume
+	// Otra wallet además de las que hay: se crea siempre, sin mirar la que está en uso
+	const add = !!route.params?.add
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -47,7 +50,7 @@ const WalletBackup = ({ navigation, route }: Props) => {
 	// Interlineado derivado del tipo (h5 = fontSize.md) para que escale con el
 	// ajuste de tamaño de fuente; la caja del icono usa el mismo alto.
 
-	const { hasWallet, isBackedUp, createWallet, revealMnemonic, markBackedUp } = useWallet()
+	const { hasWallet, isBackedUp, createWallet, addWallet, revealMnemonic, markBackedUp } = useWallet()
 	const { isAuthenticated } = useAuth()
 
 	const [mnemonic, setMnemonic] = useState<string | null>(null)
@@ -63,9 +66,15 @@ const WalletBackup = ({ navigation, route }: Props) => {
 	const [authVisible, setAuthVisible] = useState(false)
 
 	const load = useCallback(async () => {
-		const value = hasWallet ? await revealMnemonic() : await createWallet()
+		let value: string | null
+		let limit = false
+		if (add) {
+			const result = await addWallet({ kind: 'create' })
+			value = result.ok ? result.mnemonic : null
+			limit = !result.ok && result.reason === 'limit'
+		} else value = hasWallet ? await revealMnemonic() : await createWallet()
 		if (!value) {
-			toast.error(t('crypto.wallet.backup.createFailed'))
+			toast.error(limit ? t('crypto.wallet.list.limit', { max: MAX_WALLETS }) : t('crypto.wallet.backup.createFailed'))
 			navigation.goBack()
 			return
 		}
@@ -76,8 +85,8 @@ const WalletBackup = ({ navigation, route }: Props) => {
 	}, [])
 
 	useEffect(() => {
-		if (isBackedUp) return
-		if (hasWallet) setAuthVisible(true)
+		if (isBackedUp && !add) return
+		if (hasWallet && !add) setAuthVisible(true)
 		else load()
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])

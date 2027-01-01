@@ -98,6 +98,7 @@ import WalletOnboarding from './screens/crypto/wallet/WalletOnboarding'
 import GuestTabs from './screens/guest/GuestTabs'
 import WalletBackup from './screens/crypto/wallet/WalletBackup'
 import WalletImport from './screens/crypto/wallet/WalletImport'
+import WalletList from './screens/crypto/wallet/WalletList'
 import WalletAsset from './screens/crypto/wallet/WalletAsset'
 import WalletReceive from './screens/crypto/wallet/WalletReceive'
 import WalletManageAssets from './screens/crypto/wallet/WalletManageAssets'
@@ -305,6 +306,7 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 	{ name: ROUTES.WALLET_ONBOARDING, component: WalletOnboarding, options: getHeaderOptions('') },
 	{ name: ROUTES.WALLET_BACKUP, component: WalletBackup, options: getHeaderOptions('') },
 	{ name: ROUTES.WALLET_IMPORT, component: WalletImport, options: getHeaderOptions(t('navigation.headers.walletImport')) },
+	{ name: ROUTES.WALLET_LIST, component: WalletList, options: getHeaderOptions(t('navigation.headers.walletList')) },
 	// El título real (símbolo · red) lo fija la pantalla al resolver el activo
 	{ name: ROUTES.WALLET_ASSET, component: WalletAsset, options: getHeaderOptions('') },
 	{ name: ROUTES.WALLET_RECEIVE, component: WalletReceive, options: getHeaderOptions(t('navigation.headers.walletReceive')) },

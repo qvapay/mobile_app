@@ -5,9 +5,12 @@
  * ambas se descartan. Ninguna se guarda en estado, ref ni contexto.
  */
 import { getAppRpcRouter } from '../../../wallet/registry/appRpcRouter'
-import { getWalletMnemonic } from '../../../wallet/keystore'
+import { readWalletSecret } from '../../../wallet/keystore'
+import { getActiveWallet } from '../../../wallet/activeWallet'
+import { hexToKey } from '../../../wallet/privateKey'
 import { mnemonicToSeed, mnemonicToSeedAsync } from '../../../wallet/seed'
-import { derivePrivateKey } from '../../../wallet/derive'
+import { addressesFromPrivateKey, derivePrivateKey, walletScope } from '../../../wallet/derive'
+import type { KeyFamily } from '../../../wallet/derive'
 import { deriveLinkingKey } from '../../../wallet/lightning/lnurlAuth'
 import type { LinkingKey } from '../../../wallet/lightning/lnurlAuth'
 import type { RegistryChain } from '../../../wallet/registry/types'
@@ -285,16 +288,32 @@ export const estimateNativeReserve = async (chain: RegistryChain, chainKey: stri
 	return (purpose === 'swap' ? SWAP_RESERVE_GAS : NATIVE_TRANSFER_GAS) * perGas * 12n / 10n
 }
 
+/** La clave de una familia en la wallet EN USO: derivada de su frase, o la propia clave importada. */
+const readFamilyKey = async (family: KeyFamily): Promise<Uint8Array> => {
+	const stored = await readWalletSecret(getActiveWallet().id)
+	if (!stored) throw new Error('wallet: sin seed en el dispositivo')
+	if (stored.source === 'mnemonic') return derivePrivateKey(mnemonicToSeed(stored.secret), family)
+	const key = stored.source === family ? hexToKey(stored.secret) : null
+	if (!key) throw new Error('wallet: esta wallet no firma en esa red')
+	return key
+}
+
+/** ¿Es la misma cuenta? En EVM las mayúsculas son solo el checksum. */
+const sameAccount = (family: KeyFamily, a: string, b: string): boolean =>
+	family === 'evm' ? a.toLowerCase() === b.toLowerCase() : a === b
+
 /**
  * Presta la clave privada de una familia a `fn` y la pone a cero al salir,
  * pase lo que pase. Es la ÚNICA puerta a la seed para firmar: la usan tanto
  * los envíos como el staking (`walletStakeActions`).
+ *
+ * `from` es la cuenta de la que sale la tx ya preparada. Con varias wallets hay que
+ * comprobarlo: si se cambió de wallet entre prepararla y firmarla, no se firma.
  */
-export const withWalletKey = async <T>(family: Parameters<typeof derivePrivateKey>[1], fn: (privateKey: Uint8Array) => T | Promise<T>): Promise<T> => {
-	const mnemonic = await getWalletMnemonic()
-	if (!mnemonic) throw new Error('wallet: sin seed en el dispositivo')
-	const privateKey = derivePrivateKey(mnemonicToSeed(mnemonic), family)
+export const withWalletKey = async <T>(family: KeyFamily, from: string, fn: (privateKey: Uint8Array) => T | Promise<T>): Promise<T> => {
+	const privateKey = await readFamilyKey(family)
 	try {
+		if (!sameAccount(family, walletScope(addressesFromPrivateKey(family, privateKey)), from)) throw new Error('wallet: la transacción es de otra wallet')
 		return await fn(privateKey)
 	} finally {
 		privateKey.fill(0)
@@ -305,12 +324,20 @@ export const withWalletKey = async <T>(family: Parameters<typeof derivePrivateKe
  * La misma puerta para la Lightning de la wallet: presta la clave de enlace LNURL-auth
  * (LUD-05, `m/138'/…`) y la pública que le corresponde. Con ella se abre sesión y se firman
  * pagar, convertir, el destino del auto-convert y renombrar. Quien llama ya pasó el PIN.
+ *
+ * `evm`: la dirección de la wallet dueña de esa Lightning. Si la que está en uso es otra, o es
+ * de clave privada (sin frase no hay identidad LUD-05), no se presta nada.
  */
-export const withLightningKey = async <T>(fn: (key: LinkingKey) => T | Promise<T>): Promise<T> => {
-	const mnemonic = await getWalletMnemonic()
-	if (!mnemonic) throw new Error('wallet: sin seed en el dispositivo')
+export const withLightningKey = async <T>(evm: string, fn: (key: LinkingKey) => T | Promise<T>): Promise<T> => {
+	const stored = await readWalletSecret(getActiveWallet().id)
+	if (stored?.source !== 'mnemonic') throw new Error('wallet: sin seed en el dispositivo')
 	// Nativa y sin parar la pantalla: abrir sesión corre solo al entrar en la wallet
-	const key = deriveLinkingKey(await mnemonicToSeedAsync(mnemonic))
+	const seed = await mnemonicToSeedAsync(stored.secret)
+	const evmKey = derivePrivateKey(seed, 'evm')
+	const owner = addressesFromPrivateKey('evm', evmKey).evm
+	evmKey.fill(0)
+	if (!sameAccount('evm', owner, evm)) throw new Error('wallet: esa Lightning es de otra wallet')
+	const key = deriveLinkingKey(seed)
 	try {
 		return await fn(key)
 	} finally {
@@ -320,7 +347,7 @@ export const withLightningKey = async <T>(fn: (key: LinkingKey) => T | Promise<T
 
 /** Firma la tx ya verificada. La clave privada se pone a cero al salir. */
 export const signPrepared = (prepared: PreparedSend): Promise<SignedSend> =>
-	withWalletKey(prepared.kind, async (privateKey): Promise<SignedSend> => {
+	withWalletKey(prepared.kind, prepared.intent.from, async (privateKey): Promise<SignedSend> => {
 		if (prepared.kind === 'tron') return { kind: 'tron', signature: signTronTransaction(prepared.inner.tx.raw_data_hex, privateKey) }
 		if (prepared.kind === 'btc') return { kind: 'btc', signed: signBtcTransaction(prepared.inner, privateKey) }
 		if (prepared.kind === 'stacks') return { kind: 'stacks', signed: signStacksTransaction(prepared.inner, privateKey) }

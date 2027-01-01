@@ -184,6 +184,10 @@ export const fetchAssetBalance = async (
 	}, { idempotent: true })
 }
 
+/** Las redes en las que la wallet tiene dirección: todas con una frase, las de su familia con una clave privada. */
+const chainsOf = (registry: RpcRegistry, addresses: WalletAddresses): string[] =>
+	Object.keys(registry.chains).filter(chainKey => !!addressForKind(addresses, registry.chains[chainKey].kind))
+
 /**
  * Lo que NO va en la pasada porque tarda segundos: el SOL en stake accounts creadas con otra
  * wallet. Encontrarlas es un `getProgramAccounts` que en nuestro nodo tardaba 6,5 s (medido
@@ -196,7 +200,7 @@ export const fetchAssetBalance = async (
  * conserva lo último conocido.
  */
 export const fetchSlowBalances = async (router: RouterLike, registry: RpcRegistry, addresses: WalletAddresses): Promise<RawBalances> => {
-	const solanaKeys = Object.keys(registry.chains).filter(chainKey => registry.chains[chainKey].kind === 'solana')
+	const solanaKeys = chainsOf(registry, addresses).filter(chainKey => registry.chains[chainKey].kind === 'solana')
 	const parts = await Promise.all(solanaKeys.map(async (chainKey): Promise<[string, string]> => {
 		const owner = addressForKind(addresses, registry.chains[chainKey].kind)
 		const seeded = new Set(Array.from({ length: MAX_STAKE_SEEDS }, (_, index) => stakeAccountFor(owner, index)))
@@ -230,7 +234,7 @@ export const fetchAllBalances = async (
 	now: () => number = Date.now,
 	onChain?: (chainKey: string, balances: RawBalances) => void,
 ): Promise<WalletBalancesResult> => {
-	const chainKeys = Object.keys(registry.chains)
+	const chainKeys = chainsOf(registry, addresses)
 	const results = await Promise.allSettled(chainKeys.map(async key => {
 		const chainBalances = await fetchChainBalances(router, registry, key, addresses)
 		try { onChain?.(key, chainBalances) } catch { /* pintar es cosa de quien llama */ }

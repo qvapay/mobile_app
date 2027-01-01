@@ -187,3 +187,13 @@ describe('wallet sin llaves (recovery)', () => {
 		expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.SETTINGS_STACK, { screen: ROUTES.WALLET_SETTINGS, initial: false })
 	})
 })
+
+describe('añadir otra (`add`)', () => {
+	test.each([['wallet-onboarding-create', ROUTES.WALLET_BACKUP], ['wallet-onboarding-import', ROUTES.WALLET_IMPORT]])('%s lleva `add`, también con la que está en uso ilegible', async (testID, route) => {
+		appLockPinStatus.mockResolvedValue('set')
+		useWallet.mockReturnValue({ recovery: { addresses: ADDRESSES, reason: 'unreadable' }, recheckKeys })
+		await render({ add: true })
+		await press(testID)
+		expect(navigation.replace).toHaveBeenCalledWith(route, { add: true })
+	})
+})

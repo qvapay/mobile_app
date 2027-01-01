@@ -1,0 +1,17 @@
+# Maestro: varias wallets en el mismo teléfono (crear, frase, clave privada, cambiar, renombrar, eliminar).
+# Correr: DEVICE=emulator-5554 npm run e2e:multi-wallet
+# BORRA LAS WALLETS del dispositivo (fresh_start): nunca en un teléfono con fondos.
+# Las llaves son públicas (vectores de prueba): nunca mandar fondos a sus direcciones.
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_add_created
+    - 02_import_evm_key
+    - 03_import_tron_key
+    - 04_import_rejected
+    - 05_switch_and_cold_start
+    - 06_rename_and_reveal
+    - 07_delete_one
+    - 08_delete_first_then_all

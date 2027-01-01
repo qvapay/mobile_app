@@ -11,7 +11,7 @@ import { useTheme } from '../../../theme/ThemeContext'
 import { surfaceCard, useTextStyles, useContainerStyles } from '../../../theme/themeUtils'
 
 // Datos
-import { EXCHANGE_ORDERS_KEY, flattenExchangeOrders, trimToFirstPage, useExchangeOrdersQuery } from './exchangeQueries'
+import { exchangeOrdersKey, flattenExchangeOrders, trimToFirstPage, useExchangeOrdersQuery, useExchangeScope } from './exchangeQueries'
 import { SWAP_LIST_KEY, flattenSwaps, useSwapListQuery } from './swapQueries'
 import { hasLiveEntries, mergeHistory } from './historyModel'
 import { useWalletAssets } from './walletQueries'
@@ -51,6 +51,7 @@ const WalletExchanges = ({ navigation }: Props) => {
 	const queryClient = useQueryClient()
 	const { all } = useWalletAssets()
 
+	const scope = useExchangeScope()
 	const ordersQuery = useExchangeOrdersQuery()
 	const swapsQuery = useSwapListQuery()
 
@@ -63,11 +64,11 @@ const WalletExchanges = ({ navigation }: Props) => {
 
 	const onRefresh = useCallback(() => {
 		// Una query infinita con N páginas revalidaría TODAS en cadena: se recortan antes
-		queryClient.setQueryData([...EXCHANGE_ORDERS_KEY, 'all'], trimToFirstPage)
+		queryClient.setQueryData(exchangeOrdersKey(scope), trimToFirstPage)
 		queryClient.setQueryData(SWAP_LIST_KEY, trimToFirstPage)
 		ordersQuery.refetch()
 		swapsQuery.refetch()
-	}, [queryClient, ordersQuery, swapsQuery])
+	}, [queryClient, scope, ordersQuery, swapsQuery])
 
 	// Al volver a la lista con algo en curso se relee: la pantalla sigue montada debajo del
 	// detalle y nadie más le avisa de que la operación terminó. Por refs: el efecto corre al

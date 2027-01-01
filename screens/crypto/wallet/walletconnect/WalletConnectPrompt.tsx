@@ -195,7 +195,7 @@ const MessageRequest = ({ item, payload, ctx, footer, peer, origin }: RequestPro
 		if (!head || head.key !== item.key || head.status !== 'pending') return
 		setBusy(true)
 		try {
-			const signature = await withWalletKey('evm', key => signPersonalMessage(message.bytes, key, owner))
+			const signature = await withWalletKey('evm', owner, key => signPersonalMessage(message.bytes, key, owner))
 			await resolveWcRequest(item, signature)
 			toast.success(t('crypto.walletconnect.prompt.signed'))
 		} catch {

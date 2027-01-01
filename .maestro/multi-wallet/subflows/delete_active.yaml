@@ -1,0 +1,28 @@
+# Elimina la wallet en uso: Mi wallet → Eliminar → PIN → confirmar
+appId: com.qvapay
+---
+- runFlow: open_settings.yaml
+- runFlow:
+    file: ../../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-settings-delete"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-settings-delete"
+    retryTapIfNoChange: true
+- runFlow: ../../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-delete-ack"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-delete-ack"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-delete-confirm"
+    retryTapIfNoChange: true

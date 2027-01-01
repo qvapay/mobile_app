@@ -17,6 +17,7 @@
  * o hay una wallet cuyas llaves no se pueden usar ahora (`recovery`): ni se enseña como
  * sana ni se deja crear otra encima.
  */
+import { walletScope } from './derive'
 import type { WalletAddresses } from './derive'
 import type { SeedEntry } from './keystore'
 
@@ -47,23 +48,28 @@ export type HydrationDeps = {
 	/** La metadata tal cual está en disco. Puede lanzar (AsyncStorage roto). */
 	readMeta: () => Promise<string | null>
 	seedEntry: () => Promise<SeedEntry>
-	/** El testigo (`getWalletCheck`): dirección EVM de la seed que se pudo leer aquí. */
+	/** El testigo (`getWalletCheck`): la dirección de la seed que se pudo leer aquí (`walletScope`). */
 	readCheck: () => Promise<string | null>
 	/** La seed, o null si no se deja leer. */
 	readMnemonic: () => Promise<string | null>
 	isValidMnemonic: (mnemonic: string) => boolean
 	derive: (mnemonic: string) => WalletAddresses
+	/**
+	 * ¿Están todas las direcciones que esta wallet debe tener? Por defecto, las de una frase
+	 * (todas); una wallet de clave privada solo tiene la de su familia.
+	 */
+	isComplete?: (addresses: WalletAddresses) => boolean
 }
 
 const ADDRESS_FIELDS: (keyof WalletAddresses)[] = ['evm', 'tron', 'btc', 'stx', 'stxPublicKey', 'sol']
 
 /** Metadata de antes de Stacks o de Solana no trae todas: hay que re-derivar. */
-const hasEveryAddress = (addresses: WalletAddresses): boolean =>
+export const hasEveryAddress = (addresses: WalletAddresses): boolean =>
 	ADDRESS_FIELDS.every(field => typeof addresses[field] === 'string' && addresses[field].length > 0)
 
-/** Dos juegos de direcciones son de la misma seed si comparten la EVM (todas salen de ella). */
+/** Dos juegos de direcciones son de las mismas llaves si comparten la que las identifica (la EVM en una frase). */
 export const sameWallet = (a: WalletAddresses, b: WalletAddresses): boolean =>
-	a.evm.toLowerCase() === b.evm.toLowerCase()
+	walletScope(a).toLowerCase() === walletScope(b).toLowerCase()
 
 /** Lo guardado puede estar corrupto o ser de una versión vieja: o tiene forma de metadata, o es null. */
 export const parseWalletMeta = (raw: string | null): WalletMeta | null => {
@@ -71,7 +77,7 @@ export const parseWalletMeta = (raw: string | null): WalletMeta | null => {
 	try {
 		const parsed = JSON.parse(raw) as { addresses?: Partial<WalletAddresses>, backedUp?: unknown } | null
 		const addresses = parsed?.addresses
-		if (!addresses || typeof addresses !== 'object' || typeof addresses.evm !== 'string' || !addresses.evm) return null
+		if (!addresses || typeof addresses !== 'object' || typeof walletScope(addresses as WalletAddresses) !== 'string' || !walletScope(addresses as WalletAddresses)) return null
 		return { addresses: addresses as WalletAddresses, backedUp: parsed.backedUp !== false }
 	} catch {
 		return null
@@ -88,9 +94,9 @@ export const hydrateWallet = async (deps: HydrationDeps): Promise<Hydration> => 
 	if (entry === 'unknown') return { kind: 'recovery', recovery: { addresses: stored?.addresses ?? null, reason: 'unknown' } }
 
 	// Hay entrada. Lo normal: el testigo responde por ella y la seed ni se descifra
-	if (stored && hasEveryAddress(stored.addresses)) {
+	if (stored && (deps.isComplete ?? hasEveryAddress)(stored.addresses)) {
 		const check = await deps.readCheck()
-		if (check && check.toLowerCase() === stored.addresses.evm.toLowerCase()) return { kind: 'ready', meta: stored, verified: false }
+		if (check && check.toLowerCase() === walletScope(stored.addresses).toLowerCase()) return { kind: 'ready', meta: stored, verified: false }
 	}
 
 	// Sin testigo que valga (primera vez, teléfono nuevo, metadata incompleta): leer la seed

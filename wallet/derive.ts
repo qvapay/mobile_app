@@ -46,6 +46,30 @@ export type WalletAddresses = {
 	sol: string
 }
 
+/** Familias de cadenas que firma la wallet (una clave privada importada es de UNA). */
+export type KeyFamily = keyof typeof DERIVATION_PATHS
+
+/** Una wallet de clave privada solo tiene dirección en su familia: las demás van vacías. */
+export const NO_ADDRESSES: WalletAddresses = { evm: '', tron: '', btc: '', stx: '', stxPublicKey: '', sol: '' }
+
+/**
+ * Lo que identifica a una wallet en cachés, testigo y claves de query: su dirección EVM y, si
+ * no la tiene (clave privada de otra familia), la única que tenga.
+ */
+export const walletScope = (addresses: WalletAddresses): string =>
+	addresses.evm || addresses.tron || addresses.btc || addresses.stx || addresses.sol
+
+/** Las direcciones que salen de una clave privada suelta: las de su familia y ninguna más. */
+export const addressesFromPrivateKey = (family: KeyFamily, privateKey: Uint8Array): WalletAddresses => {
+	switch (family) {
+		case 'evm': return { ...NO_ADDRESSES, evm: evmAddressFromPrivateKey(privateKey) }
+		case 'tron': return { ...NO_ADDRESSES, tron: tronAddressFromPrivateKey(privateKey) }
+		case 'btc': return { ...NO_ADDRESSES, btc: btcAddressFromPublicKey(secp256k1.getPublicKey(privateKey, true)) }
+		case 'stacks': return { ...NO_ADDRESSES, ...stacksAccount(secp256k1.getPublicKey(privateKey, true)) }
+		case 'solana': return { ...NO_ADDRESSES, sol: bs58.encode(ed25519.getPublicKey(privateKey)) }
+	}
+}
+
 type DerivedKey = { privateKey: Uint8Array, publicKey: Uint8Array }
 
 const deriveKey = (seed: Uint8Array, path: string): DerivedKey => {
@@ -124,5 +148,5 @@ const stacksAccount = (publicKey: Uint8Array): Pick<WalletAddresses, 'stx' | 'st
  * módulos de firma (`sign.ts`), con la seed recién leída del Keychain y tras
  * el gate de AppLock; no retener la clave devuelta.
  */
-export const derivePrivateKey = (seed: Uint8Array, family: keyof typeof DERIVATION_PATHS): Uint8Array =>
+export const derivePrivateKey = (seed: Uint8Array, family: KeyFamily): Uint8Array =>
 	family === 'solana' ? deriveEd25519(seed, DERIVATION_PATHS.solana).privateKey : deriveKey(seed, DERIVATION_PATHS[family]).privateKey

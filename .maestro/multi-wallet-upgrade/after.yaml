@@ -1,0 +1,55 @@
+# Ya actualizada: misma wallet, mismo PIN y mismas llaves; y se le puede añadir otra
+appId: com.qvapay
+env:
+  PIN: "1234"
+  # Clave privada 1: pública, conocida por todos. NUNCA mandar fondos a sus direcciones
+  KEY: "0x0000000000000000000000000000000000000000000000000000000000000001"
+---
+- runFlow: ../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 45000
+- runFlow:
+    file: ../multi-wallet/subflows/active_is.yaml
+    env:
+      NAME: "Wallet 1"
+- runFlow:
+    file: ../multi-wallet/subflows/open_settings.yaml
+- assertVisible:
+    text: ".*0x9858EfFD.*EcaEda94.*"
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-settings-reveal"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-settings-reveal"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      text: "about"
+    timeout: 30000
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_up_to.yaml
+    env:
+      TARGET: "wallet-settings-back"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- runFlow:
+    file: ../multi-wallet/subflows/import_key.yaml
+    env:
+      FAMILY: "evm"
+      ADDRESS: ".*0x7E5F4552.*95Bdf.*"
+- runFlow:
+    file: ../multi-wallet/subflows/active_is.yaml
+    env:
+      NAME: "Wallet 2"
+- runFlow:
+    file: ../multi-wallet/subflows/switch_to.yaml
+    env:
+      INDEX: "0"
+      NAME: "Wallet 1"

@@ -96,7 +96,11 @@
 			"point2": "QvaPay never sees your secret phrase and can’t move your funds.",
 			"point3": "If you lose the 12-word phrase, nobody can recover it. Not even QvaPay.",
 			"create": "Create new wallet",
-			"import": "I already have a phrase"
+			"import": "I already have a wallet",
+			"addTitle": "Add another wallet",
+			"addPoint1": "Each wallet has its own keys: back up the phrase or key of every one.",
+			"addPoint2": "The same PIN protects all the wallets on this phone.",
+			"addPoint3": "If you lose the keys to one, no one can recover it. Not even QvaPay."
 		},
 		"recovery": {
 			"title": "Restore your wallet",
@@ -107,7 +111,9 @@
 			"restore": "Restore with my phrase",
 			"retry": "Try again",
 			"stillUnreadable": "The keys still can't be read.",
-			"remove": "Delete this wallet"
+			"remove": "Delete this wallet",
+			"restoreKeyHint": "Enter its private key to use it here again. Until then you can’t send or receive.",
+			"restoreKey": "Restore with my key"
 		},
 		"backup": {
 			"title": "Your secret phrase",
@@ -133,7 +139,20 @@
 			"restoreCta": "Restore",
 			"restored": "Wallet restored",
 			"mismatch": "That phrase belongs to another wallet. Check it's the one for this wallet.",
-			"unverifiable": "We can't check that this phrase belongs to this wallet."
+			"unverifiable": "We can't check that this phrase belongs to this wallet.",
+			"modePhrase": "Secret phrase",
+			"modeKey": "Private key",
+			"keySubtitle": "Choose the key’s network and paste it. It only opens that network.",
+			"keyPlaceholder": "private key…",
+			"keyAccount": "Opens this account",
+			"keyProblem": {
+				"format": "That isn’t a private key. Check that it’s complete.",
+				"network": "That key is from another network. Change the network above.",
+				"uncompressed": "That key uses an old Bitcoin format the wallet doesn’t support."
+			},
+			"duplicate": "You already have those keys in “{{name}}”.",
+			"restoreKeySubtitle": "Enter this wallet’s private key. Only its own will work.",
+			"keyMismatch": "That key belongs to another wallet. Check that it’s the one for this wallet."
 		},
 		"home": {
 			"totalLabel": "Wallet balance",
@@ -214,7 +233,8 @@
 			"revealSubtitle": "View your wallet’s secret phrase",
 			"deleteSubtitle": "Delete the wallet from this phone",
 			"bioPrompt": "Confirm to sign with your wallet",
-			"biometricsSubtitle": "Enable Face ID / Touch ID for your wallet"
+			"biometricsSubtitle": "Enable Face ID / Touch ID for your wallet",
+			"revealKeySubtitle": "View your wallet’s private key"
 		},
 		"send": {
 			"pickTitle": "What do you want to send?",
@@ -357,7 +377,18 @@
 			"deleteProofSubtitle": "You're about to delete a wallet from this phone",
 			"account": "QvaPay account",
 			"signInHint": "Open your balance, P2P and purchases",
-			"registerHint": "Your wallet stays the same"
+			"registerHint": "Your wallet stays the same",
+			"name": "Name",
+			"rename": "Change name",
+			"privateKey": "Private key",
+			"privateKeyHint": "Whoever has it controls your funds. It’s only shown after verifying your identity.",
+			"revealKey": "View private key",
+			"revealKeyFailed": "Couldn’t read the key. Try again.",
+			"deleteHintKey": "Removes the wallet from this phone. The funds stay on the blockchain and can only be recovered with the private key.",
+			"confirmTitleNamed": "Delete “{{name}}”?",
+			"confirmBodyKey": "This can’t be undone. Without your private key, no one (not even QvaPay) can recover the funds.",
+			"confirmAckKey": "I have my private key saved",
+			"unreadableKey": "There’s a wallet on this phone whose keys can’t be read. Restore it with its private key from your wallet, or delete it."
 		},
 		"txDetail": {
 			"confirmed": "Confirmed",
@@ -662,6 +693,15 @@
 			"explorer": "View permissions in the explorer",
 			"reveal": "Show the address anyway",
 			"blocked": "Your phrase can't move this TRON account"
+		},
+		"list": {
+			"switchLabel": "{{name}}. Switch wallet",
+			"phrase": "Secret phrase · all networks",
+			"keyOf": "Private key · {{network}}",
+			"needsRecovery": "Needs restoring",
+			"notBackedUp": "Not backed up",
+			"add": "Add wallet",
+			"limit": "This phone already has {{max}} wallets, the maximum."
 		}
 	},
 	"energy": {
@@ -1027,7 +1067,8 @@
 			"region": "Stocks are not available in your region",
 			"fee": "Includes QvaPay's {{pct}}% service fee",
 			"reviewBuy": "Review buy",
-			"reviewSell": "Review sell"
+			"reviewSell": "Review sell",
+			"noSolana": "This wallet doesn’t have Solana, where the stocks live"
 		},
 		"risks": {
 			"title": "Before you invest",
@@ -1192,7 +1233,8 @@
 			"sent": "Transaction sent",
 			"feeRefreshed": "The fee changed. Review it and confirm again.",
 			"authSubtitle": "Confirm to send"
-		}
+		},
+		"otherWallet": "{{host}} is connected to another of your wallets. Switch to it to respond."
 	},
 	"apps": {
 		"howTo": "Tap one and connect it to your wallet. For an app that is not here, scan its WalletConnect QR.",

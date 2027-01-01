@@ -1,0 +1,7 @@
+# En la versión de antes (una sola wallet): importar «abandon … about» y dejarla en uso
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+---
+- runFlow: ../wallet-guest/subflows/import_abandon.yaml

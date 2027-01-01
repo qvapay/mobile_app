@@ -35,6 +35,9 @@ jest.mock('./keystore', () => ({
 	setWalletCheck: jest.fn(),
 	setWalletMnemonic: jest.fn(),
 	walletSeedEntry: jest.fn(),
+	listExtraWalletIds: jest.fn(),
+	readWalletSecret: jest.fn(),
+	setWalletPrivateKey: jest.fn(),
 }))
 const mockRouter = { probe: jest.fn(async () => {}) }
 jest.mock('./registry/appRpcRouter', () => ({ useAppRpcRouter: () => mockRouter }))
@@ -44,9 +47,11 @@ jest.mock('../auth/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: fal
 import React from 'react'
 import { act, create } from 'react-test-renderer'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { getWalletCheck, getWalletMnemonic, removeLightningIdentity, removeWalletCheck, removeWalletId, removeWalletMnemonic, setLightningIdentity, setWalletCheck, setWalletMnemonic, walletSeedEntry } from './keystore'
+import { getWalletCheck, getWalletMnemonic, listExtraWalletIds, readWalletSecret, setWalletPrivateKey, removeLightningIdentity, removeWalletCheck, removeWalletId, removeWalletMnemonic, setLightningIdentity, setWalletCheck, setWalletMnemonic, walletSeedEntry } from './keystore'
 import { deriveLinkingKey, linkingKeyHex } from './lightning/lnurlAuth'
-import { deriveAddresses } from './derive'
+import { deriveAddresses, derivePrivateKey } from './derive'
+import { getActiveWallet } from './activeWallet'
+import { exportPrivateKey, keyToHex } from './privateKey'
 import { mnemonicToSeed } from './seed'
 import { WalletProvider, useWallet } from './WalletContext'
 
@@ -63,6 +68,7 @@ let readable      // ¿se dejan leer las entradas del Keychain? (false = teléfo
 let keychainDown  // el Keychain ni contesta a «¿hay seed?»
 let check         // el testigo
 let deleteFails   // el borrado de la seed no surte efecto
+let vault         // las demás wallets: id → { source, secret, check, readable }
 
 const storedMeta = () => (disk[META_KEY] ? JSON.parse(disk[META_KEY]) : null)
 /** Deja el teléfono con la wallet de PHRASE ya creada y respaldada. */
@@ -97,25 +103,50 @@ beforeEach(() => {
 	jest.clearAllMocks()
 	mockAppState.currentState = 'active'
 	mockAppState.handlers = []
-	disk = {}; diskBroken = false; seed = null; readable = true; keychainDown = false; check = null; deleteFails = false
+	disk = {}; diskBroken = false; seed = null; readable = true; keychainDown = false; check = null; deleteFails = false; vault = {}
 
 	AsyncStorage.getItem.mockImplementation(async key => { if (diskBroken) throw new Error('disk'); return disk[key] ?? null })
 	AsyncStorage.setItem.mockImplementation(async (key, value) => { disk[key] = value })
 	AsyncStorage.removeItem.mockImplementation(async key => { delete disk[key] })
 
-	walletSeedEntry.mockImplementation(async () => (keychainDown ? 'unknown' : seed ? 'present' : 'absent'))
-	getWalletMnemonic.mockImplementation(async () => (readable ? seed : null))
+	const isMain = (id = 'main') => id === 'main'
+	walletSeedEntry.mockImplementation(async id => (keychainDown ? 'unknown' : (isMain(id) ? seed : vault[id]) ? 'present' : 'absent'))
+	listExtraWalletIds.mockImplementation(async () => (keychainDown ? null : Object.keys(vault)))
+	getWalletMnemonic.mockImplementation(async id => {
+		if (isMain(id)) return readable ? seed : null
+		return vault[id]?.source === 'mnemonic' && vault[id].readable ? vault[id].secret : null
+	})
+	readWalletSecret.mockImplementation(async id => {
+		if (isMain(id)) return readable && seed ? { source: 'mnemonic', secret: seed } : null
+		return vault[id]?.readable ? { source: vault[id].source, secret: vault[id].secret } : null
+	})
+	const storeExtra = (source, secret, { overwrite = false, id }) => {
+		if (!overwrite && (keychainDown || vault[id])) return false
+		vault[id] = { check: null, ...vault[id], source, secret, readable: true }
+		return true
+	}
 	// El real se niega a pisar una seed salvo `overwrite`; aquí igual, para que un fallo del contexto se vea
-	setWalletMnemonic.mockImplementation(async (mnemonic, { overwrite = false } = {}) => {
+	setWalletMnemonic.mockImplementation(async (mnemonic, { overwrite = false, id } = {}) => {
+		if (!isMain(id)) return storeExtra('mnemonic', mnemonic, { overwrite, id })
 		if (!overwrite && (keychainDown || seed)) return false
 		seed = mnemonic
 		readable = true
 		return true
 	})
-	removeWalletMnemonic.mockImplementation(async () => { if (deleteFails) return false; seed = null; return true })
-	getWalletCheck.mockImplementation(async () => (readable ? check : null))
-	setWalletCheck.mockImplementation(async address => { check = address.toLowerCase(); return true })
-	removeWalletCheck.mockImplementation(async () => { check = null })
+	setWalletPrivateKey.mockImplementation(async (hex, family, options) => storeExtra(family, hex, options))
+	removeWalletMnemonic.mockImplementation(async id => {
+		if (deleteFails) return false
+		if (isMain(id)) seed = null
+		else delete vault[id]
+		return true
+	})
+	getWalletCheck.mockImplementation(async id => (isMain(id) ? (readable ? check : null) : vault[id]?.readable ? vault[id].check : null))
+	setWalletCheck.mockImplementation(async (address, id) => {
+		if (isMain(id)) check = address.toLowerCase()
+		else vault[id].check = address.toLowerCase()
+		return true
+	})
+	removeWalletCheck.mockImplementation(async id => { if (isMain(id)) check = null })
 	removeWalletId.mockImplementation(async () => {})
 })
 afterEach(() => { act(() => { tree?.unmount() }) })
@@ -190,7 +221,7 @@ describe('wallet sin llaves (recovery)', () => {
 		expect(wallet.current.hasWallet).toBe(false)
 
 		expect(await call(() => wallet.current.restoreWallet(`  ${PHRASE.toUpperCase()}  `))).toBe('ok')
-		expect(setWalletMnemonic).toHaveBeenCalledWith(PHRASE, { overwrite: true })
+		expect(setWalletMnemonic).toHaveBeenCalledWith(PHRASE, { overwrite: true, id: 'main' })
 		expect(wallet.current).toMatchObject({ hasWallet: true, isBackedUp: true, recovery: null, addresses: ADDRESSES })
 		expect(check).toBe(ADDRESSES.evm.toLowerCase())
 	})
@@ -313,7 +344,7 @@ describe('crear e importar en limpio', () => {
 		const wallet = await renderWallet()
 		expect(await call(() => wallet.current.importWallet(PHRASE))).toBe(true)
 		const key = linkingKeyHex(deriveLinkingKey(mnemonicToSeed(PHRASE)).publicKey)
-		expect(setLightningIdentity).toHaveBeenCalledWith({ evm: ADDRESSES.evm, key, token: null, expiresAt: null })
+		expect(setLightningIdentity).toHaveBeenCalledWith({ evm: ADDRESSES.evm, key, token: null, expiresAt: null }, 'main')
 		expect(key).toMatch(/^0[23][0-9a-f]{64}$/)
 	})
 })
@@ -340,5 +371,149 @@ describe('eliminar', () => {
 		expect(storedMeta()).toBeNull()
 		expect(removeWalletId).toHaveBeenCalledTimes(1)
 		expect(removeLightningIdentity).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('varias wallets', () => {
+	const LIST_KEY = '@qpwallet:wallets'
+	const OTHER = deriveAddresses(mnemonicToSeed(OTHER_PHRASE))
+	const SOL_KEY = exportPrivateKey('solana', keyToHex(derivePrivateKey(mnemonicToSeed(OTHER_PHRASE), 'solana')))
+	const names = wallet => wallet.current.wallets.map(entry => entry.name)
+	const relaunch = async () => { act(() => { tree.unmount() }); return renderWallet() }
+
+	test('con una sola, la de siempre: mismo hueco y sin lista en disco', async () => {
+		withWallet()
+		const wallet = await renderWallet()
+		expect(wallet.current.wallets).toEqual([{ id: 'main', name: 'Wallet 1', keyFamily: null, addresses: ADDRESSES, isBackedUp: true, needsRecovery: false }])
+		expect(wallet.current.activeId).toBe('main')
+		expect(disk[LIST_KEY]).toBeUndefined()
+	})
+
+	test('importar otra frase: la primera no se toca y la nueva queda en uso, también tras reabrir', async () => {
+		withWallet()
+		let wallet = await renderWallet()
+		const added = await call(() => wallet.current.addWallet({ kind: 'mnemonic', phrase: OTHER_PHRASE }))
+		expect(added).toMatchObject({ ok: true, mnemonic: null })
+		expect(seed).toBe(PHRASE)
+		expect(vault[added.id]).toMatchObject({ source: 'mnemonic', secret: OTHER_PHRASE })
+		expect(wallet.current).toMatchObject({ activeId: added.id, addresses: OTHER, hasWallet: true })
+		expect(getActiveWallet()).toEqual({ id: added.id, source: 'mnemonic' })
+		// Ni en la lista ni en la metadata hay nada secreto
+		expect(JSON.stringify(disk)).not.toContain('abandon')
+
+		wallet = await relaunch()
+		expect(names(wallet)).toEqual(['Wallet 1', 'Wallet 2'])
+		expect(wallet.current).toMatchObject({ activeId: added.id, addresses: OTHER })
+		await call(() => wallet.current.switchWallet('main'))
+		expect(wallet.current).toMatchObject({ activeId: 'main', addresses: ADDRESSES })
+		expect(getActiveWallet().id).toBe('main')
+		wallet = await relaunch()
+		expect(wallet.current.activeId).toBe('main')
+	})
+
+	test('crear otra devuelve SU frase y solo ella queda sin respaldar', async () => {
+		withWallet()
+		const wallet = await renderWallet()
+		const added = await call(() => wallet.current.addWallet({ kind: 'create' }))
+		expect(added.mnemonic.split(' ')).toHaveLength(12)
+		expect(wallet.current.isBackedUp).toBe(false)
+		expect(await call(() => wallet.current.revealMnemonic())).toBe(added.mnemonic)
+		await call(() => wallet.current.markBackedUp())
+		expect(wallet.current.isBackedUp).toBe(true)
+		expect(storedMeta().addresses).toEqual(ADDRESSES)
+	})
+
+	test('clave privada: solo su red, sin frase ni Lightning', async () => {
+		withWallet()
+		let wallet = await renderWallet()
+		const added = await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'solana', key: SOL_KEY }))
+		expect(added.ok).toBe(true)
+		expect(wallet.current).toMatchObject({ keyFamily: 'solana', isBackedUp: true, addresses: { evm: '', tron: '', btc: '', stx: '', sol: OTHER.sol } })
+		expect(await call(() => wallet.current.revealMnemonic())).toBeNull()
+		expect(setLightningIdentity).not.toHaveBeenCalled()
+		expect(JSON.stringify(disk)).not.toContain(vault[added.id].secret)
+
+		readWalletSecret.mockClear()
+		wallet = await relaunch()
+		// Responde su testigo: al arrancar la clave ni se lee
+		expect(readWalletSecret).not.toHaveBeenCalled()
+		expect(wallet.current).toMatchObject({ keyFamily: 'solana', addresses: { sol: OTHER.sol } })
+	})
+
+	test('una clave privada puede ser la primera wallet', async () => {
+		const wallet = await renderWallet()
+		expect((await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'solana', key: SOL_KEY }))).ok).toBe(true)
+		expect(wallet.current).toMatchObject({ hasWallet: true, keyFamily: 'solana' })
+		expect(seed).toBeNull()
+	})
+
+	test('unas llaves que ya están no se añaden otra vez', async () => {
+		withWallet()
+		const wallet = await renderWallet()
+		expect(await call(() => wallet.current.addWallet({ kind: 'mnemonic', phrase: PHRASE }))).toEqual({ ok: false, reason: 'duplicate', name: 'Wallet 1' })
+		const evmKey = exportPrivateKey('evm', keyToHex(derivePrivateKey(mnemonicToSeed(PHRASE), 'evm')))
+		expect(await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'evm', key: evmKey }))).toMatchObject({ reason: 'duplicate' })
+		expect(await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'evm', key: 'nada' }))).toEqual({ ok: false, reason: 'invalid' })
+		// Tener suelta una clave de la otra frase no impide importar la frase entera
+		await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'solana', key: SOL_KEY }))
+		expect((await call(() => wallet.current.addWallet({ kind: 'mnemonic', phrase: OTHER_PHRASE }))).ok).toBe(true)
+		expect(wallet.current.wallets).toHaveLength(3)
+	})
+
+	test('eliminar quita solo la que está en uso y pasa a otra', async () => {
+		withWallet()
+		const wallet = await renderWallet()
+		const added = await call(() => wallet.current.addWallet({ kind: 'mnemonic', phrase: OTHER_PHRASE }))
+		await call(() => wallet.current.switchWallet('main'))
+		expect(await call(() => wallet.current.deleteWallet())).toBe(true)
+		expect(seed).toBeNull()
+		expect(storedMeta()).toBeNull()
+		expect(vault[added.id].secret).toBe(OTHER_PHRASE)
+		expect(removeWalletId).toHaveBeenCalledWith('main')
+		expect(wallet.current).toMatchObject({ hasWallet: true, activeId: added.id, addresses: OTHER })
+	})
+
+	test('una con las llaves ilegibles no impide usar las otras, y se restaura solo con lo suyo', async () => {
+		withWallet()
+		let wallet = await renderWallet()
+		const added = await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'solana', key: SOL_KEY }))
+		vault[added.id].readable = false
+		wallet = await relaunch()
+		expect(wallet.current).toMatchObject({ hasWallet: false, activeId: added.id, keyFamily: 'solana' })
+		await call(() => wallet.current.switchWallet('main'))
+		expect(wallet.current).toMatchObject({ hasWallet: true, recovery: null, addresses: ADDRESSES })
+
+		await call(() => wallet.current.switchWallet(added.id))
+		expect(await call(() => wallet.current.restoreWallet(PHRASE))).toBe('invalid')
+		const stranger = exportPrivateKey('solana', keyToHex(derivePrivateKey(mnemonicToSeed(PHRASE), 'solana')))
+		expect(await call(() => wallet.current.restoreWallet(stranger))).toBe('mismatch')
+		expect(await call(() => wallet.current.restoreWallet(SOL_KEY))).toBe('ok')
+		expect(wallet.current).toMatchObject({ hasWallet: true, addresses: { sol: OTHER.sol } })
+	})
+
+	test('sin la lista (disco perdido), las llaves del Keychain se reencuentran', async () => {
+		withWallet()
+		let wallet = await renderWallet()
+		const added = await call(() => wallet.current.addWallet({ kind: 'privateKey', family: 'solana', key: SOL_KEY }))
+		disk = {}
+		wallet = await relaunch()
+		expect(wallet.current.wallets.map(entry => [entry.id, entry.name, entry.keyFamily])).toEqual([['main', 'Wallet 1', null], [added.id, 'Wallet 2', 'solana']])
+	})
+
+	test('añadir mientras se relee el teléfono no pierde la nueva', async () => {
+		withWallet()
+		const wallet = await renderWallet()
+		await call(() => Promise.all([wallet.current.recheckKeys(), wallet.current.addWallet({ kind: 'mnemonic', phrase: OTHER_PHRASE }), wallet.current.recheckKeys()]))
+		expect(wallet.current.wallets).toHaveLength(2)
+		expect(wallet.current.addresses).toEqual(OTHER)
+	})
+
+	test('renombrar: una línea, con tope, y dura', async () => {
+		withWallet()
+		let wallet = await renderWallet()
+		expect(await call(() => wallet.current.renameWallet('main', '   '))).toBe(false)
+		expect(await call(() => wallet.current.renameWallet('main', '  Mis\n ahorros '))).toBe(true)
+		wallet = await relaunch()
+		expect(names(wallet)).toEqual(['Mis ahorros'])
 	})
 })

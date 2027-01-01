@@ -12,6 +12,7 @@ import { useContainerStyles } from '../../../theme/themeUtils'
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
 import WalletHome from './WalletHome'
+import WalletSwitcher from './components/WalletSwitcher'
 import AccountUpsellCard from './components/AccountUpsellCard'
 import XStocksCard from '../stocks/components/XStocksCard'
 
@@ -63,7 +64,7 @@ const WalletOnly = ({ navigation }: Props) => {
 
 	// En `recovery` hay una wallet en el teléfono que no se deja leer: el mismo botón lleva a
 	// restaurarla (WalletOnboarding lo decide), pero el texto no invita a crear otra
-	const { isReady, hasWallet, recovery } = useWallet()
+	const { isReady, hasWallet, recovery, wallets } = useWallet()
 	const emptyCopy = recovery ? 'crypto.wallet.guest.restore' : 'crypto.wallet.guest.empty'
 
 	const [refreshing, setRefreshing] = useState(false)
@@ -103,6 +104,7 @@ const WalletOnly = ({ navigation }: Props) => {
 				</ScrollView>
 			) : (
 				<ScrollView ref={scrollRef} contentContainerStyle={[styles.emptyContent, contentPadding]} showsVerticalScrollIndicator={false}>
+					{wallets.length > 1 && <WalletSwitcher />}
 					<QPEmptyState
 						testID="wallet-only-empty"
 						icon="wallet"

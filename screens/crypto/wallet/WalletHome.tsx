@@ -29,12 +29,13 @@ import QPCtaCard from '../../../ui/particles/QPCtaCard'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPSkeletonList from '../../../ui/particles/QPSkeletonList'
 import WalletCard from './WalletCard'
+import WalletSwitcher from './components/WalletSwitcher'
 import WalletBalanceCard from './components/WalletBalanceCard'
 import type { WalletAction } from './components/WalletBalanceCard'
 import WalletAssetRow from './components/WalletAssetRow'
 import TronControlWarning from './components/TronControlWarning'
 import CustomNodeNotice, { useCustomNodeChains } from './components/CustomNodeNotice'
-import { isDevBuild, isStakingHubEnabled } from '../../../wallet/staking/capabilities'
+import { isDevBuild, isStakingEntryVisible, isStakingHubEnabled } from '../../../wallet/staking/capabilities'
 import WalletLightningRow from './lightning/WalletLightningRow'
 import { useLightningOverview } from './lightning/lightningQueries'
 import { lightningRowIndex, lightningTotalUsd } from '../../../wallet/lightning/lightningModel'
@@ -47,6 +48,8 @@ type Nav = NavigationProp<RootStackParamList & MainTabParamList>
 
 const SKELETON_ROWS = 4
 
+type Props = { refreshSignal?: boolean }
+
 /**
  * Home de la wallet self-custody en el tab Crypto (patrón Trust/SafePal):
  * total USD + botonera, lista de activos por red y acceso a "Gestionar
@@ -56,13 +59,13 @@ const SKELETON_ROWS = 4
  * contrato que BalanceCard en el Home), para revalidar saldos on-chain que no
  * cuelgan de la raíz `['crypto']`.
  */
-const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
+const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const navigation = useNavigation<Nav>()
 
-	const { isReady, hasWallet, isBackedUp } = useWallet()
+	const { isReady, hasWallet, isBackedUp, wallets } = useWallet()
 	const { isAuthenticated } = useAuth()
 	const { visible, all, total, isLoading, isHydrating, isError, failedChains, hasBalances, refetch } = useWalletAssets()
 	// Redes cuyos saldos dice un nodo que añadió el usuario: se avisa siempre, junto al total
@@ -113,7 +116,10 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 
 	// Hasta hidratar la wallet y sembrar la foto de disco (milisegundos): nada antes que un skeleton de un frame
 	if (!isReady || (hasWallet && isHydrating)) return null
-	if (!hasWallet) return <WalletCard />
+	if (!hasWallet) {
+		// Una wallet ilegible no encierra a las demás: con otra en el teléfono se puede cambiar
+		return wallets.length > 1 ? <View style={styles.container}><WalletSwitcher /><WalletCard /></View> : <WalletCard />
+	}
 
 	// Recibir exige el backup confirmado: sin él, perder el teléfono = perder lo recibido
 	const requireBackup = (next: () => void) => () => (isBackedUp ? next() : navigation.navigate(ROUTES.WALLET_BACKUP))
@@ -137,7 +143,9 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 	const openSecurity = () => navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.WALLET_SETTINGS, initial: !isAuthenticated })
 
 	// Staking: la tarjeta solo existe cuando alguna red ya sabe firmarlo (o en desarrollo)
-	const showEarn = isStakingHubEnabled({ dev: isDevBuild() })
+	// y esta wallet tiene algo que poner a ganar (una clave privada solo tiene su red)
+	const dev = isDevBuild()
+	const showEarn = isStakingHubEnabled({ dev }) && all.some(asset => asset.hasStake || isStakingEntryVisible(asset, { dev }))
 	const stakedTotal = visible.reduce((sum, asset) => {
 		const price = asset.hasStake ? assetPrice(asset, prices) : null
 		return price === null ? sum : sum + Number(asset.staked) * price
@@ -149,6 +157,8 @@ const WalletHome = ({ refreshSignal = false }: { refreshSignal?: boolean }) => {
 
 	return (
 		<View style={styles.container}>
+			<WalletSwitcher />
+
 			<WalletBalanceCard
 				total={total + (lightningUsd ?? 0)}
 				showBalance={showBalance}
@@ -238,5 +248,8 @@ const styles = StyleSheet.create({
 	manage: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16 },
 	skeleton: { paddingVertical: 12 },
 })
+
+/** Una por wallet: al cambiar de una a otra no queda nada de la anterior en pantalla. */
+const WalletHome = (props: Props) => <WalletHomeContent key={useWallet().activeId ?? ''} {...props} />
 
 export default WalletHome

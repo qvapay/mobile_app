@@ -1,0 +1,36 @@
+# Importa KEY como clave privada de la red FAMILY y comprueba antes la cuenta ADDRESS (regex)
+appId: com.qvapay
+---
+- runFlow: open_import.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-mode-key"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-family-${FAMILY}"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-input"
+    retryTapIfNoChange: true
+- inputText: ${KEY}
+- extendedWaitUntil:
+    visible:
+      id: "wallet-import-address"
+    timeout: 15000
+- assertVisible:
+    id: "wallet-import-address"
+    text: ${ADDRESS}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-submit"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 45000

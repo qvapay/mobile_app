@@ -127,7 +127,7 @@ const WcTransactionRequest = ({ item, payload, ctx, footer, peer, origin }: Requ
 		setPhase({ step: 'sending' })
 		let signed: SignedEvmTx
 		try {
-			signed = await withWalletKey('evm', key => signDappTransaction(prepared, key))
+			signed = await withWalletKey('evm', owner, key => signDappTransaction(prepared, key))
 		} catch {
 			setPhase({ step: 'ready', prepared })
 			toast.error(t('crypto.walletconnect.errors.signFailed'))

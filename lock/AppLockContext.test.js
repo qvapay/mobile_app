@@ -27,7 +27,7 @@ jest.mock('../helpers/deviceOwnerProof', () => ({
 	ownerProofPasses: (outcome) => outcome === 'success' || outcome === 'unavailable',
 }))
 // Solo «¿hay una seed en el Keychain?»: el resto del almacén no se usa aquí
-jest.mock('../wallet/keystore', () => ({ walletSeedEntry: jest.fn(async () => 'absent') }))
+jest.mock('../wallet/keystore', () => ({ anyWalletEntry: jest.fn(async () => 'absent') }))
 jest.mock('../auth/AuthContext', () => ({ useAuth: jest.fn() }))
 jest.mock('../settings/SettingsContext', () => ({ useSettings: jest.fn() }))
 jest.mock('../wallet/WalletContext', () => ({ useWallet: jest.fn() }))
@@ -51,7 +51,7 @@ import { useSettings } from '../settings/SettingsContext'
 import { useWallet } from '../wallet/WalletContext'
 import { authenticateBiometricMarker, disableBiometricMarker, hasBiometricMarker } from '../helpers/biometricMarker'
 import { confirmDeviceOwner } from '../helpers/deviceOwnerProof'
-import { walletSeedEntry } from '../wallet/keystore'
+import { anyWalletEntry } from '../wallet/keystore'
 import {
 	getBiometricCredentials,
 	readAppLockPin,
@@ -121,7 +121,7 @@ beforeEach(() => {
 	setPinAttemptsRecord.mockImplementation(async (record) => { attemptsRecord = record; return true })
 	clearPinAttemptsRecord.mockImplementation(async () => { attemptsRecord = null; return true })
 	confirmDeviceOwner.mockResolvedValue('success')
-	walletSeedEntry.mockResolvedValue('absent')
+	anyWalletEntry.mockResolvedValue('absent')
 })
 afterEach(() => { jest.useRealTimers() })
 
@@ -484,7 +484,7 @@ describe('enable / disable / change PIN', () => {
 		test('disableAppLock: una seed en el Keychain que el contexto no cargó también cuenta', async () => {
 			hasAppLockPin.mockResolvedValue(true)
 			readAppLockPin.mockResolvedValue('1234')
-			walletSeedEntry.mockResolvedValue('present')
+			anyWalletEntry.mockResolvedValue('present')
 			const lock = await renderAppLock()
 			let outcome
 			await act(async () => { outcome = await lock.current.disableAppLock('1234') })
@@ -544,7 +544,7 @@ describe('enable / disable / change PIN', () => {
 		})
 
 		test('enableAppLock: una seed en el Keychain que el contexto no cargó también exige la prueba', async () => {
-			walletSeedEntry.mockResolvedValue('present')
+			anyWalletEntry.mockResolvedValue('present')
 			confirmDeviceOwner.mockResolvedValue('cancelled')
 			const lock = await renderAppLock()
 			let outcome
@@ -565,7 +565,7 @@ describe('enable / disable / change PIN', () => {
 
 			// Sin sesión pero con la seed aún en el Keychain (el borrado falló): se queda
 			useAuth.mockReturnValue({ isAuthenticated: false, isLoading: false })
-			walletSeedEntry.mockResolvedValue('present')
+			anyWalletEntry.mockResolvedValue('present')
 			lock = await renderAppLock()
 			await act(async () => { released = await lock.current.releaseUnusedAppLock() })
 			expect(released).toBe(false)
@@ -573,7 +573,7 @@ describe('enable / disable / change PIN', () => {
 
 			// Sin sesión y sin seed: ya no protege nada. Manda el Keychain, no el contexto,
 			// que justo después de «Eliminar wallet» puede no haberse enterado todavía
-			walletSeedEntry.mockResolvedValue('absent')
+			anyWalletEntry.mockResolvedValue('absent')
 			useWallet.mockReturnValue({ hasWallet: true, isReady: true })
 			lock = await renderAppLock()
 			await act(async () => { released = await lock.current.releaseUnusedAppLock() })
@@ -952,7 +952,7 @@ describe('PIN que no se deja leer', () => {
 
 	test('enableAppLock: se puede sustituir (no protege nada); con wallet, tras la prueba de dueño', async () => {
 		unreadablePin()
-		walletSeedEntry.mockResolvedValue('present')
+		anyWalletEntry.mockResolvedValue('present')
 		confirmDeviceOwner.mockResolvedValue('cancelled')
 		const lock = await renderAppLock()
 		let outcome
@@ -980,7 +980,7 @@ describe('PIN que no se deja leer', () => {
 // «¿Hay una wallet?» tiene tres respuestas. Si el Keychain no contesta no se sabe, y lo que
 // no se sabe se protege: antes ese fallo contaba como «no hay wallet»
 describe('el Keychain no dice si hay wallet', () => {
-	beforeEach(() => { walletSeedEntry.mockResolvedValue('unknown') })
+	beforeEach(() => { anyWalletEntry.mockResolvedValue('unknown') })
 
 	test('desactivar el bloqueo: no se puede', async () => {
 		hasAppLockPin.mockResolvedValue(true)

@@ -13,6 +13,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useWallet } from '../../../wallet/WalletContext'
 import { getAppRpcRouter, useEffectiveRegistry } from '../../../wallet/registry/appRpcRouter'
 import { bundledRegistry } from '../../../wallet/registry/useRegistry'
+import { walletScope } from '../../../wallet/derive'
 import { addressForKind } from '../../../wallet/assets'
 import type { WalletAsset } from '../../../wallet/assets'
 import { fetchStakingSnapshot, fetchTargetApys } from '../../../wallet/staking/readers'
@@ -40,17 +41,16 @@ export const useStakingConfig = (chainKey: string | undefined): RegistryStaking 
 	}, [chainKey, registry])
 }
 
-const snapshotQuery = (chainKey: string, address: string, registry: ReturnType<typeof useEffectiveRegistry>, focused: boolean, names: Record<string, string>, evm?: string) => ({
+const snapshotQuery = (chainKey: string, address: string, registry: ReturnType<typeof useEffectiveRegistry>, focused: boolean, names: Record<string, string>, scope?: string) => ({
 	queryKey: [...WALLET_STAKING_KEY, chainKey, address],
 	queryFn: async () => {
 		const snapshot = await fetchStakingSnapshot(getAppRpcRouter(), registry, chainKey, address, Date.now, names)
-		saveWalletQuery(evm, [...WALLET_STAKING_KEY, chainKey, address], snapshot)
+		saveWalletQuery(scope, [...WALLET_STAKING_KEY, chainKey, address], snapshot)
 		return snapshot
 	},
 	enabled: !!address,
 	staleTime: STAKING_STALE_MS,
 	refetchInterval: focused ? STAKING_STALE_MS : false as const,
-	placeholderData: (previous: StakingSnapshot | null | undefined) => previous,
 	meta: { noPersist: true },
 })
 
@@ -65,9 +65,10 @@ export const useStakingSnapshot = (asset: Pick<WalletAsset, 'chainKey' | 'kind' 
 	const config = useStakingConfig(asset?.chainKey)
 	const names = useMemo(() => Object.fromEntries((config?.targets ?? []).map(t => [t.id, t.name])), [config])
 	// Posiciones de la última vez desde disco antes de leer la cadena
-	const primed = useWalletQueriesPrimed(useQueryClient(), addresses?.evm)
+	const scope = addresses ? walletScope(addresses) : undefined
+	const primed = useWalletQueriesPrimed(useQueryClient(), scope)
 	return useQuery<StakingSnapshot | null>({
-		...snapshotQuery(asset?.chainKey ?? '', address, registry, focused, names, addresses?.evm),
+		...snapshotQuery(asset?.chainKey ?? '', address, registry, focused, names, scope),
 		enabled: readable && !!address && primed,
 	})
 }
@@ -112,7 +113,7 @@ export const useInvalidateStaking = () => {
 export const useStakeAccountSet = (asset: Pick<WalletAsset, 'chainKey' | 'kind' | 'contract'> | undefined): ReadonlySet<string> => {
 	const { addresses } = useWallet()
 	const snapshot = useStakingSnapshot(asset)
-	const owner = asset?.kind === 'solana' && asset.contract === null && addresses ? addresses.sol : null
+	const owner = asset?.kind === 'solana' && asset.contract === null && addresses?.sol ? addresses.sol : null
 	const derived = useMemo(
 		() => (owner ? Array.from({ length: MAX_STAKE_SEEDS }, (_, i) => stakeAccountFor(owner, i)) : []),
 		[owner],

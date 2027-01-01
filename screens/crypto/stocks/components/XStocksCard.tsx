@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 
 import { useTheme } from '../../../../theme/ThemeContext'
+import { useWallet } from '../../../../wallet/WalletContext'
 import QPCard from '../../../../ui/particles/QPCard'
 import { ROUTES } from '../../../../routes'
 import { RegionNotice, StockRow } from './StockParts'
@@ -19,13 +20,15 @@ const XStocksCard = ({ limit = 3 }: { limit?: number }) => {
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const navigation = useNavigation()
+	const { addresses } = useWallet()
 
 	// Fuera de región la tarjeta también sale (con el aviso): se ve, pero no se compra ni vende
 	const { available, isLoading: checkingRegion } = useXStocksAvailability()
 	const { positions } = useXStockPortfolio()
 	const top = useMemo(() => sortByLiquidity(positions).slice(0, limit), [positions, limit])
 
-	if (top.length === 0) { return null }
+	// Las acciones viven en Solana: con una clave privada de otra red no hay dónde tenerlas
+	if (top.length === 0 || (addresses && !addresses.sol)) { return null }
 
 	return (
 		<QPCard testID="xstocks-card" style={styles.card}>

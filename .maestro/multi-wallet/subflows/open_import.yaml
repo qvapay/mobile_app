@@ -1,0 +1,22 @@
+# «Mis wallets» → Añadir → Importar. Ya hay PIN: no se crea otro
+appId: com.qvapay
+---
+- runFlow: open_list.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-list-add"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-onboarding-import"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-onboarding-import"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-import-input"
+    timeout: 15000

@@ -1,0 +1,31 @@
+# Importar una clave privada EVM: se ve la cuenta antes de importarla, y la wallet solo tiene esa red
+appId: com.qvapay
+env:
+  PIN: "1234"
+  # Clave privada 1: pública, conocida por todos. NUNCA mandar fondos a sus direcciones
+  KEY: "0x0000000000000000000000000000000000000000000000000000000000000001"
+---
+- runFlow:
+    file: subflows/import_key.yaml
+    env:
+      FAMILY: "evm"
+      ADDRESS: ".*0x7E5F4552.*95Bdf.*"
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet 3"
+- takeScreenshot: mw_02_key_wallet
+- runFlow:
+    file: subflows/open_settings.yaml
+- assertVisible:
+    text: ".*0x7E5F4552.*95Bdf.*"
+- assertNotVisible:
+    text: ".*0x9858EfFD.*EcaEda94.*"
+- assertNotVisible:
+    text: ".*bc1q.*"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000

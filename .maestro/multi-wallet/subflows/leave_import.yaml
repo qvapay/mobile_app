@@ -1,0 +1,19 @@
+# Sale del alta hasta la pestaña Wallet (Importar → Mis wallets → Wallet), con o sin teclado delante
+appId: com.qvapay
+---
+- repeat:
+    times: 5
+    while:
+      notVisible:
+        id: "wallet-switcher"
+    commands:
+      - runFlow:
+          file: ../../wallet-guest/subflows/header_back.yaml
+          env:
+            TO: "WalletList|WalletOnly|GuestTabs"
+      - waitForAnimationToEnd:
+          timeout: 2000
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 15000

@@ -96,7 +96,11 @@
 			"point2": "A QvaPay nunca vê sua frase secreta nem pode mover seus fundos.",
 			"point3": "Se você perder a frase de 12 palavras, ninguém pode recuperá-la. Nem a QvaPay.",
 			"create": "Criar wallet nova",
-			"import": "Já tenho uma frase"
+			"import": "Já tenho uma wallet",
+			"addTitle": "Adicionar outra wallet",
+			"addPoint1": "Cada wallet tem suas próprias chaves: faça backup da frase ou da chave de cada uma.",
+			"addPoint2": "O mesmo PIN protege todas as wallets deste telefone.",
+			"addPoint3": "Se você perder as chaves de uma, ninguém pode recuperá-la. Nem a QvaPay."
 		},
 		"recovery": {
 			"title": "Restaure sua wallet",
@@ -107,7 +111,9 @@
 			"restore": "Restaurar com minha frase",
 			"retry": "Tentar de novo",
 			"stillUnreadable": "As chaves continuam sem poder ser lidas.",
-			"remove": "Excluir esta wallet"
+			"remove": "Excluir esta wallet",
+			"restoreKeyHint": "Digite a chave privada dela para voltar a usá-la aqui. Até lá você não pode enviar nem receber.",
+			"restoreKey": "Restaurar com minha chave"
 		},
 		"backup": {
 			"title": "Sua frase secreta",
@@ -133,7 +139,20 @@
 			"restoreCta": "Restaurar",
 			"restored": "Wallet restaurada",
 			"mismatch": "Essa frase é de outra wallet. Confira se é a desta.",
-			"unverifiable": "Não podemos verificar se essa frase é a desta wallet."
+			"unverifiable": "Não podemos verificar se essa frase é a desta wallet.",
+			"modePhrase": "Frase secreta",
+			"modeKey": "Chave privada",
+			"keySubtitle": "Escolha a rede da chave e cole-a. Ela só abre essa rede.",
+			"keyPlaceholder": "chave privada…",
+			"keyAccount": "Abre esta conta",
+			"keyProblem": {
+				"format": "Isso não é uma chave privada. Verifique se está completa.",
+				"network": "Essa chave é de outra rede. Mude a rede acima.",
+				"uncompressed": "Essa chave usa um formato antigo do Bitcoin que a wallet não aceita."
+			},
+			"duplicate": "Você já tem essas chaves em “{{name}}”.",
+			"restoreKeySubtitle": "Digite a chave privada desta wallet. Só serve a dela.",
+			"keyMismatch": "Essa chave é de outra wallet. Verifique se é a desta."
 		},
 		"home": {
 			"totalLabel": "Saldo da sua carteira",
@@ -214,7 +233,8 @@
 			"revealSubtitle": "Ver a frase secreta da sua carteira",
 			"deleteSubtitle": "Excluir a carteira deste telefone",
 			"bioPrompt": "Confirme para assinar com sua carteira",
-			"biometricsSubtitle": "Ativar Face ID / Touch ID para sua carteira"
+			"biometricsSubtitle": "Ativar Face ID / Touch ID para sua carteira",
+			"revealKeySubtitle": "Ver a chave privada da sua wallet"
 		},
 		"send": {
 			"pickTitle": "O que você quer enviar?",
@@ -357,7 +377,18 @@
 			"deleteProofSubtitle": "Você vai excluir uma wallet deste telefone",
 			"account": "Conta QvaPay",
 			"signInHint": "Acesse seu saldo, o P2P e suas compras",
-			"registerHint": "Sua wallet continua a mesma"
+			"registerHint": "Sua wallet continua a mesma",
+			"name": "Nome",
+			"rename": "Mudar nome",
+			"privateKey": "Chave privada",
+			"privateKeyHint": "Quem a tiver controla seus fundos. Só é mostrada depois de verificar sua identidade.",
+			"revealKey": "Ver chave privada",
+			"revealKeyFailed": "Não foi possível ler a chave. Tente de novo.",
+			"deleteHintKey": "Remove a wallet deste telefone. Os fundos continuam na blockchain e só são recuperados com a chave privada.",
+			"confirmTitleNamed": "Excluir “{{name}}”?",
+			"confirmBodyKey": "É irreversível. Sem sua chave privada, ninguém (nem a QvaPay) pode recuperar os fundos.",
+			"confirmAckKey": "Tenho minha chave privada guardada",
+			"unreadableKey": "Neste telefone há uma wallet cujas chaves não podem ser lidas. Restaure-a com a chave privada na sua wallet, ou exclua-a."
 		},
 		"txDetail": {
 			"confirmed": "Confirmada",
@@ -662,6 +693,15 @@
 			"explorer": "Ver as permissões no explorador",
 			"reveal": "Mostrar o endereço mesmo assim",
 			"blocked": "Sua frase não consegue movimentar esta conta TRON"
+		},
+		"list": {
+			"switchLabel": "{{name}}. Trocar de wallet",
+			"phrase": "Frase secreta · todas as redes",
+			"keyOf": "Chave privada · {{network}}",
+			"needsRecovery": "A restaurar",
+			"notBackedUp": "Sem backup",
+			"add": "Adicionar wallet",
+			"limit": "Este telefone já tem {{max}} wallets, o máximo."
 		}
 	},
 	"energy": {
@@ -1027,7 +1067,8 @@
 			"region": "As ações não estão disponíveis na sua região",
 			"fee": "Inclui a taxa de serviço da QvaPay de {{pct}}%",
 			"reviewBuy": "Revisar compra",
-			"reviewSell": "Revisar venda"
+			"reviewSell": "Revisar venda",
+			"noSolana": "Esta wallet não tem Solana, e é lá que ficam as ações"
 		},
 		"risks": {
 			"title": "Antes de investir",
@@ -1192,7 +1233,8 @@
 			"sent": "Transação enviada",
 			"feeRefreshed": "A taxa mudou. Revise e confirme de novo.",
 			"authSubtitle": "Confirme para enviar"
-		}
+		},
+		"otherWallet": "{{host}} está conectado a outra das suas wallets. Troque para ela para responder."
 	},
 	"apps": {
 		"howTo": "Toque em um e conecte à sua carteira. Para um app que não está aqui, escaneie o QR do WalletConnect.",
