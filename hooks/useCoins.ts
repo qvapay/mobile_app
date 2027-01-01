@@ -10,6 +10,9 @@ import type { Coin } from '../types/domain'
 // con precios viejos
 const FRESH_TTL_MS = 60 * 1000
 
+/** Sin catálogo todavía. Siempre el mismo array: uno nuevo por render rehace todo lo que cuelga de él. */
+const NO_COINS: Coin[] = []
+
 /** Filtros soportados (cada uno es su propia query bajo `['coins', kind]`). */
 export const COIN_FILTERS = {
 	in: { params: { enabled_in: true } },
@@ -52,5 +55,5 @@ export default function useCoins(kind: CoinFilterKind = 'all'): { coins: Coin[],
 		placeholderData: previous => previous,
 	})
 
-	return { coins: query.data || [], isLoading: query.isPending }
+	return { coins: query.data ?? NO_COINS, isLoading: query.isPending }
 }

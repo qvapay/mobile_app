@@ -206,7 +206,8 @@ const WalletAsset = ({ navigation, route }: Props) => {
 	const hiddenDustCount = hideDust && !revealDust ? dust.length : 0
 	const historyStatus = (history.error as ApiError | null)?.status
 	// 401 sin sesión = qpweb anterior al historial público: se ofrece la cuenta, no un error
-	const historyNeedsAccount = !isAuthenticated && historyStatus === 401 && allItems.length === 0
+	// (en iOS no hay cuenta que ofrecer: ahí es un error como otro, o la pantalla se queda en blanco)
+	const historyNeedsAccount = !WALLET_ONLY && !isAuthenticated && historyStatus === 401 && allItems.length === 0
 	const historyUnavailable = history.isError && allItems.length === 0 && !historyNeedsAccount
 
 	const { hasMore, isLoadingMore, loadMore } = history

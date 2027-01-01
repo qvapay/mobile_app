@@ -508,34 +508,38 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 	// vuelve a ofrecer crear la cuenta (ver WalletAsset)
 	const queryClient = useQueryClient()
 	const address = asset && addresses ? addressForKind(addresses, asset.kind) : null
+	// Por valor y no por el objeto: `asset` es otro en cada cambio de saldo o de precio, y con él en
+	// las dependencias la copia de disco se vaciaba y se releía cada vez (en bucle si cambiaba en cada render)
 	const assetId = asset?.id ?? ''
+	const chainKey = asset?.chainKey ?? ''
+	const contract = asset?.contract ?? 'native'
 	const queryKey = useMemo(() => [...WALLET_HISTORY_KEY, assetId, address ?? ''], [assetId, address])
 
 	// Copia de disco para pintar antes de que termine la primera sincronización
 	const [disk, setDisk] = useState<HistoryCache | null>(null)
 	useEffect(() => {
-		if (!asset || !address) return
+		if (!assetId || !address) return
 		let cancelled = false
 		setDisk(null)
-		loadHistoryCache(asset.id, address).then(cache => { if (!cancelled) setDisk(cache) })
+		loadHistoryCache(assetId, address).then(cache => { if (!cancelled) setDisk(cache) })
 		return () => { cancelled = true }
-	}, [asset, address])
+	}, [assetId, address])
 
 	const fetchPage = useCallback(async (cursor: string | null) => {
 		const page = unwrap(await walletApi.getHistory({
-			chain: asset!.chainKey,
+			chain: chainKey,
 			address: address!,
-			asset: asset!.contract ?? 'native',
+			asset: contract,
 			cursor,
-			fresh: isHistoryFresh(asset!.id),
+			fresh: isHistoryFresh(assetId),
 		}))
 		return page ?? { items: [], next_cursor: null }
-	}, [asset, address])
+	}, [assetId, chainKey, contract, address])
 
 	const query = useQuery<HistoryCache, ApiError>({
 		queryKey,
 		queryFn: async () => {
-			const cache = queryClient.getQueryData<HistoryCache>(queryKey) ?? await loadHistoryCache(asset!.id, address!)
+			const cache = queryClient.getQueryData<HistoryCache>(queryKey) ?? await loadHistoryCache(assetId, address!)
 			const pages: WalletHistoryPage[] = []
 			let cursor: string | null = null
 			let collected = 0
@@ -554,10 +558,10 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 				throw err
 			}
 			const next = applyNewerPages(cache, pages, Date.now())
-			await saveHistoryCache(asset!.id, address!, next)
+			await saveHistoryCache(assetId, address!, next)
 			return next
 		},
-		enabled: !!asset && !!address,
+		enabled: !!assetId && !!address,
 		retry: (failureCount, error) => error?.status !== 503 && shouldRetry(failureCount, error),
 		staleTime: HISTORY_STALE_MS,
 		// Solo entre claves de la misma wallet: el historial de otra no es «lo de antes»
@@ -569,16 +573,16 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 	const [loadingMore, setLoadingMore] = useState(false)
 	const loadMore = useCallback(async () => {
 		const current = queryClient.getQueryData<HistoryCache>(queryKey) ?? disk
-		if (!asset || !address || !current?.olderCursor || loadingMore) return
+		if (!assetId || !address || !current?.olderCursor || loadingMore) return
 		setLoadingMore(true)
 		try {
 			const page = await fetchPage(current.olderCursor)
 			const next = applyOlderPage(current, page, Date.now())
 			queryClient.setQueryData(queryKey, next)
-			await saveHistoryCache(asset.id, address, next)
+			await saveHistoryCache(assetId, address, next)
 		} catch { /* la lista queda donde estaba; el usuario puede volver a bajar */ }
 		finally { setLoadingMore(false) }
-	}, [queryClient, queryKey, disk, asset, address, loadingMore, fetchPage])
+	}, [queryClient, queryKey, disk, assetId, address, loadingMore, fetchPage])
 
 	return {
 		items: data?.items ?? [],
@@ -587,11 +591,12 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 		loadMore,
 		isLoadingMore: loadingMore,
 		/**
-		 * Primera sincronización sin nada guardado. Mientras se LEE el disco no
-		 * cuenta (sería un skeleton de un frame), y una copia de disco VACÍA
-		 * tampoco es "lista": pintaría "sin actividad" antes de preguntar.
+		 * Sin nada que enseñar todavía: ni movimientos, ni «sin actividad», ni error. Es TODO lo
+		 * que no sea uno de esos tres, esté la consulta pidiendo, en pausa o leyendo el disco:
+		 * exigir que estuviera pidiendo dejaba la pantalla en blanco en los demás casos. Una
+		 * copia de disco VACÍA no es "lista": pintaría "sin actividad" antes de preguntar.
 		 */
-		isInitialLoading: !query.data && !!disk && disk.items.length === 0 && query.fetchStatus === 'fetching',
+		isInitialLoading: !!assetId && !!address && !query.data && !query.isError && !disk?.items.length,
 		isSyncing: query.fetchStatus === 'fetching',
 		isError: query.isError,
 		error: query.error,
