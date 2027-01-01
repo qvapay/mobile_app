@@ -341,7 +341,7 @@ export const PhoneCodeStep = ({ theme, textStyles, makeStepEnter, dialCode, phon
 	)
 }
 
-// Verificación de identidad — la sesión de Didit se abre en el navegador; al
+// Verificación de identidad — la sesión se abre en el navegador; al
 // volver, el primario pasa a "Continuar" (kycOpened)
 export const KycStep = ({ theme, textStyles, makeStepEnter, kycOpened }: StepBaseProps & { kycOpened: boolean }) => {
 	const { t } = useTranslation()

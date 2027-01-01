@@ -133,7 +133,7 @@ const RegisterScreen = ({ navigation }: NativeStackScreenProps<RootStackParamLis
 				<PhoneCodeStep {...stepProps} dialCode={countryData?.dial_code} phone={phone} phoneCode={phoneCode} setPhoneCode={setPhoneCode} isLoading={isLoading} />
 			)}
 
-			{/* Verificación de identidad (Didit en el navegador) */}
+			{/* Verificación de identidad (en el navegador) */}
 			{stepKey === 'kyc' && (
 				<KycStep {...stepProps} kycOpened={kycOpened} />
 			)}

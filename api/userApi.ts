@@ -5,13 +5,10 @@ import type { ApiClientError, ApiFailure, ApiResult, ApiSuccess } from '../types
 import type { CipPayload, DepositEligibility, EmailChangePending, EmailChangeProof, EmailChangeProofType, EmailChangeState, LightningAddressAction, LightningAddressState, User, UserCip } from '../types/domain'
 
 /**
- * Resultado de `userApi.requestKYCSession`: el éxito trae `sessionToken` extra
- * (para el SDK nativo) además de `data` (la URL hospedada de verificación).
- *
- * `sessionToken` es `null` en una sesión REUTILIZADA (el backend solo lo obtiene al
- * crearla), y en el fallo `reason` distingue los dos 403 del servidor.
+ * Resultado de `userApi.requestKYCSession`: en el éxito `data` es la URL de
+ * verificación, y en el fallo `reason` distingue los dos 403 del servidor.
  */
-export type KYCSessionResult = | (ApiSuccess<string> & { sessionToken: string | null }) | (ApiFailure & { reason?: KYCHoldReason })
+export type KYCSessionResult = | ApiSuccess<string> | (ApiFailure & { reason?: KYCHoldReason })
 
 /** Re-export: la ficha vivía aquí antes de crecer; sus consumidores siguen importándola de userApi. */
 export type { UserCip } from '../types/domain'
@@ -227,18 +224,16 @@ export const userApi = {
 
 	/**
 	 * Requests a KYC verification session from the identity provider (`POST /user/kyc`).
-	 * Unwraps `response.data.data`, so `data` is the hosted verification URL to open.
-	 * `sessionToken` (when the backend sends it) feeds the native verification SDK;
-	 * without it the caller falls back to opening the hosted URL in the browser.
+	 * Unwraps `response.data.data`, so `data` is the verification URL to open in the browser.
 	 *
 	 * @param refresh - salta la cache de sesiones del backend (`?refresh=1`): la salida
 	 *   para quien tiene cacheada una sesión que el proveedor ya borró y aterriza en un 404.
-	 * @returns `{ success, data?, sessionToken?, error?, reason?, status? }` — `data` is the verification URL string
+	 * @returns `{ success, data?, error?, reason?, status? }` — `data` is the verification URL string
 	 */
 	requestKYCSession: async ({ refresh = false }: { refresh?: boolean } = {}): Promise<KYCSessionResult> => {
 		try {
 			const response = await apiClient.post(`/user/kyc${refresh ? '?refresh=1' : ''}`)
-			return { success: true, data: response.data?.data, sessionToken: response.data?.session_token || null, status: response.status }
+			return { success: true, data: response.data?.data, status: response.status }
 		} catch (err) {
 			const error = err as ApiClientError
 			if (error.response?.data) {

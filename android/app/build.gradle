@@ -204,13 +204,6 @@ dependencies {
     }
 }
 
-// fast-image arrastra com.caverock:androidsvg (jar) y el SDK de Didit la MISMA
-// librería como com.caverock:androidsvg-aar → checkDuplicateClasses revienta.
-// Se excluye el jar plano: el aar sirve las mismas clases 1.4 a ambos.
-configurations.all {
-    exclude group: "com.caverock", module: "androidsvg"
-}
-
 // Push propias vía Firebase Cloud Messaging (@react-native-firebase/messaging). El
 // plugin de Google Services exige app/google-services.json (descargar del proyecto de
 // Firebase que ya alimentaba a OneSignal: así los tokens FCM viejos siguen valiendo).

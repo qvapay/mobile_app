@@ -18,7 +18,7 @@ export type BoolInt = 0 | 1
 // User / sesión
 // ---------------------------------------------------------------------------
 
-/** Señal de UI del KYC (pending = Didit en revisión); el flag autoritativo de gating es `kyc`. */
+/** Señal de UI del KYC (pending = sesión creada); el flag autoritativo de gating es `kyc`. */
 export type KycStatus = 'none' | 'pending' | 'approved' | 'declined' | (string & {})
 
 /**

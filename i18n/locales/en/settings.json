@@ -494,8 +494,6 @@
 			"errorTitle": "Error",
 			"sessionFailed": "Couldn't get the verification session",
 			"genericError": "An error occurred",
-			"approved": "Identity verified!",
-			"cameraDenied": "We need camera access to verify your identity. Enable it in your system settings.",
 			"rateLimited": "We're setting up your verification. Try again in a few seconds.",
 			"providerDown": "We couldn't check your verification status. Please try again."
 		},

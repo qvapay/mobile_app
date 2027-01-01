@@ -59,8 +59,8 @@ const mapMeToUser = (me: Me, email?: string) => ({
 	phone: me.phone,
 	phone_verified: me.phone_verified,
 	kyc: me.kyc,
-	// none | pending | approved | declined — señal de UI (pending = Didit en
-	// revisión); el flag autoritativo de gating sigue siendo `kyc`
+	// none | pending | approved | declined — señal de UI (pending = sesión
+	// creada); el flag autoritativo de gating sigue siendo `kyc`
 	kyc_status: me.kyc_status,
 	telegram_id: me.telegram_id,
 	// Insumos del fee de CARD (helpers/cardFeeMode) y del perfil en Ajustes

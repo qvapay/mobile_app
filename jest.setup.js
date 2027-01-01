@@ -8,19 +8,7 @@
  */
 require('./i18n')
 
-/**
- * El SDK nativo de verificación de identidad es un TurboModule: importarlo en
- * el entorno node de jest lanzaría al registrar el módulo nativo. Mock global
- * con la misma superficie que consume useKycVerification; las suites que
- * necesiten resultados concretos lo re-mockean con jest.mocked/mockResolvedValue.
- */
 /* global jest */
-jest.mock('@didit-protocol/sdk-react-native', () => ({
-	startVerification: jest.fn(async () => ({ type: 'cancelled' })),
-	startVerificationWithWorkflow: jest.fn(async () => ({ type: 'cancelled' })),
-	VerificationStatus: { Approved: 'Approved', Pending: 'Pending', Declined: 'Declined' },
-}))
-
 // AsyncStorage: el ESM del paquete no pasa por el transform y el nativo no existe en
 // jest. Mock en memoria global (las suites que lo mockean por su cuenta siguen mandando).
 jest.mock('@react-native-async-storage/async-storage', () => {

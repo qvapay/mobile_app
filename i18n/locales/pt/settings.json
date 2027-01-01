@@ -494,8 +494,6 @@
 			"errorTitle": "Erro",
 			"sessionFailed": "Não foi possível obter a sessão de verificação",
 			"genericError": "Ocorreu um erro",
-			"approved": "Identidade verificada!",
-			"cameraDenied": "Precisamos de acesso à câmera para verificar sua identidade. Ative nas configurações do sistema.",
 			"rateLimited": "Estamos preparando sua verificação. Tente novamente em alguns segundos.",
 			"providerDown": "Não foi possível verificar o status da sua verificação. Tente novamente."
 		},

@@ -23,18 +23,6 @@
 # (tarjetas en Google Wallet) que no está en el classpath — la app no lo usa
 -dontwarn com.stripe.android.pushProvisioning.**
 
-# SDK nativo de Didit (KYC): binario cerrado con modelos serializados y JNI. Su
-# propio proguard.txt ya trae `-keep class me.didit.sdk.** { *; }` (todo el SDK
-# vive bajo me.didit.sdk) — repetirlo aquí solo duplicaba un keep de paquete
--dontwarn me.didit.**
-
-# R8 en modo optimize (proguard-android-optimize.txt): el wrapper RN del SDK de
-# KYC (com.sdkreactnative.SdkReactNativePackage) localiza POR REFLEXIÓN el
-# constructor de ReactModuleInfo contando parámetros (6 en RN 0.79+). Optimize
-# reescribía ese constructor y la app moría al arrancar con
-# "NoSuchElementException: Array contains no element matching the predicate".
--keep class com.facebook.react.module.model.ReactModuleInfo { <init>(...); }
-
 # ML Kit (escáner de QR de react-native-vision-camera-barcode-scanner) descubre
 # sus componentes por REFLEXIÓN: MlKitComponentDiscoveryService lee los
 # ComponentRegistrar del manifest y los instancia con newInstance(). La regla de
