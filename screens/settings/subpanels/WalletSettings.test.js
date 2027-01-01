@@ -21,7 +21,8 @@ jest.mock('../../../wallet/keystore', () => ({ disableWalletBiometrics: jest.fn(
 jest.mock('../../../api/client', () => ({ getSupportedBiometryType: jest.fn(async () => null) }))
 jest.mock('../../../settings/SettingsContext', () => ({ useSettings: () => ({ getSetting: (_group, _key, fallback) => fallback, updateSetting: jest.fn() }) }))
 jest.mock('../../../lock/AppLockContext', () => ({ useAppLock: jest.fn() }))
-jest.mock('../../../auth/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true }) }))
+jest.mock('../../../auth/AuthContext', () => ({ useAuth: jest.fn() }))
+jest.mock('../AppVersionFooter', () => 'AppVersionFooter')
 jest.mock('../../../helpers/deviceOwnerProof', () => ({
 	confirmDeviceOwner: jest.fn(),
 	ownerProofPasses: outcome => outcome === 'success' || outcome === 'unavailable',
@@ -44,6 +45,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWallet } from '../../../wallet/WalletContext'
 import { disableWalletBiometrics } from '../../../wallet/keystore'
+import { useAuth } from '../../../auth/AuthContext'
 import { useAppLock } from '../../../lock/AppLockContext'
 import { confirmDeviceOwner } from '../../../helpers/deviceOwnerProof'
 import { clearHistoryCaches } from '../../crypto/wallet/historyCache'
@@ -87,6 +89,7 @@ beforeEach(() => {
 	jest.clearAllMocks()
 	useNavigation.mockReturnValue(navigation)
 	useQueryClient.mockReturnValue({ removeQueries })
+	useAuth.mockReturnValue({ isAuthenticated: true })
 	useAppLock.mockReturnValue({ releaseUnusedAppLock })
 	useWallet.mockReturnValue({ hasWallet: true, isBackedUp: true, addresses: ADDRESSES, recovery: null, revealMnemonic: jest.fn(), deleteWallet })
 	deleteWallet.mockResolvedValue(true)
@@ -217,5 +220,25 @@ describe('wallet sin llaves (recovery)', () => {
 		await render()
 		expect(byId('wallet-settings-recovery')).toHaveLength(0)
 		expect(texts()).toContain('No hay ninguna wallet en este teléfono.')
+	})
+})
+
+describe('versión al pie', () => {
+	const footers = () => tree.root.findAllByType('AppVersionFooter')
+
+	test('sin sesión sale el mismo pie que en los Ajustes con cuenta, también sin wallet', async () => {
+		useAuth.mockReturnValue({ isAuthenticated: false })
+		await render()
+		expect(footers()).toHaveLength(1)
+		act(() => { tree.unmount() })
+
+		useWallet.mockReturnValue({ hasWallet: false, isBackedUp: false, addresses: null, recovery: null, revealMnemonic: jest.fn(), deleteWallet })
+		await render()
+		expect(footers()).toHaveLength(1)
+	})
+
+	test('con sesión no se repite: ya está en el menú de Ajustes', async () => {
+		await render()
+		expect(footers()).toHaveLength(0)
 	})
 })

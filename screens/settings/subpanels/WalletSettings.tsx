@@ -27,10 +27,12 @@ import { useWallet } from '../../../wallet/WalletContext'
 import { disableWalletBiometrics, enableWalletBiometrics } from '../../../wallet/keystore'
 import { getSupportedBiometryType } from '../../../api/client'
 import { useSettings } from '../../../settings/SettingsContext'
+import { useAuth } from '../../../auth/AuthContext'
 import { useAppLock } from '../../../lock/AppLockContext'
 import { confirmDeviceOwner, ownerProofPasses } from '../../../helpers/deviceOwnerProof'
 import useSecureScreen from '../../../hooks/useSecureScreen'
 import QPSecureView from '../../../ui/QPSecureView'
+import AppVersionFooter from '../AppVersionFooter'
 import { clearHistoryCaches } from '../../crypto/wallet/historyCache'
 import { clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
 import { clearLightningQueries, useLightningOverview } from '../../crypto/wallet/lightning/lightningQueries'
@@ -104,6 +106,7 @@ const WalletSettings = () => {
 
 	const { hasWallet, isBackedUp, addresses, recovery, revealMnemonic, deleteWallet } = useWallet()
 	const { releaseUnusedAppLock } = useAppLock()
+	const { isAuthenticated } = useAuth()
 	// Lightning: su saldo lo guarda QvaPay y solo las 12 palabras lo recuperan, así que
 	// borrar la wallet con saldo se avisa aparte
 	const lightning = useLightningOverview()
@@ -232,6 +235,10 @@ const WalletSettings = () => {
 		</>
 	)
 
+	// Sin sesión esta pantalla es el menú entero: la versión va al final, como en los Ajustes
+	// con cuenta (que ya la enseñan)
+	const versionFooter = isAuthenticated ? null : <AppVersionFooter />
+
 	// Segunda confirmación de borrado: hay que reconocer que se tiene la frase
 	const deleteModal = (
 		<Modal visible={confirmDelete} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setConfirmDelete(false)}>
@@ -281,6 +288,7 @@ const WalletSettings = () => {
 				)}
 				{nodesSection}
 				<WalletSettingsExtras />
+				{versionFooter}
 				{recovery && deleteModal}
 			</ScrollView>
 		)
@@ -393,6 +401,8 @@ const WalletSettings = () => {
 			</QPCard>
 
 			<WalletAuthModal visible={pending !== null} subtitle={authSubtitle} onClose={() => setPending(null)} onAuthorized={onAuthorized} />
+
+			{versionFooter}
 
 			{deleteModal}
 		</ScrollView>

@@ -1,11 +1,8 @@
-import { Linking, StyleSheet, Text } from 'react-native'
+import { Linking, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
 import type { NavigationProp } from '@react-navigation/native'
-import DeviceInfo from 'react-native-device-info'
 
-import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles } from '../../../theme/themeUtils'
 import QPCard from '../../../ui/particles/QPCard'
 import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import WalletSettingsRow from './WalletSettingsRow'
@@ -20,8 +17,6 @@ const open = (url: string) => { Linking.openURL(url).catch(() => {}) }
 /** Edición wallet-only: «Mi wallet» es el único menú, así que aquí van apariencia, ayuda y legales. */
 const WalletSettingsExtras = () => {
 	const { t } = useTranslation()
-	const { theme } = useTheme()
-	const textStyles = createTextStyles(theme)
 	const navigation = useNavigation<NavigationProp<SettingsStackParamList>>()
 
 	return (
@@ -39,7 +34,6 @@ const WalletSettingsExtras = () => {
 				<WalletSettingsRow testID="wallet-only-privacy" icon="shield-halved" color="#64748B" title={t('crypto.wallet.walletOnly.about.privacy')} onPress={() => open(PRIVACY_URL)} />
 				<WalletSettingsRow testID="wallet-only-terms" icon="file-lines" color="#64748B" title={t('crypto.wallet.walletOnly.about.terms')} last onPress={() => open(ROUTES.TERMS_AND_CONDITIONS)} />
 			</QPCard>
-			<Text style={[textStyles.caption, styles.version, { color: theme.colors.tertiaryText }]}>v{DeviceInfo.getVersion()}</Text>
 		</>
 	)
 }
@@ -47,7 +41,6 @@ const WalletSettingsExtras = () => {
 const styles = StyleSheet.create({
 	sectionTitle: { marginLeft: 4, marginBottom: 8, marginTop: 16 },
 	card: { paddingHorizontal: 12 },
-	version: { textAlign: 'center', marginTop: 12 },
 })
 
 export default WalletSettingsExtras

@@ -43,10 +43,8 @@ import { supportsLiquidGlass } from '../../helpers/liquidGlass'
 // In-app review
 import { requestReview } from '../../helpers/inAppReview'
 
-// Easter egg del pie: doble toque en el texto del pie → contribuidores
-import ContributorsSheet from './ContributorsSheet'
-import { isDoubleTap } from './contributors'
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
+// Pie: versión y easter egg de los contribuidores
+import AppVersionFooter from './AppVersionFooter'
 
 // Routes
 import { ROUTES } from '../../routes'
@@ -60,12 +58,8 @@ import QPIcon from '../../ui/particles/QPIcon'
 // Toast
 import { toast } from 'sonner-native'
 
-// Constants
-import DeviceInfo from 'react-native-device-info'
-const version = DeviceInfo.getVersion()
 // Novedades de la versión instalada (la de app.json es la misma que la nativa tras version:sync)
 const whatsNewRelease = releaseForVersion(appJson.version, RELEASES)
-const buildNumber = DeviceInfo.getBuildNumber()
 
 // Tipos
 import type { ComponentProps } from 'react'
@@ -130,22 +124,6 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 
 	// Snapshot of the ref taken as the drawer expands; picks the drawer copy/actions.
 	const [logoutKeepsBiometrics, setLogoutKeepsBiometrics] = useState(false)
-
-	// Easter egg: dos toques seguidos en el texto del pie (© + versión + derechos)
-	// abren la hoja de contribuidores. El toque anterior va en un ref (no re-renderiza
-	// el menú) y se consume al abrir, así un tercer toque no la reabre.
-	const [contributorsOpen, setContributorsOpen] = useState(false)
-	const lastFooterTapRef = useRef<number | null>(null)
-	const onFooterPress = () => {
-		const now = Date.now()
-		if (isDoubleTap(lastFooterTapRef.current, now)) {
-			lastFooterTapRef.current = null
-			ReactNativeHapticFeedback.trigger('impactLight', { enableVibrateFallback: true, ignoreAndroidSystemSettings: false })
-			setContributorsOpen(true)
-		} else {
-			lastFooterTapRef.current = now
-		}
-	}
 
 	useEffect(() => {
 		const checkBiometrics = async () => { biometricsActiveRef.current = await hasBiometricCredentials() }
@@ -360,13 +338,7 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 					</Pressable>
 				</View>}
 
-				{!searching && <Pressable onPress={onFooterPress} hitSlop={12} style={{ marginTop: 20 }}>
-					<Text style={[textStyles.h6, { color: theme.colors.secondaryText, textAlign: 'center' }]}>
-						{`QvaPay © ${new Date().getFullYear()} \n`}
-						{`v ${version} build ${buildNumber}\n`}
-						{t('settings.menu.allRightsReserved')}
-					</Text>
-				</Pressable>}
+				{!searching && <AppVersionFooter />}
 
 				{/* Repetir las Novedades de esta versión (solo si la versión trae manifiesto) */}
 				{!searching && whatsNewRelease && (
@@ -376,8 +348,6 @@ const SettingsMenu = ({ navigation }: SettingsMenuProps) => {
 				)}
 
 			</ScrollView>
-
-			<ContributorsSheet visible={contributorsOpen} onClose={() => setContributorsOpen(false)} />
 
 			{/* Floating header buttons (en iOS 26+ van en la barra nativa: useGlassHeaderButtons) */}
 			{supportsLiquidGlass ? null : <>
