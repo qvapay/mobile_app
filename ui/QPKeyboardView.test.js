@@ -13,7 +13,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }))
 
 import React from 'react'
-import { Keyboard, Platform, ScrollView, Text } from 'react-native'
+import { Keyboard, Platform, ScrollView, Text, TouchableWithoutFeedback } from 'react-native'
 import { act, create } from 'react-test-renderer'
 import QPKeyboardView from './QPKeyboardView'
 
@@ -85,6 +85,23 @@ test('spreads extra scrollViewProps onto the ScrollView', () => {
 	expect(scroll.props.testID).toBe('form-scroll')
 	expect(scroll.props.horizontal).toBe(true)
 	expect(scroll.props.keyboardShouldPersistTaps).toBe('handled')
+})
+
+// En Android la vista que tiene el responder de JS intercepta el gesto: con un tocable
+// POR ENCIMA del ScrollView, arrastrar desde un texto o un hueco no movía el formulario
+test('nada por encima del ScrollView se queda con el toque', () => {
+	const tree = renderView({ actions: <Text>SUBMIT</Text> })
+	for (let node = tree.root.findByType(ScrollView).parent; node; node = node.parent) {
+		expect(node.type).not.toBe(TouchableWithoutFeedback)
+		expect(node.props.onStartShouldSetResponder).toBeUndefined()
+	}
+})
+
+test('tocar el pie fuera del botón sigue cerrando el teclado', () => {
+	const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {})
+	const tree = renderView({ actions: <Text>SUBMIT</Text> })
+	act(() => { tree.root.findByType(TouchableWithoutFeedback).props.onPress() })
+	expect(dismiss).toHaveBeenCalledTimes(1)
 })
 
 test('removes both keyboard listeners on unmount', () => {
