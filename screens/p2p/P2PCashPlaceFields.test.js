@@ -91,7 +91,7 @@ describe('P2PCreateForm con efectivo', () => {
 		{ name: 'Provincia', type: 'select', options: [{ value: 'La Habana' }] },
 		{ name: 'Nro de Celular', type: 'phone' },
 	]
-	const FORM = { type: 'sell', amount: '', receive: '', rate: '', message: '', advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: '', orderMax: '', requirements: {} }
+	const FORM = { type: 'sell', amount: '', receive: '', rate: '', rateTyped: [], message: '', advancedOpen: false, onlyVIP: false, privateOffer: false, flexible: false, orderMin: '', orderMax: '', requirements: {} }
 
 	const renderForm = (cashPlace) => {
 		const onChangeWorkingField = jest.fn()
