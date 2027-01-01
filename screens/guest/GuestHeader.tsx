@@ -11,6 +11,8 @@ import { ROUTES } from '../../routes'
 type Props = {
 	/** Acciones propias de la pestaña, a la izquierda de «Iniciar sesión». */
 	actions?: ReactNode
+	/** Elemento centrado (el selector de wallet). */
+	center?: ReactNode
 	/** testID del enlace de inicio de sesión (Maestro). */
 	signInTestID?: string
 	/** false = sin el enlace de inicio de sesión (la wallet pone ahí su escáner; el enlace baja a la tarjeta de la cuenta). */
@@ -24,10 +26,11 @@ type Props = {
  *
  * @param props
  * @param props.actions - Botones de la pestaña.
+ * @param props.center - Elemento centrado en la barra.
  * @param props.signInTestID - testID del enlace.
  * @param props.signIn - Si se pinta el enlace.
  */
-const GuestHeader = ({ actions, signInTestID, signIn = true }: Props) => {
+const GuestHeader = ({ actions, center, signInTestID, signIn = true }: Props) => {
 	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const navigation = useNavigation()
@@ -38,6 +41,7 @@ const GuestHeader = ({ actions, signInTestID, signIn = true }: Props) => {
 			onLogoPress={() => navigation.navigate(ROUTES.SETTINGS_STACK, { screen: ROUTES.WALLET_SETTINGS, initial: true })}
 			logoTestID="guest-header-menu"
 			logoLabel={t('crypto.wallet.settings.title')}
+			center={center}
 		>
 			{actions}
 			{signIn && (

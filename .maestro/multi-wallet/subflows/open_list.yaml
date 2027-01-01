@@ -1,4 +1,4 @@
-# Desde la pestaña Wallet, a «Mis wallets» por el nombre que hay encima del saldo
+# Desde la pestaña Wallet, a «Mis wallets» por el nombre que hay en la barra superior
 appId: com.qvapay
 ---
 - runFlow:
