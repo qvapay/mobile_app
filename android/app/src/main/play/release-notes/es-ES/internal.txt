@@ -1,8 +1,5 @@
-QvaPay 4.2.10 (pruebas internas):
-• Escáner inteligente: direcciones de cualquier red de la wallet, con su importe, facturas Lightning y QR de WalletConnect.
-• Nueva bienvenida.
-• Lightning en la wallet: beta, solo para claves invitadas.
-• Ahorros cerró: ya no aparece en la app ni en el widget.
-• P2P: quién paga y aviso de pagar solo a la tarjeta de la oferta.
-• Datos personales: el aviso de dirección lleva a lo que falta.
-• React Native 0.88.2 y parches de seguridad.
+QvaPay 4.2.14 (pruebas internas):
+• Varias wallets en el teléfono: crear, importar por frase o clave privada, renombrar y cambiar desde el nombre sobre el saldo.
+• Cambiar de pestaña responde al tocar. Probar en teléfonos lentos.
+• P2P: menú ⋯ con iconos y textos alineados.
+• Versión de la app al final de Mi wallet.
