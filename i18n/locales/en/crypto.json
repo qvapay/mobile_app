@@ -201,7 +201,9 @@
 			"feeEntrySub": "Contract call {{address}}",
 			"dustHidden_one": "{{count}} small transfer hidden",
 			"dustHidden_other": "{{count}} small transfers hidden",
-			"dustShow": "Show"
+			"dustShow": "Show",
+			"loadMore": "Load older activity",
+			"loadMoreFailed": "We could not load more activity. Try again in a few seconds."
 		},
 		"receive": {
 			"pickTitle": "What do you want to receive?",

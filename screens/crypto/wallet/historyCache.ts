@@ -11,7 +11,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-import { emptyHistoryCache } from '../../../wallet/historyMerge'
+import { emptyHistoryCache, HISTORY_CACHE_MAX_ITEMS, reopenSolanaHistory } from '../../../wallet/historyMerge'
 import type { HistoryCache } from '../../../wallet/historyMerge'
 
 const PREFIX = '@qpwallet:history:'
@@ -20,30 +20,45 @@ const PREFIX = '@qpwallet:history:'
  * Versión del formato por activo. Subirla obliga a resincronizar ese historial desde cero
  * (la sincronización por ancla solo pide lo NUEVO y jamás volvería a ver lo ya descartado):
  * - tron:native v2 (2026-09-30): el servidor ahora manda congelar/votar/cobrar (`staking=1`).
+ * - Solana v2 (2027-01-01): lo guardado vale, pero no su «no hay más» (`reopenSolanaHistory`).
  */
-const VERSIONS: Record<string, string> = { 'tron:native': 'v2' }
+const isSolana = (assetId: string): boolean => assetId.startsWith('solana:')
+const versionOf = (assetId: string): string => (assetId === 'tron:native' || isSolana(assetId) ? 'v2:' : '')
 
-const keyFor = (assetId: string, address: string): string => `${PREFIX}${VERSIONS[assetId] ? `${VERSIONS[assetId]}:` : ''}${assetId}:${address}`
+const keyFor = (assetId: string, address: string): string => `${PREFIX}${versionOf(assetId)}${assetId}:${address}`
 const legacyKeyFor = (assetId: string, address: string): string => `${PREFIX}${assetId}:${address}`
+
+const parseCache = (raw: string): HistoryCache => {
+	const parsed = JSON.parse(raw) as Partial<HistoryCache>
+	if (!Array.isArray(parsed.items)) return emptyHistoryCache()
+	return { items: parsed.items, olderCursor: parsed.olderCursor ?? null, complete: !!parsed.complete, updatedAt: parsed.updatedAt ?? 0 }
+}
 
 export const loadHistoryCache = async (assetId: string, address: string): Promise<HistoryCache> => {
 	try {
 		const raw = await AsyncStorage.getItem(keyFor(assetId, address))
-		if (!raw) {
-			// Primera lectura tras subir de versión: la copia vieja ya no vale, se borra
-			if (VERSIONS[assetId]) AsyncStorage.removeItem(legacyKeyFor(assetId, address)).catch(() => {})
-			return emptyHistoryCache()
+		if (raw) return parseCache(raw)
+		if (isSolana(assetId)) {
+			// La copia vieja se borra al guardar la nueva: sin red sigue siendo lo único que hay
+			const legacy = await AsyncStorage.getItem(legacyKeyFor(assetId, address))
+			return legacy ? reopenSolanaHistory(parseCache(legacy)) : emptyHistoryCache()
 		}
-		const parsed = JSON.parse(raw) as Partial<HistoryCache>
-		if (!Array.isArray(parsed.items)) return emptyHistoryCache()
-		return { items: parsed.items, olderCursor: parsed.olderCursor ?? null, complete: !!parsed.complete, updatedAt: parsed.updatedAt ?? 0 }
+		// Primera lectura tras subir de versión: la copia vieja ya no vale, se borra
+		if (versionOf(assetId)) AsyncStorage.removeItem(legacyKeyFor(assetId, address)).catch(() => {})
+		return emptyHistoryCache()
 	} catch {
 		return emptyHistoryCache()
 	}
 }
 
 export const saveHistoryCache = async (assetId: string, address: string, cache: HistoryCache): Promise<void> => {
-	try { await AsyncStorage.setItem(keyFor(assetId, address), JSON.stringify(cache)) } catch { /* sin disco: la sesión sigue en memoria */ }
+	// Pasado el tope se queda en disco la copia anterior, entera: recortar esta dejaría su cursor
+	// más atrás que su último movimiento, y lo de en medio no se volvería a pedir
+	if (cache.items.length > HISTORY_CACHE_MAX_ITEMS) return
+	try {
+		await AsyncStorage.setItem(keyFor(assetId, address), JSON.stringify(cache))
+		if (isSolana(assetId)) await AsyncStorage.removeItem(legacyKeyFor(assetId, address))
+	} catch { /* sin disco: la sesión sigue en memoria */ }
 }
 
 /**

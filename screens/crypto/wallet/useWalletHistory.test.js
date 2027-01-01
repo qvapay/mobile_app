@@ -78,3 +78,27 @@ test('si falla, error y no carga eterna', async () => {
 	await render()
 	expect(last).toMatchObject({ items: [], isInitialLoading: false, isError: true })
 })
+
+test('al cargar más se saltan las páginas sin nada nuevo, y un fallo no cierra la lista', async () => {
+	const older = n => ({ ...TX, hash: `o${n}`, time: -n })
+	const page = (items, next_cursor) => ({ success: true, data: { items, next_cursor } })
+	coinsApi.index.mockResolvedValue(COINS)
+	walletApi.getHistory.mockImplementation(async ({ cursor }) => ({
+		null: page(Array.from({ length: 10 }, (_, i) => ({ ...TX, hash: `n${i}`, time: 100 - i })), 'p2'),
+		p2: page([], 'p3'),
+		p3: page(Array.from({ length: 10 }, (_, i) => older(i)), 'p4'),
+	})[cursor] ?? FAILED)
+	await render()
+	expect(last).toMatchObject({ hasMore: true })
+	expect(last.items).toHaveLength(10)
+
+	let ok
+	await act(async () => { ok = await last.loadMore() })
+	expect(ok).toBe(true)
+	expect(last.items).toHaveLength(20)
+
+	await act(async () => { ok = await last.loadMore() })
+	expect(ok).toBe(false)
+	expect(last.items).toHaveLength(20)
+	expect(last).toMatchObject({ hasMore: true, isLoadingMore: false })
+})

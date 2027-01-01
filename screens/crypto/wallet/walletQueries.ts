@@ -74,6 +74,9 @@ const HISTORY_STALE_MS = 5 * 60_000
 /** Sin ancla (primera sincronización), páginas encadenadas hasta tener esto que mostrar. */
 const HISTORY_FIRST_SCREEN_ITEMS = 10
 
+/** Páginas que encadena como mucho cada «cargar más» (el servidor admite 15 consultas por minuto). */
+const HISTORY_OLDER_MAX_PAGES = 3
+
 /** Frescura de los recursos TRON: cortos, porque una delegación recién comprada debe verse ya. */
 const TRON_RESOURCES_STALE_MS = 15_000
 
@@ -571,16 +574,27 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 
 	const data = query.data ?? disk
 	const [loadingMore, setLoadingMore] = useState(false)
-	const loadMore = useCallback(async () => {
-		const current = queryClient.getQueryData<HistoryCache>(queryKey) ?? disk
-		if (!assetId || !address || !current?.olderCursor || loadingMore) return
+	/** Hacia lo antiguo. Devuelve false si falló (lo cargado se queda y se puede repetir). */
+	const loadMore = useCallback(async (): Promise<boolean> => {
+		let current = queryClient.getQueryData<HistoryCache>(queryKey) ?? disk
+		if (!assetId || !address || !current?.olderCursor || loadingMore) return true
+		const target = current.items.length + HISTORY_FIRST_SCREEN_ITEMS
 		setLoadingMore(true)
 		try {
-			const page = await fetchPage(current.olderCursor)
-			const next = applyOlderPage(current, page, Date.now())
-			queryClient.setQueryData(queryKey, next)
-			await saveHistoryCache(assetId, address, next)
-		} catch { /* la lista queda donde estaba; el usuario puede volver a bajar */ }
+			// Una página puede no traer nada nuevo (repetidos, o movimientos de otro token): la lista
+			// no cambiaría y nadie pediría la siguiente, así que se encadenan unas pocas
+			for (let i = 0; i < HISTORY_OLDER_MAX_PAGES && current.olderCursor && current.items.length < target; i++) {
+				const cursor: string = current.olderCursor
+				const page = await fetchPage(cursor)
+				// Una sincronización pudo terminar mientras tanto: se parte de lo que haya ahora
+				const latest: HistoryCache = queryClient.getQueryData<HistoryCache>(queryKey) ?? current
+				if (latest.olderCursor !== cursor) return true
+				current = applyOlderPage(latest, page, Date.now())
+				queryClient.setQueryData(queryKey, current)
+				await saveHistoryCache(assetId, address, current)
+			}
+			return true
+		} catch { return false }
 		finally { setLoadingMore(false) }
 	}, [queryClient, queryKey, disk, assetId, address, loadingMore, fetchPage])
 
