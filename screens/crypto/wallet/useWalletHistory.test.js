@@ -3,8 +3,12 @@
  * hooks reales de la pantalla y una wallet de clave privada (solo tiene la dirección de su red).
  * @jest-environment node
  */
+const mockStore = new Map()
 jest.mock('@react-native-async-storage/async-storage', () => ({
-	getItem: jest.fn(async () => null), setItem: jest.fn(async () => {}), removeItem: jest.fn(async () => {}), getAllKeys: jest.fn(async () => []),
+	getItem: jest.fn(async key => mockStore.get(key) ?? null),
+	setItem: jest.fn(async (key, value) => { mockStore.set(key, value) }),
+	removeItem: jest.fn(async key => { mockStore.delete(key) }),
+	getAllKeys: jest.fn(async () => [...mockStore.keys()]),
 }))
 jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true }))
 const mockAddresses = { evm: '', tron: '', btc: '', stx: '', sol: '11111111111111111111111111111111' }
@@ -43,7 +47,7 @@ const render = async () => {
 	await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)) })
 }
 
-beforeEach(() => { global.fetch = jest.fn(never) })
+beforeEach(() => { mockStore.clear(); global.fetch = jest.fn(never) })
 afterEach(() => {
 	onlineManager.setOnline(true)
 	act(() => { tree.unmount() })
@@ -101,4 +105,36 @@ test('al cargar más se saltan las páginas sin nada nuevo, y un fallo no cierra
 	expect(ok).toBe(false)
 	expect(last.items).toHaveLength(20)
 	expect(last).toMatchObject({ hasMore: true, isLoadingMore: false })
+})
+
+test('si lo nuevo no alcanza lo guardado, las páginas vacías no borran el disco', async () => {
+	const saved = [{ ...TX, hash: 'old1', time: 1 }, { ...TX, hash: 'old2', time: 0 }]
+	mockStore.set(`@qpwallet:history:v2:solana:native:${mockAddresses.sol}`, JSON.stringify({ items: saved, olderCursor: 'old1', complete: false, updatedAt: 1 }))
+	coinsApi.index.mockResolvedValue(COINS)
+	walletApi.getHistory.mockResolvedValue({ success: true, data: { items: [], next_cursor: 'gap' } })
+	await render()
+	expect(last.items.map(tx => tx.hash)).toEqual(['old1', 'old2'])
+	expect(last).toMatchObject({ hasMore: true, isError: false })
+})
+
+test('cargar más durante la primera sincronización no se pierde al terminar', async () => {
+	const saved = [{ ...TX, hash: 'n0', time: 10 }, { ...TX, hash: 'n1', time: 9 }]
+	mockStore.set(`@qpwallet:history:solana:native:${mockAddresses.sol}`, JSON.stringify({ items: saved, olderCursor: null, complete: true, updatedAt: 1 }))
+	coinsApi.index.mockResolvedValue(COINS)
+	let release
+	const first = new Promise(resolve => { release = resolve })
+	walletApi.getHistory.mockImplementation(async ({ cursor }) => {
+		if (!cursor) {
+			await first
+			return { success: true, data: { items: saved, next_cursor: 'n1' } }
+		}
+		return { success: true, data: { items: [{ ...TX, hash: 'o0', time: 1 }], next_cursor: null } }
+	})
+	await render()
+	expect(last.items.map(tx => tx.hash)).toEqual(['n0', 'n1'])
+	expect(last.hasMore).toBe(true)
+	await act(async () => { await last.loadMore() })
+	expect(last.items.map(tx => tx.hash)).toEqual(['n0', 'n1', 'o0'])
+	await act(async () => { release(); await new Promise(resolve => setTimeout(resolve, 50)) })
+	expect(last.items.map(tx => tx.hash)).toEqual(['n0', 'n1', 'o0'])
 })

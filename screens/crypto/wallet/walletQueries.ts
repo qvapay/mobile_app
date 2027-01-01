@@ -34,7 +34,7 @@ import { getTronChainParams, getTronResources, TRON_TX_RPC } from '../../../wall
 import type { TronChainParams, TronResources } from '../../../wallet/tron/tx'
 import { getTronAccountControl } from '../../../wallet/tron/control'
 import type { TronControl } from '../../../wallet/tron/control'
-import { applyNewerPages, applyOlderPage, HISTORY_SYNC_MAX_PAGES, overlapsCache } from '../../../wallet/historyMerge'
+import { applyNewerPages, applyOlderPage, HISTORY_SYNC_MAX_PAGES, mergeHistory, overlapsCache } from '../../../wallet/historyMerge'
 import type { HistoryCache } from '../../../wallet/historyMerge'
 import { loadHistoryCache, saveHistoryCache } from './historyCache'
 import { saveWalletQuery, useWalletQueriesPrimed } from './walletDiskCache'
@@ -560,7 +560,18 @@ export const useWalletHistory = (asset: WalletAsset | undefined) => {
 				if (cache.items.length > 0 && pages.length === 0) return cache
 				throw err
 			}
-			const next = applyNewerPages(cache, pages, Date.now())
+			let next = applyNewerPages(cache, pages, Date.now())
+			// «Cargar más» pudo escribir mientras se sincronizaba: no se pisa lo que ya cargó
+			const latest = queryClient.getQueryData<HistoryCache>(queryKey)
+			if (latest && latest !== cache) {
+				const advanced = latest.olderCursor !== cache.olderCursor
+				next = {
+					items: mergeHistory(next.items, latest.items),
+					olderCursor: advanced ? latest.olderCursor : next.olderCursor,
+					complete: advanced ? latest.complete : next.complete,
+					updatedAt: next.updatedAt,
+				}
+			}
 			await saveHistoryCache(assetId, address!, next)
 			return next
 		},

@@ -29,8 +29,14 @@ test('Solana: lo guardado por una versión anterior se conserva y se vuelve a po
 	expect(mockStore.size).toBe(0)
 })
 
-test('pasado el tope, en disco queda la copia anterior entera', async () => {
+test('pasado el tope, el disco sigue actualizándose con lo más nuevo', async () => {
 	await saveHistoryCache('bitcoin:native', 'bc1', cacheOf(HISTORY_CACHE_MAX_ITEMS))
-	await saveHistoryCache('bitcoin:native', 'bc1', cacheOf(HISTORY_CACHE_MAX_ITEMS + 1))
-	expect((await loadHistoryCache('bitcoin:native', 'bc1')).items).toHaveLength(HISTORY_CACHE_MAX_ITEMS)
+	const grown = cacheOf(HISTORY_CACHE_MAX_ITEMS + 1)
+	grown.items[0] = { hash: 'newer', time: HISTORY_CACHE_MAX_ITEMS + 2 }
+	grown.olderCursor = grown.items[grown.items.length - 1].hash
+	await saveHistoryCache('bitcoin:native', 'bc1', grown)
+	const saved = await loadHistoryCache('bitcoin:native', 'bc1')
+	expect(saved.items).toHaveLength(HISTORY_CACHE_MAX_ITEMS)
+	expect(saved.items[0].hash).toBe('newer')
+	expect(saved.olderCursor).toBe(saved.items[saved.items.length - 1].hash)
 })

@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { applyNewerPages, applyOlderPage, emptyHistoryCache, mergeHistory, overlapsCache, reopenSolanaHistory, txKey } from './historyMerge'
+import { applyNewerPages, applyOlderPage, emptyHistoryCache, HISTORY_CACHE_MAX_ITEMS, historyCacheForDisk, mergeHistory, overlapsCache, reopenSolanaHistory, txKey } from './historyMerge'
 
 const tx = (hash, time, over = {}) => ({ hash, time, direction: 'in', from: 'A', to: 'B', amount: '1', symbol: 'USDT', contract: null, fee: null, status: 'confirmed', ...over })
 
@@ -42,17 +42,36 @@ describe('sincronización por ancla', () => {
 		expect(next.olderCursor).toBe('p2')
 	})
 
-	test('si lo nuevo no llega a lo guardado, se sigue desde lo nuevo: sin hueco en medio', () => {
+	test('si lo nuevo no llega a lo guardado, se conserva lo guardado y se sigue desde lo nuevo', () => {
 		const base = applyNewerPages(emptyHistoryCache(), [{ items: [tx('a', 10)], next_cursor: null }], 1)
 		const next = applyNewerPages(base, [{ items: [tx('z', 90), tx('y', 80)], next_cursor: 'p2' }], 2)
-		expect(next.items.map(t => t.hash)).toEqual(['z', 'y'])
+		expect(next.items.map(t => t.hash)).toEqual(['z', 'y', 'a'])
 		expect(next).toMatchObject({ olderCursor: 'p2', complete: false })
+	})
+
+	test('páginas vacías con cursor no borran el historial guardado', () => {
+		const base = applyNewerPages(emptyHistoryCache(), [{ items: [tx('a', 10)], next_cursor: 'old' }], 1)
+		const next = applyNewerPages(base, [{ items: [], next_cursor: 'p2' }, { items: [], next_cursor: 'p3' }], 2)
+		expect(next.items.map(t => t.hash)).toEqual(['a'])
+		expect(next).toMatchObject({ olderCursor: 'p3', complete: false })
 	})
 
 	test('un historial de Solana dado por terminado se reabre desde lo más nuevo', () => {
 		const base = applyNewerPages(emptyHistoryCache(), [{ items: [tx('b', 20), tx('a', 10)], next_cursor: null }], 1)
 		expect(reopenSolanaHistory(base)).toMatchObject({ items: base.items, olderCursor: 'b', complete: false })
 		expect(reopenSolanaHistory(emptyHistoryCache()).olderCursor).toBeNull()
+	})
+
+	test('a disco, pasado el tope: si el cursor es el hash de la cola, se recorta y el cursor sigue detrás', () => {
+		const items = Array.from({ length: HISTORY_CACHE_MAX_ITEMS + 2 }, (_, i) => tx(`h${i}`, HISTORY_CACHE_MAX_ITEMS + 2 - i))
+		const trimmed = historyCacheForDisk({ items, olderCursor: items[items.length - 1].hash, complete: false, updatedAt: 3 })
+		expect(trimmed.items).toHaveLength(HISTORY_CACHE_MAX_ITEMS)
+		expect(trimmed.items[0].hash).toBe('h0')
+		expect(trimmed.olderCursor).toBe(trimmed.items[trimmed.items.length - 1].hash)
+		expect(trimmed.complete).toBe(false)
+		const opaque = historyCacheForDisk({ items, olderCursor: '21', complete: false, updatedAt: 3 })
+		expect(opaque.items).toHaveLength(items.length)
+		expect(opaque.olderCursor).toBe('21')
 	})
 
 	test('hacia lo antiguo: añade y avanza; sin cursor = completo', () => {

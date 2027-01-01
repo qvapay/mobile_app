@@ -43,6 +43,22 @@ export const mergeHistory = (existing: WalletTx[], incoming: WalletTx[]): Wallet
 	return sortDesc([...byKey.values()])
 }
 
+/**
+ * Copia que va a disco: como mucho `HISTORY_CACHE_MAX_ITEMS`. Si el cursor es el hash del último
+ * movimiento (Bitcoin, Solana), el de la cola recortada sigue detrás de lo guardado. Si no, se
+ * deja la lista entera: recortar y conservar el cursor viejo saltaría lo de en medio.
+ */
+export const historyCacheForDisk = (cache: HistoryCache): HistoryCache => {
+	if (cache.items.length <= HISTORY_CACHE_MAX_ITEMS) return cache
+	const lastFull = cache.items[cache.items.length - 1]
+	const items = cache.items.slice(0, HISTORY_CACHE_MAX_ITEMS)
+	const lastKept = items[items.length - 1]
+	if (lastFull && lastKept && cache.olderCursor === lastFull.hash) {
+		return { items, olderCursor: lastKept.hash, complete: false, updatedAt: cache.updatedAt }
+	}
+	return cache
+}
+
 /** ¿La página trae algún movimiento que ya está guardado? (= alcanzamos el ancla). */
 export const overlapsCache = (cache: HistoryCache, page: WalletTx[]): boolean => {
 	if (cache.items.length === 0) return false
@@ -56,17 +72,18 @@ export const overlapsCache = (cache: HistoryCache, page: WalletTx[]): boolean =>
  * Si la caché estaba vacía, el cursor de la última página pasa a ser el
  * cursor hacia lo antiguo; si ya había historial, el cursor antiguo se
  * conserva (lo nuevo no cambia dónde seguir hacia atrás). Si lo nuevo no llega a tocar lo
- * guardado y aún había más en medio, se empieza de cero desde lo nuevo: conservar lo guardado
- * dejaría un hueco que ningún cursor volvería a pedir.
+ * guardado y aún había más en medio, se conservan los movimientos guardados y el cursor pasa
+ * al de la última página pedida: «cargar más» rellena el hueco. Una página vacía con cursor
+ * no demuestra que lo guardado sea inalcanzable.
  */
 export const applyNewerPages = (cache: HistoryCache, pages: Array<{ items: WalletTx[], next_cursor: string | null }>, now: number): HistoryCache => {
 	const incoming = pages.flatMap(page => page.items)
 	const last = pages[pages.length - 1]
-	const hasGap = !!last?.next_cursor && !overlapsCache(cache, incoming)
-	const wasEmpty = cache.items.length === 0 || hasGap
-	const olderCursor = wasEmpty ? (last?.next_cursor ?? null) : cache.olderCursor
-	const complete = wasEmpty ? !!last && last.next_cursor === null : cache.complete
-	return { items: mergeHistory(hasGap ? [] : cache.items, incoming), olderCursor, complete, updatedAt: now }
+	const wasEmpty = cache.items.length === 0
+	const disconnected = !wasEmpty && !!last?.next_cursor && !overlapsCache(cache, incoming)
+	const olderCursor = wasEmpty || disconnected ? (last?.next_cursor ?? null) : cache.olderCursor
+	const complete = wasEmpty || disconnected ? !!last && last.next_cursor === null : cache.complete
+	return { items: mergeHistory(cache.items, incoming), olderCursor, complete, updatedAt: now }
 }
 
 /** Aplica una página hacia lo ANTIGUO (scroll): añade y avanza el cursor. */

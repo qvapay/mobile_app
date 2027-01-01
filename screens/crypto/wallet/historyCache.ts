@@ -11,7 +11,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-import { emptyHistoryCache, HISTORY_CACHE_MAX_ITEMS, reopenSolanaHistory } from '../../../wallet/historyMerge'
+import { emptyHistoryCache, historyCacheForDisk, reopenSolanaHistory } from '../../../wallet/historyMerge'
 import type { HistoryCache } from '../../../wallet/historyMerge'
 
 const PREFIX = '@qpwallet:history:'
@@ -52,11 +52,8 @@ export const loadHistoryCache = async (assetId: string, address: string): Promis
 }
 
 export const saveHistoryCache = async (assetId: string, address: string, cache: HistoryCache): Promise<void> => {
-	// Pasado el tope se queda en disco la copia anterior, entera: recortar esta dejaría su cursor
-	// más atrás que su último movimiento, y lo de en medio no se volvería a pedir
-	if (cache.items.length > HISTORY_CACHE_MAX_ITEMS) return
 	try {
-		await AsyncStorage.setItem(keyFor(assetId, address), JSON.stringify(cache))
+		await AsyncStorage.setItem(keyFor(assetId, address), JSON.stringify(historyCacheForDisk(cache)))
 		if (isSolana(assetId)) await AsyncStorage.removeItem(legacyKeyFor(assetId, address))
 	} catch { /* sin disco: la sesión sigue en memoria */ }
 }
