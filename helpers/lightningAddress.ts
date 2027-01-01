@@ -11,7 +11,6 @@
 
 export const LN_NAME_MIN = 3
 export const LN_NAME_MAX = 32
-export const LN_COMMENT_MAX = 255
 export const LN_PAYMENTS_PAGE_SIZE = 20
 
 /** Clave de la query de la Lightning Address (aquí, pura, para que la invaliden módulos sin React Query). */

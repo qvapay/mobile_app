@@ -77,9 +77,6 @@ export const isOfacCubaTick = (tick: string | null | undefined): boolean => OFAC
 export const purposesForScope = (scope: OfacScope): OfacPurposeCode[] =>
 	PURPOSE_CODES.filter(p => p.scopes.includes(scope)).map(p => p.code)
 
-export const citationFor = (code: OfacPurposeCode): string | null =>
-	PURPOSE_CODES.find(p => p.code === code)?.citation ?? null
-
 /** Propósito precargado: W-1 fijo en cripto, P-4 en telecom, P-1 en el resto. */
 export const defaultPurposeFor = (tick: string | null | undefined, scope: OfacScope): OfacPurposeCode => {
 	if (scope === 'crypto_out') return 'W-1'

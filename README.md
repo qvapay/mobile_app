@@ -146,7 +146,7 @@ flowchart LR
 - 🔢 Rolling-digit balance counters, a **Skia aurora** loading veil and adjustable font size
 - 🏅 **GOLD perks**: 8 app icons, chart scrubbing, emoji names and sponsored network fees
 - 🔔 **Push notifications** sent straight to FCM and APNs, with rich images on iOS and in-app toasts
-- 📱 Home-screen widgets, **Nearby Pay** for proximity payments (iOS) and a *What's New* screen after each update
+- 📱 Home-screen widgets and a *What's New* screen after each update
 - 🔗 Deep links (`qvapay://` and universal links) that survive the login, plus install-referrer attribution
 
 ## 🧱 Tech Stack
@@ -282,7 +282,6 @@ npm run android       # Android emulator
 
 - [ ] Notification inbox and per-category push preferences
 - [ ] Stacks staking on the new PoX version
-- [ ] Nearby Pay phase 2 (BLE, Android)
 - [ ] Localized backend error messages (server responses are still Spanish only)
 - [ ] Accessibility pass on modals and custom controls (VoiceOver / TalkBack)
 

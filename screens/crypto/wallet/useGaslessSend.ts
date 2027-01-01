@@ -71,8 +71,6 @@ export type SponsorBridge = {
 	submit: (tx: string) => Promise<{ txid: string } | { rebuild: true }>
 }
 
-export const isSponsorable = (asset: AssetView | undefined): boolean => sponsorChainFor(asset) !== null
-
 export const useGaslessSend = ({ asset, to, amount, enabled = true }: {
 	asset: AssetView | undefined
 	to: string

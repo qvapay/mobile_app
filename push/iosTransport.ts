@@ -122,8 +122,3 @@ export const createIosTransport = (): PushTransport => ({
 		try { return messageFromUserInfo(await native.getInitialNotification()) } catch { return null }
 	},
 })
-
-/** Contador del icono (iOS). Sin módulo no hace nada. */
-export const setIosBadgeCount = (count: number): void => {
-	try { getNative()?.setBadgeCount(count) } catch { /* sin módulo */ }
-}

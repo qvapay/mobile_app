@@ -50,7 +50,6 @@ import { markKycOnHold } from '../../hooks/useKycPrompt'
 import { setAuthToken } from '../../api/client'
 import { getStoredAttribution, mapSourceToEnum } from '../../helpers/installReferrer'
 import { toast } from 'sonner-native'
-import { startVerification } from '@didit-protocol/sdk-react-native'
 import RegisterScreen from './Register'
 
 const register = jest.fn()
@@ -386,7 +385,7 @@ describe('KYC step', () => {
 		await act(async () => { tree.root.findByType('QPPressable').props.onPress() }) // skip phone
 	}
 
-	test('starting the verification opens the Didit URL and swaps the primary to Continuar', async () => {
+	test('starting the verification opens the verification URL and swaps the primary to Continuar', async () => {
 		userApi.requestKYCSession.mockResolvedValue({ success: true, data: 'https://verify.didit.me/session/1' })
 		const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue()
 		const tree = renderRegister()
@@ -417,18 +416,7 @@ describe('KYC step', () => {
 	})
 
 	// El `me` de la sesión es de ANTES de verificar: sin fundir el resultado,
-	// completeSession dejaba al recién aprobado como no verificado
-	test('una aprobación nativa llega a la sesión al terminar', async () => {
-		userApi.requestKYCSession.mockResolvedValue({ success: true, data: 'https://verify.didit.me/session/1', sessionToken: 'tok.en.jwt', status: 200 })
-		startVerification.mockResolvedValueOnce({ type: 'completed', session: { sessionId: 's1', status: 'Approved' } })
-		const tree = renderRegister()
-		await goToKycStep(tree)
-		await press(tree, 'Verificar identidad')
-		expect(toast.success).toHaveBeenCalled()
-		await press(tree, 'Activar notificaciones')
-		expect(completeSession).toHaveBeenCalledWith({ accessToken: 'tok-1', me: { username: 'john', kyc: true, kyc_status: 'approved' }, email: 'john@doe.com' })
-	})
-
+	// completeSession dejaba al ya verificado como no verificado
 	// 400 = ya verificado (p. ej. terminó en el navegador y volvió): entra verificado
 	test('un 400 de «ya verificado» llega a la sesión como aprobado', async () => {
 		userApi.requestKYCSession.mockResolvedValue({ success: false, status: 400, error: 'Ya verificado' })
@@ -437,16 +425,6 @@ describe('KYC step', () => {
 		await press(tree, 'Verificar identidad')
 		await press(tree, 'Activar notificaciones')
 		expect(completeSession).toHaveBeenCalledWith({ accessToken: 'tok-1', me: { username: 'john', kyc: true, kyc_status: 'approved' }, email: 'john@doe.com' })
-	})
-
-	test('con la cámara denegada explica el permiso, como en Ajustes', async () => {
-		userApi.requestKYCSession.mockResolvedValue({ success: true, data: 'https://verify.didit.me/session/1', sessionToken: 'tok.en.jwt', status: 200 })
-		startVerification.mockResolvedValueOnce({ type: 'failed', error: { type: 'cameraAccessDenied', message: 'denied' } })
-		const tree = renderRegister()
-		await goToKycStep(tree)
-		await press(tree, 'Verificar identidad')
-		expect(toast.error).toHaveBeenCalledWith('Error', { description: expect.stringContaining('cámara') })
-		expect(button(tree, 'Verificar identidad')).toBeDefined()
 	})
 
 	test('a 403 WITH reason is a real hold: it advances to the push step', async () => {

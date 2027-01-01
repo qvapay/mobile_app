@@ -17,7 +17,7 @@ import { QPBulletList } from '../../../ui/particles/QPList'
 // API
 import { userApi } from '../../../api/userApi'
 
-// Flujo de verificación nativo (SDK embebido, con fallback a navegador)
+// Abre la verificación en el navegador
 import useKycVerification from '../../../hooks/useKycVerification'
 
 // Derivación de la fase (pura, testeada aparte)
@@ -69,7 +69,7 @@ const SESSION_STATUS_KEYS: Record<string, string> = {
 }
 
 /**
- * Verificación de identidad (KYC vía Didit). La fase la decide el SERVIDOR, con
+ * Verificación de identidad (KYC). La fase la decide el SERVIDOR, con
  * `GET /user/kyc?detail=1` → `{ kyc, kyc_status, session_status, on_hold, can_retry }`,
  * traducida por `deriveKycView`:
  *
@@ -80,15 +80,15 @@ const SESSION_STATUS_KEYS: Record<string, string> = {
  * - `limit`         — intentos agotados: botón a soporte.
  * - `duplicate_document` — su documento ya verifica otra cuenta: recuperar la contraseña
  *                     de esa (cierra esta sesión) o abrir un caso en soporte.
- * - `idle`          — beneficios + CTA que lanza el flujo NATIVO de verificación
- *                     (useKycVerification) sin salir de la app. Tras un rechazo
- *                     ordinario se ofrece reintentar: el backend lo permite.
+ * - `idle`          — beneficios + CTA que abre la verificación en el navegador
+ *                     (useKycVerification). Tras un rechazo ordinario se ofrece
+ *                     reintentar: el backend lo permite.
  *
  * OJO con `kyc_status`: el backend lo pone en 'pending' al CREAR la sesión y no lo
  * revierte nunca, así que NO significa "en revisión" (ver `kycPhase.ts`).
  *
- * El flujo nativo devuelve el resultado en línea. Solo en el fallback a navegador
- * (sesión reutilizada, sin `session_token`) sobrevive el re-check por AppState.
+ * El resultado no vuelve a la app: al regresar del navegador se pregunta al servidor
+ * (re-check por AppState).
  */
 const KYC = () => {
 
@@ -105,7 +105,7 @@ const KYC = () => {
 	const { hasWallet } = useWallet()
 	const navigation = useNavigation()
 
-	// Flujo de verificación nativo
+	// Abre la verificación en el navegador
 	const { launchKyc, launching } = useKycVerification()
 
 	// null mientras carga el estado inicial
@@ -157,7 +157,7 @@ const KYC = () => {
 	// Estado inicial
 	useEffect(() => { checkStatus() }, [checkStatus])
 
-	// Re-check al volver del navegador (solo aplica al fallback sin SDK)
+	// Re-check al volver del navegador
 	useEffect(() => {
 		const sub = AppState.addEventListener('change', (state) => {
 			if (state === 'active' && sessionOpenedRef.current) {
@@ -176,28 +176,12 @@ const KYC = () => {
 		return () => clearInterval(poll)
 	}, [view?.phase, checkStatus])
 
-	// Lanza el flujo nativo y traduce su resultado a la fase de la pantalla
+	// Abre la verificación y traduce un fallo a la fase de la pantalla
 	const requestVerification = useCallback(async ({ refresh = false } = {}) => {
 		const resp = await launchKyc({ refresh })
 
-		if (resp.kind === 'native') {
-			if (resp.outcome === 'approved') {
-				setView({ phase: 'verified', retryable: false, sessionStatus: 'Approved' })
-				toast.success(t('settings.kyc.toasts.approved'))
-			} else if (resp.outcome === 'pending') {
-				setView({ phase: 'review', retryable: false, sessionStatus: 'Submitted' })
-				toast.info(t('settings.kyc.toasts.inReview'))
-			} else if (resp.outcome === 'declined' || resp.outcome === 'unknown') {
-				// Un rechazo NO es terminal (el backend deja reintentar salvo retén) y un
-				// estado ilegible tampoco se inventa: en ambos casos manda el servidor.
-				checkStatus()
-			}
-			// cancelled: el usuario cerró el flujo, se queda como está sin ruido
-			return
-		}
-
 		if (resp.kind === 'browser') {
-			// Fallback a la URL hospedada: el resultado llega al volver (AppState)
+			// El resultado llega al volver (AppState)
 			openedSession()
 			return
 		}
@@ -231,12 +215,8 @@ const KYC = () => {
 			return
 		}
 
-		// sdk-error
-		if (resp.errorType === 'cameraAccessDenied') {
-			toast.error(t('settings.kyc.toasts.errorTitle'), { description: t('settings.kyc.toasts.cameraDenied') })
-		} else {
-			toast.error(t('settings.kyc.toasts.errorTitle'), { description: resp.message || t('settings.kyc.toasts.genericError') })
-		}
+		// open-error: la sesión existe pero la URL no se pudo abrir
+		toast.error(t('settings.kyc.toasts.errorTitle'), { description: t('settings.kyc.toasts.genericError') })
 	}, [launchKyc, checkStatus, openedSession, syncOnHold, t])
 
 	// La contraseña que hay que recuperar es la de la OTRA cuenta, así que primero se cierra

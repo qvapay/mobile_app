@@ -41,7 +41,7 @@ import useStepTransitions from '../../../hooks/useStepTransitions'
 import usePushPrompt from '../../../hooks/usePushPrompt'
 
 // Flujo de verificación de identidad nativo (SDK embebido, fallback a navegador)
-import useKycVerification, { KYC_USER_PATCH } from '../../../hooks/useKycVerification'
+import useKycVerification, { KYC_VERIFIED_PATCH } from '../../../hooks/useKycVerification'
 import { markKycOnHold } from '../../../hooks/useKycPrompt'
 
 // Atribución de instalación (Android Install Referrer): código del referidor
@@ -112,7 +112,7 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 	// Auth Context
 	const { register, clearError, completeSession } = useAuth()
 
-	// Verificación de identidad nativa (paso kyc del wizard)
+	// Verificación de identidad (paso kyc del wizard)
 	const { launchKyc } = useKycVerification()
 
 	// Wizard position + direction-aware transitions
@@ -133,7 +133,7 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 	const [isLoading, setIsLoading] = useState(false)
 	const [finishing, setFinishing] = useState(false)
 	const [showInvite, setShowInvite] = useState(false)
-	// El usuario ya abrió la sesión de Didit en el navegador — el primario del
+	// El usuario ya abrió la verificación en el navegador — el primario del
 	// paso KYC pasa de "Verificar identidad" a "Continuar"
 	const [kycOpened, setKycOpened] = useState(false)
 
@@ -362,7 +362,7 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 	}
 
 	// Tras el teléfono (verificado u omitido) viene la verificación de
-	// identidad — la sesión silenciosa permite pedir la URL de Didit aquí
+	// identidad — la sesión silenciosa permite pedir la URL de verificación aquí
 	const goToKycStep = () => { goTo(STEPS.indexOf('kyc')) }
 
 	// Tras el KYC (iniciado u omitido) viene la invitación a las push;
@@ -371,46 +371,22 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 		if (isPushEnabled) { finish() } else { goTo(STEPS.indexOf('push')) }
 	}
 
-	// Lanza el flujo de verificación NATIVO (useKycVerification). Solo se avanza el
-	// wizard cuando ya no queda nada que hacer aquí (aprobada, en revisión, retenida);
-	// un rechazo ordinario o un estado ilegible se quedan en el paso, que sigue
-	// ofreciendo reintentar y "Ahora no". Solo el fallback a navegador conserva el
-	// estado kycOpened de la vuelta manual
+	// Abre la verificación en el navegador (useKycVerification). El paso pasa a
+	// «Continuar» (kycOpened); el wizard solo avanza solo cuando ya no queda nada que
+	// hacer aquí (ya verificada, en revisión, retenida)
 	const handleStartKyc = async () => {
 		setIsLoading(true)
 		try {
 			const resp = await launchKyc()
 
-			if (resp.kind === 'native') {
-				// Cada resultado legible sustituye al anterior; uno que no sabemos leer
-				// (`unknown`) tampoco deja en pie un rechazo de un intento previo. Cancelar
-				// no cambia nada en el servidor, así que no toca lo que hubiera
-				if (resp.outcome === 'approved' || resp.outcome === 'pending' || resp.outcome === 'declined') {
-					kycPatchRef.current = KYC_USER_PATCH[resp.outcome]
-				} else if (resp.outcome === 'unknown') {
-					kycPatchRef.current = null
-				}
-				if (resp.outcome === 'approved') {
-					toast.success(t('auth.register.toasts.kycApproved'))
-					goToPushOrFinish()
-				} else if (resp.outcome === 'pending') {
-					toast.info(t('auth.register.toasts.kycInReview'))
-					goToPushOrFinish()
-				} else if (resp.outcome === 'declined') {
-					// El backend deja reintentar un rechazo ordinario (foto borrosa,
-					// documento vencido): decirle "en revisión" y empujarlo al siguiente
-					// paso le quitaba la única oportunidad de repetirlo aquí mismo.
-					toast.error(t('auth.register.toasts.kycRetry'))
-				}
-				// cancelled / unknown: sin ruido, el paso sigue ofreciendo verificar o "Ahora no"
-			} else if (resp.kind === 'browser') {
+			if (resp.kind === 'browser') {
 				setKycOpened(true)
 			} else if (resp.kind === 'request-error') {
 				// 400 ya verificado y 409 en revisión: nada que hacer en el alta.
 				if (resp.status === 409 || resp.status === 400) {
 					// 400 = ya verificado (p. ej. terminó en el navegador y volvió): la
 					// sesión entra verificada en vez de esperar al siguiente perfil
-					if (resp.status === 400) kycPatchRef.current = KYC_USER_PATCH.approved
+					if (resp.status === 400) kycPatchRef.current = KYC_VERIFIED_PATCH
 					if (resp.status === 409) toast.info(t('auth.register.toasts.kycInReview'))
 					goToPushOrFinish()
 				} else if (resp.status === 403 && resp.reason) {
@@ -422,12 +398,9 @@ export default function useRegisterFlow(navigation: NativeStackNavigationProp<Ro
 				} else {
 					toast.error(String(resp.message || t('auth.register.toasts.kycStartFailed')))
 				}
-			} else if (resp.errorType === 'cameraAccessDenied') {
-				// Reintentar no arregla un permiso negado: el mismo aviso que en Ajustes
-				toast.error(t('settings.kyc.toasts.errorTitle'), { description: t('settings.kyc.toasts.cameraDenied') })
 			} else {
-				// sdk-error: reintentable desde el propio paso
-				toast.error(String(resp.message || t('auth.register.toasts.kycStartFailed')))
+				// open-error: reintentable desde el propio paso
+				toast.error(t('auth.register.toasts.kycStartFailed'))
 			}
 		} catch {
 			toast.error(t('auth.register.toasts.connectionError'))

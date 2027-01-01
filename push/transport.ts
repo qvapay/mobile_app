@@ -67,6 +67,3 @@ export const getTransport = (): PushTransport => {
 	}
 	return transport
 }
-
-/** Solo tests: fuerza una implementación. */
-export const __setTransportForTests = (next: PushTransport | null): void => { transport = next }

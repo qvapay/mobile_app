@@ -13,5 +13,3 @@ export const useAssetCatalog = (): WalletAsset[] => {
 	const registry = useEffectiveRegistry()
 	return useMemo(() => buildAssetCatalog(registry), [registry])
 }
-
-export default useAssetCatalog

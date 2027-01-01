@@ -109,7 +109,6 @@ export type RootStackParamList = {
 	/** `amount`/`recipient` se mandan pero la pantalla solo lee `description` y `duplicate` (el servidor devolvió un envío ya hecho). */
 	SendSuccess: { amount?: string, recipient?: Record<string, unknown>, description?: string, duplicate?: boolean } | undefined
 	Receive: { receive_amount?: string } | undefined
-	NearbyPay: { prefill_amount?: string } | undefined
 	Pay: { uuid: string }
 	MiniApps: undefined
 	/** `name`/`icon` del directorio: pintan la cabecera mientras llega la ficha fresca. */

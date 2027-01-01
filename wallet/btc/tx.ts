@@ -36,9 +36,6 @@ export type FeeTier = 'fast' | 'normal' | 'slow'
 export const FEE_TIER_TARGETS: Record<FeeTier, number> = { fast: 1, normal: 3, slow: 6 }
 export const FEE_TIER_ETA_MINUTES: Record<FeeTier, number> = { fast: 10, normal: 30, slow: 60 }
 
-/** Bloques objetivo por defecto (Normal): más barato que "próximo bloque" sin quedarse atascado. */
-export const FEE_TARGET_BLOCKS = FEE_TIER_TARGETS.normal
-
 /** Tope duro de fee absoluta (0.005 BTC): por encima, algo está mal. */
 export const MAX_FEE_SATS = 500_000n
 
@@ -200,9 +197,6 @@ export const getBtcFeeRates = async (rpc: RegistryRpc, deps: Deps = {}): Promise
 		return { fast: MIN_FEE_RATE, normal: MIN_FEE_RATE, slow: MIN_FEE_RATE }
 	}
 }
-
-/** Compatibilidad: la tasa del nivel Normal. */
-export const getBtcFeeRate = async (rpc: RegistryRpc, deps: Deps = {}): Promise<number> => (await getBtcFeeRates(rpc, deps)).normal
 
 /** `exact`: el destino tiene que recibir `intent.amount` tal cual (ver `selectUtxos`). */
 export const prepareBtcSend = async (rpc: RegistryRpc, intent: BtcSendIntent, deps: Deps & { tier?: FeeTier, exact?: boolean } = {}): Promise<PreparedBtcSend> => {

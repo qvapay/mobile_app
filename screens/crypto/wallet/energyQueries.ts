@@ -22,7 +22,6 @@ import type { EnergyDuration, EnergyOrder, EnergyOrderStatus, EnergyPriceRow, En
 
 export const ENERGY_PRICES_KEY = ['energy', 'prices']
 export const ENERGY_ORDERS_KEY = ['energy', 'orders']
-export const ENERGY_ORDER_KEY = ['energy', 'order']
 
 /**
  * Frescura de la tabla de precios. El backend limita a 3 peticiones cada 10s
@@ -67,8 +66,6 @@ export const estimatePrice = (rows: EnergyPriceRow[] | undefined, volume: number
 	if (!unit || !Number.isFinite(unit)) { return null }
 	return Math.ceil(unit * volume * 100) / 100
 }
-
-export const ENERGY_ORDERS_PAGE_SIZE = 20
 
 /** Historial de compras de energía, 20 por página. */
 export const useEnergyOrdersQuery = (status?: EnergyOrderStatus) => useInfiniteQuery({

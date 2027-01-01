@@ -329,9 +329,6 @@ export const paymentTotalUsd = (payment: Pick<WalletLnPayment, 'kind' | 'amount_
 export const paymentTime = (payment: Pick<WalletLnPayment, 'created_at' | 'settled_at'>): string =>
 	payment.settled_at || payment.created_at
 
-/** Lo cobrado en un `receive` todavía sin confirmar no es saldo: se enseña aparte. */
-export const isSettled = (payment: Pick<WalletLnPayment, 'status'>): boolean => payment.status === 'succeeded'
-
 /** El último cobro confirmado más reciente que `sinceId` (para el aviso «Recibiste…»). */
 export const newestReceive = (payments: WalletLnPayment[], seenIds: ReadonlySet<string>): WalletLnPayment | null =>
 	payments.find(p => p.kind === 'receive' && p.status === 'succeeded' && !seenIds.has(p.id)) ?? null
