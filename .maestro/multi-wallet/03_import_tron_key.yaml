@@ -1,0 +1,28 @@
+# Los mismos bytes en TRON son OTRA cuenta: no cuenta como repetida y la wallet solo tiene TRON
+appId: com.qvapay
+env:
+  PIN: "1234"
+  # Clave privada 1: pública, conocida por todos. NUNCA mandar fondos a sus direcciones
+  KEY: "0x0000000000000000000000000000000000000000000000000000000000000001"
+---
+- runFlow:
+    file: subflows/import_key.yaml
+    env:
+      FAMILY: "tron"
+      ADDRESS: ".*TMVQGm1q.*uHK2HC.*"
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet 4"
+- runFlow:
+    file: subflows/open_settings.yaml
+- assertVisible:
+    text: ".*TMVQGm1q.*uHK2HC.*"
+- assertNotVisible:
+    text: ".*0x7E5F4552.*"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000

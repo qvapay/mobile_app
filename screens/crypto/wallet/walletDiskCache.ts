@@ -10,7 +10,7 @@
  * esas queries siguen con `meta.noPersist` y llevan bigint, que su serializer
  * no sabe escribir. "Eliminar wallet" borra estas claves.
  *
- * Un blob por wallet (clave por dirección EVM), con cada query guardada junto a
+ * Un blob por wallet (clave por `walletScope`: su dirección EVM o, sin ella, la que tenga), con cada query guardada junto a
  * su `queryKey` completa: sembrar es un `setQueryData` por entrada, sin
  * duplicar aquí cómo se construyen las claves.
  */
@@ -112,7 +112,15 @@ export const useWalletQueriesPrimed = (queryClient: QueryClient, evm: string | n
 	return !evm || primedFor === evm
 }
 
-/** Borra TODAS las fotos guardadas (flujo "Eliminar wallet"). */
+/** Borra la foto de UNA wallet: se eliminó, pero quedan otras en el teléfono. */
+export const clearWalletSnapshot = async (scope: string): Promise<void> => {
+	mirrors.delete(scope)
+	loads.delete(scope)
+	writeChain = writeChain.then(() => AsyncStorage.removeItem(storageKey(scope))).catch(() => { /* best-effort */ })
+	await writeChain
+}
+
+/** Borra TODAS las fotos guardadas (se eliminó la última wallet). */
 export const clearWalletSnapshots = async (): Promise<void> => {
 	generation++
 	mirrors.clear()

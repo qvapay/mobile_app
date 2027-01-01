@@ -10,9 +10,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { walletLightningApi } from '../../../../api/walletLightningApi'
 import type { LnPayResult } from '../../../../api/walletLightningApi'
 import { retryOnNetworkFailure, runIdempotent } from '../../../../helpers/idempotency'
-import { useWallet } from '../../../../wallet/WalletContext'
 import { cleanComment } from '../../../../wallet/lightning/lnurlAuth'
 import { applyLightningState } from './lightningQueries'
+import { useLightningOwner } from './useLightningOwner'
 import { signLightningOperation, withLightningSession } from './lightningSession'
 import type { ApiResult } from '../../../../types/api'
 import type { WalletLnDecoded, WalletLnInvoice, WalletLnMode, WalletLnState } from '../../../../types/domain'
@@ -35,8 +35,7 @@ export type ModeChange = { mode: WalletLnMode, asset: string | null, address: st
 
 export const useLightningActions = () => {
 
-	const { addresses } = useWallet()
-	const evm = addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	const queryClient = useQueryClient()
 
 	const settle = useCallback((result: ApiResult<WalletLnState>): ApiResult<WalletLnState> => {
@@ -53,7 +52,7 @@ export const useLightningActions = () => {
 
 	const rename = useCallback(async (name: string) => {
 		try {
-			const signed = await signLightningOperation('rename', [name])
+			const signed = await signLightningOperation('rename', [name], evm)
 			return settle(await withLightningSession(evm, token => walletLightningApi.rename(token, { name, ...signed })))
 		} catch (err) { return localFailure(err) }
 	}, [evm, settle])
@@ -61,7 +60,7 @@ export const useLightningActions = () => {
 	/** Destino del auto-convert: firmado, porque decide ADÓNDE va el dinero. */
 	const setMode = useCallback(async ({ mode, asset, address, threshold }: ModeChange) => {
 		try {
-			const signed = await signLightningOperation('mode', [mode, asset, address, threshold])
+			const signed = await signLightningOperation('mode', [mode, asset, address, threshold], evm)
 			return settle(await withLightningSession(evm, token => walletLightningApi.setMode(token, {
 				mode, targetAsset: asset, targetAddress: address, thresholdUsd: threshold, ...signed,
 			})))
@@ -71,7 +70,7 @@ export const useLightningActions = () => {
 	/** Convierte lo pendiente ya. Misma clave en todo reintento hasta un 2xx. */
 	const convert = useCallback(async () => {
 		try {
-			const signed = await signLightningOperation('convert', [])
+			const signed = await signLightningOperation('convert', [], evm)
 			const result = await runIdempotent('wallet-ln-convert', { evm }, async key => (await retryOnNetworkFailure(() =>
 				withLightningSession(evm, token => walletLightningApi.convert(token, { ...signed, idempotencyKey: key })))).result)
 			return settle(result)
@@ -91,7 +90,7 @@ export const useLightningActions = () => {
 		let sent = false
 		let repeated: boolean | null = null
 		try {
-			const signed = await signLightningOperation('pay', [input, amountSat, comment])
+			const signed = await signLightningOperation('pay', [input, amountSat, comment], evm)
 			const result = await runIdempotent('wallet-ln-pay', { evm, input, amountSat, comment }, async key => {
 				// Solo cuenta la primera vuelta: tras un 409, `runIdempotent` llama otra vez
 				repeated ??= unresolvedKeys.has(key)

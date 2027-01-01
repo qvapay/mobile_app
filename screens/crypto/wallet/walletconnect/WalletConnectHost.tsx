@@ -25,7 +25,7 @@ import { canPresent } from '../../../../wallet/walletconnect/present'
 import { queueHead } from '../../../../wallet/walletconnect/queue'
 import useWalletConnect from './useWalletConnect'
 import { readWcMarkers } from './wcStorageBackend'
-import { connectWcUri, dropBlockedWcSessions, ensureWcStarted, pauseWc, resumeWc, setWcContext, shutdownWc, type WcConnectResult } from './wcStore'
+import { connectWcUri, dropBlockedWcSessions, dropOrphanWcSessions, ensureWcStarted, pauseWc, resumeWc, setWcContext, shutdownWc, switchWcWallet, type WcConnectResult } from './wcStore'
 
 type Props = {
 	/** El aviso de actualización está delante. */
@@ -47,7 +47,7 @@ const WalletConnectHost = ({ updatePrompt }: Props) => {
 	// Fuera de toda pantalla: es el navegador del contenedor raíz
 	const navigation = useNavigation()
 	const { t } = useTranslation()
-	const { hasWallet, isReady, recovery, addresses } = useWallet()
+	const { hasWallet, isReady, recovery, addresses, wallets } = useWallet()
 	const { isLocked, isCovered, isReady: lockReady } = useAppLock()
 	const modal = useAnyModalPresented()
 	const registry = useEffectiveRegistry()
@@ -60,11 +60,14 @@ const WalletConnectHost = ({ updatePrompt }: Props) => {
 	const policy = policyOfRegistry(registry)
 	const enabled = hasWalletConnect() && policy.enabled
 	const usable = isReady && hasWallet && !!addresses
-	const evm = addresses?.evm ?? null
+	const evm = addresses?.evm || null
+	// Las de todo el teléfono. Con una wallet cuyas direcciones no se conocen no se da a nadie por ido
+	const owners = wallets.some(wallet => !wallet.addresses) ? null : wallets.flatMap(wallet => wallet.addresses?.evm || [])
+	const ownersKey = owners?.join(',') ?? null
 
 	// 1. Contexto del almacén. Síncrono en el render a propósito: un evento del SDK que
 	// llegue entre el render y un efecto leería el contexto anterior
-	setWcContext({ registry, policy, addresses: { evm, sol: addresses?.sol ?? null, tron: addresses?.tron ?? null }, usable: usable && enabled })
+	setWcContext({ registry, policy, addresses: { evm, sol: addresses?.sol || null, tron: addresses?.tron || null }, owners, usable: usable && enabled })
 
 	// 2a. Arranque en frío: solo si quedaron sesiones
 	useEffect(() => {
@@ -88,6 +91,19 @@ const WalletConnectHost = ({ updatePrompt }: Props) => {
 			shutdownWc()
 		}
 	}, [isReady, usable, enabled, recovery])
+
+	// 2b'. Otra wallet en uso: lo que esperaba era de la anterior. Y si alguna se eliminó, sus
+	// sesiones se cierran (las de las demás se conservan)
+	const servedRef = useRef<string | null>(null)
+	useEffect(() => {
+		if (!usable) return
+		const served = evm ?? 'none'
+		if (servedRef.current && servedRef.current !== served) switchWcWallet()
+		servedRef.current = served
+	}, [usable, evm])
+	useEffect(() => {
+		if (usable && ownersKey) dropOrphanWcSessions()
+	}, [usable, evm, ownersKey])
 
 	// 2c. Dominios bloqueados desde el registro: sus sesiones se cierran
 	const blockedKey = policy.blockedDomains.join(',')

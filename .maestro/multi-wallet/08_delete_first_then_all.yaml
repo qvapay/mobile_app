@@ -1,0 +1,55 @@
+# La primera wallet vive en su sitio de siempre: al eliminarla quedan las otras. Sin ninguna, se va el PIN
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/delete_active.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 30000
+- runFlow:
+    file: subflows/open_list.yaml
+- assertVisible:
+    id: "wallet-list-item-0"
+    text: "Wallet 2"
+- assertVisible:
+    id: "wallet-list-item-1"
+    text: "Wallet 4"
+- assertNotVisible:
+    id: "wallet-list-item-2"
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+- runFlow: ../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 45000
+- runFlow:
+    file: subflows/delete_active.yaml
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet"
+- runFlow:
+    file: subflows/delete_active.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only-create"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-only-create"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-onboarding-create"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-pin-setup-pin"
+    timeout: 15000

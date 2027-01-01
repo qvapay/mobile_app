@@ -1,0 +1,39 @@
+# Eliminar la que está en uso deja las demás, con sus cuentas, y el PIN sigue puesto
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/delete_active.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 30000
+- runFlow:
+    file: subflows/open_list.yaml
+- assertVisible:
+    id: "wallet-list-item-2"
+    text: "Wallet 4"
+- assertNotVisible:
+    id: "wallet-list-item-3"
+- assertNotVisible:
+    text: "Ahorros"
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+- runFlow:
+    file: subflows/switch_to.yaml
+    env:
+      INDEX: "0"
+      NAME: "Wallet 1"
+- runFlow:
+    file: subflows/open_settings.yaml
+- assertVisible:
+    text: ".*0x9858EfFD.*EcaEda94.*"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- runFlow: ../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../wallet-guest/subflows/tap_lock_pin.yaml
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet 1"

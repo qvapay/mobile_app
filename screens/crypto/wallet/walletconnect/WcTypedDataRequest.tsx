@@ -86,7 +86,7 @@ const WcTypedDataRequest = ({ item, payload, ctx, footer, peer, origin }: Reques
 		if (!head || head.key !== item.key || head.status !== 'pending') return
 		setBusy(true)
 		try {
-			const signature = await withWalletKey('evm', key => signTypedData(typed.data, key, owner))
+			const signature = await withWalletKey('evm', owner, key => signTypedData(typed.data, key, owner))
 			await resolveWcRequest(item, signature)
 			toast.success(t('crypto.walletconnect.prompt.signed'))
 		} catch {

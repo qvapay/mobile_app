@@ -96,8 +96,13 @@ test('la cápsula flota sobre el borde según el inset inferior', () => {
 
 test('tocar otra pestaña emite tabPress y navega dentro de ESTE navigator', () => {
 	const { tree, navigation } = build({ index: 0 })
+	const frames = []
+	global.requestAnimationFrame = fn => frames.push(fn)
+	global.cancelAnimationFrame = jest.fn()
 	act(() => { tab(tree, 'Keypad').props.onPress() })
 	expect(navigation.emit).toHaveBeenCalledWith({ type: 'tabPress', target: 'Keypad-key', canPreventDefault: true })
+	// Navega en el fotograma siguiente: antes se pinta la pestaña tocada
+	act(() => { frames.forEach(fn => fn()) })
 	expect(navigation.dispatch).toHaveBeenCalledWith({ type: 'NAVIGATE', payload: { name: 'Keypad' }, target: 'tabs-key' })
 })
 

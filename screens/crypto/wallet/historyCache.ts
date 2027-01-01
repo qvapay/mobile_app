@@ -46,10 +46,14 @@ export const saveHistoryCache = async (assetId: string, address: string, cache: 
 	try { await AsyncStorage.setItem(keyFor(assetId, address), JSON.stringify(cache)) } catch { /* sin disco: la sesión sigue en memoria */ }
 }
 
-/** Borra TODO el historial guardado (flujo "Eliminar wallet"). */
-export const clearHistoryCaches = async (): Promise<void> => {
+/**
+ * Borra el historial guardado al eliminar una wallet: el de `addresses` si quedan otras en el
+ * teléfono, o TODO si era la última (sin argumento).
+ */
+export const clearHistoryCaches = async (addresses?: readonly string[]): Promise<void> => {
 	try {
-		const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(PREFIX))
+		const keys = (await AsyncStorage.getAllKeys())
+			.filter(key => key.startsWith(PREFIX) && (!addresses || addresses.some(address => address && key.endsWith(`:${address}`))))
 		await Promise.all(keys.map(key => AsyncStorage.removeItem(key)))
 	} catch { /* best-effort */ }
 }

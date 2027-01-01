@@ -9,7 +9,7 @@
 
 /** Pantallas que no se interrumpen: hay una firma o un alta a medias. */
 export const NO_INTERRUPT_ROUTES: readonly string[] = [
-	'WalletSendConfirm', 'WalletOnchainSwap', 'WalletStakeAction', 'WalletOnboarding', 'WhatsNew', 'Pay', 'MiniAppHost', 'Scan',
+	'WalletSendConfirm', 'WalletOnchainSwap', 'WalletStakeAction', 'WalletOnboarding', 'WalletBackup', 'WalletImport', 'WhatsNew', 'Pay', 'MiniAppHost', 'Scan',
 ]
 
 export const PROMPT_ROUTE = 'WalletConnectPrompt'

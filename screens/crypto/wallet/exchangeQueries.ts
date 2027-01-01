@@ -12,6 +12,9 @@
  */
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
+import { useWallet } from '../../../wallet/WalletContext'
+import { walletScope } from '../../../wallet/derive'
+
 // API
 import { exchangeApi } from '../../../api/exchangeApi'
 import type { ExchangeQuoteInput } from '../../../api/exchangeApi'
@@ -29,6 +32,17 @@ export const EXCHANGE_ORDERS_KEY = ['exchange', 'orders']
 export const EXCHANGE_ORDER_KEY = ['exchange', 'order']
 
 export { trimToFirstPage }
+
+/**
+ * De qué wallet son las cotizaciones y las operaciones: el backend las guarda por el ID de la
+ * que está en uso, y una ruta on-chain lleva dentro sus direcciones. Va en la clave.
+ */
+export const useExchangeScope = (): string => {
+	const { addresses } = useWallet()
+	return addresses ? walletScope(addresses) : ''
+}
+
+export const exchangeOrdersKey = (scope: string, status?: ExchangeStatus) => [...EXCHANGE_ORDERS_KEY, status ?? 'all', scope]
 
 /** El catálogo solo cambia cuando desplegamos: una hora de frescura sobra. */
 const CATALOG_STALE_MS = 60 * 60_000
@@ -68,7 +82,7 @@ export const useExchangeQuoteQuery = ({ fromAssetId, toAssetId, amount, balances
 	onchain?: Pick<ExchangeQuoteInput, 'onchain' | 'addresses'>
 	enabled: boolean
 }) => useQuery<ExchangeQuotePayload | null>({
-	queryKey: [...EXCHANGE_QUOTE_KEY, fromAssetId ?? '', toAssetId ?? '', amount],
+	queryKey: [...EXCHANGE_QUOTE_KEY, fromAssetId ?? '', toAssetId ?? '', amount, useExchangeScope()],
 	queryFn: async () => unwrap(await exchangeApi.quote({ fromAssetId: fromAssetId!, toAssetId: toAssetId!, amount, balances, ...onchain })),
 	enabled: enabled && !!fromAssetId && !!toAssetId && amount > 0,
 	staleTime: QUOTE_STALE_MS,
@@ -102,7 +116,7 @@ export const useExchangeOrderQuery = (uuid: string | null | undefined) => useQue
 
 /** Historial de intercambios. */
 export const useExchangeOrdersQuery = (status?: ExchangeStatus) => useInfiniteQuery({
-	queryKey: [...EXCHANGE_ORDERS_KEY, status ?? 'all'],
+	queryKey: exchangeOrdersKey(useExchangeScope(), status),
 	queryFn: async ({ pageParam = 1 }) => unwrap(await exchangeApi.list({ page: pageParam as number, status })),
 	initialPageParam: 1,
 	getNextPageParam: (last) => {

@@ -77,6 +77,7 @@ const XStockTrade = ({ navigation, route }: Props) => {
 
 	const available = side === 'buy' ? Number(cash?.amount ?? 0) : position?.value ?? 0
 	const problem = usd <= 0 ? null
+		: addresses && !addresses.sol ? t('crypto.xstocks.trade.noSolana')
 		: usd < MIN_USD ? t('crypto.xstocks.trade.min', { min: formatUsd(MIN_USD) })
 			: !sellAll && usd > available + 1e-9 ? t(side === 'buy' ? 'crypto.xstocks.trade.noCash' : 'crypto.xstocks.trade.noShares')
 				: Number(sol?.amount ?? 0) < MIN_SOL_FOR_FEES ? t('crypto.xstocks.trade.noSol')

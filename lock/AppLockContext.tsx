@@ -19,7 +19,7 @@ import {
 import { authenticateBiometricMarker, disableBiometricMarker, enableBiometricMarker, hasBiometricMarker } from '../helpers/biometricMarker'
 import { confirmDeviceOwner, ownerProofPasses } from '../helpers/deviceOwnerProof'
 import type { DeviceOwnerOutcome } from '../helpers/deviceOwnerProof'
-import { walletSeedEntry } from '../wallet/keystore'
+import { anyWalletEntry } from '../wallet/keystore'
 import { clampToNow, NO_ATTEMPTS, parsePinAttempts, pinGate, registerAttempt, serializePinAttempts } from './pinAttempts'
 import type { PinAttempts, PinGate } from './pinAttempts'
 import { pinGateMessage } from './pinGateMessage'
@@ -417,11 +417,11 @@ export const AppLockProvider = ({ children }: { children: ReactNode }) => {
 	}, [lockable, appLockEnabled])
 
 	/**
-	 * ¿Hay una wallet en el teléfono? Manda el Keychain, además del contexto: una seed que
+	 * ¿Hay alguna wallet en el teléfono (cualquiera, no solo la que está en uso)? Manda el Keychain, además del contexto: una seed que
 	 * el contexto no llegó a cargar (metadata perdida, lectura fallida) sigue necesitando
 	 * su PIN, y ante la duda se protege.
 	 */
-	const walletPresent = useCallback(async (): Promise<boolean> => hasWalletRef.current || (await walletSeedEntry()) !== 'absent', [])
+	const walletPresent = useCallback(async (): Promise<boolean> => hasWalletRef.current || (await anyWalletEntry()) !== 'absent', [])
 
 	const clearPin = useCallback(async () => {
 		await removeAppLockPin()
@@ -491,7 +491,7 @@ export const AppLockProvider = ({ children }: { children: ReactNode }) => {
 	const releaseUnusedAppLock = useCallback(async (): Promise<boolean> => {
 		// Aquí manda SOLO el Keychain: se llama justo después de borrar la wallet, cuando el
 		// contexto aún puede no haberse enterado. Si el borrado falló, la seed sigue ahí y el PIN también
-		if (isAuthenticatedRef.current || (await walletSeedEntry()) !== 'absent') return false
+		if (isAuthenticatedRef.current || (await anyWalletEntry()) !== 'absent') return false
 		await clearPin()
 		return true
 	}, [clearPin])

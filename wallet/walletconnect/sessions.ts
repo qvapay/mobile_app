@@ -93,6 +93,10 @@ export const sessionView = (session: SessionLike): SessionView => {
 	}
 }
 
+/** ¿Aprobó esta sesión la cuenta EVM `evm`? Con varias wallets, una dApp solo habla con la que se conectó. */
+export const isSessionOf = (view: Pick<SessionView, 'accounts'>, evm: string | null | undefined): boolean =>
+	!!evm && view.accounts.some(account => account.startsWith('eip155:') && account.toLowerCase().endsWith(`:${evm.toLowerCase()}`))
+
 /** Esquemas con los que nunca se vuelve a una dApp: los propios y los que ejecutan o leen algo. */
 const FORBIDDEN_SCHEMES = /^(qvapay|javascript|data|file|intent|content|about|blob|vbscript):/i
 

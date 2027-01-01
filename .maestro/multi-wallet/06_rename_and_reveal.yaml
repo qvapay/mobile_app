@@ -1,0 +1,84 @@
+# El nombre y las llaves son de la que está en uso: se renombra, y su clave solo sale tras el PIN
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/open_settings.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-settings-rename"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-rename-input"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-rename-input"
+    retryTapIfNoChange: true
+- eraseText: 30
+- inputText: "Ahorros"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-rename-save"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "wallet-rename-input"
+    timeout: 10000
+- assertVisible:
+    text: "Ahorros"
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_down_to.yaml
+    env:
+      TARGET: "wallet-settings-reveal"
+- assertNotVisible:
+    id: "wallet-settings-private-key"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-settings-reveal"
+    retryTapIfNoChange: true
+- runFlow: ../wallet-guest/subflows/wallet_auth_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-settings-private-key"
+    timeout: 30000
+- assertVisible:
+    id: "wallet-settings-private-key"
+    text: ".*00000000000000000000.*1"
+- runFlow:
+    file: ../wallet-guest/subflows/scroll_up_to.yaml
+    env:
+      TARGET: "wallet-settings-back"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Ahorros"
+# Las demás conservan el suyo
+- runFlow:
+    file: subflows/open_list.yaml
+- assertVisible:
+    id: "wallet-list-item-0"
+    text: "Wallet 1"
+- assertVisible:
+    id: "wallet-list-item-1"
+    text: "Wallet 2"
+- assertVisible:
+    id: "wallet-list-item-2"
+    text: "Ahorros"
+- assertVisible:
+    id: "wallet-list-item-3"
+    text: "Wallet 4"
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 15000

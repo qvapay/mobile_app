@@ -1,0 +1,43 @@
+# Cambiar de wallet cambia sus cuentas, y la elegida sigue en uso al matar la app
+appId: com.qvapay
+env:
+  PIN: "1234"
+---
+- runFlow:
+    file: subflows/switch_to.yaml
+    env:
+      INDEX: "0"
+      NAME: "Wallet 1"
+- runFlow:
+    file: subflows/open_settings.yaml
+- assertVisible:
+    text: ".*0x9858EfFD.*EcaEda94.*"
+- assertNotVisible:
+    text: ".*0x7E5F4552.*95Bdf.*"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- runFlow:
+    file: subflows/switch_to.yaml
+    env:
+      INDEX: "2"
+      NAME: "Wallet 3"
+- runFlow: ../wallet-guest/subflows/cold_lock.yaml
+- runFlow: ../wallet-guest/subflows/tap_lock_pin.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 45000
+- runFlow:
+    file: subflows/active_is.yaml
+    env:
+      NAME: "Wallet 3"
+- runFlow:
+    file: subflows/open_settings.yaml
+- assertVisible:
+    text: ".*0x7E5F4552.*95Bdf.*"
+- runFlow:
+    file: ../wallet-guest/subflows/settings_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-only"
+    timeout: 15000

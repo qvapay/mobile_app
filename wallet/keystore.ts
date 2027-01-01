@@ -20,15 +20,27 @@
  * - «¿Hay seed?» tiene tres respuestas, no dos (`walletSeedEntry`): sí, no y
  *   «no lo sé». Tratar el «no lo sé» como «no» es lo que dejaba crear una
  *   wallet encima de otra.
+ * - Varias wallets = una entrada por wallet, nunca una entrada con todas: escribir o borrar
+ *   una no toca las demás. La primera (`main`) conserva los servicios de cuando solo había
+ *   una, sin migrar ni reescribir su seed; las demás llevan su id detrás. La cuenta de la
+ *   entrada dice qué guarda: `mnemonic`, o `key:<familia>` para una clave privada importada.
  */
 import * as Keychain from 'react-native-keychain'
 
 import { authenticateBiometricMarker, disableBiometricMarker, enableBiometricMarker, hasBiometricMarker } from '../helpers/biometricMarker'
 import { parseLnIdentity } from './lightning/lightningModel'
 import type { LnIdentity } from './lightning/lightningModel'
+import { getActiveWallet, MAIN_WALLET_ID } from './activeWallet'
+import type { WalletSource } from './activeWallet'
+import type { KeyFamily } from './derive'
+import { KEY_FAMILIES } from './privateKey'
 
 const WALLET_SERVICE = 'com.qvapay.wallet'
 const WALLET_ACCOUNT = 'mnemonic'
+const KEY_ACCOUNT_PREFIX = 'key:'
+
+/** El servicio de Keychain de UNA wallet: el de siempre para la primera, con su id para las demás. */
+const serviceOf = (service: string, id: string): string => (id === MAIN_WALLET_ID ? service : `${service}.${id}`)
 
 /**
  * ¿Hay una entrada de seed en el Keychain? Sin leer el secreto.
@@ -39,11 +51,55 @@ const WALLET_ACCOUNT = 'mnemonic'
  */
 export type SeedEntry = 'present' | 'absent' | 'unknown'
 
-export const walletSeedEntry = async (): Promise<SeedEntry> => {
+export const walletSeedEntry = async (id: string = MAIN_WALLET_ID): Promise<SeedEntry> => {
 	try {
-		return (await Keychain.hasGenericPassword({ service: WALLET_SERVICE })) === true ? 'present' : 'absent'
+		return (await Keychain.hasGenericPassword({ service: serviceOf(WALLET_SERVICE, id) })) === true ? 'present' : 'absent'
 	} catch {
 		return 'unknown'
+	}
+}
+
+/**
+ * Ids de las wallets que hay en el Keychain además de la primera. La lista con sus nombres vive
+ * en AsyncStorage, que se puede perder (iOS conserva el Keychain al reinstalar): esto permite
+ * reencontrarlas en vez de dejar sus llaves huérfanas.
+ *
+ * @returns null si el Keychain no respondió.
+ */
+export const listExtraWalletIds = async (): Promise<string[] | null> => {
+	try {
+		const prefix = `${WALLET_SERVICE}.`
+		const services = await Keychain.getAllGenericPasswordServices({ skipUIAuth: true })
+		const ids = [...new Set(services.filter(service => service.startsWith(prefix)).map(service => service.slice(prefix.length)))]
+		// En Android la lista sale de las claves del Keystore, que pueden sobrevivir a su entrada
+		const entries = await Promise.all(ids.map(id => walletSeedEntry(id)))
+		return ids.filter((_, index) => entries[index] !== 'absent')
+	} catch {
+		return null
+	}
+}
+
+/** ¿Hay ALGUNA wallet en el teléfono? Lo pregunta el bloqueo antes de dejar quitar el PIN. */
+export const anyWalletEntry = async (): Promise<SeedEntry> => {
+	const main = await walletSeedEntry()
+	if (main === 'present') return 'present'
+	const extra = await listExtraWalletIds()
+	if (extra?.length) return 'present'
+	return extra === null ? 'unknown' : main
+}
+
+const storeSecret = async (account: string, secret: string, id: string, overwrite: boolean): Promise<boolean> => {
+	if (!overwrite && (await walletSeedEntry(id)) !== 'absent') return false
+	const service = serviceOf(WALLET_SERVICE, id)
+	try {
+		await Keychain.setGenericPassword(account, secret, {
+			service,
+			accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+		})
+		const readBack = await Keychain.getGenericPassword({ service })
+		return readBack !== false && readBack.password === secret
+	} catch {
+		return false
 	}
 }
 
@@ -57,17 +113,26 @@ export const walletSeedEntry = async (): Promise<SeedEntry> => {
  *
  * @returns true solo si quedó guardado y verificado.
  */
-export const setWalletMnemonic = async (mnemonic: string, { overwrite = false }: { overwrite?: boolean } = {}): Promise<boolean> => {
-	if (!overwrite && (await walletSeedEntry()) !== 'absent') return false
+export const setWalletMnemonic = (mnemonic: string, { overwrite = false, id = MAIN_WALLET_ID }: { overwrite?: boolean, id?: string } = {}): Promise<boolean> =>
+	storeSecret(WALLET_ACCOUNT, mnemonic, id, overwrite)
+
+/** Guarda una clave privada importada (hex de 32 bytes), con las mismas reglas que una seed. */
+export const setWalletPrivateKey = (hex: string, family: KeyFamily, { overwrite = false, id }: { overwrite?: boolean, id: string }): Promise<boolean> =>
+	storeSecret(`${KEY_ACCOUNT_PREFIX}${family}`, hex, id, overwrite)
+
+/** Lo que guarda una wallet: su frase, o su clave privada (hex) y de qué familia es. */
+export type WalletSecret = { source: WalletSource, secret: string }
+
+/** Igual que `getWalletMnemonic` (solo tras el PIN, sin retenerlo), para cualquier wallet. */
+export const readWalletSecret = async (id: string): Promise<WalletSecret | null> => {
 	try {
-		await Keychain.setGenericPassword(WALLET_ACCOUNT, mnemonic, {
-			service: WALLET_SERVICE,
-			accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-		})
-		const readBack = await Keychain.getGenericPassword({ service: WALLET_SERVICE })
-		return readBack !== false && readBack.password === mnemonic
+		const stored = await Keychain.getGenericPassword({ service: serviceOf(WALLET_SERVICE, id) })
+		if (!stored) return null
+		if (!stored.username?.startsWith(KEY_ACCOUNT_PREFIX)) return { source: 'mnemonic', secret: stored.password }
+		const family = KEY_FAMILIES.find(candidate => stored.username === `${KEY_ACCOUNT_PREFIX}${candidate}`)
+		return family ? { source: family, secret: stored.password } : null
 	} catch {
-		return false
+		return null
 	}
 }
 
@@ -78,27 +143,23 @@ export const setWalletMnemonic = async (mnemonic: string, { overwrite = false }:
  * @returns El mnemonic, o null si no hay wallet o el read falló (un fallo de
  * lectura NUNCA borra nada: reintentar es seguro).
  */
-export const getWalletMnemonic = async (): Promise<string | null> => {
-	try {
-		const credentials = await Keychain.getGenericPassword({ service: WALLET_SERVICE })
-		return credentials ? credentials.password : null
-	} catch {
-		return null
-	}
+export const getWalletMnemonic = async (id: string = MAIN_WALLET_ID): Promise<string | null> => {
+	const stored = await readWalletSecret(id)
+	return stored?.source === 'mnemonic' ? stored.secret : null
 }
 
 /**
- * Borra la seed. SOLO para el flujo explícito "Eliminar wallet" — jamás
+ * Borra la seed (o la clave privada) de una wallet. SOLO para el flujo explícito "Eliminar wallet" — jamás
  * llamarlo desde manejo de errores ni desde el logout.
  *
  * @returns true solo si el Keychain CONFIRMA después que ya no hay seed. Lo que devuelve
  * el borrado no basta: si la seed sigue ahí, la wallet no está eliminada.
  */
-export const removeWalletMnemonic = async (): Promise<boolean> => {
+export const removeWalletMnemonic = async (id: string = MAIN_WALLET_ID): Promise<boolean> => {
 	try {
-		await Keychain.resetGenericPassword({ service: WALLET_SERVICE })
+		await Keychain.resetGenericPassword({ service: serviceOf(WALLET_SERVICE, id) })
 	} catch { /* decide la comprobación de abajo */ }
-	return (await walletSeedEntry()) === 'absent'
+	return (await walletSeedEntry(id)) === 'absent'
 }
 
 // ---------------------------------------------------------------------------
@@ -106,7 +167,7 @@ export const removeWalletMnemonic = async (): Promise<boolean> => {
 // ---------------------------------------------------------------------------
 
 /**
- * Entrada aparte, sin nada secreto: la dirección EVM (pública) de la seed que se guardó o
+ * Entrada aparte, sin nada secreto: la dirección (pública) de la seed o clave que se guardó o
  * se leyó bien en este teléfono. Sirve para no tener que descifrar la seed en cada arranque
  * solo para saber si las llaves siguen aquí: si el testigo se deja leer y coincide con la
  * metadata, las claves del Keystore de la app están intactas. Tras pasar de un teléfono a
@@ -116,19 +177,19 @@ export const removeWalletMnemonic = async (): Promise<boolean> => {
 const WALLET_CHECK_SERVICE = 'com.qvapay.walletcheck'
 
 /** @returns El testigo, o null si no hay o no se deja leer (da igual: en ambos casos toca comprobar la seed). */
-export const getWalletCheck = async (): Promise<string | null> => {
+export const getWalletCheck = async (id: string = MAIN_WALLET_ID): Promise<string | null> => {
 	try {
-		const stored = await Keychain.getGenericPassword({ service: WALLET_CHECK_SERVICE })
+		const stored = await Keychain.getGenericPassword({ service: serviceOf(WALLET_CHECK_SERVICE, id) })
 		return stored ? stored.password : null
 	} catch {
 		return null
 	}
 }
 
-export const setWalletCheck = async (address: string): Promise<boolean> => {
+export const setWalletCheck = async (address: string, id: string = MAIN_WALLET_ID): Promise<boolean> => {
 	try {
 		await Keychain.setGenericPassword('check', address.toLowerCase(), {
-			service: WALLET_CHECK_SERVICE,
+			service: serviceOf(WALLET_CHECK_SERVICE, id),
 			accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 		})
 		return true
@@ -138,8 +199,8 @@ export const setWalletCheck = async (address: string): Promise<boolean> => {
 }
 
 /** Solo desde "Eliminar wallet". */
-export const removeWalletCheck = async (): Promise<void> => {
-	try { await Keychain.resetGenericPassword({ service: WALLET_CHECK_SERVICE }) } catch { }
+export const removeWalletCheck = async (id: string = MAIN_WALLET_ID): Promise<void> => {
+	try { await Keychain.resetGenericPassword({ service: serviceOf(WALLET_CHECK_SERVICE, id) }) } catch { }
 }
 
 // ---------------------------------------------------------------------------
@@ -173,7 +234,7 @@ export const authenticateWalletBiometrics = (promptTitle: string): Promise<boole
 const WALLET_ID_SERVICE = 'com.qvapay.walletid'
 const WALLET_ID_RE = /^[0-9a-f]{64}$/
 
-let walletIdPromise: Promise<string | null> | null = null
+const walletIdPromises = new Map<string, Promise<string | null>>()
 
 const randomHex32 = (): string | null => {
 	const cryptoGlobal = (globalThis as { crypto?: { getRandomValues?: (b: Uint8Array) => Uint8Array } }).crypto
@@ -181,14 +242,14 @@ const randomHex32 = (): string | null => {
 	return Array.from(cryptoGlobal.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('')
 }
 
-const loadOrCreateWalletId = async (): Promise<string | null> => {
+const loadOrCreateWalletId = async (id: string): Promise<string | null> => {
 	try {
-		const stored = await Keychain.getGenericPassword({ service: WALLET_ID_SERVICE })
+		const stored = await Keychain.getGenericPassword({ service: serviceOf(WALLET_ID_SERVICE, id) })
 		if (stored && WALLET_ID_RE.test(stored.password)) return stored.password
 		const fresh = randomHex32()
 		if (!fresh) return null
 		await Keychain.setGenericPassword('walletid', fresh, {
-			service: WALLET_ID_SERVICE,
+			service: serviceOf(WALLET_ID_SERVICE, id),
 			accessible: Keychain.ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
 		})
 		return fresh
@@ -197,21 +258,23 @@ const loadOrCreateWalletId = async (): Promise<string | null> => {
 	}
 }
 
-/** El ID de wallet (creándolo si no existe), o null si el Keychain falló. Memoizado. */
-export const getWalletId = (): Promise<string | null> => {
-	if (!walletIdPromise) {
-		walletIdPromise = loadOrCreateWalletId().then(id => {
-			if (!id) walletIdPromise = null // un fallo no se memoriza: el siguiente reintenta
-			return id
+/** El ID de la wallet en uso (creándolo si no existe), o null si el Keychain falló. Memoizado por wallet. */
+export const getWalletId = (id: string = getActiveWallet().id): Promise<string | null> => {
+	let pending = walletIdPromises.get(id)
+	if (!pending) {
+		pending = loadOrCreateWalletId(id).then(value => {
+			if (!value) walletIdPromises.delete(id) // un fallo no se memoriza: el siguiente reintenta
+			return value
 		})
+		walletIdPromises.set(id, pending)
 	}
-	return walletIdPromise
+	return pending
 }
 
 /** Solo desde "Eliminar wallet". */
-export const removeWalletId = async (): Promise<void> => {
-	walletIdPromise = null
-	try { await Keychain.resetGenericPassword({ service: WALLET_ID_SERVICE }) } catch { }
+export const removeWalletId = async (id: string = MAIN_WALLET_ID): Promise<void> => {
+	walletIdPromises.delete(id)
+	try { await Keychain.resetGenericPassword({ service: serviceOf(WALLET_ID_SERVICE, id) }) } catch { }
 }
 
 // ---------------------------------------------------------------------------
@@ -227,23 +290,23 @@ export const removeWalletId = async (): Promise<void> => {
  *
  * Disponible tras el primer desbloqueo (como el ID de wallet): leer el saldo Lightning no
  * debe depender de que el teléfono esté desbloqueado justo en ese instante. Se borra con
- * «Eliminar wallet»; una wallet nueva lo pisa (la dirección EVM no casa).
+ * «Eliminar wallet». Cada wallet con frase tiene la suya; una de clave privada, ninguna.
  */
 const WALLET_LN_SERVICE = 'com.qvapay.walletln'
 
-export const getLightningIdentity = async (): Promise<LnIdentity | null> => {
+export const getLightningIdentity = async (id: string = getActiveWallet().id): Promise<LnIdentity | null> => {
 	try {
-		const stored = await Keychain.getGenericPassword({ service: WALLET_LN_SERVICE })
+		const stored = await Keychain.getGenericPassword({ service: serviceOf(WALLET_LN_SERVICE, id) })
 		return stored ? parseLnIdentity(stored.password) : null
 	} catch {
 		return null
 	}
 }
 
-export const setLightningIdentity = async (identity: LnIdentity): Promise<boolean> => {
+export const setLightningIdentity = async (identity: LnIdentity, id: string = getActiveWallet().id): Promise<boolean> => {
 	try {
 		await Keychain.setGenericPassword('walletln', JSON.stringify(identity), {
-			service: WALLET_LN_SERVICE,
+			service: serviceOf(WALLET_LN_SERVICE, id),
 			accessible: Keychain.ACCESSIBLE.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
 		})
 		return true
@@ -252,7 +315,7 @@ export const setLightningIdentity = async (identity: LnIdentity): Promise<boolea
 	}
 }
 
-/** Solo desde «Eliminar wallet» (y al crear/importar otra). */
-export const removeLightningIdentity = async (): Promise<void> => {
-	try { await Keychain.resetGenericPassword({ service: WALLET_LN_SERVICE }) } catch { }
+/** Solo desde «Eliminar wallet». */
+export const removeLightningIdentity = async (id: string = MAIN_WALLET_ID): Promise<void> => {
+	try { await Keychain.resetGenericPassword({ service: serviceOf(WALLET_LN_SERVICE, id) }) } catch { }
 }

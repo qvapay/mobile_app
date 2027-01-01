@@ -7,6 +7,10 @@ jest.mock('../../ui/QPModalCard', () => 'QPModalCard')
 jest.mock('../../ui/particles/QPAvatar', () => 'QPAvatar')
 jest.mock('../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../ui/particles/QPInput', () => 'QPInput')
+jest.mock('../../theme/ThemeContext', () => {
+	const { createTheme } = jest.requireActual('../../theme/themeTokens')
+	return { useTheme: () => ({ theme: createTheme(true) }) }
+})
 jest.mock('../../ui/particles/QPPressable', () => 'QPPressable')
 // El chip del sistema de diseño lee el tema del contexto: aquí no hay provider
 jest.mock('../../ui/particles/QPChip', () => 'QPChip')

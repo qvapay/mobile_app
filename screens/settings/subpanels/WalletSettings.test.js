@@ -21,7 +21,8 @@ jest.mock('../../../wallet/keystore', () => ({ disableWalletBiometrics: jest.fn(
 jest.mock('../../../api/client', () => ({ getSupportedBiometryType: jest.fn(async () => null) }))
 jest.mock('../../../settings/SettingsContext', () => ({ useSettings: () => ({ getSetting: (_group, _key, fallback) => fallback, updateSetting: jest.fn() }) }))
 jest.mock('../../../lock/AppLockContext', () => ({ useAppLock: jest.fn() }))
-jest.mock('../../../auth/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true }) }))
+jest.mock('../../../auth/AuthContext', () => ({ useAuth: jest.fn() }))
+jest.mock('../AppVersionFooter', () => 'AppVersionFooter')
 jest.mock('../../../helpers/deviceOwnerProof', () => ({
 	confirmDeviceOwner: jest.fn(),
 	ownerProofPasses: outcome => outcome === 'success' || outcome === 'unavailable',
@@ -29,7 +30,7 @@ jest.mock('../../../helpers/deviceOwnerProof', () => ({
 jest.mock('../../../hooks/useSecureScreen', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('../../../ui/QPSecureView', () => 'QPSecureView')
 jest.mock('../../crypto/wallet/historyCache', () => ({ clearHistoryCaches: jest.fn(async () => {}) }))
-jest.mock('../../crypto/wallet/walletDiskCache', () => ({ clearWalletSnapshots: jest.fn(async () => {}) }))
+jest.mock('../../crypto/wallet/walletDiskCache', () => ({ clearWalletSnapshots: jest.fn(async () => {}), clearWalletSnapshot: jest.fn(async () => {}) }))
 jest.mock('../../crypto/wallet/lightning/lightningQueries', () => ({ useLightningOverview: jest.fn(), clearLightningQueries: jest.fn() }))
 jest.mock('../../../ui/particles/QPButton', () => 'QPButton')
 jest.mock('../../../ui/particles/QPPressable', () => 'QPPressable')
@@ -44,10 +45,11 @@ import { useNavigation } from '@react-navigation/native'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWallet } from '../../../wallet/WalletContext'
 import { disableWalletBiometrics } from '../../../wallet/keystore'
+import { useAuth } from '../../../auth/AuthContext'
 import { useAppLock } from '../../../lock/AppLockContext'
 import { confirmDeviceOwner } from '../../../helpers/deviceOwnerProof'
 import { clearHistoryCaches } from '../../crypto/wallet/historyCache'
-import { clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
+import { clearWalletSnapshot, clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
 import { clearLightningQueries, useLightningOverview } from '../../crypto/wallet/lightning/lightningQueries'
 import WalletSettings from './WalletSettings'
 
@@ -87,6 +89,7 @@ beforeEach(() => {
 	jest.clearAllMocks()
 	useNavigation.mockReturnValue(navigation)
 	useQueryClient.mockReturnValue({ removeQueries })
+	useAuth.mockReturnValue({ isAuthenticated: true })
 	useAppLock.mockReturnValue({ releaseUnusedAppLock })
 	useWallet.mockReturnValue({ hasWallet: true, isBackedUp: true, addresses: ADDRESSES, recovery: null, revealMnemonic: jest.fn(), deleteWallet })
 	deleteWallet.mockResolvedValue(true)
@@ -217,5 +220,59 @@ describe('wallet sin llaves (recovery)', () => {
 		await render()
 		expect(byId('wallet-settings-recovery')).toHaveLength(0)
 		expect(texts()).toContain('No hay ninguna wallet en este teléfono.')
+	})
+})
+
+describe('versión al pie', () => {
+	const footers = () => tree.root.findAllByType('AppVersionFooter')
+
+	test('sin sesión sale el mismo pie que en los Ajustes con cuenta, también sin wallet', async () => {
+		useAuth.mockReturnValue({ isAuthenticated: false })
+		await render()
+		expect(footers()).toHaveLength(1)
+		act(() => { tree.unmount() })
+
+		useWallet.mockReturnValue({ hasWallet: false, isBackedUp: false, addresses: null, recovery: null, revealMnemonic: jest.fn(), deleteWallet })
+		await render()
+		expect(footers()).toHaveLength(1)
+	})
+
+	test('con sesión no se repite: ya está en el menú de Ajustes', async () => {
+		await render()
+		expect(footers()).toHaveLength(0)
+	})
+})
+
+describe('varias wallets', () => {
+	const OTHER = { id: 'b', name: 'Otra', keyFamily: null, addresses: { ...ADDRESSES, evm: '0xOTRA' }, isBackedUp: true, needsRecovery: false }
+	const NONE = { evm: '', tron: '', btc: '', stx: '', stxPublicKey: '', sol: '' }
+	const HEX = `${'0'.repeat(63)}1`
+	const base = { hasWallet: true, isBackedUp: true, addresses: ADDRESSES, recovery: null, deleteWallet, activeId: 'a', keyFamily: null, renameWallet: jest.fn() }
+	const mine = { id: 'a', name: 'Ahorros', keyFamily: null, addresses: ADDRESSES, isBackedUp: true, needsRecovery: false }
+
+	test('eliminar una no toca lo de las demás', async () => {
+		useWallet.mockReturnValue({ ...base, wallets: [mine, OTHER] })
+		await render()
+		await openDeleteWithPin()
+		expect(texts()).toContain('¿Eliminar «Ahorros»?')
+		await acknowledgeAndConfirm()
+		expect(clearWalletSnapshot).toHaveBeenCalledWith(ADDRESSES.evm)
+		expect(clearWalletSnapshots).not.toHaveBeenCalled()
+		expect(clearHistoryCaches).toHaveBeenCalledWith(Object.values(ADDRESSES))
+		expect(clearLightningQueries).not.toHaveBeenCalled()
+		expect(disableWalletBiometrics).not.toHaveBeenCalled()
+		const { predicate } = removeQueries.mock.calls[0][0]
+		expect(predicate({ queryKey: ['wallet', 'balances', ADDRESSES.evm, 'T1', 'bc1q1'] })).toBe(true)
+		expect(predicate({ queryKey: ['wallet', 'balances', '0xOTRA', 'T2', 'bc1q2'] })).toBe(false)
+		expect(predicate({ queryKey: ['wallet', 'registry'] })).toBe(false)
+	})
+
+	test('una de clave privada enseña su clave en el formato de su red y solo su dirección', async () => {
+		useWallet.mockReturnValue({ ...base, keyFamily: 'evm', addresses: { ...NONE, evm: '0xK' }, wallets: [{ ...mine, keyFamily: 'evm' }], revealSecret: jest.fn(async () => ({ source: 'evm', secret: HEX })) })
+		await render()
+		expect(tree.root.findAllByType('QPAddress').map(node => node.props.address)).toEqual(['0xK'])
+		await act(async () => { tree.root.find(node => node.type === 'QPButton' && node.props.title === 'Ver clave privada').props.onPress() })
+		await act(async () => { await tree.root.findByType('WalletAuthModal').props.onAuthorized() })
+		expect(texts()).toContain(`0x${HEX}`)
 	})
 })

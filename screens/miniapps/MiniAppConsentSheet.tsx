@@ -75,7 +75,7 @@ const MiniAppConsentSheet = ({ app, scopes, onAllow, onDeny }: Props) => {
 			<QPCard style={styles.card}>
 				{scopes.map(scope => (
 					<View key={scope} style={styles.row}>
-						<QPIcon name={SCOPE_ROWS[scope].icon} size={16} color={theme.colors.primaryInk} style={styles.rowIcon} />
+						<QPIcon name={SCOPE_ROWS[scope].icon} size={16} color={theme.colors.primaryInk} />
 						<Text style={[textStyles.h6, { color: theme.colors.primaryText, flex: 1 }]}>{t(SCOPE_ROWS[scope].key)}</Text>
 					</View>
 				))}
@@ -98,8 +98,7 @@ const styles = StyleSheet.create({
 	header: { alignItems: 'center', paddingTop: 8 },
 	center: { textAlign: 'center' },
 	card: { paddingVertical: 4, marginTop: 20 },
-	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
-	rowIcon: { width: 28 },
+	row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 12 },
 	notice: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingHorizontal: 4 },
 	actions: { marginTop: 16, gap: 4 },
 })

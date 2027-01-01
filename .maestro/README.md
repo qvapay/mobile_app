@@ -43,6 +43,25 @@ Contra la API de producción (la build de dev pasa a producción sola si la LAN 
 
 Los flujos 02 a 04 parten del estado que deja el 01. `fresh_start` borra el Keychain, así que también los pedidos recordados.
 
+## multi-wallet/: varias wallets en el mismo teléfono
+
+`DEVICE=emulator-5554 npm run e2e:multi-wallet`. Sin `DEVICE` no arranca: borra las wallets del dispositivo. Vale contra el APK de release (sin Metro) o la build de desarrollo. No firma ni envía nada. Las llaves son vectores públicos: nunca mandar fondos a sus direcciones.
+
+| Flujo | Qué cubre |
+|---|---|
+| 01_add_created | Con «abandon … about» puesta, crear otra: no pide otro PIN, da otras 12 palabras con su quiz, queda en uso y sus cuentas no son las de la primera |
+| 02_import_evm_key | Clave privada EVM: se ve la cuenta antes de importarla y la wallet solo tiene esa red |
+| 03_import_tron_key | Los mismos bytes en TRON son otra cuenta: no cuenta como repetida |
+| 04_import_rejected | Clave de otra red (botón apagado), frase ya puesta y clave de una cuenta de esa frase: se queda en Importar y no añade nada (el texto del aviso lo cubre Jest: Maestro no ve los toasts) |
+| 05_switch_and_cold_start | Cambiar de wallet cambia sus direcciones, y la elegida sigue en uso tras matar la app |
+| 06_rename_and_reveal | Renombrar la que está en uso sin tocar las demás; su clave privada solo sale tras el PIN |
+| 07_delete_one | Eliminar una deja las otras con sus cuentas, y el PIN sigue puesto |
+| 08_delete_first_then_all | Eliminar la primera (la que vive en la entrada de siempre del Keychain) deja las demás; sin ninguna, se va también el PIN |
+
+Van en orden: cada uno parte del estado que deja el anterior.
+
+`DEVICE=emulator-5554 sh .maestro/multi-wallet-upgrade/run.sh <vieja.apk> <nueva.apk>` prueba la ACTUALIZACIÓN: importa una wallet en la versión vieja, instala la nueva encima y comprueba que siguen el PIN, las direcciones y la frase, y que se le puede añadir otra. Los dos APK llevan la misma firma. Desinstala la app antes de empezar, así que el script solo acepta emuladores.
+
 ## wallet-lightning/: la Lightning de la wallet, contra un servidor de prueba
 
 `DEVICE=emulator-5554 npm run e2e:lightning` arranca `scripts/ln-test-server.mjs`, corre la suite y lo para. Sin `DEVICE` no arranca: borra la wallet, y con un teléfono enchufado no puede elegir por su cuenta. El servidor hace de `/api/wallet/lightning/*` de qpweb según el contrato: comprueba las firmas LUD-04 y las de cada operación, respeta la idempotencia y firma facturas BOLT11 con formato real, pero detrás no hay red Lightning y los sats son números en memoria. **Nadie puede pagar ni cobrar esas facturas desde una wallet de verdad.**

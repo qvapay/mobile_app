@@ -1,0 +1,16 @@
+# Pone en uso la fila INDEX de «Mis wallets», que se llama NAME
+appId: com.qvapay
+---
+- runFlow: open_list.yaml
+- assertVisible:
+    id: "wallet-list-item-${INDEX}"
+    text: "${NAME}"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-list-item-${INDEX}"
+    retryTapIfNoChange: true
+- runFlow:
+    file: active_is.yaml
+    env:
+      NAME: "${NAME}"

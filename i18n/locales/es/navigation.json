@@ -48,7 +48,8 @@
 		"walletLightning": "Lightning",
 		"walletLightningReceive": "Recibir por Lightning",
 		"walletLightningSend": "Pagar por Lightning",
-		"walletLightningSettings": "Ajustes de Lightning"
+		"walletLightningSettings": "Ajustes de Lightning",
+		"walletList": "Mis wallets"
 	},
 	"tabs": {
 		"home": "Inicio",

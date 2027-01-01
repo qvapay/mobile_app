@@ -1,0 +1,16 @@
+# Desde la pestaña Wallet, a «Mis wallets» por el nombre que hay encima del saldo
+appId: com.qvapay
+---
+- runFlow:
+    file: ../../wallet-guest/subflows/scroll_up_to.yaml
+    env:
+      TARGET: "wallet-switcher"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-switcher"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "wallet-list-add"
+    timeout: 15000

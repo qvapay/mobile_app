@@ -9,6 +9,7 @@
 jest.mock('../../../api/exchangeApi', () => ({
 	exchangeApi: { quote: jest.fn(), create: jest.fn(), catalog: jest.fn(), get: jest.fn(), list: jest.fn() },
 }))
+jest.mock('../../../wallet/WalletContext', () => ({ useWallet: () => ({ addresses: null }) }))
 jest.mock('sonner-native', () => ({ toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn() }) }))
 
 import React from 'react'

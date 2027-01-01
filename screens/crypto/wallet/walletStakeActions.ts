@@ -64,7 +64,7 @@ export const prepareStake = async (chain: RegistryChain, intent: StakeIntent): P
 
 export const signStake = (prepared: PreparedStake): Promise<SignedStake> => {
 	const adapter = adapterFor(prepared.kind, prepared.intent.action)
-	return withWalletKey(prepared.kind, async privateKey => ({ kind: prepared.kind, signed: await adapter.sign(prepared.inner, privateKey) }))
+	return withWalletKey(prepared.kind, prepared.intent.from, async privateKey => ({ kind: prepared.kind, signed: await adapter.sign(prepared.inner, privateKey) }))
 }
 
 /**

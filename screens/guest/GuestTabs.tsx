@@ -7,7 +7,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import { useSettings } from '../../settings/SettingsContext'
 import { BottomBarProvider } from '../../ui/BottomBarContext'
 import ErrorBoundary from '../../ui/ErrorBoundary'
-import { createAppTabNavigator, glassTabBarProps, hapticTabListeners, tabIcon } from '../../ui/tabs/appTabs'
+import { createAppTabNavigator, glassTabBarProps, hapticTabListeners, tabIcon, tabScreenDefaults } from '../../ui/tabs/appTabs'
 
 import WalletOnly from '../crypto/wallet/WalletOnly'
 import GuestStore from './GuestStore'
@@ -38,6 +38,7 @@ const GuestTabs = ({ navigation }: Props) => {
 	const showLabels = appearance.bottomBarLabels
 
 	const screenOptions = useMemo(() => ({
+		...tabScreenDefaults,
 		headerShown: false,
 		tabBarActiveTintColor: theme.colors.primary,
 		tabBarInactiveTintColor: theme.colors.secondaryText,

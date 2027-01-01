@@ -45,10 +45,10 @@ const loadSdk = () => {
 	return { Core, WalletKit }
 }
 
-const boot = async (evmAddress: string, mine: number): Promise<boolean> => {
-	// Lo guardado solo vale si lo abrió ESTA wallet (ver `storage.ts`)
+const boot = async (evmAddress: string, owners: readonly string[] | null, mine: number): Promise<boolean> => {
+	// Lo guardado solo vale si lo abrió una wallet de este teléfono (ver `storage.ts`)
 	const markers = await readWcMarkers()
-	if (needsWipe(markers.owner, evmAddress, markers.hasSdkKeys) && !(await wipeWcStorage())) return false
+	if (owners && needsWipe(markers.owner, owners, markers.hasSdkKeys) && !(await wipeWcStorage())) return false
 	await writeWcOwner(evmAddress)
 
 	const { Core, WalletKit } = loadSdk()
@@ -92,14 +92,16 @@ const replayPending = (): void => {
  * Arranca el SDK si no lo está. Varias llamadas a la vez comparten el mismo arranque.
  *
  * @param evmAddress Dirección EVM de la wallet: marca de quién son las sesiones.
+ * @param owners Las de todas las wallets del teléfono: sus sesiones conviven. null = de alguna
+ *   no se sabe, y entonces no se vacía nada (cada solicitud comprueba igual de quién es).
  * @returns false si no se pudo (sin red al iniciar, disco, o se paró mientras tanto).
  */
-export const startWalletConnect = (evmAddress: string, on: WcClientHandlers): Promise<boolean> => {
+export const startWalletConnect = (evmAddress: string, owners: readonly string[] | null, on: WcClientHandlers): Promise<boolean> => {
 	handlers = on
 	if (kit) return Promise.resolve(true)
 	if (!starting) {
 		const mine = generation
-		starting = boot(evmAddress, mine)
+		starting = boot(evmAddress, owners, mine)
 			.catch(() => false)
 			.finally(() => { starting = null })
 	}

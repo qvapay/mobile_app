@@ -22,6 +22,7 @@ import { walletLightningApi } from '../../../../api/walletLightningApi'
 import { unwrap } from '../../../../api/unwrap'
 import { trimToFirstPage } from '../../../../api/queryUtils'
 import { useWallet } from '../../../../wallet/WalletContext'
+import { useLightningOwner } from './useLightningOwner'
 import { dropWalletQuery, saveWalletQuery, useWalletQueriesPrimed } from '../walletDiskCache'
 import { balanceMoved, errorCodeOf, parseLnConfig } from '../../../../wallet/lightning/lightningModel'
 import { lnNameProblem, normalizeLnName } from '../../../../helpers/lightningAddress'
@@ -48,9 +49,8 @@ const rememberRegistered = (queryClient: QueryClient, evm: string, key: string, 
  * en «no existe» escondería su saldo a quien ya tiene sats mientras dure la caída.
  */
 export const useLightningConfig = () => {
-	const { addresses } = useWallet()
 	const queryClient = useQueryClient()
-	const evm = addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	// Como las de la cadena: primero la foto de disco. Guardar antes de haberla leído la pisaría
 	// entera, saldos incluidos
 	const primed = useWalletQueriesPrimed(queryClient, evm)
@@ -74,8 +74,7 @@ export const useLightningConfig = () => {
 
 /** La pública de enlace de esta wallet (hex), solo si la función existe. */
 export const useLightningKey = (enabled: boolean) => {
-	const { addresses } = useWallet()
-	const evm = addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	return useQuery<string | null>({
 		queryKey: lnIdentityKey(evm),
 		queryFn: () => getLightningKeyFor(evm),
@@ -87,9 +86,8 @@ export const useLightningKey = (enabled: boolean) => {
 
 /** ¿Esta frase ya tiene dirección? Pública: no firma nada ni lee la seed. */
 const useLightningRegistered = (key: string | null | undefined) => {
-	const { addresses } = useWallet()
 	const queryClient = useQueryClient()
-	const evm = addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	return useQuery<boolean>({
 		queryKey: lnRegisteredKey(key ?? ''),
 		queryFn: async () => {
@@ -115,9 +113,8 @@ export const refreshLightningPayments = (queryClient: QueryClient, evm: string):
  * saldo se movió, los movimientos se releen: si no, subía el número y la lista seguía vacía.
  */
 export const useLightningStateQuery = (enabled: boolean) => {
-	const { addresses } = useWallet()
 	const queryClient = useQueryClient()
-	const evm = addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	return useQuery<WalletLnState | null>({
 		queryKey: lnStateKey(evm),
 		queryFn: async () => {
@@ -132,7 +129,6 @@ export const useLightningStateQuery = (enabled: boolean) => {
 		enabled: enabled && !!evm,
 		staleTime: 15_000,
 		refetchInterval: 30_000,
-		placeholderData: previous => previous,
 		meta: { noPersist: true },
 	})
 }
@@ -177,8 +173,7 @@ export const useLightningOverview = (): WalletLnOverview => {
 
 /** Movimientos, por páginas (cursor del servidor). */
 export const useLightningPayments = (enabled: boolean) => {
-	const { addresses } = useWallet()
-	const evm = addresses?.evm ?? ''
+	const evm = useLightningOwner()
 	return useInfiniteQuery<WalletLnPaymentsPage>({
 		queryKey: lnPaymentsKey(evm),
 		queryFn: async ({ pageParam }) => {

@@ -70,9 +70,12 @@ const sameAddress = (a: string, b: string): boolean => a.toLowerCase() === b.toL
  * ¿Hay que vaciar lo guardado antes de arrancar? Sí cuando lo abrió otra wallet. Sin marca
  * de dueño no hay nada que proteger (nunca se arrancó con una wallet) salvo que haya claves
  * del SDK: entonces quedaron de un arranque a medias y tampoco se confía en ellas.
+ *
+ * Con varias wallets se pasan las de todas: el almacén es uno y cada sesión dice de qué cuenta
+ * es (`isSessionOf`), así que cambiar de wallet no lo vacía.
  */
-export const needsWipe = (owner: string | null, evmAddress: string, hasSdkKeys: boolean): boolean =>
-	owner ? !sameAddress(owner, evmAddress) : hasSdkKeys
+export const needsWipe = (owner: string | null, evmAddress: string | readonly string[], hasSdkKeys: boolean): boolean =>
+	owner ? !(typeof evmAddress === 'string' ? [evmAddress] : evmAddress).some(address => sameAddress(owner, address)) : hasSdkKeys
 
 /** Lee las marcas. Nunca lanza: sin disco, como si no hubiera nada. */
 export const readMarkers = async (backend: WcStorageBackend): Promise<{ owner: string | null, hasSessions: boolean, hasSdkKeys: boolean }> => {

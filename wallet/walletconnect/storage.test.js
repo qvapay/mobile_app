@@ -68,3 +68,21 @@ test('cuándo se vacía antes de arrancar', () => {
 	expect(needsWipe(null, '0xabc', true)).toBe(true)
 	expect(needsWipe(null, '0xabc', false)).toBe(false)
 })
+
+describe('varias wallets', () => {
+	const { isSessionOf } = require('./sessions')
+
+	test('el almacén vale si lo abrió cualquiera de las del teléfono', () => {
+		expect(needsWipe('0xAbC', ['0xdef', '0xabc'], true)).toBe(false)
+		expect(needsWipe('0xabc', ['0xdef'], true)).toBe(true)
+		expect(needsWipe('0xabc', [], true)).toBe(true)
+	})
+
+	test('una sesión es de la cuenta que la aprobó, sin mirar mayúsculas', () => {
+		const view = { accounts: ['eip155:1:0xAbC', 'eip155:56:0xAbC'] }
+		expect(isSessionOf(view, '0xabc')).toBe(true)
+		expect(isSessionOf(view, '0xdef')).toBe(false)
+		expect(isSessionOf(view, '')).toBe(false)
+		expect(isSessionOf(view, null)).toBe(false)
+	})
+})

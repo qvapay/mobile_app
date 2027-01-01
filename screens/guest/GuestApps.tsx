@@ -59,7 +59,9 @@ const GuestApps = ({ navigation }: Props) => {
 	const scrollRef = useRef<ScrollViewInstance>(null)
 	useTabScrollToTop(scrollRef)
 
-	const { hasWallet } = useWallet()
+	const { hasWallet, addresses } = useWallet()
+	// Las dApps hablan con una cuenta EVM: una clave privada de otra red no tiene con qué conectarse
+	const canConnect = hasWallet && !(addresses && !addresses.evm)
 	const registry = useEffectiveRegistry()
 	const { sessions } = useWalletConnect()
 	const [category, setCategory] = useState<DappCategory | null>(null)
@@ -75,7 +77,7 @@ const GuestApps = ({ navigation }: Props) => {
 
 	// Con wallet, dentro de la app (hace de wallet para la página); sin ella, en el navegador del sistema
 	const open = (entry: DappEntry) => {
-		if (hasWallet) navigation.navigate(ROUTES.DAPP_BROWSER, { url: entry.url })
+		if (canConnect) navigation.navigate(ROUTES.DAPP_BROWSER, { url: entry.url })
 		else Linking.openURL(entry.url).catch(() => toast.error(t('crypto.apps.openFailed')))
 	}
 
@@ -101,7 +103,7 @@ const GuestApps = ({ navigation }: Props) => {
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{entry.name}</Text>
 					<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]} numberOfLines={1}>{t(`crypto.apps.categories.${entry.category}`)} · {chains}</Text>
 				</View>
-				<QPIcon name={hasWallet ? 'chevron-right' : 'arrow-up-right-from-square'} size={hasWallet ? 13 : 14} color={theme.colors.tertiaryText} />
+				<QPIcon name={canConnect ? 'chevron-right' : 'arrow-up-right-from-square'} size={canConnect ? 13 : 14} color={theme.colors.tertiaryText} />
 			</QPPressable>
 		)
 	}

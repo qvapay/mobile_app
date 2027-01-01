@@ -153,11 +153,15 @@ export type RootStackParamList = {
 	/** Raíz sin sesión: pestañas Wallet y Tienda. */
 	GuestTabs: NavigatorScreenParams<GuestTabParamList> | undefined
 	/** `guest`: alta sin cuenta desde Welcome (pide crear el PIN antes de la seed). */
-	WalletOnboarding: { guest?: boolean } | undefined
+	/** `add`: ya hay wallet y se añade otra (la nueva queda en uso). */
+	WalletOnboarding: { guest?: boolean, add?: boolean } | undefined
 	/** El mnemonic NUNCA viaja por params: Backup lo crea/lee él mismo (quiz interno). */
 	/** `resume` = al terminar vuelve a la pantalla que lo pidió, en vez de a la home de la wallet. */
-	WalletBackup: { resume?: boolean } | undefined
-	WalletImport: undefined
+	/** `add` = crea otra wallet además de las que hay. */
+	WalletBackup: { resume?: boolean, add?: boolean } | undefined
+	WalletImport: { add?: boolean } | undefined
+	/** Las wallets del teléfono: cambiar de una a otra y añadir. */
+	WalletList: undefined
 	/** `assetId` = `${chainKey}:native` | `${chainKey}:${contract}` (wallet/assets.ts). */
 	WalletAsset: { assetId: string }
 	/** Sin assetId abre el selector de activo. */

@@ -1,0 +1,110 @@
+# Lo que no se importa: una clave de otra red, una frase ya puesta y la clave de una cuenta de esa frase
+appId: com.qvapay
+env:
+  PIN: "1234"
+  MNEMONIC: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
+  # Clave privada 1: pública, conocida por todos. NUNCA mandar fondos a sus direcciones
+  KEY: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  # m/44'/60'/0'/0/0 de «abandon … about»
+  PHRASE_KEY: "0x1ab42cc412b618bdea3a599e3c9bae199ebf030895b039e9db1e30dafb12b727"
+---
+- runFlow:
+    file: subflows/open_import.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-mode-key"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-family-solana"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-input"
+    retryTapIfNoChange: true
+- inputText: ${KEY}
+- extendedWaitUntil:
+    visible:
+      id: "wallet-import-problem"
+    timeout: 15000
+- assertNotVisible:
+    id: "wallet-import-address"
+- assertVisible:
+    id: "wallet-import-submit"
+    enabled: false
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-mode-phrase"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-input"
+    retryTapIfNoChange: true
+- inputText: ${MNEMONIC}
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-submit"
+- waitForAnimationToEnd:
+    timeout: 5000
+# Sigue en Importar. El aviso («ya tienes esas llaves en Wallet 1») no se puede mirar aquí: el
+# contenedor de los toasts mide 0 de alto y Android lo deja fuera del árbol que lee Maestro
+- assertVisible:
+    id: "wallet-import-submit"
+    enabled: true
+# De vuelta a la lista: siguen siendo cuatro
+- runFlow:
+    file: subflows/leave_import.yaml
+- runFlow:
+    file: subflows/open_import.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-mode-key"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-family-evm"
+    retryTapIfNoChange: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-input"
+    retryTapIfNoChange: true
+- inputText: ${PHRASE_KEY}
+- assertVisible:
+    id: "wallet-import-address"
+    text: ".*0x9858EfFD.*EcaEda94.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "wallet-import-submit"
+- waitForAnimationToEnd:
+    timeout: 5000
+# Sigue en Importar. El aviso («ya tienes esas llaves en Wallet 1») no se puede mirar aquí: el
+# contenedor de los toasts mide 0 de alto y Android lo deja fuera del árbol que lee Maestro
+- assertVisible:
+    id: "wallet-import-submit"
+    enabled: true
+- runFlow:
+    file: subflows/leave_import.yaml
+- runFlow:
+    file: subflows/open_list.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-list-item-3"
+    timeout: 15000
+- assertNotVisible:
+    id: "wallet-list-item-4"
+- runFlow:
+    file: ../wallet-guest/subflows/header_back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "wallet-switcher"
+    timeout: 15000

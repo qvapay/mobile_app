@@ -20,19 +20,23 @@ import { useQueryClient } from '@tanstack/react-query'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles, rowDivider, tint } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, monoFont, rowDivider, tint } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
+import { walletScope } from '../../../wallet/derive'
+import { exportPrivateKey } from '../../../wallet/privateKey'
 import { disableWalletBiometrics, enableWalletBiometrics } from '../../../wallet/keystore'
 import { getSupportedBiometryType } from '../../../api/client'
 import { useSettings } from '../../../settings/SettingsContext'
+import { useAuth } from '../../../auth/AuthContext'
 import { useAppLock } from '../../../lock/AppLockContext'
 import { confirmDeviceOwner, ownerProofPasses } from '../../../helpers/deviceOwnerProof'
 import useSecureScreen from '../../../hooks/useSecureScreen'
 import QPSecureView from '../../../ui/QPSecureView'
+import AppVersionFooter from '../AppVersionFooter'
 import { clearHistoryCaches } from '../../crypto/wallet/historyCache'
-import { clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
+import { clearWalletSnapshot, clearWalletSnapshots } from '../../crypto/wallet/walletDiskCache'
 import { clearLightningQueries, useLightningOverview } from '../../crypto/wallet/lightning/lightningQueries'
 import LightningTestKeyRow from '../../crypto/wallet/lightning/LightningTestKeyRow'
 import { SATS_COLOR } from './lightning/satsColor'
@@ -47,6 +51,7 @@ import QPNotice from '../../../ui/particles/QPNotice'
 import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
 import WalletSettingsExtras from './WalletSettingsExtras'
 import WalletSettingsRow from './WalletSettingsRow'
+import WalletRenameDialog from './WalletRenameDialog'
 import WalletAuthModal from '../../crypto/wallet/components/WalletAuthModal'
 
 const FAMILIES = [
@@ -102,8 +107,13 @@ const WalletSettings = () => {
 		navigation.setOptions({ headerLeft: renderStackRootBack(() => navigation.goBack(), theme.colors.primaryText, t('common.actions.back')) })
 	}, [isStackRoot, navigation, theme, t])
 
-	const { hasWallet, isBackedUp, addresses, recovery, revealMnemonic, deleteWallet } = useWallet()
+	const { hasWallet, isBackedUp, addresses, recovery, revealSecret, deleteWallet, wallets = [], activeId, keyFamily, renameWallet } = useWallet()
+	const name = wallets.find(wallet => wallet.id === activeId)?.name ?? null
+	const [renaming, setRenaming] = useState(false)
+	// Con otras wallets en el teléfono, eliminar esta no toca nada de las demás
+	const others = wallets.length > 1
 	const { releaseUnusedAppLock } = useAppLock()
+	const { isAuthenticated } = useAuth()
 	// Lightning: su saldo lo guarda QvaPay y solo las 12 palabras lo recuperan, así que
 	// borrar la wallet con saldo se avisa aparte
 	const lightning = useLightningOverview()
@@ -114,29 +124,30 @@ const WalletSettings = () => {
 	useEffect(() => { getSupportedBiometryType().then(setBiometryType) }, [])
 
 	const [pending, setPending] = useState<Pending>(null)
-	const [mnemonic, setMnemonic] = useState<string | null>(null)
+	/** La frase, o la clave privada ya en el formato de su red. */
+	const [secret, setSecret] = useState<string | null>(null)
 	const [confirmDelete, setConfirmDelete] = useState(false)
 	const [acknowledged, setAcknowledged] = useState(false)
 	const [deleting, setDeleting] = useState(false)
 
-	const hide = useCallback(() => setMnemonic(null), [])
-	useSecureScreen(mnemonic !== null)
+	const hide = useCallback(() => setSecret(null), [])
+	useSecureScreen(secret !== null)
 
 	// La frase no se queda en pantalla: timeout y ocultado al perder el foreground
 	useEffect(() => {
-		if (!mnemonic) return
+		if (!secret) return
 		const timer = setTimeout(hide, REVEAL_TIMEOUT_MS)
 		const sub = AppState.addEventListener('change', state => { if (state !== 'active') hide() })
 		return () => { clearTimeout(timer); sub.remove() }
-	}, [mnemonic, hide])
+	}, [secret, hide])
 
 	const onAuthorized = useCallback(async () => {
 		const action = pending
 		setPending(null)
 		if (action === 'reveal') {
-			const value = await revealMnemonic()
-			if (!value) { toast.error(t('crypto.wallet.settings.revealFailed')); return }
-			setMnemonic(value)
+			const stored = await revealSecret()
+			if (!stored) { toast.error(t(keyFamily ? 'crypto.wallet.settings.revealKeyFailed' : 'crypto.wallet.settings.revealFailed')); return }
+			setSecret(stored.source === 'mnemonic' ? stored.secret : exportPrivateKey(stored.source, stored.secret))
 		} else if (action === 'delete') {
 			setAcknowledged(false)
 			setConfirmDelete(true)
@@ -145,7 +156,7 @@ const WalletSettings = () => {
 			if (await enableWalletBiometrics()) updateSetting('crypto', 'walletBiometrics', true)
 			else toast.error(t('crypto.wallet.settings.biometricsFailed'))
 		}
-	}, [pending, revealMnemonic, updateSetting, t])
+	}, [pending, revealSecret, keyFamily, updateSetting, t])
 
 	const toggleBiometrics = useCallback((value: boolean) => {
 		if (value) { setPending('biometrics'); return }
@@ -160,12 +171,24 @@ const WalletSettings = () => {
 			// Si la seed sigue en el Keychain la wallet NO se eliminó: no se limpia nada más
 			// ni se dice que sí (quedaría ahí, sin metadata y sin que nadie lo supiera)
 			if (!(await deleteWallet())) { toast.error(t('crypto.wallet.settings.deleteFailed')); return }
-			// El marcador biométrico es de ESTA wallet: no debe armar la siguiente
-			await disableWalletBiometrics()
+			// El marcador biométrico es de las wallets: sin ninguna, no debe armar la siguiente
+			if (!others) await disableWalletBiometrics()
 			// Sin cuenta, el PIN de bloqueo existía solo para la wallet: si sobreviviera, la
 			// próxima alta se saltaría "Crea tu PIN". Con cuenta protege la sesión, y si la
 			// seed no llegó a borrarse sigue protegiéndola: eso lo decide el propio bloqueo
 			await releaseUnusedAppLock()
+			if (others) {
+				// Solo lo de ESTA: lo que lleve en la clave alguna de sus direcciones
+				const known = addresses ?? recovery?.addresses ?? null
+				const own = known ? Object.values(known).filter(Boolean) : []
+				await clearHistoryCaches(own)
+				if (known) await clearWalletSnapshot(walletScope(known))
+				queryClient.removeQueries({ predicate: query => (query.queryKey[0] === 'wallet' || query.queryKey[0] === 'exchange') && query.queryKey.some(part => typeof part === 'string' && own.includes(part)) })
+				setConfirmDelete(false)
+				toast.success(t('crypto.wallet.settings.deleted'))
+				navigation.goBack()
+				return
+			}
 			await clearHistoryCaches()
 			await clearWalletSnapshots()
 			// Saldos/historial/staking de la wallet borrada no deben sobrevivir en memoria
@@ -185,7 +208,7 @@ const WalletSettings = () => {
 		} finally {
 			setDeleting(false)
 		}
-	}, [acknowledged, deleting, deleteWallet, releaseUnusedAppLock, queryClient, t, navigation])
+	}, [acknowledged, deleting, deleteWallet, others, addresses, recovery, releaseUnusedAppLock, queryClient, t, navigation])
 
 	// Wallet sin llaves: el gate es la prueba de dueño del dispositivo, no el PIN
 	const startUnreadableDelete = useCallback(async () => {
@@ -199,6 +222,8 @@ const WalletSettings = () => {
 	}, [t])
 
 	const copy = (value: string) => copyTextToClipboard(value, { message: t('crypto.wallet.card.copied') })
+
+	const deleteHint = t(keyFamily ? 'crypto.wallet.settings.deleteHintKey' : WALLET_ONLY ? 'crypto.wallet.walletOnly.deleteHint' : 'crypto.wallet.settings.deleteHint')
 
 	// Fila de Nodos: ajuste de RED, no de la wallet — se pinta con y sin wallet
 	// creada, porque elegir a qué nodo se pregunta el saldo no exige tener seed.
@@ -216,7 +241,8 @@ const WalletSettings = () => {
 					</View>
 					<QPIcon name="chevron-right" size={13} color={theme.colors.tertiaryText} />
 				</QPPressable>
-				{hasWalletConnect() && (
+				{/* Una dApp habla con una cuenta EVM: una clave de otra red no tiene */}
+				{hasWalletConnect() && !(addresses && !addresses.evm) && (
 					<QPPressable onPress={() => navigation.navigate(ROUTES.WALLET_CONNECTIONS)} style={styles.row} testID="wallet-settings-connections">
 						<View style={[styles.rowIcon, { backgroundColor: '#3B82F6' }]}>
 							<QPIcon name="link" size={13} color="#FFFFFF" />
@@ -232,6 +258,10 @@ const WalletSettings = () => {
 		</>
 	)
 
+	// Sin sesión esta pantalla es el menú entero: la versión va al final, como en los Ajustes
+	// con cuenta (que ya la enseñan)
+	const versionFooter = isAuthenticated ? null : <AppVersionFooter />
+
 	// Segunda confirmación de borrado: hay que reconocer que se tiene la frase
 	const deleteModal = (
 		<Modal visible={confirmDelete} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setConfirmDelete(false)}>
@@ -242,15 +272,15 @@ const WalletSettings = () => {
 					<View style={[styles.modalIcon, { backgroundColor: tint(theme, 'danger') }]}>
 						<QPIcon name="trash" size={22} color={theme.colors.dangerText} />
 					</View>
-					<Text style={[textStyles.h4, styles.centered, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{t('crypto.wallet.settings.confirmTitle')}</Text>
-					<Text style={[textStyles.body, styles.centered, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.confirmBody')}</Text>
+					<Text style={[textStyles.h4, styles.centered, { color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.semiBold }]}>{others && name ? t('crypto.wallet.settings.confirmTitleNamed', { name }) : t('crypto.wallet.settings.confirmTitle')}</Text>
+					<Text style={[textStyles.body, styles.centered, { color: theme.colors.secondaryText }]}>{t(keyFamily ? 'crypto.wallet.settings.confirmBodyKey' : 'crypto.wallet.settings.confirmBody')}</Text>
 					{lightningSats > 0 && (
 						<QPNotice tone="danger" size="sm" testID="wallet-delete-lightning">
 							{t(isBackedUp ? 'crypto.lightning.deleteWarning' : 'crypto.lightning.deleteWarningNoBackup', { amount: formatSat(lightningSats, getDateLocale()) })}
 						</QPNotice>
 					)}
 					<Pressable onPress={() => setAcknowledged(v => !v)} testID="wallet-delete-ack" style={styles.ackRow} accessibilityRole="switch" accessibilityState={{ checked: acknowledged }}>
-						<Text style={[textStyles.h5, styles.ackText, { color: theme.colors.primaryText }]}>{t('crypto.wallet.settings.confirmAck')}</Text>
+						<Text style={[textStyles.h5, styles.ackText, { color: theme.colors.primaryText }]}>{t(keyFamily ? 'crypto.wallet.settings.confirmAckKey' : 'crypto.wallet.settings.confirmAck')}</Text>
 						<Switch value={acknowledged} onValueChange={setAcknowledged} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.danger }} />
 					</Pressable>
 					<QPButton testID="wallet-delete-confirm" title={t('crypto.wallet.settings.confirmDelete')} variant="danger" disabled={!acknowledged} loading={deleting} onPress={performDelete} />
@@ -269,8 +299,8 @@ const WalletSettings = () => {
 				</View>
 				{recovery ? (
 					<QPCard testID="wallet-settings-recovery" style={styles.cardPadded}>
-						<QPNotice tone="warning" size="sm">{t('crypto.wallet.settings.unreadable')}</QPNotice>
-						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.deleteHint' : 'crypto.wallet.settings.deleteHint')}</Text>
+						<QPNotice tone="warning" size="sm">{t(keyFamily ? 'crypto.wallet.settings.unreadableKey' : 'crypto.wallet.settings.unreadable')}</QPNotice>
+						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{deleteHint}</Text>
 						<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" variant="dangerOutline" onPress={startUnreadableDelete} />
 					</QPCard>
 				) : (
@@ -281,27 +311,44 @@ const WalletSettings = () => {
 				)}
 				{nodesSection}
 				<WalletSettingsExtras />
+				{versionFooter}
 				{recovery && deleteModal}
 			</ScrollView>
 		)
 	}
 
-	const words = mnemonic?.split(' ') ?? []
-	const authSubtitle = pending === 'delete' ? t('crypto.wallet.auth.deleteSubtitle') : pending === 'biometrics' ? t('crypto.wallet.auth.biometricsSubtitle') : t('crypto.wallet.auth.revealSubtitle')
+	const words = keyFamily ? [] : secret?.split(' ') ?? []
+	const families = FAMILIES.filter(family => addresses[family.key])
+	const authSubtitle = pending === 'delete' ? t('crypto.wallet.auth.deleteSubtitle') : pending === 'biometrics' ? t('crypto.wallet.auth.biometricsSubtitle') : t(keyFamily ? 'crypto.wallet.auth.revealKeySubtitle' : 'crypto.wallet.auth.revealSubtitle')
 
 	return (
-		<ScrollView style={containerStyles.subContainer} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+		// `handled`: los diálogos de abajo son hijos suyos para React, y con el teclado abierto (cambiar
+		// el nombre) el ScrollView se quedaba con el primer toque de «Guardar» para cerrar el teclado
+		<ScrollView keyboardShouldPersistTaps="handled" style={containerStyles.subContainer} showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
 
 			<View style={styles.header}>
 				<Text style={textStyles.h1}>{t('crypto.wallet.settings.title')}</Text>
 				<Text style={[textStyles.h3, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.subtitle')}</Text>
 			</View>
 
+			{/* Su nombre en este teléfono */}
+			{name !== null && (
+				<QPCard flush style={styles.card}>
+					<QPPressable testID="wallet-settings-rename" onPress={() => setRenaming(true)} style={styles.row} accessibilityRole="button" accessibilityLabel={t('crypto.wallet.settings.rename')}>
+						<View style={styles.rowTexts}>
+							<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.name')}</Text>
+							<Text style={[textStyles.h4, { color: theme.colors.primaryText }]} numberOfLines={1}>{name}</Text>
+						</View>
+						<QPIcon name="pen" size={14} color={theme.colors.secondaryText} />
+					</QPPressable>
+				</QPCard>
+			)}
+
 			{/* Direcciones públicas */}
 			<QPSectionHeader title={t('crypto.wallet.settings.addresses')} variant="kicker" style={styles.sectionTitle} />
 			<QPCard flush style={styles.card}>
-				{FAMILIES.map((family, index) => (
-					<QPPressable key={family.key} onPress={() => copy(addresses[family.key])} style={[styles.row, rowDivider(theme, index === FAMILIES.length - 1)]}>
+				{families.map((family, index) => (
+					<QPPressable key={family.key} onPress={() => copy(addresses[family.key])} style={[styles.row, rowDivider(theme, index === families.length - 1)]}>
 						<Text style={[textStyles.h6, styles.familyLabel, { color: theme.colors.secondaryText }]}>{t(family.labelKey)}</Text>
 						<QPAddress address={addresses[family.key]} visible={{ head: 10, tail: 8 }} style={[textStyles.h5, styles.address, { color: theme.colors.primaryText }]} numberOfLines={1} />
 						<QPIcon name="copy" size={14} color={theme.colors.secondaryText} />
@@ -309,15 +356,16 @@ const WalletSettings = () => {
 				))}
 			</QPCard>
 
-			{/* Frase secreta */}
-			<QPSectionHeader title={t('crypto.wallet.settings.phrase')} variant="kicker" style={styles.sectionTitle} />
+			{/* Frase secreta, o la clave privada importada */}
+			<QPSectionHeader title={t(keyFamily ? 'crypto.wallet.settings.privateKey' : 'crypto.wallet.settings.phrase')} variant="kicker" style={styles.sectionTitle} />
 			<QPCard style={styles.cardPadded}>
 				{!isBackedUp && (
 					<QPNotice tone="warning" size="sm">{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.notBackedUp' : 'crypto.wallet.settings.notBackedUp')}</QPNotice>
 				)}
-				{mnemonic ? (
+				{secret ? (
 					<>
-						<QPSecureView style={styles.grid}>
+						<QPSecureView style={keyFamily ? undefined : styles.grid}>
+							{!!keyFamily && <Text testID="wallet-settings-private-key" style={[textStyles.h5, monoFont(theme), { color: theme.colors.primaryText }]}>{secret}</Text>}
 							{words.map((word, index) => (
 								<View key={index} style={[styles.wordChip, { backgroundColor: theme.colors.elevation }]}>
 									<Text style={[textStyles.h6, { color: theme.colors.secondaryText }]}>{index + 1}</Text>
@@ -330,8 +378,8 @@ const WalletSettings = () => {
 					</>
 				) : (
 					<>
-						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.settings.phraseHint')}</Text>
-						<QPButton title={t('crypto.wallet.settings.reveal')} icon="eye" onPress={() => setPending('reveal')} />
+						<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t(keyFamily ? 'crypto.wallet.settings.privateKeyHint' : 'crypto.wallet.settings.phraseHint')}</Text>
+						<QPButton testID="wallet-settings-reveal" title={t(keyFamily ? 'crypto.wallet.settings.revealKey' : 'crypto.wallet.settings.reveal')} icon="eye" onPress={() => setPending('reveal')} />
 					</>
 				)}
 			</QPCard>
@@ -388,11 +436,15 @@ const WalletSettings = () => {
 			{/* Eliminar */}
 			<QPSectionHeader title={t('crypto.wallet.settings.dangerZone')} variant="kicker" style={styles.sectionTitle} />
 			<QPCard style={styles.cardPadded}>
-				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t(WALLET_ONLY ? 'crypto.wallet.walletOnly.deleteHint' : 'crypto.wallet.settings.deleteHint')}</Text>
+				<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{deleteHint}</Text>
 				<QPButton testID="wallet-settings-delete" title={t('crypto.wallet.settings.delete')} icon="trash" variant="dangerOutline" onPress={() => setPending('delete')} />
 			</QPCard>
 
+			{name !== null && activeId && <WalletRenameDialog visible={renaming} name={name} onClose={() => setRenaming(false)} onSave={value => renameWallet(activeId, value)} />}
+
 			<WalletAuthModal visible={pending !== null} subtitle={authSubtitle} onClose={() => setPending(null)} onAuthorized={onAuthorized} />
+
+			{versionFooter}
 
 			{deleteModal}
 		</ScrollView>

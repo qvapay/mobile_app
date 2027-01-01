@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import LinearGradient from 'react-native-linear-gradient'
@@ -37,12 +37,23 @@ const FADE_STOPS = [0, 0.45, 1]
  * `bottomBarVisible` de BottomBarContext que usaba la barra anterior (P2P la
  * baja al hacer scroll), en el hilo de UI y sin re-renders.
  *
+ * **Responde al toque, no a la navegación**: pintar la pestaña nueva ocupa el hilo de JS
+ * cientos de ms en un Android modesto, y con la píldora atada a `state.index` la barra
+ * parecía colgada. Al tocar se marca ya la pestaña y se navega en el fotograma siguiente.
+ *
  * @param props - Props estándar de tab bar de React Navigation.
  */
 const GlassTabBar = ({ state, descriptors, navigation, insets }: BottomTabBarProps) => {
 	const { theme } = useTheme()
 	const { bottomBarVisible } = useBottomBar()
 	const { width: windowWidth } = useWindowDimensions()
+
+	// Pestaña tocada a la que aún no se ha navegado; null = manda el estado del navigator
+	const [pendingIndex, setPendingIndex] = useState<number | null>(null)
+	const navigationFrame = useRef<number | null>(null)
+	const shownIndex = pendingIndex ?? state.index
+	useEffect(() => { setPendingIndex(null) }, [state.index])
+	useEffect(() => () => { if (navigationFrame.current !== null) { cancelAnimationFrame(navigationFrame.current) } }, [])
 
 	const focusedOptions = descriptors[state.routes[state.index].key].options
 	const showLabels = focusedOptions.tabBarShowLabel !== false
@@ -52,7 +63,7 @@ const GlassTabBar = ({ state, descriptors, navigation, insets }: BottomTabBarPro
 	const height = barHeight(showLabels)
 	const bottom = barBottomOffset(insets.bottom)
 	const width = barWidth(windowWidth)
-	const frame = pillFrame(state.index, state.routes.length, width - BAR_INNER_PADDING * 2)
+	const frame = pillFrame(shownIndex, state.routes.length, width - BAR_INNER_PADDING * 2)
 
 	// La píldora arranca YA en su sitio (sin animación de entrada) y después sigue al índice
 	const pillX = useSharedValue(frame.x)
@@ -93,15 +104,25 @@ const GlassTabBar = ({ state, descriptors, navigation, insets }: BottomTabBarPro
 
 					{state.routes.map((route, index) => {
 						const { options } = descriptors[route.key]
-						const focused = index === state.index
+						const focused = index === shownIndex
 						const color = focused ? activeColor : inactiveColor
 						const label = typeof options.tabBarLabel === 'string' ? options.tabBarLabel : ''
 
 						const onPress = () => {
 							const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
-							if (!focused && !event.defaultPrevented) {
-								navigation.dispatch({ ...CommonActions.navigate(route), target: state.key })
+							if (event.defaultPrevented) { return }
+							// Un toque nuevo sustituye al que aún no hubiera navegado
+							if (navigationFrame.current !== null) { cancelAnimationFrame(navigationFrame.current) }
+							navigationFrame.current = null
+							if (index === state.index) {
+								setPendingIndex(null)
+								return
 							}
+							setPendingIndex(index)
+							navigationFrame.current = requestAnimationFrame(() => {
+								navigationFrame.current = null
+								navigation.dispatch({ ...CommonActions.navigate(route), target: state.key })
+							})
 						}
 
 						return (

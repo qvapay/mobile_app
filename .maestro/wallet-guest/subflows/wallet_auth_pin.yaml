@@ -5,9 +5,11 @@
 # abrir el modal (Choreographer: 304 frames saltados) y 10 s se quedaron cortos
 appId: com.qvapay
 ---
+# Con la huella armada (un Samsung real) su diálogo sale encima del modal y Maestro solo ve las
+# ventanas del sistema: vale el modal o su diálogo, que se cancela justo debajo
 - extendedWaitUntil:
     visible:
-      id: "wallet-auth-modal"
+      id: "wallet-auth-modal|.*:id/button_negative"
     timeout: 25000
 - waitForAnimationToEnd:
     timeout: 3000

@@ -13,6 +13,7 @@ import { appLockPinStatus } from '../../../api/client'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
+import { walletScope } from '../../../wallet/derive'
 import { useAuth } from '../../../auth/AuthContext'
 import { finishWalletSetup } from './finishWalletSetup'
 
@@ -35,6 +36,13 @@ const POINTS = [
 	{ icon: 'triangle-exclamation', key: 'crypto.wallet.onboarding.point3' },
 ] as const
 
+/** Al añadir otra: lo que hay que saber es que no comparten llaves. */
+const ADD_POINTS = [
+	{ icon: 'key', key: 'crypto.wallet.onboarding.addPoint1' },
+	{ icon: 'lock', key: 'crypto.wallet.onboarding.addPoint2' },
+	{ icon: 'triangle-exclamation', key: 'crypto.wallet.onboarding.addPoint3' },
+] as const
+
 /**
  * Puerta de entrada a la wallet self-custody: deja claro el modelo (llaves
  * solo en el dispositivo, QvaPay no puede recuperar nada) antes de crear o
@@ -53,8 +61,13 @@ const POINTS = [
  * a eliminarla. Ahí el PIN sí protege algo que ya existe, así que crearlo pide
  * la prueba de dueño del dispositivo (lo decide `enableAppLock`); un PIN que
  * tampoco se deja leer (viajó cifrado, sin su clave) cuenta como «sin PIN».
+ *
+ * Con `add` (desde «Mis wallets») se añade otra: una wallet ilegible no lo impide, porque la
+ * nueva va en su propia entrada del Keychain y no toca a las demás.
  */
-const WalletOnboarding = ({ navigation }: Props) => {
+const WalletOnboarding = ({ navigation, route }: Props) => {
+
+	const add = !!route.params?.add
 
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -66,7 +79,7 @@ const WalletOnboarding = ({ navigation }: Props) => {
 	const iconSize = theme.typography.fontSize.lg
 	const lineHeight = Math.round(iconSize * 1.35)
 
-	const { recovery, recheckKeys } = useWallet()
+	const { recovery, recheckKeys, keyFamily } = useWallet()
 	const { isAuthenticated } = useAuth()
 	const [retrying, setRetrying] = useState(false)
 
@@ -92,20 +105,25 @@ const WalletOnboarding = ({ navigation }: Props) => {
 		} finally { setRetrying(false) }
 	}
 
+	const open = (target: typeof ROUTES.WALLET_BACKUP | typeof ROUTES.WALLET_IMPORT) => {
+		if (add) navigation.replace(target, { add: true })
+		else navigation.replace(target)
+	}
+
 	const go = (target: typeof ROUTES.WALLET_BACKUP | typeof ROUTES.WALLET_IMPORT) => {
 		if (hasPin === false) { setPending(target); return }
-		navigation.replace(target)
+		open(target)
 	}
 
 	if (pending) {
 		return (
 			<View style={[containerStyles.subContainer, styles.container, styles.pinStep]}>
-				<WalletPinSetup onDone={() => navigation.replace(pending)} ownerProof={recovery !== null} />
+				<WalletPinSetup onDone={() => open(pending)} ownerProof={add || recovery !== null} />
 			</View>
 		)
 	}
 
-	if (recovery) {
+	if (recovery && !add) {
 		return (
 			<View testID="wallet-recovery" style={[containerStyles.subContainer, styles.container]}>
 
@@ -122,18 +140,18 @@ const WalletOnboarding = ({ navigation }: Props) => {
 					</Text>
 					{recovery.addresses && (
 						<View style={[styles.addressChip, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.control }]}>
-							<QPAddress address={recovery.addresses.evm} visible={{ head: 10, tail: 8 }} style={[textStyles.h5, { color: theme.colors.primaryText }]} numberOfLines={1} />
+							<QPAddress address={walletScope(recovery.addresses)} visible={{ head: 10, tail: 8 }} style={[textStyles.h5, { color: theme.colors.primaryText }]} numberOfLines={1} />
 						</View>
 					)}
 					<Text style={[textStyles.h4, { lineHeight, color: theme.colors.secondaryText }]}>
-						{t(recovery.addresses ? 'crypto.wallet.recovery.restoreHint' : 'crypto.wallet.recovery.noAddresses')}
+						{t(!recovery.addresses ? 'crypto.wallet.recovery.noAddresses' : keyFamily ? 'crypto.wallet.recovery.restoreKeyHint' : 'crypto.wallet.recovery.restoreHint')}
 					</Text>
 				</View>
 
 				<View style={styles.actions}>
 					{/* Sin sus direcciones no hay con qué comprobar la frase: solo reintentar o eliminar */}
 					{recovery.addresses && (
-						<QPButton testID="wallet-recovery-restore" title={t('crypto.wallet.recovery.restore')} onPress={() => go(ROUTES.WALLET_IMPORT)} disabled={hasPin === null} />
+						<QPButton testID="wallet-recovery-restore" title={t(keyFamily ? 'crypto.wallet.recovery.restoreKey' : 'crypto.wallet.recovery.restore')} onPress={() => go(ROUTES.WALLET_IMPORT)} disabled={hasPin === null} />
 					)}
 					<QPButton testID="wallet-recovery-retry" variant="secondary" title={t('crypto.wallet.recovery.retry')} onPress={retry} loading={retrying} />
 					<QPPressable
@@ -156,11 +174,11 @@ const WalletOnboarding = ({ navigation }: Props) => {
 				<View style={[styles.heroIcon, { backgroundColor: tint(theme, 'primary') }]}>
 					<QPIcon name="key" size={28} color={theme.colors.primaryInk} />
 				</View>
-				<Text style={[textStyles.h1, styles.centered]}>{t('crypto.wallet.onboarding.title')}</Text>
+				<Text style={[textStyles.h1, styles.centered]}>{t(add ? 'crypto.wallet.onboarding.addTitle' : 'crypto.wallet.onboarding.title')}</Text>
 			</View>
 
 			<View style={styles.points}>
-				{POINTS.map(point => (
+				{(add ? ADD_POINTS : POINTS).map(point => (
 					<View key={point.key} style={styles.point}>
 						<View style={[styles.pointIcon, { height: lineHeight }]}>
 							<QPIcon name={point.icon} size={iconSize} color={theme.colors.secondaryText} />
