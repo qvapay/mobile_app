@@ -25,7 +25,7 @@ const EXCLUDE = [
 	/^auth\/(screens|hooks)\//,
 	/^auth\/useAuthState\./,
 	/^api\/(authApi|userApi|p2pApi|transferApi|withdrawApi|payApi|shopApi|topupApi|pixApi|energyApi|miniappsApi|announcementApi|blogApi|promoApi|pushApi|marketApi|swapApi)\./,
-	/^screens\/(MainStack|add|help|home|miniapps|nearby|onboard|p2p|topup|transaction|whatsnew)(\/|\.)/,
+	/^screens\/(MainStack|add|help|home|miniapps|onboard|p2p|topup|transaction|whatsnew)(\/|\.)/,
 	/^screens\/keypad\/(?!keypadAmount\.)/,
 	/^screens\/withdraw\/(?!withdrawDestination\.)/,
 	// Acciones tokenizadas: fuera de iOS por ahora (guía 3.1.5 de Apple)
@@ -38,12 +38,10 @@ const EXCLUDE = [
 
 /** Paquetes que iOS no lleva: ni se enlazan (react-native.config.js) ni se pueden importar (Metro). */
 const REMOVED_PACKAGES = [
-	'@didit-protocol/sdk-react-native',
 	'@react-native-documents/picker',
 	'@react-native-firebase/app',
 	'@react-native-firebase/messaging',
 	'@stripe/stripe-react-native',
-	'munim-bluetooth',
 	'react-native-blob-util',
 	'react-native-contacts',
 	'react-native-iap',

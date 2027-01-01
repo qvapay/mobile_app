@@ -258,9 +258,6 @@ const FINAL_STATUSES: ReadonlySet<GuestOrderStatus> = new Set(['delivered', 'ref
 /** Estados en los que el pedido ya no cambia solo (o solo cambia por el equipo). */
 export const isFinalGuestStatus = (status: GuestOrderStatus | null | undefined): boolean => !!status && FINAL_STATUSES.has(status)
 
-/** Gracia del servidor tras `expires_at`: un pago que entra en ella aún cuenta. */
-export const LATE_GRACE_MS = 10 * 60 * 1000
-
 /** Primeros minutos de consulta rápida, como la web. */
 export const GUEST_FAST_POLL_MS = 10 * 60 * 1000
 

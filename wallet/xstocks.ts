@@ -46,9 +46,6 @@ export const xStockByMint = (mint: string | null | undefined): XStock | null => 
 export const xStockByUnderlying = (underlying: string): XStock | null =>
 	XSTOCKS.find(stock => stock.underlying === underlying.toUpperCase()) ?? null
 
-/** Mismo formato que `tokenAssetId` de assets.ts (no se importa: assets.ts depende de este módulo). */
-export const xStockAssetId = (stock: XStock): string => `${XSTOCKS_CHAIN}:${stock.mint}`
-
 /** Clave de precio en el `PriceMap` de la wallet: precio USD por unidad CRUDA (sin multiplicador). */
 export const xStockPriceTick = (mint: string): string => `xstock:${mint}`
 

@@ -6,8 +6,6 @@ import { serverNow } from '../../../helpers/serverClock'
 import { guestPollDelay } from './guestRules'
 import type { GuestConfig, GuestOrder } from '../../../types/domain'
 
-/** Raíz de las claves de la compra sin cuenta. */
-export const GUEST_QUERY_KEY = ['guest'] as const
 export const GUEST_CONFIG_KEY = ['guest', 'config'] as const
 export const guestOrderKey = (code: string) => ['guest', 'order', code] as const
 

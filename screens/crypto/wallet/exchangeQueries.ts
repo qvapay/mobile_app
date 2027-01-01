@@ -100,8 +100,6 @@ export const useExchangeOrderQuery = (uuid: string | null | undefined) => useQue
 	placeholderData: previous => previous,
 })
 
-export const EXCHANGE_ORDERS_PAGE_SIZE = 20
-
 /** Historial de intercambios. */
 export const useExchangeOrdersQuery = (status?: ExchangeStatus) => useInfiniteQuery({
 	queryKey: [...EXCHANGE_ORDERS_KEY, status ?? 'all'],

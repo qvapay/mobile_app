@@ -45,9 +45,6 @@ export type ZoneCharge = {
 /** Desglose del fee total de un retiro (base + select + zona). */
 export type CashFeeBreakdown = { base: number, zone: ZoneCharge, total: number }
 
-/** Errores del servidor del modo por zonas. */
-export const CASH_ERRORS = Object.freeze({ ZONE_UNAVAILABLE: 'CASH_ZONE_UNAVAILABLE', BELOW_MIN: 'CASH_BELOW_MIN' })
-
 /** Margen de QvaPay por defecto (el servidor manda el vigente en `margin_pct`). */
 export const DEFAULT_MARGIN_PCT = 1
 

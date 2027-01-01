@@ -74,5 +74,3 @@ const styles = StyleSheet.create({
 		gap: 5,
 	},
 })
-
-export default QPActionTile

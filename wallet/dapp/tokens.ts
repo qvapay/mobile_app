@@ -21,7 +21,6 @@ export type DappToken = {
 	lookalike: boolean
 }
 
-export const MAX_SYMBOL_CHARS = 12
 const MAX_DECIMALS = 36
 
 export const UNKNOWN_TOKEN: DappToken = { symbol: null, decimals: null, verified: false, lookalike: false }

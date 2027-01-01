@@ -61,9 +61,3 @@ export const ensureApiHost = (): Promise<string> => {
 	return probe
 }
 
-/** Solo tests: vuelve al estado inicial. */
-export const __resetApiHostForTests = (): void => {
-	baseUrl = config.API_BASE_URL
-	probe = null
-	switched = false
-}

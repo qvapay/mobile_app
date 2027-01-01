@@ -93,12 +93,3 @@ export function noteGuestOrderStatus(code: string, status: GuestOrderStatus, ext
 export function forgetGuestOrder(code: string): void {
 	commit(removeGuestOrder(state, code))
 }
-
-/** Vacía el store en memoria (tests). */
-export function resetGuestOrdersForTests(): void {
-	state = EMPTY_GUEST_ORDERS
-	hydrated = false
-	hydrating = null
-	writing = Promise.resolve()
-	listeners.clear()
-}

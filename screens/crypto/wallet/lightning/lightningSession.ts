@@ -109,12 +109,6 @@ export const getLightningSession = async (evm: string, { force = false }: { forc
 	return (await sessionFlight).token
 }
 
-/** Abre sesión siempre y devuelve también el estado (null = esta frase aún no tiene dirección). */
-export const openLightningSession = (evm: string): Promise<OpenedSession> => {
-	if (!sessionFlight) sessionFlight = openSession(evm).finally(() => { sessionFlight = null })
-	return sessionFlight
-}
-
 /** Llama con el token y, si el servidor lo da por muerto, abre otra sesión y repite UNA vez. */
 export const withLightningSession = async <T>(evm: string, call: (token: string) => Promise<ApiResult<T>>): Promise<ApiResult<T>> => {
 	const first = await call(await getLightningSession(evm))

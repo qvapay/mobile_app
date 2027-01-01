@@ -120,5 +120,3 @@ export const guestApi = {
 		} catch (err) { return fail(err, 'api.guest.refundFailed') }
 	},
 }
-
-export default guestApi

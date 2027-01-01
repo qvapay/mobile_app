@@ -28,6 +28,3 @@ export const PROPOSAL_WAIT_MS = 15_000
 
 /** Lo que se espera a cada desconexión al eliminar la wallet o apagarse la función. */
 export const DISCONNECT_TIMEOUT_MS = 3_000
-
-/** Un enlace sin `uri` «despierta» la app; durante este rato lo que se conteste vuelve a la dApp. */
-export const WAKE_REDIRECT_WINDOW_MS = 60_000

@@ -23,5 +23,3 @@ export function useKeyboardHeight(): { keyboardHeight: number, keyboardVisible: 
 
 	return { keyboardHeight, keyboardVisible: keyboardHeight > 0 }
 }
-
-export default useKeyboardHeight

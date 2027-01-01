@@ -108,5 +108,3 @@ export const energyApi = {
 		} catch (err) { return fail(err, 'api.energy.ordersFailed') }
 	},
 }
-
-export default energyApi

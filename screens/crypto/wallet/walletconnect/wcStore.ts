@@ -12,7 +12,7 @@ import type { WcFamily } from '../../../../wallet/walletconnect/caip'
 import { proposalRejection, rejection, type WcRejectReason, type WcRpcError } from '../../../../wallet/walletconnect/errors'
 import type { SupportedNamespaces, WcAddresses } from '../../../../wallet/walletconnect/namespaces'
 import type { WcPolicy } from '../../../../wallet/walletconnect/policy'
-import { EMPTY_QUEUE, itemKey, nextExpiry, queueHead, queueReducer, type QueueAction, type QueueItem, type QueueState } from '../../../../wallet/walletconnect/queue'
+import { EMPTY_QUEUE, itemKey, nextExpiry, queueReducer, type QueueAction, type QueueItem, type QueueState } from '../../../../wallet/walletconnect/queue'
 import { routeRequest } from '../../../../wallet/walletconnect/routing'
 import { sessionView, type SessionView } from '../../../../wallet/walletconnect/sessions'
 import { parseWcUri, type WcUriProblem } from '../../../../wallet/walletconnect/uri'
@@ -76,7 +76,6 @@ export const subscribeWc = (listener: () => void): (() => void) => {
 	return () => { listeners.delete(listener) }
 }
 export const getWcSnapshot = (): WcSnapshot => snapshot
-export const wcHead = (): WcQueueItem | null => queueHead(snapshot.queue)
 
 const armExpiry = (): void => {
 	if (expiryTimer) clearTimeout(expiryTimer)
