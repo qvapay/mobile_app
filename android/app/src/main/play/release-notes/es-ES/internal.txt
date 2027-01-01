@@ -1,6 +1,6 @@
-QvaPay 4.3.0 (pruebas internas):
-• Bitcoin Lightning en la wallet, abierto a todos: activa tu nombre@qvpay.me, cobra y paga en sats. Probar con poco y recuperarla con las 12 palabras.
-• Varias wallets en el teléfono: crea, importa y cambia desde la barra superior.
+QvaPay 4.3.1 (pruebas internas):
+• Wallet: vuelven a cargar la actividad y el botón Swap en teléfonos con una sesión caducada.
+• La actividad se puede bajar hasta lo más antiguo, con «Ver más antiguos».
+• Bitcoin Lightning en la wallet: activa tu nombre@qvpay.me, cobra y paga en sats. Probar con poco.
+• Varias wallets: crea, importa y cambia desde la barra superior.
 • Mantén pulsada una moneda para fijarla arriba.
-• Cambiar de pestaña responde al tocar.
-• P2P: menú ⋯ ordenado.

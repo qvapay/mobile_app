@@ -47,6 +47,7 @@ import { timeAgo } from '../../../helpers'
 // UI
 import { ADDRESS_SLOT, InlineAddress } from '../../../ui/particles/QPAddress'
 import QPFitText from '../../../ui/particles/QPFitText'
+import QPButton from '../../../ui/particles/QPButton'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
@@ -206,10 +207,16 @@ const WalletAsset = ({ navigation, route }: Props) => {
 	const hiddenDustCount = hideDust && !revealDust ? dust.length : 0
 	const historyStatus = (history.error as ApiError | null)?.status
 	// 401 sin sesión = qpweb anterior al historial público: se ofrece la cuenta, no un error
-	const historyNeedsAccount = !isAuthenticated && historyStatus === 401 && allItems.length === 0
+	// (en iOS no hay cuenta que ofrecer: ahí es un error como otro, o la pantalla se queda en blanco)
+	const historyNeedsAccount = !WALLET_ONLY && !isAuthenticated && historyStatus === 401 && allItems.length === 0
 	const historyUnavailable = history.isError && allItems.length === 0 && !historyNeedsAccount
 
 	const { hasMore, isLoadingMore, loadMore } = history
+	// El scroll pide más solo; el botón queda para cuando no puede (la lista no llena la pantalla,
+	// lo que llegó es polvo oculto o la petición falló)
+	const onLoadMore = useCallback(async () => {
+		if (!await loadMore()) toast.error(t('crypto.wallet.asset.loadMoreFailed'))
+	}, [loadMore, t])
 
 	// Energía y ancho de banda: solo tienen sentido en TRON, y ahí son la
 	// diferencia entre un envío de USDT gratis y uno que quema ~13 TRX
@@ -410,7 +417,10 @@ const WalletAsset = ({ navigation, route }: Props) => {
 								<Text style={[textStyles.h6, { color: theme.colors.primaryInk }]}>{t('crypto.wallet.asset.dustShow')}</Text>
 							</QPPressable>
 						)}
-						{isLoadingMore && allItems.length > 0 && <ActivityIndicator style={styles.footer} color={theme.colors.primary} />}
+						{isLoadingMore && <ActivityIndicator style={styles.footer} color={theme.colors.primary} />}
+						{hasMore && !isLoadingMore && (
+							<QPButton variant="ghost" size="md" title={t('crypto.wallet.asset.loadMore')} onPress={onLoadMore} testID="wallet-history-more" />
+						)}
 					</>
 				}
 				onEndReached={() => { if (hasMore && !isLoadingMore) loadMore() }}

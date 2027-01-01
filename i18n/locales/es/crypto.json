@@ -199,7 +199,9 @@
 			"feeEntrySub": "Llamada al contrato {{address}}",
 			"dustHidden_one": "{{count}} movimiento pequeño oculto",
 			"dustHidden_other": "{{count}} movimientos pequeños ocultos",
-			"dustShow": "Mostrar"
+			"dustShow": "Mostrar",
+			"loadMore": "Ver más antiguos",
+			"loadMoreFailed": "No pudimos cargar más movimientos. Inténtalo en unos segundos."
 		},
 		"receive": {
 			"pickTitle": "¿Qué quieres recibir?",
