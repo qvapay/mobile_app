@@ -107,9 +107,10 @@ const chainDisplayName = (chainKey: string, chain: RegistryChain): string =>
  * atar la lista a una dirección de contrato concreta del registry.
  */
 export const DEFAULT_ASSETS: Array<{ chainKey: string, symbol: string }> = [
-	{ chainKey: 'tron', symbol: 'USDT' },
-	// QUSD (Stacks): el token de QvaPay, segundo en la lista base
+	// QUSD, el token de QvaPay, en sus dos redes y delante de fábrica (`LEADING_ASSETS`)
+	{ chainKey: 'bsc', symbol: 'QUSD' },
 	{ chainKey: 'stacks', symbol: 'QUSD' },
+	{ chainKey: 'tron', symbol: 'USDT' },
 	// USDC acompaña a USDT en las mismas tres redes: hasta ahora no estaba en la lista base
 	// de NINGUNA, así que su fila solo aparecía si ya había saldo — y quien quería recibir
 	// USDC no encontraba dónde. Cada una junto a su USDT para que el par no se separe.
@@ -260,10 +261,23 @@ export const isAssetVisible = (view: AssetView, prefs: AssetVisibility): boolean
 }
 
 /**
- * El token de QvaPay va SIEMPRE primero, tenga el saldo que tenga (decisión de producto 2026-09-15).
- * Es el QUSD de STACKS, el que tiene el par 1:1 con el saldo. El QUSD de BNB Chain (en el registry
- * desde 2026-12-30) es un token más: otra cadena y otro contrato, sin par ni primer puesto, y entra
- * al saldo por el riel de depósito (moneda `QUSDBSC`).
+ * Los primeros de la lista de fábrica, tengan el saldo que tengan: QUSD, el de BNB Chain delante
+ * del de Stacks. Es solo el punto de partida: el usuario los mueve como cualquier otro activo.
+ */
+const LEADING_ASSETS: Array<{ chainKey: string, symbol: string }> = [
+	{ chainKey: 'bsc', symbol: 'QUSD' },
+	{ chainKey: 'stacks', symbol: 'QUSD' },
+]
+
+const leadingRank = (asset: Pick<WalletAsset, 'chainKey' | 'symbol'>): number => {
+	const rank = LEADING_ASSETS.findIndex(l => l.chainKey === asset.chainKey && l.symbol === asset.symbol)
+	return rank === -1 ? LEADING_ASSETS.length : rank
+}
+
+/**
+ * El QUSD con par 1:1 con el saldo QvaPay: solo el de STACKS. Decide el swap saldo ↔ QUSD, no el
+ * puesto en la lista (eso es `LEADING_ASSETS`): el de BNB Chain es otra cadena y otro contrato, sin
+ * par, y entra al saldo por el riel de depósito (moneda `QUSDBSC`).
  */
 export const isHouseToken = (asset: Pick<WalletAsset, 'chainKey' | 'symbol'>): boolean => asset.chainKey === 'stacks' && asset.symbol.toUpperCase() === 'QUSD'
 
@@ -275,25 +289,39 @@ export const isHouseToken = (asset: Pick<WalletAsset, 'chainKey' | 'symbol'>): b
 export type AssetOrder = string[]
 
 /**
- * Orden de la lista: QUSD primero SIEMPRE (también en manual); luego el orden
- * manual si lo hay; si no, valor USD desc y, a igualdad, orden de la lista base
- * y luego del registry.
+ * Activos que el usuario FIJÓ arriba (mantener pulsada su fila en la wallet): ids, en su orden.
+ * Mandan sobre el orden manual y sobre el automático.
  */
-export const sortAssets = (views: AssetView[], order: AssetOrder = []): AssetView[] => {
+export type PinnedAssets = string[]
+
+/** Fija un activo, el primero de todos, o lo suelta si ya lo estaba. */
+export const togglePinned = (pinned: PinnedAssets, id: string): PinnedAssets =>
+	pinned.includes(id) ? pinned.filter(other => other !== id) : [id, ...pinned]
+
+/**
+ * Orden de la lista: lo fijado por el usuario, luego el manual si lo hay; si no, los QUSD primero, luego valor USD
+ * desc y, a igualdad, orden de la lista base y luego del registry.
+ */
+export const sortAssets = (views: AssetView[], order: AssetOrder = [], pinned: PinnedAssets = []): AssetView[] => {
+	const sorted = sortUnpinned(views, order)
+	if (!pinned.length) return sorted
+	const place = (view: AssetView) => {
+		const index = pinned.indexOf(view.id)
+		return index === -1 ? pinned.length : index
+	}
+	return sorted.slice().sort((a, b) => place(a) - place(b))
+}
+
+const sortUnpinned = (views: AssetView[], order: AssetOrder): AssetView[] => {
 	const auto = sortAssetsAuto(views)
 	if (!order.length) return auto
 	const position = new Map(order.map((id, index) => [id, index]))
-	// sort estable: los que no están en el orden manual conservan el automático entre sí
-	return auto.slice().sort((a, b) => {
-		const house = Number(isHouseToken(b)) - Number(isHouseToken(a))
-		if (house !== 0) return house
-		const pa = position.get(a.id)
-		const pb = position.get(b.id)
-		if (pa !== undefined && pb !== undefined) return pa - pb
-		if (pa !== undefined) return -1
-		if (pb !== undefined) return 1
-		return 0
-	})
+	// Sin sitio en el orden manual: los QUSD delante (un orden guardado cuando iban fijos no los
+	// lleva) y cualquier otro detrás
+	const place = (view: AssetView) =>
+		position.get(view.id) ?? (leadingRank(view) < LEADING_ASSETS.length ? -1 : order.length)
+	// sort estable: los empatados conservan el automático entre sí
+	return auto.slice().sort((a, b) => place(a) - place(b))
 }
 
 /** Mueve un elemento de `from` a `to` (índices) sin mutar la lista. */
@@ -312,13 +340,19 @@ const sortAssetsAuto = (views: AssetView[]): AssetView[] => {
 		return r === -1 ? DEFAULT_ASSETS.length : r
 	}
 	return views.slice().sort((a, b) => {
-		const house = Number(isHouseToken(b)) - Number(isHouseToken(a))
-		if (house !== 0) return house
+		const leading = leadingRank(a) - leadingRank(b)
+		if (leading !== 0) return leading
 		const usdDiff = (b.usd ?? 0) - (a.usd ?? 0)
 		// Diferencias por debajo de un centavo cuentan como empate: el polvo no reordena la lista
 		if (Math.abs(usdDiff) >= 0.01) return usdDiff
 		return rank(a) - rank(b) || (catalogIndex.get(a.id)! - catalogIndex.get(b.id)!)
 	})
+}
+
+/** Catálogo para un selector sin saldos: la lista base en su orden y detrás el resto del registry. */
+export const sortCatalog = (catalog: WalletAsset[]): WalletAsset[] => {
+	const rank = (asset: WalletAsset) => (isDefaultAsset(asset) ? defaultRank(asset) : DEFAULT_ASSETS.length)
+	return catalog.slice().sort((a, b) => rank(a) - rank(b))
 }
 
 export const totalUsd = (views: AssetView[]): number =>

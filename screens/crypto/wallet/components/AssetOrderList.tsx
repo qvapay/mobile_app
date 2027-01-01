@@ -20,7 +20,7 @@ import type { AssetView } from '../../../../wallet/assets'
 import QPAssetIcon from '../../../../ui/particles/QPAssetIcon'
 
 /** Alto FIJO de fila: las posiciones se calculan por índice, sin medir. */
-export const ASSET_ORDER_ROW_HEIGHT = 58
+const ASSET_ORDER_ROW_HEIGHT = 58
 
 const SPRING = { damping: 22, stiffness: 260, mass: 0.6 }
 const HAPTIC_OPTIONS = { enableVibrateFallback: false, ignoreAndroidSystemSettings: false }

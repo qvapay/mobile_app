@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 // ScrollView de Gesture Handler: coordina su scroll con el pan de las asas de orden
 import { ScrollView } from 'react-native-gesture-handler'
-import QPIcon from '../../../ui/particles/QPIcon'
 import { useTranslation } from 'react-i18next'
 
 // Theme
@@ -10,7 +9,7 @@ import { useTheme } from '../../../theme/ThemeContext'
 import { rowDivider, surfaceCard, useContainerStyles, useTextStyles } from '../../../theme/themeUtils'
 
 // Wallet
-import { isAssetVisible, isHouseToken } from '../../../wallet/assets'
+import { isAssetVisible } from '../../../wallet/assets'
 import type { AssetView } from '../../../wallet/assets'
 import { useWalletAssets } from './walletQueries'
 
@@ -20,7 +19,7 @@ import { useSettings } from '../../../settings/SettingsContext'
 // UI
 import QPAssetIcon from '../../../ui/particles/QPAssetIcon'
 import QPCard from '../../../ui/particles/QPCard'
-import AssetOrderList, { ASSET_ORDER_ROW_HEIGHT } from './components/AssetOrderList'
+import AssetOrderList from './components/AssetOrderList'
 
 /**
  * "Gestionar activos": un switch por activo de TODO el registry, agrupado por
@@ -30,7 +29,7 @@ import AssetOrderList, { ASSET_ORDER_ROW_HEIGHT } from './components/AssetOrderL
  * aparece solo.
  *
  * Arriba, el ORDEN de la home: los activos visibles se arrastran desde su asa
- * (`crypto.assetOrder`). QUSD queda fijo el primero (decisión de producto) y
+ * (`crypto.assetOrder`), todos, también los QUSD que salen primero de fábrica.
  * "Volver a automático" borra el orden manual.
  */
 const WalletManageAssets = () => {
@@ -40,11 +39,16 @@ const WalletManageAssets = () => {
 	const textStyles = useTextStyles(theme)
 	const containerStyles = useContainerStyles(theme)
 
-	const { all, visible, prefs, setAssetVisible, order, setAssetOrder } = useWalletAssets()
+	const { all, visible, prefs, setAssetVisible, order, setAssetOrder, pinned, setPinned } = useWalletAssets()
+	// Dos listas: lo fijado se ordena entre sí y siempre queda por encima del resto
+	const pinnedVisible = useMemo(() => visible.filter(asset => pinned.includes(asset.id)), [visible, pinned])
+	const rest = useMemo(() => visible.filter(asset => !pinned.includes(asset.id)), [visible, pinned])
+	// Un fijado que ahora está oculto sigue fijado, detrás
+	const reorderPinned = (ids: string[]) => setPinned([...ids, ...pinned.filter(id => !ids.includes(id))])
+	// Los fijados también se anotan: al soltar uno se queda arriba y no cae al final
+	const reorderRest = (ids: string[]) => setAssetOrder([...pinnedVisible.map(asset => asset.id), ...ids])
 	// Mientras se arrastra, el scroll se bloquea para que no compita con el gesto
 	const [dragging, setDragging] = useState(false)
-	const house = visible.find(isHouseToken)
-	const orderable = useMemo(() => visible.filter(asset => !isHouseToken(asset)), [visible])
 	const { getSetting, updateSetting } = useSettings()
 	const hideDust = getSetting('crypto', 'hideDust', true) as boolean
 
@@ -67,8 +71,18 @@ const WalletManageAssets = () => {
 				<Switch value={hideDust} onValueChange={value => { updateSetting('crypto', 'hideDust', value) }} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.primary }} />
 			</QPCard>
 
+			{/* Lo que el usuario fijó manteniendo pulsada la fila en la wallet */}
+			{pinnedVisible.length > 0 && (
+				<View style={styles.group}>
+					<Text style={[textStyles.kicker, styles.groupTitle, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.manage.pinnedTitle')}</Text>
+					<View style={surfaceCard(theme)}>
+						<AssetOrderList assets={pinnedVisible} onReorder={reorderPinned} onDraggingChange={setDragging} />
+					</View>
+				</View>
+			)}
+
 			{/* Orden de la home de la wallet */}
-			{orderable.length > 1 && (
+			{rest.length > 1 && (
 				<View style={styles.group}>
 					<View style={styles.orderHeader}>
 						<Text style={[textStyles.kicker, styles.groupTitle, { color: theme.colors.secondaryText }]}>
@@ -83,19 +97,7 @@ const WalletManageAssets = () => {
 						)}
 					</View>
 					<View style={surfaceCard(theme)}>
-						{!!house && (
-							<View style={styles.pinnedRow} accessible accessibilityLabel={`${house.symbol} · ${t('crypto.wallet.manage.orderPinned')}`}>
-								<QPAssetIcon logoTick={house.logoTick} networkTick={house.networkTick} size={34} />
-								<View style={styles.info}>
-									<Text style={{ color: theme.colors.primaryText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.md }}>{house.symbol}</Text>
-									<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }}>{t('crypto.wallet.manage.orderPinned')}</Text>
-								</View>
-								<View style={styles.pin}>
-									<QPIcon name="thumbtack" size={14} color={theme.colors.tertiaryText} />
-								</View>
-							</View>
-						)}
-						<AssetOrderList assets={orderable} onReorder={setAssetOrder} onDraggingChange={setDragging} />
+						<AssetOrderList assets={rest} onReorder={reorderRest} onDraggingChange={setDragging} />
 					</View>
 					<Text style={[styles.orderHint, { color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }]}>
 						{t('crypto.wallet.manage.orderHint')}
@@ -141,8 +143,6 @@ const styles = StyleSheet.create({
 	row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 	info: { flex: 1 },
 	orderHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: 4 },
-	pinnedRow: { height: ASSET_ORDER_ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12 },
-	pin: { width: 40, alignItems: 'center' },
 	orderHint: { marginLeft: 4 },
 })
 

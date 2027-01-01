@@ -169,6 +169,9 @@
 			"staleChains_other": "We couldn't update {{count}} networks. You're seeing their last known balance.",
 			"loadError": "Couldn't load your wallet balances.",
 			"manageAssets": "Manage assets",
+			"pinned": "{{asset}} pinned to the top. Press and hold again to unpin it.",
+			"unpinned": "{{asset}} is no longer pinned",
+			"pinnedLabel": "pinned",
 			"security": "Security"
 		},
 		"asset": {
@@ -219,8 +222,8 @@
 			"orderTitle": "Order in your wallet",
 			"orderAuto": "Automatic by value",
 			"orderReset": "Back to automatic",
-			"orderHint": "Drag from ≡ to reorder. New assets show up at the end.",
-			"orderPinned": "Always first",
+			"orderHint": "Drag from ≡ to reorder. New assets show up at the end. Press and hold a coin in your wallet to pin it to the top.",
+			"pinnedTitle": "Pinned",
 			"moveUp": "Move up",
 			"moveDown": "Move down"
 		},
