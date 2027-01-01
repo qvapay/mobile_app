@@ -46,8 +46,6 @@ import { toast } from 'sonner-native'
 // Online Status
 import { useOnlineStatus } from '../../hooks/OnlineStatusContext'
 
-// Nearby session — payment ack to the chargee's radar (no-op outside NearbyPay)
-import { getActiveSession } from '../../nearby/session'
 
 // Idempotencia: la clave va atada a los datos del envío (destinatario, importe,
 // concepto), no a la pantalla — salir y volver con el mismo envío sin confirmar
@@ -257,10 +255,6 @@ const SendConfirm = ({ navigation, route }: Props) => {
 
 			if (result.success) {
 				complianceRef.current = null
-				// El backend devuelve el uuid en `transaction` (la tx entera en versiones viejas)
-				const sent = result.data as { transaction?: unknown, uuid?: string } | undefined
-				const txUuid = typeof sent?.transaction === 'string' ? sent.transaction : sent?.uuid
-				getActiveSession()?.notifyPaymentSent({ toUuid: to, amount: send_amount, txUuid })
 				// Nada queda armado: ni el PIN ni su paso
 				setPin('')
 				setShowPinStep(false)

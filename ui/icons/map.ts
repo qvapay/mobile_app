@@ -189,7 +189,6 @@ export const ICON_MAP = {
 	'mobile': 'Phone',
 	'mobile-screen': 'Phone',
 	'mobile-screen-button': 'Phone',
-	'tower-broadcast': 'TowerBroadcast1',
 	'radio': 'TowerBroadcast1',
 
 	// Dinero y comercio

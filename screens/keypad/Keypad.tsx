@@ -4,8 +4,7 @@ import {
 	Text,
 	View,
 	Pressable,
-	AccessibilityInfo,
-	Platform
+	AccessibilityInfo
 } from 'react-native'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -40,7 +39,7 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { MainTabParamList, RootStackParamList } from '../../types/navigation'
 
-/** Keypad es un tab de MainStack que navega a rutas del stack raíz (Send/Receive/NearbyPay). */
+/** Keypad es un tab de MainStack que navega a rutas del stack raíz (Send/Receive). */
 type KeypadProps = CompositeScreenProps<
 	BottomTabScreenProps<MainTabParamList, 'Keypad'>,
 	NativeStackScreenProps<RootStackParamList>
@@ -175,13 +174,6 @@ export default function Keypad({ navigation }: KeypadProps) {
 		navigation.navigate(ROUTES.RECEIVE, { receive_amount: numericAmount.toString() })
 	}, [amount, navigation, triggerHapticFeedback])
 
-	// Nearby radar — any typed amount travels along as prefill
-	const handleNearby = useCallback(() => {
-		triggerHapticFeedback()
-		const numericAmount = parseFloat(amount)
-		navigation.navigate(ROUTES.NEARBY_PAY, numericAmount > 0 ? { prefill_amount: numericAmount.toString() } : {})
-	}, [amount, navigation, triggerHapticFeedback])
-
 	// Format amount for display
 	const formattedAmount = useMemo(() => {
 		const numericAmount = parseFloat(amount)
@@ -228,18 +220,6 @@ export default function Keypad({ navigation }: KeypadProps) {
 					variant="secondary"
 					style={[styles.actionButton, isProcessing && styles.actionButtonDisabled]}
 				/>
-				{/* Nearby radar — iOS only until BleTransport (phase 2) lands on Android */}
-				{Platform.OS === 'ios' && (
-					<QPButton
-						title=""
-						onPress={handleNearby}
-						disabled={isProcessing}
-						icon="tower-broadcast"
-						variant="secondary"
-						accessibilityLabel={t('misc.nearby.title')}
-						style={[styles.nearbyButton, isProcessing && styles.actionButtonDisabled]}
-					/>
-				)}
 				<QPButton
 					title={t('keypad.actions.send')}
 					onPress={handleSendAmount}
@@ -280,9 +260,5 @@ const styles = StyleSheet.create({
 	},
 	actionButtonDisabled: {
 		opacity: 0.6,
-	},
-	nearbyButton: {
-		width: 56,
-		paddingHorizontal: 0,
 	},
 })

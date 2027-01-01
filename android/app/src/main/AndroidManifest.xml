@@ -8,11 +8,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
-    <!-- munim-bluetooth (NearbyPay) merges these in, but the feature is iOS-only
-         (nearby/transports/index.js returns [] on Android) — strip them until
-         phase 2 ships BLE, so Play doesn't require foreground-service declarations -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" tools:node="remove" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
+    <!-- La app no usa la ubicación: si una librería mete estos permisos, se quitan -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
 
@@ -28,14 +24,9 @@
          forma de que Play no filtre los dispositivos sin ellas -->
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
-    <!-- microphone sale del RECORD_AUDIO del SDK de verificación de identidad. Hoy
-         solo es opcional porque vision-camera lo declara así en su manifiesto: si
-         esa librería lo quitara, Play lo daría por obligatorio -->
+    <!-- microphone: por si una librería de cámara declara RECORD_AUDIO; sin esto Play
+         lo daría por obligatorio -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- munim-bluetooth ya lo declara opcional; el replace se queda por si una versión
-         futura lo vuelve a marcar obligatorio (Play filtraría todo teléfono sin BLE).
-         NearbyPay es solo de iOS -->
-    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" tools:node="replace" />
 
     <!-- Android 11+ package visibility: required so canOpenURL can detect installed wallets -->
     <queries>
@@ -98,11 +89,6 @@
           android:name="com.google.firebase.messaging.default_notification_channel_id"
           android:value="transactional"
           tools:replace="android:value" />
-
-      <!-- NearbyPay BLE foreground service (never started on Android — feature is iOS-only for now) -->
-      <service
-          android:name="com.munimbluetooth.MunimBluetoothBackgroundService"
-          tools:node="remove" />
 
       <activity
         android:name=".MainActivity"
@@ -309,16 +295,5 @@
       </receiver>
       -->
 
-      <!-- El SDK de KYC declara su actividad en portrait. Android 16 ignora ese
-           bloqueo en tablets y plegables, y Play lo marca: se quita aquí. En
-           teléfonos la app ya se bloquea en portrait en runtime (MainActivity) -->
-      <activity
-        android:name="me.didit.sdk.ui.VerificationActivity"
-        tools:remove="android:screenOrientation" />
-      <!-- Actividad nueva del SDK de KYC (la app no la abre), también en portrait:
-           es la que hacía a Play exigir android.hardware.screen.portrait -->
-      <activity
-        android:name="me.didit.sdk.features.investigator.InvestigatorActivity"
-        tools:remove="android:screenOrientation" />
     </application>
 </manifest>

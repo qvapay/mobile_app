@@ -91,7 +91,6 @@ import P2PUser from './screens/p2p/P2PUser'
 import P2PPromote from './screens/p2p/P2PPromote'
 import GoldCheck from './screens/settings/subpanels/GoldCheck'
 import Scan from './screens/scan/Scan'
-import NearbyPay from './screens/nearby/NearbyPay'
 
 // Invest Screens
 import CoinDetail from './screens/crypto/CoinDetail'
@@ -344,8 +343,6 @@ const buildStaticScreens = (t: (key: string, options?: any) => string): ScreenCo
 	// QR Scan Screen
 	{ name: ROUTES.SCAN_SCREEN, component: Scan, options: { animation: 'slide_from_bottom', ...glassOverlayHeader(false) } },
 
-	// Nearby Pay Screen — AirDrop-style proximity payments radar
-	{ name: ROUTES.NEARBY_PAY, component: NearbyPay, options: { animation: 'slide_from_bottom', headerShown: false } },
 
 	// Login and Register Screens
 	{ name: ROUTES.LOGIN_SCREEN, component: LoginScreen, options: getHeaderOptions('') },

@@ -23,30 +23,6 @@
 		"lightningUnavailable": "Your wallet can't pay Lightning invoices yet",
 		"noWallet": "To send to this address, create your wallet"
 	},
-	"nearby": {
-		"title": "Pay nearby",
-		"verifying": "Verifying users…",
-		"searching": "Looking for users nearby…",
-		"peersNearby_one": "{{count}} person nearby",
-		"peersNearby_other": "{{count}} people nearby",
-		"charging": "Charging ${{amount}}",
-		"chargeNearby": "Charge nearby",
-		"paymentConfirmed": "Payment confirmed",
-		"confirming": "Confirming…",
-		"sheet": {
-			"subtitle": "Nearby users will see this amount when they tap your avatar",
-			"amountPlaceholder": "Amount to charge",
-			"charge": "Charge",
-			"chargeAmount": "Charge ${{amount}}"
-		},
-		"gate": {
-			"permissionTitle": "Permission needed",
-			"unavailableTitle": "Not available",
-			"permissionBody": "To discover nearby users, QvaPay needs access to the local network and Bluetooth. Enable them in Settings.",
-			"unavailableBody": "Your device can't discover nearby users right now. Check that Bluetooth and WiFi are turned on.",
-			"openSettings": "Open Settings"
-		}
-	},
 	"lock": {
 		"enterPin": "Enter your security PIN",
 		"greeting": "Hi, {{name}}",

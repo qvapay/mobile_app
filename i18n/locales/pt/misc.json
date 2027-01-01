@@ -23,30 +23,6 @@
 		"lightningUnavailable": "Sua carteira ainda não paga faturas Lightning",
 		"noWallet": "Para enviar a este endereço, crie sua carteira"
 	},
-	"nearby": {
-		"title": "Pagar por perto",
-		"verifying": "Verificando usuários…",
-		"searching": "Procurando usuários por perto…",
-		"peersNearby_one": "{{count}} pessoa por perto",
-		"peersNearby_other": "{{count}} pessoas por perto",
-		"charging": "Cobrando ${{amount}}",
-		"chargeNearby": "Cobrar por perto",
-		"paymentConfirmed": "Pagamento confirmado",
-		"confirming": "Confirmando…",
-		"sheet": {
-			"subtitle": "Usuários por perto verão este valor ao tocar no seu avatar",
-			"amountPlaceholder": "Valor a cobrar",
-			"charge": "Cobrar",
-			"chargeAmount": "Cobrar ${{amount}}"
-		},
-		"gate": {
-			"permissionTitle": "Permissão necessária",
-			"unavailableTitle": "Indisponível",
-			"permissionBody": "Para descobrir usuários por perto, o QvaPay precisa de acesso à rede local e ao Bluetooth. Ative nas Configurações.",
-			"unavailableBody": "Seu dispositivo não consegue descobrir usuários por perto no momento. Verifique se o Bluetooth e o WiFi estão ligados.",
-			"openSettings": "Abrir Configurações"
-		}
-	},
 	"lock": {
 		"enterPin": "Digite seu PIN de segurança",
 		"greeting": "Olá, {{name}}",
