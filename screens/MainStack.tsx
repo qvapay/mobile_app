@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supportsLiquidGlass } from '../helpers/liquidGlass'
 
 // Pestañas: navigator nativo en iOS 26+ y JS con GlassTabBar en el resto (ui/tabs/appTabs)
-import { createAppTabNavigator, glassTabBarProps, hapticTabListeners, tabIcon } from '../ui/tabs/appTabs'
+import { createAppTabNavigator, glassTabBarProps, hapticTabListeners, tabIcon, tabScreenDefaults } from '../ui/tabs/appTabs'
 import type { TabIconConfig } from '../ui/tabs/appTabs'
 import type { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs'
 import type { MainTabParamList, RootStackParamList } from '../types/navigation'
@@ -74,6 +74,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 	// Memoized screen options to prevent liquid glass flash on iOS
 	// TopBar height: 56 + insets.top
 	const screenOptions = useMemo(() => ({
+		...tabScreenDefaults,
 		headerTitle: '',
 		headerShown: true,
 		headerShadowVisible: false,
