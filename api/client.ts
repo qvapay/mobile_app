@@ -117,7 +117,13 @@ apiClient.interceptors.request.use(
 		// localizar sus mensajes en el futuro sin tocar el móvil.
 		reqConfig.headers['Accept-Language'] = i18n.language || 'es'
 		// La edición wallet-only no tiene cuenta: nunca usa el token que dejó la app completa
-		if (WALLET_ONLY || reqConfig.anonymous) { return reqConfig }
+		if (WALLET_ONLY || reqConfig.anonymous) {
+			// Ni las cookies: el sistema guarda la de sesión (`qpsess`) y la adjunta solo. Una
+			// caducada, de cuando la app tenía cuenta, hace que el servidor conteste 401 a rutas
+			// públicas (el historial de la wallet y el catálogo de swap salían vacíos en iOS)
+			reqConfig.withCredentials = false
+			return reqConfig
+		}
 		try {
 			const credentials = await Keychain.getGenericPassword({ service: KEYCHAIN_SERVICE })
 			if (credentials) { reqConfig.headers.Authorization = `Bearer ${credentials.password}` }

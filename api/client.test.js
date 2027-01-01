@@ -112,6 +112,12 @@ describe('request interceptor', () => {
 		expect(cfg.headers.Authorization).toBeUndefined()
 	})
 
+	test('anonymous requests leave the cookies out: a stale session cookie gets a 401 from public routes', async () => {
+		Keychain.getGenericPassword.mockResolvedValue({ username: 'token', password: 'tok123' })
+		expect((await onRequest({ headers: {}, anonymous: true })).withCredentials).toBe(false)
+		expect((await onRequest({ headers: {} })).withCredentials).toBeUndefined()
+	})
+
 	test('a Keychain read failure does not block the request', async () => {
 		Keychain.getGenericPassword.mockRejectedValue(new Error('locked'))
 		const cfg = await onRequest({ headers: {} })
