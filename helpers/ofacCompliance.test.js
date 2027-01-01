@@ -115,9 +115,12 @@ describe('completeness + payload', () => {
 			attestations: { notProhibitedOfficial: true, notProhibitedPartyMember: true, notRestrictedList: true, lawfulPurpose: true },
 			purposeNote: 'x'.repeat(200),
 			language: 'en',
+			// La versión del texto que enseña helpers/ofacCopy.ts: sin ella el servidor guarda el texto más antiguo
+			textVersion: 'v2026-12-31',
 		})
 		const noNote = buildCompliancePayload(allChecked(initialComplianceValue('USDT', 'funding')), 'funding', 'es')
 		expect(noNote).not.toHaveProperty('purposeNote')
+		expect(noNote.textVersion).toBe('v2026-12-31')
 	})
 
 	test('attestation-required error codes', () => {
