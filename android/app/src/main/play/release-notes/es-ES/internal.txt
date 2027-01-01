@@ -1,6 +1,6 @@
-QvaPay 4.2.14 (pruebas internas):
-• Varias wallets en el teléfono: crear, importar por frase o clave privada, renombrar y cambiar desde el nombre en la barra superior.
-• Cambiar de pestaña responde al tocar. Probar en teléfonos lentos.
-• P2P: menú ⋯ con iconos y textos alineados.
-• Versión de la app al final de Mi wallet.
-• Mantén pulsada una moneda de la wallet para fijarla arriba. QUSD de BNB Chain sale el primero.
+QvaPay 4.3.0 (pruebas internas):
+• Bitcoin Lightning en la wallet, abierto a todos: activa tu nombre@qvpay.me, cobra y paga en sats. Probar con poco y recuperarla con las 12 palabras.
+• Varias wallets en el teléfono: crea, importa y cambia desde la barra superior.
+• Mantén pulsada una moneda para fijarla arriba.
+• Cambiar de pestaña responde al tocar.
+• P2P: menú ⋯ ordenado.
