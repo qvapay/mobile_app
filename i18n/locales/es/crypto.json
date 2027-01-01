@@ -169,6 +169,9 @@
 			"staleChains_other": "No pudimos actualizar {{count}} redes. Ves su último saldo conocido.",
 			"loadError": "No se pudieron cargar los saldos de tu wallet.",
 			"manageAssets": "Gestionar activos",
+			"pinned": "{{asset}} fijada arriba. Mantén pulsado otra vez para soltarla.",
+			"unpinned": "{{asset}} ya no está fijada",
+			"pinnedLabel": "fijada",
 			"security": "Seguridad"
 		},
 		"asset": {
@@ -219,8 +222,8 @@
 			"orderTitle": "Orden en tu wallet",
 			"orderAuto": "Automático por valor",
 			"orderReset": "Volver a automático",
-			"orderHint": "Arrastra desde ≡ para ordenar. Los activos nuevos aparecen al final.",
-			"orderPinned": "Siempre primero",
+			"orderHint": "Arrastra desde ≡ para ordenar. Los activos nuevos aparecen al final. Mantén pulsada una moneda en tu wallet para fijarla arriba.",
+			"pinnedTitle": "Fijadas",
 			"moveUp": "Subir",
 			"moveDown": "Bajar"
 		},

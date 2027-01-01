@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 
@@ -7,6 +8,7 @@ import { useTheme } from '../../../../theme/ThemeContext'
 import { rowDivider, useTextStyles } from '../../../../theme/themeUtils'
 
 // UI
+import QPIcon from '../../../../ui/particles/QPIcon'
 import QPPressable from '../../../../ui/particles/QPPressable'
 import QPAssetIcon from '../../../../ui/particles/QPAssetIcon'
 import { StockLogo } from '../../stocks/components/StockParts'
@@ -27,7 +29,11 @@ type Props = {
 	stockPrice?: number | null
 	showBalance: boolean
 	isLast: boolean
+	/** Fijada arriba por el usuario: lleva un marcapáginas. */
+	pinned?: boolean
 	onPress: (asset: AssetView) => void
+	/** Mantener pulsada: fijar o soltar. */
+	onLongPress?: (asset: AssetView) => void
 }
 
 /**
@@ -37,8 +43,9 @@ type Props = {
  * y la fila anima su posición: al refrescar, un activo que sube de valor se
  * desliza a su sitio en vez de saltar (la lista se ordena por USD).
  */
-const WalletAssetRow = ({ asset, prices, stockShares, stockPrice, showBalance, isLast, onPress }: Props) => {
+const WalletAssetRow = ({ asset, prices, stockShares, stockPrice, showBalance, isLast, pinned = false, onPress, onLongPress }: Props) => {
 
+	const { t } = useTranslation()
 	const { theme } = useTheme()
 	const textStyles = useTextStyles(theme)
 	// Una acción se lee en acciones y precio por acción, la misma cifra que "Tus acciones"
@@ -49,10 +56,11 @@ const WalletAssetRow = ({ asset, prices, stockShares, stockPrice, showBalance, i
 		<Animated.View layout={LinearTransition.duration(350)}>
 		<QPPressable
 			onPress={() => onPress(asset)}
+			onLongPress={onLongPress ? () => onLongPress(asset) : undefined}
 			testID={`wallet-asset-${asset.id}`}
 			style={[styles.row, rowDivider(theme, isLast)]}
 			accessibilityRole="button"
-			accessibilityLabel={`${asset.symbol} ${asset.chainName}`}
+			accessibilityLabel={`${asset.symbol} ${asset.chainName}${pinned ? `, ${t('crypto.wallet.home.pinnedLabel')}` : ''}`}
 		>
 			{/* Una acción tokenizada lleva el logo del emisor, no el de una moneda del CDN */}
 			{asset.stock && xStockByMint(asset.contract)
@@ -67,6 +75,7 @@ const WalletAssetRow = ({ asset, prices, stockShares, stockPrice, showBalance, i
 							{asset.chainName}
 						</Text>
 					</View>
+					{pinned && <QPIcon name="bookmark" size={12} color={theme.colors.primaryInk} />}
 				</View>
 				<Text style={[styles.sub, { color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }]} numberOfLines={1}>
 					{price === null ? '—' : formatUsd(price, { compactSmall: true })}

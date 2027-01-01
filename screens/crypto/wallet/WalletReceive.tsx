@@ -11,7 +11,7 @@ import { rowDivider, useContainerStyles, useTextStyles } from '../../../theme/th
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
-import { addressForKind, findCoinForAsset, isDefaultAsset, isHouseToken } from '../../../wallet/assets'
+import { addressForKind, findCoinForAsset, isHouseToken, sortCatalog } from '../../../wallet/assets'
 import useCoins from '../../../hooks/useCoins'
 import useMaxBrightness from '../../../hooks/useMaxBrightness'
 import { ROUTES } from '../../../routes'
@@ -62,7 +62,7 @@ const WalletReceive = ({ navigation, route }: Props) => {
 
 	// Lista del selector: primero la base (lo que se usa), luego el resto del registry
 	const pickerAssets = useMemo(
-		() => [...catalog.filter(isDefaultAsset), ...catalog.filter(a => !isDefaultAsset(a))],
+		() => sortCatalog(catalog),
 		[catalog],
 	)
 

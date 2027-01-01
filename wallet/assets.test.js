@@ -18,8 +18,10 @@ import {
 	isHouseToken,
 	isSameAddress,
 	sortAssets,
+	sortCatalog,
 	moveItem,
 	toAssetView,
+	togglePinned,
 	totalUsd,
 } from './assets'
 
@@ -70,7 +72,7 @@ describe('buildAssetCatalog', () => {
 			networkTick: 'BNBBSC',
 		})
 		expect(qusdBsc.id).not.toBe(find('stacks', 'QUSD').id)
-		// El par 1:1 con el saldo y el primer puesto de la lista siguen siendo del de Stacks
+		// El par 1:1 con el saldo sigue siendo solo del de Stacks
 		expect(isHouseToken(find('stacks', 'QUSD'))).toBe(true)
 		expect(isHouseToken(qusdBsc)).toBe(false)
 	})
@@ -89,16 +91,23 @@ describe('valoración y visibilidad', () => {
 		expect(view).toMatchObject({ amount: '300', amountLabel: '300', usd: 300, hasBalance: true })
 	})
 
-	test('QUSD en BNB Chain: 8 decimales, 1 USD, y su fila sale al tener saldo', () => {
+	test('QUSD en BNB Chain: 8 decimales, 1 USD, y su fila sale también en cero', () => {
 		const qusdBsc = find('bsc', 'QUSD')
 		const view = toAssetView(qusdBsc, { [qusdBsc.id]: '2550000000' }, PRICES)
 		expect(view).toMatchObject({ amount: '25.5', usd: 25.5, hasBalance: true })
 		expect(isAssetVisible(view, {})).toBe(true)
-		// Fuera de la lista base: en cero no ocupa fila hasta que se enciende en Gestionar activos
 		const empty = toAssetView(qusdBsc, {}, PRICES)
-		expect(isDefaultAsset(qusdBsc)).toBe(false)
-		expect(isAssetVisible(empty, {})).toBe(false)
-		expect(isAssetVisible(empty, { [qusdBsc.id]: true })).toBe(true)
+		expect(isDefaultAsset(qusdBsc)).toBe(true)
+		expect(isAssetVisible(empty, {})).toBe(true)
+		// Quien lo apagó a mano no lo vuelve a ver
+		expect(isAssetVisible(empty, { [qusdBsc.id]: false })).toBe(false)
+	})
+
+	test('selector de Recibir: la lista base en su orden, con QUSD de BNB Chain el primero', () => {
+		const sorted = sortCatalog(catalog)
+		expect(sorted).toHaveLength(catalog.length)
+		expect(sorted.slice(0, DEFAULT_ASSETS.length).map(({ chainKey, symbol }) => ({ chainKey, symbol }))).toEqual(DEFAULT_ASSETS)
+		expect(sorted[0].id).toBe(find('bsc', 'QUSD').id)
 	})
 
 	test('base visible aunque esté en cero; extra visible solo con saldo; prefs mandan', () => {
@@ -132,16 +141,16 @@ describe('valoración y visibilidad', () => {
 		}
 		const views = DEFAULT_ASSETS.map(({ chainKey, symbol }) => toAssetView(find(chainKey, symbol), balances, PRICES))
 		const sorted = sortAssets(views).map(v => `${v.chainKey}:${v.symbol}`)
-		// QUSD (el token de la casa) siempre primero aunque esté en cero; luego por valor
-		expect(sorted.slice(0, 4)).toEqual(['stacks:QUSD', 'tron:USDT', 'bitcoin:BTC', 'tron:TRX'])
+		// Los QUSD primero aunque estén en cero (BNB Chain y luego Stacks); después por valor
+		expect(sorted.slice(0, 5)).toEqual(['bsc:QUSD', 'stacks:QUSD', 'tron:USDT', 'bitcoin:BTC', 'tron:TRX'])
 		// ceros después, en el orden de la lista base
-		expect(sorted.slice(4)).toEqual(['tron:USDC', 'bsc:USDT', 'bsc:USDC', 'solana:USDT', 'solana:USDC', 'ethereum:ETH', 'base:ETH', 'bsc:BNB', 'solana:SOL'])
+		expect(sorted.slice(5)).toEqual(['tron:USDC', 'bsc:USDT', 'bsc:USDC', 'solana:USDT', 'solana:USDC', 'ethereum:ETH', 'base:ETH', 'bsc:BNB', 'solana:SOL'])
 		expect(totalUsd(views)).toBeCloseTo(820 + 92.4 + 15.334, 2)
 	})
 })
 
 describe('orden manual', () => {
-	const views = ['tron:TRX', 'bitcoin:BTC', 'stacks:QUSD', 'ethereum:ETH', 'solana:SOL'].map(key => {
+	const views = ['tron:TRX', 'bitcoin:BTC', 'stacks:QUSD', 'bsc:QUSD', 'ethereum:ETH', 'solana:SOL'].map(key => {
 		const [chainKey, symbol] = key.split(':')
 		return toAssetView(find(chainKey, symbol), {}, PRICES)
 	})
@@ -151,17 +160,51 @@ describe('orden manual', () => {
 		expect(sortAssets(views, [])).toEqual(sortAssets(views))
 	})
 
-	test('respeta el orden elegido, QUSD sigue primero y lo no ordenado va detrás en automático', () => {
+	test('un orden guardado sin los QUSD los deja primero, y lo demás no ordenado va detrás en automático', () => {
 		const order = [find('solana', 'SOL').id, find('tron', 'TRX').id]
 		const sorted = label(sortAssets(views, order))
-		expect(sorted.slice(0, 3)).toEqual(['stacks:QUSD', 'solana:SOL', 'tron:TRX'])
+		expect(sorted.slice(0, 4)).toEqual(['bsc:QUSD', 'stacks:QUSD', 'solana:SOL', 'tron:TRX'])
 		// el resto, en el orden automático de siempre
-		const autoRest = label(sortAssets(views)).filter(k => !['stacks:QUSD', 'solana:SOL', 'tron:TRX'].includes(k))
-		expect(sorted.slice(3)).toEqual(autoRest)
+		const autoRest = label(sortAssets(views)).filter(k => !['bsc:QUSD', 'stacks:QUSD', 'solana:SOL', 'tron:TRX'].includes(k))
+		expect(sorted.slice(4)).toEqual(autoRest)
+	})
+
+	test('el usuario mueve los QUSD como cualquier otro: por separado y hasta el final', () => {
+		const wanted = ['tron:TRX', 'stacks:QUSD', 'bitcoin:BTC', 'ethereum:ETH', 'solana:SOL', 'bsc:QUSD']
+		const order = wanted.map(key => find(...key.split(':')).id)
+		expect(label(sortAssets(views, order))).toEqual(wanted)
 	})
 
 	test('ids del orden que ya no existen no rompen nada', () => {
 		expect(label(sortAssets(views, ['fantasma:native']))).toEqual(label(sortAssets(views)))
+	})
+})
+
+describe('activos fijados por el usuario', () => {
+	const views = ['tron:TRX', 'bitcoin:BTC', 'stacks:QUSD', 'bsc:QUSD', 'solana:SOL'].map(key => toAssetView(find(...key.split(':')), {}, PRICES))
+	const ids = list => list.map(v => v.id)
+	const btc = find('bitcoin', 'BTC').id
+	const sol = find('solana', 'SOL').id
+
+	test('van delante de todo, QUSD incluido, con orden automático y con manual', () => {
+		const rest = sorted => sorted.filter(id => id !== btc)
+		const auto = ids(sortAssets(views, [], [btc]))
+		expect(auto[0]).toBe(btc)
+		expect(rest(auto)).toEqual(rest(ids(sortAssets(views))))
+		const order = [sol, btc]
+		const manual = ids(sortAssets(views, order, [btc]))
+		expect(manual[0]).toBe(btc)
+		expect(rest(manual)).toEqual(rest(ids(sortAssets(views, order))))
+	})
+
+	test('fijar pone el último en el primer puesto; repetir lo suelta', () => {
+		const pinned = togglePinned(togglePinned([], btc), sol)
+		expect(ids(sortAssets(views, [], pinned)).slice(0, 2)).toEqual([sol, btc])
+		expect(togglePinned(pinned, sol)).toEqual([btc])
+	})
+
+	test('un fijado que no está a la vista no altera el resto', () => {
+		expect(ids(sortAssets(views, [], ['fantasma:native']))).toEqual(ids(sortAssets(views)))
 	})
 })
 

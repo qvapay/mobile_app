@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
+import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 import QPIcon from '../../../ui/particles/QPIcon'
 import { useNavigation } from '@react-navigation/native'
 import type { NavigationProp } from '@react-navigation/native'
@@ -11,7 +12,7 @@ import { useTheme } from '../../../theme/ThemeContext'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
-import { assetPrice } from '../../../wallet/assets'
+import { assetPrice, togglePinned } from '../../../wallet/assets'
 import type { AssetView } from '../../../wallet/assets'
 import { usePriceMap, useTronForeignControl, useWalletAssets } from './walletQueries'
 import { formatUsd } from './walletFormat'
@@ -29,7 +30,6 @@ import QPCtaCard from '../../../ui/particles/QPCtaCard'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPSkeletonList from '../../../ui/particles/QPSkeletonList'
 import WalletCard from './WalletCard'
-import WalletSwitcher from './components/WalletSwitcher'
 import WalletBalanceCard from './components/WalletBalanceCard'
 import type { WalletAction } from './components/WalletBalanceCard'
 import WalletAssetRow from './components/WalletAssetRow'
@@ -65,9 +65,9 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 	const { theme } = useTheme()
 	const navigation = useNavigation<Nav>()
 
-	const { isReady, hasWallet, isBackedUp, wallets } = useWallet()
+	const { isReady, hasWallet, isBackedUp } = useWallet()
 	const { isAuthenticated } = useAuth()
-	const { visible, all, total, isLoading, isHydrating, isError, failedChains, hasBalances, refetch } = useWalletAssets()
+	const { visible, all, pinned, setPinned, total, isLoading, isHydrating, isError, failedChains, hasBalances, refetch } = useWalletAssets()
 	// Redes cuyos saldos dice un nodo que añadió el usuario: se avisa siempre, junto al total
 	const customNodeChains = useCustomNodeChains()
 	const customNodeNames = useMemo(() => customNodeChains.map(key => all.find(asset => asset.chainKey === key)?.chainName ?? key.toUpperCase()), [customNodeChains, all])
@@ -82,7 +82,9 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 	// si desapareciera, quien tiene sats creería haberlos perdido
 	const lightningFailed = lightning.registered === true && lightning.isStale
 	const showLightning = lightning.available && (lightning.state !== null || lightning.registered === false || lightningFailed)
-	const lightningIndex = useMemo(() => lightningRowIndex(visible.map(asset => asset.usd), lightningUsd), [visible, lightningUsd])
+	// Lo que el usuario fijó va delante también de Lightning
+	const pinnedCount = useMemo(() => visible.filter(asset => pinned.includes(asset.id)).length, [visible, pinned])
+	const lightningIndex = useMemo(() => pinnedCount + lightningRowIndex(visible.slice(pinnedCount).map(asset => asset.usd), lightningUsd), [visible, pinnedCount, lightningUsd])
 
 	const { getSetting, updateSetting } = useSettings()
 	const showBalance = getSetting('privacy', 'showBalance', true) as boolean
@@ -112,14 +114,19 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 		navigation.navigate(ROUTES.WALLET_ASSET, { assetId: asset.id })
 	}, [navigation])
 
+	// Mantener pulsada una moneda la fija arriba; otra vez, la suelta
+	const togglePin = useCallback((asset: AssetView) => {
+		ReactNativeHapticFeedback.trigger('impactMedium', { enableVibrateFallback: false, ignoreAndroidSystemSettings: false })
+		const next = togglePinned(pinned, asset.id)
+		setPinned(next)
+		toast(t(next.includes(asset.id) ? 'crypto.wallet.home.pinned' : 'crypto.wallet.home.unpinned', { asset: `${asset.symbol} (${asset.chainName})` }))
+	}, [pinned, setPinned, t])
+
 	const openLightning = useCallback(() => navigation.navigate(ROUTES.WALLET_LIGHTNING), [navigation])
 
 	// Hasta hidratar la wallet y sembrar la foto de disco (milisegundos): nada antes que un skeleton de un frame
 	if (!isReady || (hasWallet && isHydrating)) return null
-	if (!hasWallet) {
-		// Una wallet ilegible no encierra a las demás: con otra en el teléfono se puede cambiar
-		return wallets.length > 1 ? <View style={styles.container}><WalletSwitcher /><WalletCard /></View> : <WalletCard />
-	}
+	if (!hasWallet) return <WalletCard />
 
 	// Recibir exige el backup confirmado: sin él, perder el teléfono = perder lo recibido
 	const requireBackup = (next: () => void) => () => (isBackedUp ? next() : navigation.navigate(ROUTES.WALLET_BACKUP))
@@ -157,8 +164,6 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 
 	return (
 		<View style={styles.container}>
-			<WalletSwitcher />
-
 			<WalletBalanceCard
 				total={total + (lightningUsd ?? 0)}
 				showBalance={showBalance}
@@ -210,7 +215,9 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 									stockPrice={stock?.price}
 									showBalance={showBalance}
 									isLast={index === visible.length - 1 && !(showLightning && lightningIndex >= visible.length)}
+									pinned={index < pinnedCount}
 									onPress={openAsset}
+									onLongPress={togglePin}
 								/>
 							</Fragment>
 						)
