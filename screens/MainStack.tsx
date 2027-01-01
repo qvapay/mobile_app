@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Pressable, View, Text } from 'react-native'
+import { Pressable, StyleSheet, View, Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -29,6 +29,10 @@ import { createContainerStyles, createTextStyles } from '../theme/themeUtils'
 
 // Auth
 import { useAuth } from '../auth/AuthContext'
+
+// Wallet
+import { useWallet } from '../wallet/WalletContext'
+import WalletSwitcher from './crypto/wallet/components/WalletSwitcher'
 
 // Settings
 import { useSettings } from '../settings/SettingsContext'
@@ -65,6 +69,9 @@ const MainStack = ({ navigation }: MainStackProps) => {
 	const { theme } = useTheme()
 	const { t } = useTranslation()
 	const { appearance, getSetting } = useSettings()
+	const { hasWallet, wallets } = useWallet()
+	// Con una ilegible en uso también, si hay otra a la que cambiar
+	const showWalletSwitcher = hasWallet || wallets.length > 1
 	const showBalance = getSetting('privacy', 'showBalance', true)
 	const showLabels = appearance.bottomBarLabels
 	const insets = useSafeAreaInsets()
@@ -184,6 +191,16 @@ const MainStack = ({ navigation }: MainStackProps) => {
 		tabBarAccessibilityLabel: t('navigation.tabs.crypto'),
 		tabBarButtonTestID: 'main-tab-crypto',
 		tabBarIcon: getTabIcon(ROUTES.CRYPTO_SCREEN),
+		// El selector de wallet, centrado en la PANTALLA (como el Comprar/Vender del P2P); para que
+		// quepa, la identidad se queda en el avatar
+		...(showWalletSwitcher && {
+			headerTitleAlign: 'center' as const,
+			headerTitleContainerStyle: styles.headerTitleContainer,
+			headerTitle: () => <WalletSwitcher />,
+			headerLeft: () => (
+				<HeaderIdentity user={user} avatarOnly style={containerStyles.headerLeft} onPress={() => navigation.navigate(ROUTES.SETTINGS_STACK)} />
+			),
+		}),
 		// Android fallback
 		headerRight: () => (
 			<View style={containerStyles.headerRight}>
@@ -217,7 +234,7 @@ const MainStack = ({ navigation }: MainStackProps) => {
 				},
 			],
 		}),
-	}), [showLabels, containerStyles, theme, user, navigation, t])
+	}), [showLabels, containerStyles, theme, user, navigation, t, showWalletSwitcher])
 
 	const keypadOptions = useMemo(() => ({
 		tabBarLabel: showLabels ? t('navigation.tabs.send') : '',
@@ -327,5 +344,22 @@ const MainStack = ({ navigation }: MainStackProps) => {
 		</BottomBarProvider>
 	)
 }
+
+const styles = StyleSheet.create({
+	// Fuera del reparto izquierda/título/derecha del header, que no centra con botones desiguales.
+	// El relleno inferior es el de `headerLeft`/`headerRight`: comparten línea base
+	headerTitleContainer: {
+		position: 'absolute',
+		top: 0,
+		bottom: 0,
+		left: 0,
+		right: 0,
+		maxWidth: '100%',
+		marginHorizontal: 0,
+		paddingBottom: 10,
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+})
 
 export default MainStack

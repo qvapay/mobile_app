@@ -29,7 +29,6 @@ import QPCtaCard from '../../../ui/particles/QPCtaCard'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPSkeletonList from '../../../ui/particles/QPSkeletonList'
 import WalletCard from './WalletCard'
-import WalletSwitcher from './components/WalletSwitcher'
 import WalletBalanceCard from './components/WalletBalanceCard'
 import type { WalletAction } from './components/WalletBalanceCard'
 import WalletAssetRow from './components/WalletAssetRow'
@@ -65,7 +64,7 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 	const { theme } = useTheme()
 	const navigation = useNavigation<Nav>()
 
-	const { isReady, hasWallet, isBackedUp, wallets } = useWallet()
+	const { isReady, hasWallet, isBackedUp } = useWallet()
 	const { isAuthenticated } = useAuth()
 	const { visible, all, total, isLoading, isHydrating, isError, failedChains, hasBalances, refetch } = useWalletAssets()
 	// Redes cuyos saldos dice un nodo que añadió el usuario: se avisa siempre, junto al total
@@ -116,10 +115,7 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 
 	// Hasta hidratar la wallet y sembrar la foto de disco (milisegundos): nada antes que un skeleton de un frame
 	if (!isReady || (hasWallet && isHydrating)) return null
-	if (!hasWallet) {
-		// Una wallet ilegible no encierra a las demás: con otra en el teléfono se puede cambiar
-		return wallets.length > 1 ? <View style={styles.container}><WalletSwitcher /><WalletCard /></View> : <WalletCard />
-	}
+	if (!hasWallet) return <WalletCard />
 
 	// Recibir exige el backup confirmado: sin él, perder el teléfono = perder lo recibido
 	const requireBackup = (next: () => void) => () => (isBackedUp ? next() : navigation.navigate(ROUTES.WALLET_BACKUP))
@@ -157,8 +153,6 @@ const WalletHomeContent = ({ refreshSignal = false }: Props) => {
 
 	return (
 		<View style={styles.container}>
-			<WalletSwitcher />
-
 			<WalletBalanceCard
 				total={total + (lightningUsd ?? 0)}
 				showBalance={showBalance}

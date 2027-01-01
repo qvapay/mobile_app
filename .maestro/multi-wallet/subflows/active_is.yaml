@@ -1,4 +1,4 @@
-# La wallet en uso (el nombre encima del saldo) es NAME. Al volver de Mi wallet la pantalla
+# La wallet en uso (el nombre en la barra superior) es NAME. Al volver de Mi wallet la pantalla
 # sigue desplazada hacia abajo: primero se sube
 appId: com.qvapay
 ---

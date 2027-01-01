@@ -80,12 +80,14 @@ const WalletOnly = ({ navigation }: Props) => {
 				// sesión baja a la tarjeta de la cuenta, al final de la home
 				<GuestHeader
 					signIn={false}
+					center={<WalletSwitcher />}
 					actions={(
 						<QPRootBarButton icon="qrcode" label={t('crypto.walletconnect.scan')} testID="wallet-only-scan" onPress={() => navigation.navigate(ROUTES.SCAN_SCREEN)} />
 					)}
 				/>
 			) : (
-				<GuestHeader signInTestID="wallet-only-signin" />
+				// Una wallet ilegible no encierra a las demás: con otra en el teléfono se puede cambiar
+				<GuestHeader signInTestID="wallet-only-signin" center={wallets.length > 1 ? <WalletSwitcher /> : undefined} />
 			)}
 
 			{!isReady ? (
@@ -104,7 +106,6 @@ const WalletOnly = ({ navigation }: Props) => {
 				</ScrollView>
 			) : (
 				<ScrollView ref={scrollRef} contentContainerStyle={[styles.emptyContent, contentPadding]} showsVerticalScrollIndicator={false}>
-					{wallets.length > 1 && <WalletSwitcher />}
 					<QPEmptyState
 						testID="wallet-only-empty"
 						icon="wallet"

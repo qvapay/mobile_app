@@ -10,7 +10,10 @@ import QPPressable from '../../../../ui/particles/QPPressable'
 import { ROUTES } from '../../../../routes'
 import type { RootStackParamList } from '../../../../types/navigation'
 
-/** Nombre de la wallet en uso, encima del saldo: tocarlo abre «Mis wallets» (cambiar y añadir). */
+/** Tope del chip: centrado en la barra de un teléfono de 360, no llega a los botones de los lados. */
+const MAX_WIDTH = 160
+
+/** Nombre de la wallet en uso, centrado en la barra superior: tocarlo abre «Mis wallets» (cambiar y añadir). */
 const WalletSwitcher = () => {
 	const { t } = useTranslation()
 	const { theme } = useTheme()
@@ -22,6 +25,7 @@ const WalletSwitcher = () => {
 		<QPPressable
 			testID="wallet-switcher"
 			onPress={() => navigation.navigate(ROUTES.WALLET_LIST)}
+			hitSlop={8}
 			style={[styles.chip, { backgroundColor: theme.colors.surface, borderRadius: theme.borderRadius.control }]}
 			accessibilityRole="button"
 			accessibilityLabel={t('crypto.wallet.list.switchLabel', { name: active.name })}
@@ -34,7 +38,7 @@ const WalletSwitcher = () => {
 }
 
 const styles = StyleSheet.create({
-	chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, maxWidth: '80%' },
+	chip: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, maxWidth: MAX_WIDTH },
 	name: { flexShrink: 1 },
 })
 
