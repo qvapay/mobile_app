@@ -1,6 +1,3 @@
-QvaPay 4.2.14 (pruebas internas):
-• Varias wallets en el teléfono: crear, importar por frase o clave privada, renombrar y cambiar desde el nombre en la barra superior.
-• Cambiar de pestaña responde al tocar. Probar en teléfonos lentos.
-• P2P: menú ⋯ con iconos y textos alineados.
-• Versión de la app al final de Mi wallet.
-• Mantén pulsada una moneda de la wallet para fijarla arriba. QUSD de BNB Chain sale el primero.
+QvaPay 4.2.15 (pruebas internas):
+• Wallet: la actividad de cada moneda y el botón Swap vuelven a cargar en teléfonos que tuvieron una sesión de QvaPay ya caducada.
+• La actividad siempre enseña algo: movimientos, carga o error, nunca un hueco en blanco.
