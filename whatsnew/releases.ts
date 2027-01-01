@@ -28,6 +28,19 @@ export type WhatsNewRelease = { version: string, slides: WhatsNewSlide[] }
 
 export const RELEASES: WhatsNewRelease[] = [
 	{
+		version: '4.3.0',
+		slides: [
+			{
+				key: 'walletLightning',
+				hero: { kind: 'lightning' },
+				titleKey: 'whatsnew.v4_3_0.walletLightning.title',
+				bodyKey: 'whatsnew.v4_3_0.walletLightning.body',
+				// A la pestaña y no a la pantalla de Lightning: quien aún no tiene wallet la crea ahí
+				cta: { labelKey: 'whatsnew.v4_3_0.walletLightning.cta', target: { route: ROUTES.MAIN_STACK, params: { screen: ROUTES.CRYPTO_SCREEN } } },
+			},
+		],
+	},
+	{
 		version: '4.2.0',
 		slides: [
 			{
