@@ -4,6 +4,13 @@
 		"next": "Siguiente",
 		"gotIt": "Entendido"
 	},
+	"v4_3_0": {
+		"walletLightning": {
+			"title": "Lightning en tu wallet",
+			"body": "Activa tu dirección nombre@qvpay.me en la wallet y cobra o paga en segundos, sin depender de tu cuenta. Ese saldo en sats lo guarda QvaPay y lo recuperas con tus 12 palabras.",
+			"cta": "Abrir mi wallet"
+		}
+	},
 	"v3_13_0": {
 		"tradeProofs": {
 			"title": "Comprobantes en el P2P",

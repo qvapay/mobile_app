@@ -1,3 +1,6 @@
-QvaPay 4.2.15 (pruebas internas):
-• Wallet: la actividad de cada moneda y el botón Swap vuelven a cargar en teléfonos que tuvieron una sesión de QvaPay ya caducada.
-• La actividad siempre enseña algo: movimientos, carga o error, nunca un hueco en blanco.
+QvaPay 4.3.1 (pruebas internas):
+• Wallet: vuelven a cargar la actividad y el botón Swap en teléfonos con una sesión caducada.
+• La actividad se puede bajar hasta lo más antiguo, con «Ver más antiguos».
+• Bitcoin Lightning en la wallet: activa tu nombre@qvpay.me, cobra y paga en sats. Probar con poco.
+• Varias wallets: crea, importa y cambia desde la barra superior.
+• Mantén pulsada una moneda para fijarla arriba.

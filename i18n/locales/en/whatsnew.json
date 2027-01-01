@@ -4,6 +4,13 @@
 		"next": "Next",
 		"gotIt": "Got it"
 	},
+	"v4_3_0": {
+		"walletLightning": {
+			"title": "Lightning in your wallet",
+			"body": "Activate your name@qvpay.me address in the wallet and get paid or pay in seconds, separate from your account. QvaPay holds that sats balance, and your 12 words recover it.",
+			"cta": "Open my wallet"
+		}
+	},
 	"v3_13_0": {
 		"tradeProofs": {
 			"title": "Receipts in P2P",
