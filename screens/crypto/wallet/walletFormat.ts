@@ -4,6 +4,7 @@
  * cripto (ExploreRow, CoinDetail).
  */
 
+import type { KeyFamily } from '../../../wallet/derive'
 import type { ChainKind } from '../../../wallet/registry/types'
 
 /** USD con 2 decimales; con `compactSmall`, precios < $1 con 4 cifras (TRX $0.3405). */
@@ -26,6 +27,20 @@ const ADDRESS_PLACEHOLDERS: Record<ChainKind, string> = {
 }
 
 export const addressPlaceholder = (kind: ChainKind): string => ADDRESS_PLACEHOLDERS[kind]
+
+/** Lo mismo para una clave privada: la forma en que la exportan las wallets de cada red. */
+const KEY_PLACEHOLDERS: Record<KeyFamily, string> = {
+	evm: '0x00000…000000',
+	tron: '000000…000000',
+	btc: 'K00000…000000',
+	stacks: '000000…000001',
+	solana: '000000…000000',
+}
+
+export const keyPlaceholder = (family: KeyFamily): string => KEY_PLACEHOLDERS[family]
+
+/** Forma de una frase BIP-39. No se traduce: la wallet solo usa la lista de palabras en inglés. */
+export const PHRASE_PLACEHOLDER = 'ocean velvet ladder sunny piano river…'
 
 /** Dirección larga recortada por el centro: `TUEZSd…hGWYdH`. */
 export const shortAddress = (address: string | null | undefined, head = 6, tail = 6): string => {

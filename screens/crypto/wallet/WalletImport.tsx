@@ -6,7 +6,7 @@ import { toast } from 'sonner-native'
 
 // Theme
 import { useTheme } from '../../../theme/ThemeContext'
-import { createTextStyles, createContainerStyles } from '../../../theme/themeUtils'
+import { createTextStyles, createContainerStyles, hexToRgba, monoFont } from '../../../theme/themeUtils'
 
 // Wallet
 import { useWallet } from '../../../wallet/WalletContext'
@@ -21,6 +21,7 @@ import useSecureScreen from '../../../hooks/useSecureScreen'
 import QPSecureView from '../../../ui/QPSecureView'
 import { useAuth } from '../../../auth/AuthContext'
 import { finishWalletSetup } from './finishWalletSetup'
+import { keyPlaceholder, PHRASE_PLACEHOLDER } from './walletFormat'
 
 // UI
 import QPAddress from '../../../ui/particles/QPAddress'
@@ -163,7 +164,7 @@ const WalletImport = ({ navigation, route }: Props) => {
 				<QPSecureView>
 					<TextInput
 						testID="wallet-import-input"
-						style={[styles.input, textStyles.h4, { backgroundColor: theme.colors.surface, color: theme.colors.primaryText }, inputBorder(theme)]}
+						style={[styles.input, textStyles.h4, { backgroundColor: theme.colors.surface, color: theme.colors.primaryText }, byKey && monoFont(theme, textStyles.h4), inputBorder(theme)]}
 						multiline
 						autoCapitalize="none"
 						autoCorrect={false}
@@ -171,8 +172,9 @@ const WalletImport = ({ navigation, route }: Props) => {
 						spellCheck={false}
 						secureTextEntry={false}
 						importantForAutofill="no"
-						placeholder={t(byKey ? 'crypto.wallet.import.keyPlaceholder' : 'crypto.wallet.import.placeholder')}
-						placeholderTextColor={theme.colors.secondaryText}
+						accessibilityLabel={t(byKey ? 'crypto.wallet.import.modeKey' : 'crypto.wallet.import.modePhrase')}
+						placeholder={byKey ? keyPlaceholder(family) : PHRASE_PLACEHOLDER}
+						placeholderTextColor={hexToRgba(theme.colors.placeholder, 0.4)}
 						value={byKey ? privateKey : phrase}
 						onChangeText={byKey ? setPrivateKey : setPhrase}
 					/>

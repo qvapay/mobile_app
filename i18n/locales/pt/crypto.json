@@ -129,7 +129,6 @@
 		"import": {
 			"title": "Importar wallet",
 			"subtitle": "Digite sua frase de 12 ou 24 palavras separadas por espaços.",
-			"placeholder": "frase de recuperação…",
 			"invalid": "Essa frase não é válida. Revise as palavras e a ordem.",
 			"cta": "Importar",
 			"done": "Wallet importada",
@@ -143,7 +142,6 @@
 			"modePhrase": "Frase secreta",
 			"modeKey": "Chave privada",
 			"keySubtitle": "Escolha a rede da chave e cole-a. Ela só abre essa rede.",
-			"keyPlaceholder": "chave privada…",
 			"keyAccount": "Abre esta conta",
 			"keyProblem": {
 				"format": "Isso não é uma chave privada. Verifique se está completa.",
