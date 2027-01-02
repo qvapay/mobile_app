@@ -16,8 +16,8 @@ const cacheOf = (count) => ({ items: Array.from({ length: count }, (_, i) => ({ 
 
 beforeEach(() => { mockStore.clear() })
 
-test('Solana: lo guardado por una versión anterior se conserva y se vuelve a poder paginar', async () => {
-	mockStore.set('@qpwallet:history:solana:native:So1', JSON.stringify(cacheOf(3)))
+test.each(['', 'v2:'])('Solana: lo guardado por una versión anterior (%s) se conserva y se vuelve a poder paginar', async (version) => {
+	mockStore.set(`@qpwallet:history:${version}solana:native:So1`, JSON.stringify(cacheOf(3)))
 	const cache = await loadHistoryCache('solana:native', 'So1')
 	expect(cache.items).toHaveLength(3)
 	expect(cache).toMatchObject({ olderCursor: 'h0', complete: false })
