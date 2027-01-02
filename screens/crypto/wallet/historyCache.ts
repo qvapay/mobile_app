@@ -20,13 +20,19 @@ const PREFIX = '@qpwallet:history:'
  * Versión del formato por activo. Subirla obliga a resincronizar ese historial desde cero
  * (la sincronización por ancla solo pide lo NUEVO y jamás volvería a ver lo ya descartado):
  * - tron:native v2 (2026-09-30): el servidor ahora manda congelar/votar/cobrar (`staking=1`).
- * - Solana v2 (2027-01-01): lo guardado vale, pero no su «no hay más» (`reopenSolanaHistory`).
+ * - Solana v3 (2027-01-01): lo guardado vale, pero no su «no hay más» (`reopenSolanaHistory`). La v2
+ *   hacía lo mismo, pero quien la abrió antes de desplegar el servidor volvió a guardar ese final.
  */
 const isSolana = (assetId: string): boolean => assetId.startsWith('solana:')
-const versionOf = (assetId: string): string => (assetId === 'tron:native' || isSolana(assetId) ? 'v2:' : '')
+const versionOf = (assetId: string): string => {
+	if (isSolana(assetId)) return 'v3:'
+	return assetId === 'tron:native' ? 'v2:' : ''
+}
 
 const keyFor = (assetId: string, address: string): string => `${PREFIX}${versionOf(assetId)}${assetId}:${address}`
 const legacyKeyFor = (assetId: string, address: string): string => `${PREFIX}${assetId}:${address}`
+/** Copias de Solana de versiones anteriores, de la más nueva a la más vieja. */
+const oldSolanaKeys = (assetId: string, address: string): string[] => [`${PREFIX}v2:${assetId}:${address}`, legacyKeyFor(assetId, address)]
 
 const parseCache = (raw: string): HistoryCache => {
 	const parsed = JSON.parse(raw) as Partial<HistoryCache>
@@ -40,8 +46,11 @@ export const loadHistoryCache = async (assetId: string, address: string): Promis
 		if (raw) return parseCache(raw)
 		if (isSolana(assetId)) {
 			// La copia vieja se borra al guardar la nueva: sin red sigue siendo lo único que hay
-			const legacy = await AsyncStorage.getItem(legacyKeyFor(assetId, address))
-			return legacy ? reopenSolanaHistory(parseCache(legacy)) : emptyHistoryCache()
+			for (const key of oldSolanaKeys(assetId, address)) {
+				const old = await AsyncStorage.getItem(key)
+				if (old) return reopenSolanaHistory(parseCache(old))
+			}
+			return emptyHistoryCache()
 		}
 		// Primera lectura tras subir de versión: la copia vieja ya no vale, se borra
 		if (versionOf(assetId)) AsyncStorage.removeItem(legacyKeyFor(assetId, address)).catch(() => {})
@@ -57,7 +66,7 @@ export const saveHistoryCache = async (assetId: string, address: string, cache: 
 	if (cache.items.length > HISTORY_CACHE_MAX_ITEMS) return
 	try {
 		await AsyncStorage.setItem(keyFor(assetId, address), JSON.stringify(cache))
-		if (isSolana(assetId)) await AsyncStorage.removeItem(legacyKeyFor(assetId, address))
+		if (isSolana(assetId)) await Promise.all(oldSolanaKeys(assetId, address).map(key => AsyncStorage.removeItem(key)))
 	} catch { /* sin disco: la sesión sigue en memoria */ }
 }
 
