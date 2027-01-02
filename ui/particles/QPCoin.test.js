@@ -51,6 +51,15 @@ describe('QPCoin', () => {
 		expect(global.fetch).not.toHaveBeenCalled()
 	})
 
+	test('a redrawn logo is downloaded again instead of using the old stored one', async () => {
+		AsyncStorage.getItem.mockImplementation(async key => (key === 'svg_cache_sol' ? '<svg>old</svg>' : null))
+		global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => '<svg>new</svg>' })
+		const tree = await render({ coin: 'SOL' })
+		expect(global.fetch).toHaveBeenCalledWith('https://media.qvapay.com/coins/sol.svg?v=2')
+		expect(tree.root.findByType('SvgXml').props.xml).toBe('<svg>new</svg>')
+		expect(AsyncStorage.setItem).toHaveBeenCalledWith('svg_cache_sol_v2', '<svg>new</svg>')
+	})
+
 	test('a cache miss fetches the SVG, renders it and stores it', async () => {
 		global.fetch = jest.fn().mockResolvedValue({ ok: true, text: async () => '<svg>fresh</svg>' })
 		const tree = await render({ coin: 'TRX' })

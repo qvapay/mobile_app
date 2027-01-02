@@ -13,6 +13,13 @@ import { useTheme } from '../../theme/ThemeContext'
 
 const SVG_CACHE_PREFIX = 'svg_cache_'
 
+/**
+ * Logos que cambiaron de dibujo en el CDN. El teléfono los guarda sin caducidad y el CDN un año:
+ * la versión va en la URL y en la clave para que se descargue el nuevo. Subirla SOLO con el
+ * fichero ya en el CDN, o lo que se guarde para siempre será el viejo.
+ */
+const LOGO_VERSIONS: Record<string, number> = { sol: 2 }
+
 type QPCoinProps = {
 	// Opcional en tipos: el runtime tolera tick vacío/undefined pintando el placeholder
 	coin?: string | null
@@ -37,7 +44,9 @@ const QPCoin = ({ coin, size = 32 }: QPCoinProps) => {
 	const { theme } = useTheme()
 
 	const coinKey = (coin || '').toLowerCase()
-	const coin_image_path = `https://media.qvapay.com/coins/${coinKey}.svg`
+	const version = LOGO_VERSIONS[coinKey]
+	const coin_image_path = `https://media.qvapay.com/coins/${coinKey}.svg${version ? `?v=${version}` : ''}`
+	const storageKey = `${SVG_CACHE_PREFIX}${coinKey}${version ? `_v${version}` : ''}`
 
 	const [svgXml, setSvgXml] = useState<string | null>(() => (coinKey ? getCachedSvgSync(coin_image_path) : null))
 	const [failed, setFailed] = useState(false)
@@ -50,13 +59,13 @@ const QPCoin = ({ coin, size = 32 }: QPCoinProps) => {
 			return
 		}
 		let cancelled = false
-		loadSvg(coin_image_path, `${SVG_CACHE_PREFIX}${coinKey}`).then((xml: string | null) => {
+		loadSvg(coin_image_path, storageKey).then((xml: string | null) => {
 			if (cancelled) return
 			if (xml) setSvgXml(xml)
 			else setFailed(true)
 		})
 		return () => { cancelled = true }
-	}, [coinKey, coin_image_path])
+	}, [coinKey, coin_image_path, storageKey])
 
 	// Placeholder while loading or on failure
 	if (!coinKey || (!svgXml && failed)) {
