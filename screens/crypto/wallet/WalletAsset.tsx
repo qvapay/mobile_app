@@ -20,7 +20,7 @@ import { displayAmount } from '../../../wallet/chains/units'
 import { isZeroTransfer, splitDust } from '../../../wallet/dust'
 import { markHistoryFresh, useAssetBalanceWatch, usePriceMap, useTronForeignControl, useWalletAssets, useWalletHistory } from './walletQueries'
 import { useXStockShares } from '../stocks/xstocksPrices'
-import { formatUsd } from './walletFormat'
+import { formatUsd, isRecentTx, shortTxDate } from './walletFormat'
 import { canSendAsset } from './walletSendActions'
 import useCanSwapAsset from './useCanSwapAsset'
 import { isDevBuild, isStakingEntryVisible } from '../../../wallet/staking/capabilities'
@@ -43,6 +43,7 @@ import CustomNodeNotice, { useCustomNodeChains } from './components/CustomNodeNo
 
 // Helpers
 import { timeAgo } from '../../../helpers'
+import { serverNow } from '../../../helpers/serverClock'
 
 // UI
 import { ADDRESS_SLOT, InlineAddress } from '../../../ui/particles/QPAddress'
@@ -106,11 +107,10 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 				</Text>
 				<Text style={[{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }, styles.txSub]} numberOfLines={1}>
 					{isFee
-						? <><InlineAddress text={t('crypto.wallet.asset.feeEntrySub', { address: ADDRESS_SLOT })} address={tx.to ?? ''} visible={{ head: 6, tail: 6 }} />{' · '}</>
+						? <InlineAddress text={t('crypto.wallet.asset.feeEntrySub', { address: ADDRESS_SLOT })} address={tx.to ?? ''} visible={{ head: 6, tail: 6 }} />
 						: counterpart
-							? <>{counterpartName ? t(counterpartKey, { address: counterpartName }) : <InlineAddress text={t(counterpartKey, { address: ADDRESS_SLOT })} address={counterpart} visible={{ head: 6, tail: 6 }} />}{' · '}</>
+							? counterpartName ? t(counterpartKey, { address: counterpartName }) : <InlineAddress text={t(counterpartKey, { address: ADDRESS_SLOT })} address={counterpart} visible={{ head: 6, tail: 6 }} />
 							: null}
-					{timeAgo(tx.time * 1000)}
 				</Text>
 			</View>
 			<View style={styles.txAmounts}>
@@ -120,6 +120,11 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 				{tx.status !== 'confirmed' && (
 					<Text style={[{ color: failed ? theme.colors.dangerText : theme.colors.warningText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }, styles.txSub]}>
 						{t(`crypto.wallet.asset.status.${tx.status}`)}
+					</Text>
+				)}
+				{tx.time > 0 && (
+					<Text style={[{ color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xxs }, styles.txSub]} numberOfLines={1}>
+						{isRecentTx(tx.time, serverNow()) ? t('crypto.wallet.asset.ago', { time: timeAgo(tx.time * 1000) }) : shortTxDate(tx.time, serverNow())}
 					</Text>
 				)}
 			</View>

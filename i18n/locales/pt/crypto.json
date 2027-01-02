@@ -179,6 +179,7 @@
 				"out": "Enviado",
 				"self": "Para você mesmo"
 			},
+			"ago": "há {{time}}",
 			"from": "De {{address}}",
 			"to": "Para {{address}}",
 			"status": {

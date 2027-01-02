@@ -179,6 +179,7 @@
 				"out": "Sent",
 				"self": "To yourself"
 			},
+			"ago": "{{time}} ago",
 			"from": "From {{address}}",
 			"to": "To {{address}}",
 			"status": {

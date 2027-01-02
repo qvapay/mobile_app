@@ -4,6 +4,7 @@
  * cripto (ExploreRow, CoinDetail).
  */
 
+import { getDateLocale } from '../../../i18n'
 import type { KeyFamily } from '../../../wallet/derive'
 import type { ChainKind } from '../../../wallet/registry/types'
 
@@ -46,4 +47,13 @@ export const PHRASE_PLACEHOLDER = 'ocean velvet ladder sunny piano river…'
 export const shortAddress = (address: string | null | undefined, head = 6, tail = 6): string => {
 	if (!address) return ''
 	return address.length <= head + tail + 1 ? address : `${address.slice(0, head)}…${address.slice(-tail)}`
+}
+
+/** Un movimiento de menos de un día se cuenta en «hace…»; a partir de ahí, con su fecha. `now` en ms. */
+export const isRecentTx = (seconds: number, now: number): boolean => now - seconds * 1000 < 86_400_000
+
+/** Fecha corta de un movimiento (segundos): «1 ene», con el año solo si no es el actual. */
+export const shortTxDate = (seconds: number, now: number): string => {
+	const date = new Date(seconds * 1000)
+	return date.toLocaleDateString(getDateLocale(), { day: 'numeric', month: 'short', ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) })
 }
