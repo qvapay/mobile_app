@@ -179,6 +179,27 @@
 				"out": "Sent",
 				"self": "To yourself"
 			},
+			"filters": {
+				"title": "Filters",
+				"openActive": "Filters, some are on",
+				"types": "Activity type",
+				"type": {
+					"transfer": "Transfers",
+					"fee": "Network fees",
+					"staking": "Staking"
+				},
+				"dustHint": "Only hides what you receive. What you send always shows.",
+				"dustOff": "Don't hide",
+				"direction": {
+					"all": "All",
+					"in": "In",
+					"out": "Out"
+				},
+				"done": "Done",
+				"reset": "Clear filters",
+				"empty": "No activity matches these filters.",
+				"emptySoFar": "Nothing matches in what has loaded so far. You can look in older activity."
+			},
 			"ago": "{{time}} ago",
 			"from": "From {{address}}",
 			"to": "To {{address}}",
@@ -219,7 +240,7 @@
 		"manage": {
 			"subtitle": "Choose which assets you see in your wallet. Assets that receive funds show up automatically.",
 			"hideDust": "Hide small transfers",
-			"hideDustHint": "Incoming transfers under $0.01: almost always spam or an attempt to get you to copy a fake address.",
+			"hideDustHint": "Incoming transfers under {{amount}}: almost always spam or an attempt to get you to copy a fake address.",
 			"orderTitle": "Order in your wallet",
 			"orderAuto": "Automatic by value",
 			"orderReset": "Back to automatic",

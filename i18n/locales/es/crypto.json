@@ -179,6 +179,27 @@
 				"out": "Enviado",
 				"self": "A ti mismo"
 			},
+			"filters": {
+				"title": "Filtros",
+				"openActive": "Filtros, hay alguno puesto",
+				"types": "Tipo de movimiento",
+				"type": {
+					"transfer": "Transferencias",
+					"fee": "Comisiones de red",
+					"staking": "Staking"
+				},
+				"dustHint": "Solo esconde lo que recibes. Lo que envías siempre se ve.",
+				"dustOff": "No ocultar",
+				"direction": {
+					"all": "Todo",
+					"in": "Entradas",
+					"out": "Salidas"
+				},
+				"done": "Listo",
+				"reset": "Quitar filtros",
+				"empty": "Ningún movimiento coincide con estos filtros.",
+				"emptySoFar": "Nada coincide en lo que se ha cargado. Puedes buscar en los más antiguos."
+			},
 			"ago": "hace {{time}}",
 			"from": "De {{address}}",
 			"to": "A {{address}}",
@@ -219,7 +240,7 @@
 		"manage": {
 			"subtitle": "Elige qué activos ves en tu wallet. Los que reciban fondos aparecen solos.",
 			"hideDust": "Ocultar movimientos pequeños",
-			"hideDustHint": "Entradas de menos de $0.01: casi siempre spam o intentos de que copies una dirección falsa.",
+			"hideDustHint": "Entradas de menos de {{amount}}: casi siempre spam o intentos de que copies una dirección falsa.",
 			"orderTitle": "Orden en tu wallet",
 			"orderAuto": "Automático por valor",
 			"orderReset": "Volver a automático",
