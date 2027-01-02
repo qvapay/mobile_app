@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner-native'
@@ -17,10 +17,12 @@ import { useWallet } from '../../../wallet/WalletContext'
 import { useEffectiveRegistry } from '../../../wallet/registry/appRpcRouter'
 import { addressForKind, assetPrice, explorerAddressUrl } from '../../../wallet/assets'
 import { displayAmount } from '../../../wallet/chains/units'
-import { isZeroTransfer, splitDust } from '../../../wallet/dust'
+import { DUST_USD_THRESHOLD, isZeroTransfer, splitDust } from '../../../wallet/dust'
+import { activityTypesFor, filterActivity } from '../../../wallet/activityFilter'
+import type { ActivityDirection, ActivityType } from '../../../wallet/activityFilter'
 import { markHistoryFresh, useAssetBalanceWatch, usePriceMap, useTronForeignControl, useWalletAssets, useWalletHistory } from './walletQueries'
 import { useXStockShares } from '../stocks/xstocksPrices'
-import { formatUsd } from './walletFormat'
+import { formatUsd, isRecentTx, shortTxDate } from './walletFormat'
 import { canSendAsset } from './walletSendActions'
 import useCanSwapAsset from './useCanSwapAsset'
 import { isDevBuild, isStakingEntryVisible } from '../../../wallet/staking/capabilities'
@@ -38,16 +40,20 @@ import { useSettings } from '../../../settings/SettingsContext'
 // Auth: sin sesión (modo wallet) no hay historial, intercambio ni energía — son del backend
 import { useAuth } from '../../../auth/AuthContext'
 import AccountUpsellCard from './components/AccountUpsellCard'
+import ActivityFilterSheet from './components/ActivityFilterSheet'
 import TronControlWarning from './components/TronControlWarning'
 import CustomNodeNotice, { useCustomNodeChains } from './components/CustomNodeNotice'
 
 // Helpers
 import { timeAgo } from '../../../helpers'
+import { serverNow } from '../../../helpers/serverClock'
 
 // UI
 import { ADDRESS_SLOT, InlineAddress } from '../../../ui/particles/QPAddress'
 import QPFitText from '../../../ui/particles/QPFitText'
 import QPButton from '../../../ui/particles/QPButton'
+import QPChip from '../../../ui/particles/QPChip'
+import QPIconButton from '../../../ui/particles/QPIconButton'
 import QPPressable from '../../../ui/particles/QPPressable'
 import QPEmptyState from '../../../ui/particles/QPEmptyState'
 import QPSectionHeader from '../../../ui/particles/QPSectionHeader'
@@ -65,11 +71,18 @@ import type { WalletTx } from '../../../types/domain'
 type Props = NativeStackScreenProps<RootStackParamList, 'WalletAsset'>
 
 
+const NO_TYPES: ActivityType[] = []
+
 const DIRECTION_ICON: Record<WalletTx['direction'], IconName> = {
 	in: 'arrow-down',
 	out: 'arrow-up',
 	self: 'arrows-rotate',
 }
+
+const DIRECTIONS: readonly ActivityDirection[] = ['all', 'in', 'out']
+/** Con un filtro puesto: filas que se intenta reunir solas, y cuántas veces antes de dejarlo al botón. */
+const FILTERED_MIN_ROWS = 10
+const FILTERED_AUTO_LOADS = 2
 
 type TxRowProps = {
 	tx: WalletTx, theme: Theme, onPress: (tx: WalletTx) => void, activity?: StakeActivity | null
@@ -106,11 +119,10 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 				</Text>
 				<Text style={[{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xs }, styles.txSub]} numberOfLines={1}>
 					{isFee
-						? <><InlineAddress text={t('crypto.wallet.asset.feeEntrySub', { address: ADDRESS_SLOT })} address={tx.to ?? ''} visible={{ head: 6, tail: 6 }} />{' · '}</>
+						? <InlineAddress text={t('crypto.wallet.asset.feeEntrySub', { address: ADDRESS_SLOT })} address={tx.to ?? ''} visible={{ head: 6, tail: 6 }} />
 						: counterpart
-							? <>{counterpartName ? t(counterpartKey, { address: counterpartName }) : <InlineAddress text={t(counterpartKey, { address: ADDRESS_SLOT })} address={counterpart} visible={{ head: 6, tail: 6 }} />}{' · '}</>
+							? counterpartName ? t(counterpartKey, { address: counterpartName }) : <InlineAddress text={t(counterpartKey, { address: ADDRESS_SLOT })} address={counterpart} visible={{ head: 6, tail: 6 }} />
 							: null}
-					{timeAgo(tx.time * 1000)}
 				</Text>
 			</View>
 			<View style={styles.txAmounts}>
@@ -120,6 +132,11 @@ const TxRow = ({ tx, theme, onPress, activity = null, names }: TxRowProps) => {
 				{tx.status !== 'confirmed' && (
 					<Text style={[{ color: failed ? theme.colors.dangerText : theme.colors.warningText, fontFamily: theme.typography.fontFamily.medium, fontSize: theme.typography.fontSize.xs }, styles.txSub]}>
 						{t(`crypto.wallet.asset.status.${tx.status}`)}
+					</Text>
+				)}
+				{tx.time > 0 && (
+					<Text style={[{ color: theme.colors.tertiaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.xxs }, styles.txSub]} numberOfLines={1}>
+						{isRecentTx(tx.time, serverNow()) ? t('crypto.wallet.asset.ago', { time: timeAgo(tx.time * 1000) }) : shortTxDate(tx.time, serverNow())}
 					</Text>
 				)}
 			</View>
@@ -187,9 +204,16 @@ const WalletAsset = ({ navigation, route }: Props) => {
 		[coins, asset?.priceTick],
 	)
 
-	const { getSetting } = useSettings()
+	const { getSetting, updateSettings } = useSettings()
 	const showBalance = getSetting('privacy', 'showBalance', true) as boolean
 	const hideDust = getSetting('crypto', 'hideDust', true) as boolean
+	const dustMinUsd = getSetting('crypto', 'dustMinUsd', DUST_USD_THRESHOLD) as number
+	const savedHiddenTypes = getSetting('crypto', 'hiddenActivityTypes', NO_TYPES) as ActivityType[]
+	// Lo guardado vale para todas las monedas; aquí solo cuenta lo que esta puede tener
+	const types = activityTypesFor(asset)
+	const hiddenTypes = useMemo(() => savedHiddenTypes.filter(type => types.includes(type)), [savedHiddenTypes, types])
+	const [direction, setDirection] = useState<ActivityDirection>('all')
+	const [filtersOpen, setFiltersOpen] = useState(false)
 	// "Mostrar" en la fila de ocultos revela el dust solo mientras dura esta pantalla
 	const [revealDust, setRevealDust] = useState(false)
 
@@ -200,10 +224,28 @@ const WalletAsset = ({ navigation, route }: Props) => {
 	const targetNames = useMemo(() => Object.fromEntries((stakingConfig?.targets ?? []).map(target => [target.id, target.name])), [stakingConfig])
 	const allItems = history.items
 	const priceForDust = asset ? assetPrice(asset, prices) : null
-	const { visible: items, dust } = useMemo(
-		() => (hideDust && !revealDust ? splitDust(allItems, priceForDust) : { visible: allItems, dust: [] as WalletTx[] }),
-		[allItems, hideDust, revealDust, priceForDust],
+	const matching = useMemo(
+		() => filterActivity(allItems, { direction, hiddenTypes, activityOf: tx => stakeActivityOf(tx, stakeAccounts) }),
+		[allItems, direction, hiddenTypes, stakeAccounts],
 	)
+	const { visible: items, dust } = useMemo(
+		() => (hideDust && !revealDust ? splitDust(matching, priceForDust, dustMinUsd) : { visible: matching, dust: [] as WalletTx[] }),
+		[matching, hideDust, revealDust, priceForDust, dustMinUsd],
+	)
+	const sheetFiltered = hiddenTypes.length > 0 || (hideDust && dustMinUsd > DUST_USD_THRESHOLD)
+	const filtered = direction !== 'all' || sheetFiltered
+	const toggleType = (type: ActivityType) => {
+		updateSettings('crypto', { hiddenActivityTypes: savedHiddenTypes.includes(type) ? savedHiddenTypes.filter(other => other !== type) : [...savedHiddenTypes, type] })
+	}
+	const setMinUsd = (usd: number) => {
+		setRevealDust(false)
+		updateSettings('crypto', usd > 0 ? { hideDust: true, dustMinUsd: usd } : { hideDust: false })
+	}
+	const resetFilters = () => {
+		setDirection('all')
+		setRevealDust(false)
+		updateSettings('crypto', { hideDust: true, dustMinUsd: DUST_USD_THRESHOLD, hiddenActivityTypes: [] })
+	}
 	const hiddenDustCount = hideDust && !revealDust ? dust.length : 0
 	const historyStatus = (history.error as ApiError | null)?.status
 	// 401 sin sesión = qpweb anterior al historial público: se ofrece la cuenta, no un error
@@ -217,6 +259,16 @@ const WalletAsset = ({ navigation, route }: Props) => {
 	const onLoadMore = useCallback(async () => {
 		if (!await loadMore()) toast.error(t('crypto.wallet.asset.loadMoreFailed'))
 	}, [loadMore, t])
+
+	// Con un filtro, una página entera puede no dejar ninguna fila: la lista no crece y el scroll no
+	// vuelve a pedir. Se busca un poco más atrás y, si no basta, queda el botón
+	const autoLoads = useRef(0)
+	useEffect(() => { autoLoads.current = 0 }, [assetId, direction, hiddenTypes, dustMinUsd, hideDust])
+	useEffect(() => {
+		if (!filtered || items.length >= FILTERED_MIN_ROWS || !hasMore || isLoadingMore || autoLoads.current >= FILTERED_AUTO_LOADS) return
+		autoLoads.current += 1
+		loadMore().then(ok => { if (!ok) autoLoads.current = FILTERED_AUTO_LOADS })
+	}, [filtered, items.length, hasMore, isLoadingMore, loadMore])
 
 	// Energía y ancho de banda: solo tienen sentido en TRON, y ahí son la
 	// diferencia entre un envío de USDT gratis y uno que quema ~13 TRX
@@ -372,7 +424,21 @@ const WalletAsset = ({ navigation, route }: Props) => {
 				)}
 			</View>
 
-			<QPSectionHeader title={t('crypto.wallet.asset.activity')} style={styles.sectionTitle} />
+			<QPSectionHeader
+				title={t('crypto.wallet.asset.activity')}
+				style={styles.sectionTitle}
+				action={allItems.length > 0 && (
+					<QPIconButton icon="filter" size={32} variant={sheetFiltered ? 'soft' : 'plain'} tone={sheetFiltered ? 'primary' : 'neutral'} label={t(sheetFiltered ? 'crypto.wallet.asset.filters.openActive' : 'crypto.wallet.asset.filters.title')} onPress={() => setFiltersOpen(true)} testID="activity-filter" />
+				)}
+			/>
+
+			{allItems.length > 0 && (
+				<View style={styles.pills}>
+					{DIRECTIONS.map(value => (
+						<QPChip key={value} size="md" label={t(`crypto.wallet.asset.filters.direction.${value}`)} selected={direction === value} onPress={() => setDirection(value)} testID={`activity-${value}`} />
+					))}
+				</View>
+			)}
 
 			{historyNeedsAccount && <AccountUpsellCard variant="history" />}
 
@@ -396,6 +462,16 @@ const WalletAsset = ({ navigation, route }: Props) => {
 
 			{history.isReady && !history.isError && allItems.length === 0 && !hasMore && (
 				<QPEmptyState variant="card" icon="inbox" title={t('crypto.wallet.asset.empty', { symbol: asset.symbol })} style={styles.emptyBox} />
+			)}
+
+			{filtered && allItems.length > 0 && items.length === 0 && !isLoadingMore && (
+				<QPEmptyState
+					variant="card"
+					icon="filter"
+					title={t(hasMore ? 'crypto.wallet.asset.filters.emptySoFar' : 'crypto.wallet.asset.filters.empty')}
+					style={styles.emptyBox}
+					action={<QPButton variant="ghost" size="md" title={t('crypto.wallet.asset.filters.reset')} onPress={resetFilters} testID="activity-filters-clear" />}
+				/>
 			)}
 		</View>
 	)
@@ -429,6 +505,17 @@ const WalletAsset = ({ navigation, route }: Props) => {
 				contentContainerStyle={styles.listContent}
 				refreshControl={createHiddenRefreshControl(refreshing, onRefresh)}
 			/>
+			<ActivityFilterSheet
+				visible={filtersOpen}
+				onClose={() => setFiltersOpen(false)}
+				types={types}
+				hiddenTypes={hiddenTypes}
+				onToggleType={toggleType}
+				minUsd={hideDust ? dustMinUsd : 0}
+				onMinUsd={setMinUsd}
+				onReset={resetFilters}
+				canReset={filtered || !hideDust}
+			/>
 		</View>
 	)
 }
@@ -442,6 +529,7 @@ const styles = StyleSheet.create({
 	tronWarning: { marginBottom: 16 },
 	action: { flex: 1, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 5 },
 	sectionTitle: { marginTop: 24, marginBottom: 8 },
+	pills: { flexDirection: 'row', gap: 8, marginBottom: 4 },
 	historySkeleton: { marginTop: 8 },
 	emptyBox: { paddingVertical: 20, marginTop: 8 },
 	emptyCta: { paddingVertical: 4, paddingHorizontal: 12 },

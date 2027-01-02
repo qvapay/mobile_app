@@ -30,19 +30,20 @@ export const isZeroTransfer = (tx: Pick<WalletTx, 'amount' | 'kind'>): boolean =
  *
  * @param tx - Movimiento del historial.
  * @param priceUsd - Precio USD del activo (null = desconocido).
+ * @param minUsd - Valor bajo el que una entrada se esconde (lo elige el usuario en la actividad).
  */
-export const isDustTx = (tx: Pick<WalletTx, 'direction' | 'amount' | 'kind'>, priceUsd: number | null): boolean => {
+export const isDustTx = (tx: Pick<WalletTx, 'direction' | 'amount' | 'kind'>, priceUsd: number | null, minUsd: number = DUST_USD_THRESHOLD): boolean => {
 	if (isZeroTransfer(tx)) return true
 	if (tx.direction !== 'in' || tx.kind === 'fee' || priceUsd === null || !(priceUsd > 0)) return false
 	const amount = Number(tx.amount)
 	if (!Number.isFinite(amount)) return false
-	return amount * priceUsd < DUST_USD_THRESHOLD
+	return amount * priceUsd < minUsd
 }
 
 /** Separa el historial en visible y dust (para el contador "N ocultos"). */
-export const splitDust = <T extends Pick<WalletTx, 'direction' | 'amount' | 'kind'>>(items: T[], priceUsd: number | null): { visible: T[], dust: T[] } => {
+export const splitDust = <T extends Pick<WalletTx, 'direction' | 'amount' | 'kind'>>(items: T[], priceUsd: number | null, minUsd: number = DUST_USD_THRESHOLD): { visible: T[], dust: T[] } => {
 	const visible: T[] = []
 	const dust: T[] = []
-	for (const item of items) (isDustTx(item, priceUsd) ? dust : visible).push(item)
+	for (const item of items) (isDustTx(item, priceUsd, minUsd) ? dust : visible).push(item)
 	return { visible, dust }
 }

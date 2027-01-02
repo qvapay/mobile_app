@@ -144,8 +144,12 @@ export const DEFAULT_SETTINGS = {
 		assetOrder: [] as string[],
 		/** Activos fijados arriba de la home de la wallet (ids; se mantiene pulsada la fila para fijar o soltar). */
 		pinnedAssets: [] as string[],
-		/** Ocultar entradas de menos de $0.01 en la actividad (dust / address poisoning). */
+		/** Ocultar entradas pequeñas en la actividad (dust / address poisoning). */
 		hideDust: true,
+		/** Valor (USD) bajo el que una entrada es pequeña; lo elige el filtro de la actividad. */
+		dustMinUsd: 0.01,
+		/** Tipos de movimiento que el usuario quitó de la actividad (`wallet/activityFilter`). */
+		hiddenActivityTypes: [] as string[],
 		/** Face ID / Touch ID como atajo del PIN al firmar y ver la frase (marcador propio en Keychain). */
 		walletBiometrics: true,
 		/** Staking: familias (`solana`/`tron`/`stacks`) cuyo aviso de riesgos el usuario ya aceptó. */

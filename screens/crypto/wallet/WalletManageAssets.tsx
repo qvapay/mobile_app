@@ -11,7 +11,9 @@ import { rowDivider, surfaceCard, useContainerStyles, useTextStyles } from '../.
 // Wallet
 import { isAssetVisible } from '../../../wallet/assets'
 import type { AssetView } from '../../../wallet/assets'
+import { DUST_USD_THRESHOLD } from '../../../wallet/dust'
 import { useWalletAssets } from './walletQueries'
+import { formatUsd } from './walletFormat'
 
 // Settings
 import { useSettings } from '../../../settings/SettingsContext'
@@ -62,11 +64,11 @@ const WalletManageAssets = () => {
 		<ScrollView style={containerStyles.subContainer} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} scrollEnabled={!dragging}>
 			<Text style={[textStyles.h5, { color: theme.colors.secondaryText }]}>{t('crypto.wallet.manage.subtitle')}</Text>
 
-			{/* Dust: entradas de menos de $0.01 (spam / address poisoning) fuera de la actividad */}
+			{/* Dust: entradas pequeñas (spam / address poisoning) fuera de la actividad */}
 			<QPCard style={styles.dustCard}>
 				<View style={styles.info}>
 					<Text style={[textStyles.h4, { color: theme.colors.primaryText }]}>{t('crypto.wallet.manage.hideDust')}</Text>
-					<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{t('crypto.wallet.manage.hideDustHint')}</Text>
+					<Text style={{ color: theme.colors.secondaryText, fontFamily: theme.typography.fontFamily.regular, fontSize: theme.typography.fontSize.sm }}>{t('crypto.wallet.manage.hideDustHint', { amount: formatUsd(getSetting('crypto', 'dustMinUsd', DUST_USD_THRESHOLD) as number) })}</Text>
 				</View>
 				<Switch value={hideDust} onValueChange={value => { updateSetting('crypto', 'hideDust', value) }} trackColor={{ false: theme.colors.tertiaryText, true: theme.colors.primary }} />
 			</QPCard>

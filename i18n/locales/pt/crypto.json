@@ -179,6 +179,28 @@
 				"out": "Enviado",
 				"self": "Para você mesmo"
 			},
+			"filters": {
+				"title": "Filtros",
+				"openActive": "Filtros, há algum ativo",
+				"types": "Tipo de movimentação",
+				"type": {
+					"transfer": "Transferências",
+					"fee": "Taxas de rede",
+					"staking": "Staking"
+				},
+				"dustHint": "Só oculta o que você recebe. O que você envia sempre aparece.",
+				"dustOff": "Não ocultar",
+				"direction": {
+					"all": "Tudo",
+					"in": "Entradas",
+					"out": "Saídas"
+				},
+				"done": "Pronto",
+				"reset": "Limpar filtros",
+				"empty": "Nenhuma movimentação corresponde a estes filtros.",
+				"emptySoFar": "Nada corresponde no que foi carregado. Você pode procurar nas mais antigas."
+			},
+			"ago": "há {{time}}",
 			"from": "De {{address}}",
 			"to": "Para {{address}}",
 			"status": {
@@ -218,7 +240,7 @@
 		"manage": {
 			"subtitle": "Escolha quais ativos você vê na sua carteira. Os que receberem fundos aparecem sozinhos.",
 			"hideDust": "Ocultar movimentações pequenas",
-			"hideDustHint": "Entradas abaixo de $0.01: quase sempre spam ou tentativa de fazer você copiar um endereço falso.",
+			"hideDustHint": "Entradas abaixo de {{amount}}: quase sempre spam ou tentativa de fazer você copiar um endereço falso.",
 			"orderTitle": "Ordem na sua carteira",
 			"orderAuto": "Automática por valor",
 			"orderReset": "Voltar ao automático",
